@@ -1,0 +1,9 @@
+{
+  "model": "next_technology",
+  "fields": {
+    "in.construct": "enum[\"decimal\",\"div\",\"list-item\",\"forall\",\"exists\"]",
+    "in.unsupportedBy": "enum[\"none\",\"z3\",\"z3-and-cvc5\",\"all\"]",
+    "out.by": "enum[\"z3\",\"cvc5\",\"lean\",\"samples\"]",
+    "out.namesConstruct": "bool"
+  }
+}

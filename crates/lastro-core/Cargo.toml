@@ -2,7 +2,7 @@
 name = "lastro-core"
 version = "0.1.0"
 edition = "2021"
-description = "Lastro proof core: LSL evaluation, exhaustive finite-domain proofs, mutation and consistency checks, SMT-LIB export. Builds natively and to WASM."
+description = "Lastro proof core: LSL evaluation, exhaustive finite-domain proofs, mutation and consistency checks, Z3, cvc5 and Lean 4 past them. Builds natively and to WASM."
 license = "UNLICENSED"
 
 [lib]
@@ -10,5 +10,14 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+serde_json = { version = "1", features = ["preserve_order", "unbounded_depth"] }
 sha2 = "0.10"
+
+# The host: what installs and runs Z3, cvc5 and Lean 4, and what reads a repository.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+flate2 = "1"
+regex = { version = "1", default-features = false, features = ["std", "perf", "unicode-perl", "unicode-case"] }
+ruzstd = "0.8"
+tar = { version = "0.4", default-features = false }
+ureq = { version = "3", default-features = false }
+zip = { version = "2", default-features = false, features = ["deflate"] }

@@ -1,0 +1,5 @@
+{
+  "name": "smt_key",
+  "module": "./sdks/typescript/subjects/engine.mjs",
+  "export": "smtKey"
+}

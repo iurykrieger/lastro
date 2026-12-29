@@ -1,0 +1,43 @@
+{
+  "name": "engine_missing",
+  "inputs": {
+    "command": {
+      "type": "enum",
+      "values": [
+        "prove",
+        "regress"
+      ]
+    },
+    "sdk": {
+      "type": "enum",
+      "values": [
+        "typescript",
+        "dotnet",
+        "go"
+      ]
+    },
+    "engine": {
+      "type": "enum",
+      "values": [
+        "present",
+        "missing"
+      ]
+    }
+  },
+  "outputs": {
+    "exit": {
+      "type": "int",
+      "min": 0,
+      "max": 3
+    },
+    "proved": {
+      "type": "bool"
+    },
+    "namesEngine": {
+      "type": "bool"
+    },
+    "agreeField": {
+      "type": "bool"
+    }
+  }
+}

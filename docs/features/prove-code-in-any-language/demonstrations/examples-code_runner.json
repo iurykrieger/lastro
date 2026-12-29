@@ -1,0 +1,157 @@
+{
+  "model": "code_runner",
+  "subject": "code_runner",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "language": "typescript",
+        "row": "answers"
+      },
+      "after": {
+        "answered": true,
+        "error": false
+      }
+    },
+    {
+      "input": {
+        "language": "typescript",
+        "row": "throws"
+      },
+      "after": {
+        "answered": false,
+        "error": true
+      }
+    },
+    {
+      "input": {
+        "language": "typescript",
+        "row": "absent"
+      },
+      "after": {
+        "answered": false,
+        "error": true
+      }
+    },
+    {
+      "input": {
+        "language": "dotnet",
+        "row": "answers"
+      },
+      "after": {
+        "answered": true,
+        "error": false
+      }
+    },
+    {
+      "input": {
+        "language": "dotnet",
+        "row": "throws"
+      },
+      "after": {
+        "answered": false,
+        "error": true
+      }
+    },
+    {
+      "input": {
+        "language": "dotnet",
+        "row": "absent"
+      },
+      "after": {
+        "answered": false,
+        "error": true
+      }
+    },
+    {
+      "input": {
+        "language": "go",
+        "row": "answers"
+      },
+      "after": {
+        "answered": true,
+        "error": false
+      }
+    },
+    {
+      "input": {
+        "language": "go",
+        "row": "throws"
+      },
+      "after": {
+        "answered": false,
+        "error": true
+      }
+    },
+    {
+      "input": {
+        "language": "go",
+        "row": "absent"
+      },
+      "after": {
+        "answered": false,
+        "error": true
+      }
+    },
+    {
+      "input": {
+        "language": "process",
+        "row": "answers"
+      },
+      "after": {
+        "answered": true,
+        "error": false
+      }
+    },
+    {
+      "input": {
+        "language": "process",
+        "row": "throws"
+      },
+      "after": {
+        "answered": false,
+        "error": true
+      }
+    },
+    {
+      "input": {
+        "language": "process",
+        "row": "absent"
+      },
+      "after": {
+        "answered": false,
+        "error": true
+      }
+    },
+    {
+      "input": {
+        "language": "table",
+        "row": "answers"
+      },
+      "after": {
+        "answered": true,
+        "error": false
+      }
+    },
+    {
+      "input": {
+        "language": "table",
+        "row": "throws"
+      },
+      "after": {
+        "answered": false,
+        "error": true
+      }
+    },
+    {
+      "input": {
+        "language": "table",
+        "row": "absent"
+      },
+      "after": {
+        "answered": false,
+        "error": true
+      }
+    }
+  ]
+}

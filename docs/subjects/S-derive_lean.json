@@ -1,0 +1,5 @@
+{
+  "name": "derive_lean",
+  "module": "./sdks/typescript/subjects/engine.mjs",
+  "export": "deriveLean"
+}

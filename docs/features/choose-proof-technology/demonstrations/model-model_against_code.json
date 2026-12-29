@@ -1,0 +1,10 @@
+{
+  "model": "model_against_code",
+  "fields": {
+    "in.by": "enum[\"z3\",\"cvc5\",\"lean\"]",
+    "in.checked": "enum[\"every-case\",\"samples\"]",
+    "in.code": "enum[\"follows\",\"differs\"]",
+    "out.notesTechnology": "bool",
+    "out.verdict": "enum[\"proved\",\"evidenced\",\"violated\"]"
+  }
+}

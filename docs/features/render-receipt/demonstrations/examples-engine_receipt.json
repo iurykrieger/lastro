@@ -1,0 +1,67 @@
+{
+  "model": "engine_receipt",
+  "subject": "engine_receipt",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "decidedBy": "enumeration"
+      },
+      "after": {
+        "coverage": true,
+        "digest": true,
+        "agreeLine": false,
+        "namesTechnology": true,
+        "saysWhyNotEarlier": true
+      }
+    },
+    {
+      "input": {
+        "decidedBy": "z3"
+      },
+      "after": {
+        "coverage": true,
+        "digest": true,
+        "agreeLine": false,
+        "namesTechnology": true,
+        "saysWhyNotEarlier": true
+      }
+    },
+    {
+      "input": {
+        "decidedBy": "cvc5"
+      },
+      "after": {
+        "coverage": true,
+        "digest": true,
+        "agreeLine": false,
+        "namesTechnology": true,
+        "saysWhyNotEarlier": true
+      }
+    },
+    {
+      "input": {
+        "decidedBy": "lean"
+      },
+      "after": {
+        "coverage": true,
+        "digest": true,
+        "agreeLine": false,
+        "namesTechnology": true,
+        "saysWhyNotEarlier": true
+      }
+    },
+    {
+      "input": {
+        "decidedBy": "samples"
+      },
+      "after": {
+        "coverage": true,
+        "digest": true,
+        "agreeLine": false,
+        "namesTechnology": true,
+        "saysWhyNotEarlier": true
+      }
+    }
+  ]
+}

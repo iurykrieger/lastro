@@ -12,8 +12,6 @@ public sealed class LastroOptions
     public IProofDeriver? Deriver { get; init; }
     /// <summary>Distinct reviewers who must approve each intent (your team's policy). Default 1.</summary>
     public int RequiredApprovals { get; init; } = 1;
-    /// <summary>Independent Rust prover (see <see cref="RustProver.Locate"/>). Recommended in CI.</summary>
-    public IRustProver? Rust { get; init; }
     /// <summary>Exhaustive limit, samples, seed, mutation and consistency settings. Subject and traces are ignored.</summary>
     public VerifyOptions? Verify { get; init; }
 }
@@ -43,6 +41,8 @@ public sealed class ProofFailure
     public Env Input { get; set; } = new();
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public Env? Output { get; set; }
+    /// <summary>What the code said when it failed on this input, instead of an output.</summary>
+    public string? Error { get; set; }
 }
 
 /// <summary>Stage 3: the code checked against the spec.</summary>
@@ -50,9 +50,6 @@ public sealed class Proof
 {
     public bool Ok { get; set; }
     public VerificationReport Report { get; set; } = new();
-    public RustProofReport? Rust { get; set; }
-    /// <summary>Both engines gave every clause the same verdict (null without a Rust prover).</summary>
-    public bool? EnginesAgree { get; set; }
     /// <summary>Code problems, with counterexamples: what the coding agent (or person) must fix.</summary>
     public List<ProofFailure> Failures { get; set; } = [];
     /// <summary>Spec problems (vacuous or weak clauses, intents with no obligation): what the team must fix.</summary>
@@ -63,61 +60,15 @@ public sealed class Proof
 /// <summary>Turning proofs into plain data and briefs for whatever writes the code.</summary>
 public static class Feedback
 {
-    public static List<ProofFailure> FailuresOf(ProofPlan plan, VerificationReport report)
-    {
-        var output = new List<ProofFailure>();
-        foreach (var r in report.Clauses)
-        {
-            if (r.Verdict != ClauseVerdict.Violated || r.Counterexample is null) continue;
-            var c = plan.Clauses.First(x => x.Id == r.ClauseId);
-            output.Add(new ProofFailure
-            {
-                Kind = FailureKind.Clause,
-                Id = c.Id,
-                IntentIds = c.IntentIds,
-                Description = c.Description,
-                Formal = $"{(c.Requires is not null ? $"requires {Lsl.Show(c.Requires)}; " : "")}ensures {Lsl.Show(c.Ensures)}",
-                Input = r.Counterexample.Input,
-                Output = r.Counterexample.Output,
-            });
-        }
-        foreach (var s in report.Scenarios)
-        {
-            if (s.Status != ScenarioStatus.Failed) continue;
-            var sc = plan.Scenarios.First(x => x.Id == s.ScenarioId);
-            output.Add(new ProofFailure
-            {
-                Kind = FailureKind.Scenario,
-                Id = sc.Id,
-                IntentIds = sc.IntentIds,
-                Description = $"given {sc.Given}, when {sc.When}, then {sc.Then}",
-                Formal = $"expect {Lsl.Show(sc.Expect)}",
-                Input = sc.Input,
-                Output = s.Output,
-            });
-        }
-        return output;
-    }
+    public static List<ProofFailure> FailuresOf(ProofPlan plan, VerificationReport report) =>
+        EngineProcess.Call<List<ProofFailure>>("failuresOf", plan, report);
 
-    public static List<string> SpecGapsOf(VerificationReport report)
-    {
-        var output = new List<string>();
-        foreach (var r in report.Clauses)
-            if (r.Verdict is ClauseVerdict.Vacuous or ClauseVerdict.Weak) output.Add($"{r.ClauseId} is {Wire.Of(r.Verdict)}: {r.Note ?? ""}".Trim());
-        foreach (var i in report.Intents) if (i.Verdict == IntentVerdict.Gap) output.Add($"{i.IntentId} has no proof obligation");
-        foreach (var d in report.Decisions) output.Add($"Contradiction: {d.Question}");
-        return output;
-    }
+    public static List<string> SpecGapsOf(VerificationReport report) =>
+        EngineProcess.Call<List<string>>("specGapsOf", report);
 
     /// <summary>Failures as a prompt-ready brief for whatever writes the code (a coding agent or a person).</summary>
-    public static string AgentFeedback(IReadOnlyList<ProofFailure> failures, IReadOnlyList<string> specGaps)
-    {
-        if (failures.Count == 0) return "Every proof passes." + (specGaps.Count > 0 ? $" Spec gaps for the team: {string.Join("; ", specGaps)}" : "");
-        var lines = new List<string> { "The implementation breaks these proof obligations. Fix the code so each holds for every input, without breaking the others:" };
-        foreach (var f in failures)
-            lines.Add($"- {f.Id} ({string.Join(", ", f.IntentIds)}): {f.Description}\n  {f.Formal}\n  counterexample: {f.Input} returned {(f.Output is null ? "null" : f.Output.ToString())}");
-        return string.Join("\n", lines);
-    }
+    public static string AgentFeedback(IReadOnlyList<ProofFailure> failures, IReadOnlyList<string> specGaps) =>
+        EngineProcess.Call<string>("agentFeedback", new { failures, specGaps });
 
     public static string AgentFeedback(Proof proof) => AgentFeedback(proof.Failures, proof.SpecGaps);
 }
@@ -188,34 +139,25 @@ public sealed class LastroClient
         var approved = Artifacts.Approve(WithPolicy(artifact));
         var plan = await Need(_deriver, "Deriver").DeriveAsync(approved, _o.Model, cancellationToken).ConfigureAwait(false);
         Plans.Validate(approved, plan);
-        var contradictions = Engine.CheckConsistency(plan, _o.Verify);
+        var contradictions = await Engine.CheckConsistencyAsync(plan, _o.Verify).ConfigureAwait(false);
         return new Spec { Artifact = approved, Plan = plan, Contradictions = contradictions, Ok = contradictions.Count == 0 };
     }
 
     /// <summary>Contradictions go back to the team as decision cards; the artifact must be reviewed again.</summary>
     public IntentArtifact ReturnDecisions(Spec spec) => Artifacts.RaiseDecisions(spec.Artifact, spec.Contradictions);
 
-    /// <summary>3. Prove: check the code against every clause (and the Rust prover, if configured).</summary>
+    /// <summary>3. Prove: check the code against every clause.</summary>
     public async Task<Proof> ProveAsync(Spec spec, Subject subject, IReadOnlyList<Trace>? traces = null)
     {
         var opts = (_o.Verify ?? new VerifyOptions()).With(subject, traces ?? []);
         var report = await Engine.VerifyAsync(spec.Artifact, spec.Plan, opts).ConfigureAwait(false);
-        RustProofReport? rust = null;
-        bool? agree = null;
-        if (_o.Rust is { } prover)
-        {
-            rust = prover.Prove(spec.Plan, await RustProver.TabulateAsync(spec.Plan.Model, subject).ConfigureAwait(false));
-            agree = report.Clauses.All(c => rust.Clauses.FirstOrDefault(r => r.ClauseId == c.ClauseId)?.Verdict == c.Verdict);
-        }
         return new Proof
         {
-            Ok = report.Ok && (rust?.Ok ?? true) && agree != false,
+            Ok = report.Ok,
             Report = report,
-            Rust = rust,
-            EnginesAgree = agree,
             Failures = Feedback.FailuresOf(spec.Plan, report),
             SpecGaps = Feedback.SpecGapsOf(report),
-            Receipt = Receipt.Render(report, spec.Plan, rust),
+            Receipt = Receipt.Render(report, spec.Plan),
         };
     }
 

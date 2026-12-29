@@ -1,0 +1,34 @@
+{
+  "name": "one_cli",
+  "inputs": {
+    "package": {
+      "type": "enum",
+      "values": [
+        "npm",
+        "nuget",
+        "go"
+      ]
+    },
+    "command": {
+      "type": "enum",
+      "values": [
+        "init",
+        "propose",
+        "review",
+        "derive",
+        "prove",
+        "regress",
+        "apply",
+        "share"
+      ]
+    }
+  },
+  "outputs": {
+    "sameProgram": {
+      "type": "bool"
+    },
+    "sameOutput": {
+      "type": "bool"
+    }
+  }
+}

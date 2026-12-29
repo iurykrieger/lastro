@@ -32,7 +32,6 @@ public static class Shipping
             Model = model,
             Ask = ask,
             RequiredApprovals = 1,
-            Rust = RustProver.Locate(), // lastro-prove: $LASTRO_PROVE, PATH or ./target; null when absent
         });
 
         var intents = await lastro.PlanAsync(prose);                     // AI: extract intents
@@ -42,6 +41,6 @@ public static class Shipping
         var spec = await lastro.SpecAsync(intents);                      // AI: derive the formal spec, then validate it
         if (!spec.Ok) throw new InvalidOperationException("the spec contradicts itself: answer lastro.ReturnDecisions(spec)");
 
-        return await lastro.ProveAsync(spec, subject);                   // deterministic, in both engines
+        return await lastro.ProveAsync(spec, subject);                   // deterministic: the engine tries every input
     }
 }

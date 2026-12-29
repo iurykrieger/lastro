@@ -1,0 +1,16 @@
+{
+  "model": "verify_clause",
+  "fields": {
+    "in.bug": "enum[\"none\",\"wrong\",\"throws\",\"out-of-domain\"]",
+    "in.kind": "enum[\"normal\",\"vacuous\",\"weak\",\"erroring\"]",
+    "in.large": "bool",
+    "out.checkedAll": "bool",
+    "out.counterexample": "bool",
+    "out.errorNoted": "bool",
+    "out.evidence": "enum[\"formal\",\"empirical\",\"trusted\",\"none\"]",
+    "out.method": "enum[\"exhaustive\",\"sampling\",\"traces\",\"none\"]",
+    "out.noted": "bool",
+    "out.ruleOfThree": "bool",
+    "out.verdict": "enum[\"proved\",\"evidenced\",\"violated\",\"vacuous\",\"weak\",\"not-run\"]"
+  }
+}

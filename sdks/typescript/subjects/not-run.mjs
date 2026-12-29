@@ -8,7 +8,7 @@ import { join } from "node:path";
 import * as Lastro from "../dist/src/index.js";
 import { main } from "../dist/src/cli.js";
 import { openWorkspace } from "../dist/src/workspace.js";
-import { createReviewApi } from "../dist/src/ui/server.js";
+import { createReviewApi } from "../dist/src/workspace.js";
 
 const TOY = { name: "toy", inputs: { x: { type: "int", min: 0, max: 3 } }, outputs: { y: { type: "bool" } } };
 const Y = { op: "eq", args: [{ var: "out.y" }, { const: true }] };

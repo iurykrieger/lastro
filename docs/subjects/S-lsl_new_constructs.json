@@ -1,0 +1,5 @@
+{
+  "name": "lsl_new_constructs",
+  "module": "./sdks/typescript/subjects/engine.mjs",
+  "export": "lslNewConstructs"
+}

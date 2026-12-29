@@ -1,0 +1,14 @@
+{
+  "model": "install_tools",
+  "fields": {
+    "in.download": "enum[\"ok\",\"fails\",\"altered\"]",
+    "in.have": "enum[\"none\",\"some\",\"all\"]",
+    "in.workspace": "enum[\"new\",\"started\"]",
+    "out.downloads": "int[0..3]",
+    "out.exit": "int[0..3]",
+    "out.insideRepository": "bool",
+    "out.installedAll": "bool",
+    "out.namesTool": "bool",
+    "out.versionedUnchanged": "bool"
+  }
+}

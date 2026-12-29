@@ -12,7 +12,7 @@ import { ToggleGroup, ToggleGroupItem } from "@lastro/ui/components/ui/toggle-gr
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@lastro/ui/components/ui/table";
 import { Separator } from "@lastro/ui/components/ui/separator";
 import { cn } from "@/lib/utils";
-import { explainRun, renderReceipt, show, toSmtLib, type Env } from "@lastro/sdk";
+import { explainRun, renderReceipt, show, toSmtLib, type ClauseResult, type Env } from "@lastro/sdk";
 import { STEPS, type Step } from "@lastro/example-login";
 import type { Lastro } from "@/state";
 import { ClauseVerdictBadge, IntentVerdictBadge, REASON } from "./verdicts";
@@ -59,13 +59,8 @@ export function ContrastPanel({ l, hover, setHover }: { l: Lastro; hover: string
   const [tab, setTab] = useState("proof");
   const [input, setInput] = useState<Env>({ sends: "email", accountFound: true, password: "right", infra: "ok" });
   const [copied, setCopied] = useState<string | null>(null);
-  const { ts, rust, error, ms } = l.results;
+  const { report, error, ms } = l.results;
   const plan = l.plan;
-
-  const agree = useMemo(() => {
-    if (!ts || !rust) return null;
-    return ts.clauses.every((c) => rust.clauses.find((r) => r.clauseId === c.clauseId)?.verdict === c.verdict);
-  }, [ts, rust]);
 
   const run = useMemo(() => {
     if (!plan || !l.compiled.fn) return null;
@@ -78,7 +73,7 @@ export function ContrastPanel({ l, hover, setHover }: { l: Lastro; hover: string
     }
   }, [plan, l.compiled, input]);
 
-  const receipt = useMemo(() => (ts && plan ? renderReceipt(ts, plan, rust ?? undefined) : ""), [ts, plan, rust]);
+  const receipt = useMemo(() => (report && plan ? renderReceipt(report, plan) : ""), [report, plan]);
 
   if (!plan) {
     const deriving = l.ai.busy === "derive";
@@ -132,27 +127,20 @@ export function ContrastPanel({ l, hover, setHover }: { l: Lastro; hover: string
             {plan.clauses.length} clauses derived from the approved intents {l.planOrigin === "claude" ? "by Claude" : "(reference derivation)"}, checked against the code above
           </span>
         </div>
-        <div className="grid gap-2 sm:grid-cols-3">
+        <div className="grid gap-2 sm:grid-cols-2">
           <Stat
-            icon={ts?.ok ? <ShieldCheck className="text-proved" /> : <XCircle className="text-fail" />}
-            title="TypeScript engine"
-            value={error ? "error" : ts ? (ts.ok ? "Accepted" : "Rejected") : "…"}
-            tone={error || (ts && !ts.ok) ? "fail" : "proved"}
-            detail={ts ? `${ts.summary.proved + ts.summary["proved-under-assumptions"]} proved · ${ts.summary.violated} violated · ${ts.summary.gap} gaps · ${ms.toFixed(0)} ms` : (error ?? "")}
+            icon={report?.ok ? <ShieldCheck className="text-proved" /> : <XCircle className="text-fail" />}
+            title="Verdict"
+            value={error ? "error" : report ? (report.ok ? "Accepted" : "Rejected") : "…"}
+            tone={error || (report && !report.ok) ? "fail" : "proved"}
+            detail={report ? `${report.summary.proved + report.summary["proved-under-assumptions"]} proved · ${report.summary.violated} violated · ${report.summary.gap} gaps · ${ms.toFixed(0)} ms` : (error ?? "")}
           />
           <Stat
-            icon={<Cpu className={rust?.ok ? "text-proved" : rust ? "text-fail" : "text-muted-foreground"} />}
-            title="Rust prover (WASM)"
-            value={l.rustStatus === "failed" ? "unavailable" : rust ? (rust.ok ? "Proved" : "Not proved") : "loading…"}
-            tone={rust ? (rust.ok ? "proved" : "fail") : "muted"}
-            detail={rust ? `coverage ${rust.coverage.rows}/${rust.coverage.space ?? "∞"} inputs · ${rust.tableDigest.slice(7, 19)}` : "independent check of the same plan"}
-          />
-          <Stat
-            icon={agree === false ? <AlertTriangle className="text-fail" /> : <CheckCircle2 className="text-proved" />}
-            title="Engines agree"
-            value={agree === null ? "…" : agree ? "Yes, clause by clause" : "No"}
-            tone={agree === false ? "fail" : "proved"}
-            detail="Two independent implementations of the same semantics"
+            icon={<Cpu className={report ? "text-proved" : "text-muted-foreground"} />}
+            title="Checked by"
+            value={report?.engine ?? "…"}
+            tone={report?.coverage.complete ? "proved" : "muted"}
+            detail={report ? `coverage ${report.coverage.rows}/${report.coverage.space ?? "∞"} inputs · ${report.tableDigest.slice(7, 19)}` : "the engine, in Rust, running in this page"}
           />
         </div>
         <div className="flex items-center gap-2">
@@ -184,13 +172,13 @@ export function ContrastPanel({ l, hover, setHover }: { l: Lastro; hover: string
 
           {/* ---------------- Proof ---------------- */}
           <TabsContent value="proof" className="grid gap-5">
-            {ts?.decisions.length ? (
+            {report?.decisions.length ? (
               <Alert variant="warning">
                 <AlertTitle>The spec contradicts itself</AlertTitle>
                 <AlertDescription className="grid gap-2">
-                  <span>{ts.decisions.map((d) => d.question).join(" ")}</span>
+                  <span>{report.decisions.map((d) => d.question).join(" ")}</span>
                   <span>
-                    <Button size="sm" variant="outline" onClick={() => l.returnDecisions(ts.decisions)}>
+                    <Button size="sm" variant="outline" onClick={() => l.returnDecisions(report.decisions)}>
                       Send back to the team as decisions
                     </Button>
                   </span>
@@ -202,9 +190,8 @@ export function ContrastPanel({ l, hover, setHover }: { l: Lastro; hover: string
               <h3 className="text-sm font-semibold">Clauses: what the code must satisfy for every input</h3>
               <Accordion type="multiple" className="rounded-lg border px-3">
                 {plan.clauses.map((c, idx) => {
-                  const t = ts?.clauses.find((x) => x.clauseId === c.id);
-                  const r = rust?.clauses.find((x) => x.clauseId === c.id);
-                  const ce = t?.counterexample ?? (t?.traceViolation ? { input: t.traceViolation.input, output: t.traceViolation.output } : undefined);
+                  const t = report?.clauses.find((x) => x.clauseId === c.id);
+                  const ce: ClauseResult["counterexample"] = t?.counterexample ?? t?.traceViolation;
                   const lit = c.intentIds.includes(hover ?? "");
                   return (
                     <AccordionItem key={c.id} value={c.id} className={cn(lit && "bg-brass/5")}>
@@ -223,10 +210,7 @@ export function ContrastPanel({ l, hover, setHover }: { l: Lastro; hover: string
                                 {a}
                               </Badge>
                             ))}
-                            <span className="text-[11px] text-muted-foreground">TS</span>
                             {t ? <ClauseVerdictBadge verdict={t.verdict} /> : <Badge variant="secondary">…</Badge>}
-                            <span className="text-[11px] text-muted-foreground">Rust</span>
-                            {r ? <ClauseVerdictBadge verdict={r.verdict} /> : <Badge variant="secondary">…</Badge>}
                           </span>
                         </span>
                       </AccordionTrigger>
@@ -244,7 +228,7 @@ export function ContrastPanel({ l, hover, setHover }: { l: Lastro; hover: string
                         {ce && (
                           <div className="flex flex-wrap items-center gap-2 rounded-md bg-fail-soft p-2 text-xs">
                             <span className="font-semibold text-fail">Counterexample</span>
-                            <code className="font-mono">{JSON.stringify(ce.input)}</code>→<code className="font-mono">{JSON.stringify(ce.output)}</code>
+                            <code className="font-mono">{JSON.stringify(ce.input)}</code>→<code className="font-mono">{ce.error !== undefined ? `threw ${JSON.stringify(ce.error)}` : JSON.stringify(ce.output)}</code>
                             <Button size="sm" variant="outline" className="ml-auto h-7" onClick={() => loadCounterexample(ce.input)}>
                               <Play /> Run this login
                             </Button>
@@ -261,7 +245,7 @@ export function ContrastPanel({ l, hover, setHover }: { l: Lastro; hover: string
               </Accordion>
             </section>
 
-            {ts && (
+            {report && (
               <section className="grid gap-2">
                 <h3 className="text-sm font-semibold">Intents: what the prose asked for, and how well it is backed</h3>
                 <Table>
@@ -273,7 +257,7 @@ export function ContrastPanel({ l, hover, setHover }: { l: Lastro; hover: string
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {ts.intents.map((i) => (
+                    {report.intents.map((i) => (
                       <TableRow key={i.intentId} onMouseEnter={() => setHover(i.intentId)} onMouseLeave={() => setHover(null)} className={cn(hover === i.intentId && "bg-brass/5")}>
                         <TableCell className="min-w-[220px]">
                           <span className="font-mono font-semibold">{i.intentId}</span> {i.statement}
@@ -294,7 +278,7 @@ export function ContrastPanel({ l, hover, setHover }: { l: Lastro; hover: string
               <section className="grid content-start gap-2">
                 <h3 className="text-sm font-semibold">Trusted pieces: the edge of the proof</h3>
                 {plan.assumptions.map((a) => {
-                  const tests = a.checkedBy.map((id) => ({ id, s: ts?.scenarios.find((x) => x.scenarioId === id)?.status }));
+                  const tests = a.checkedBy.map((id) => ({ id, s: report?.scenarios.find((x) => x.scenarioId === id)?.status }));
                   return (
                     <div key={a.id} className="grid gap-1 rounded-lg border border-dashed border-trusted/50 p-3 text-xs">
                       <div className="flex items-center gap-2">

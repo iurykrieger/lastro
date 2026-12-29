@@ -1,0 +1,106 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "proofs",
+    "unprovable"
+  ],
+  "properties": {
+    "proofs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "feature",
+          "slug",
+          "name",
+          "description",
+          "model",
+          "subject",
+          "kind",
+          "requires",
+          "ensures",
+          "assumptions",
+          "inputJson",
+          "expect",
+          "because",
+          "lean"
+        ],
+        "properties": {
+          "feature": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "clause",
+              "scenario"
+            ]
+          },
+          "requires": {
+            "type": "string"
+          },
+          "ensures": {
+            "type": "string"
+          },
+          "assumptions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "inputJson": {
+            "type": "string"
+          },
+          "expect": {
+            "type": "string"
+          },
+          "because": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "lean": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "unprovable": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "feature",
+          "reason"
+        ],
+        "properties": {
+          "feature": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

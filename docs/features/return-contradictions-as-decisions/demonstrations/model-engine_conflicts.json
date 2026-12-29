@@ -1,0 +1,9 @@
+{
+  "model": "engine_conflicts",
+  "fields": {
+    "in.conflict": "enum[\"none\",\"one\",\"two\",\"unconditional\"]",
+    "in.sdk": "enum[\"typescript\",\"dotnet\",\"go\"]",
+    "out.cards": "int[0..2]",
+    "out.same": "bool"
+  }
+}

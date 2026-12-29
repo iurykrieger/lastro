@@ -1,0 +1,5 @@
+{
+  "name": "engine_ui_tests",
+  "module": "./sdks/typescript/subjects/engine.mjs",
+  "export": "engineUiTests"
+}

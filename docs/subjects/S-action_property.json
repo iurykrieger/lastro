@@ -1,5 +1,0 @@
-{
-  "name": "action_property",
-  "module": "./sdks/typescript/subjects/runtime.mjs",
-  "export": "actionProperty"
-}

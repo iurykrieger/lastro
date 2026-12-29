@@ -1,7 +1,7 @@
 // Carrying a proposal between machines (P-carry-proposal-between-machines) as subjects Lastro can prove: each export
 // takes a model's inputs (docs/models/M-bundle_*.json), builds a workspace in a temporary folder and runs the real
 // `lastro export` and `lastro import` through the CLI's main (dist/, so build it first with `npm run build -w lastro`).
-import { execFileSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import * as Lastro from "../dist/src/index.js";
 import { main } from "../dist/src/cli.js";
 import { sha256Hex } from "../dist/src/sha256.js";
+import { otherCli, runTool } from "./toolchain.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const ID = "P-ship";
@@ -170,24 +171,22 @@ const parityRuns = new Map();
 export function bundleParity({ sdk }) {
   if (!parityRuns.has(sdk)) {
     try {
-      if (sdk === "go") execFileSync("go", ["test", "-count=1", "-run", "Bundle", "./..."], { cwd: join(ROOT, "sdks", "go"), stdio: "ignore" });
-      else execFileSync("dotnet", ["test", join(ROOT, "sdks", "dotnet"), "--filter", "FullyQualifiedName~Bundle"], { stdio: "ignore", env: { ...process.env, LASTRO_REQUIRE_CROSSCHECK: "1" } });
+      if (sdk === "go") runTool("go", ["test", "-count=1", "-run", "Bundle", "./..."], { cwd: join(ROOT, "sdks", "go") });
+      else runTool("dotnet", ["test", join(ROOT, "sdks", "dotnet"), "--filter", "FullyQualifiedName~Bundle"], { env: { ...process.env, LASTRO_REQUIRE_CROSSCHECK: "1" } });
       parityRuns.set(sdk, true);
-    } catch {
+    } catch (e) {
+      if (e.name === "LastroSetupError") throw e;
+      console.error(e.message);
       parityRuns.set(sdk, false);
     }
   }
   return { same: parityRuns.get(sdk) };
 }
 
-const CLI_SOURCE = { dotnet: join(ROOT, "sdks", "dotnet", "src", "Lastro.Cli", "Cli.cs"), go: join(ROOT, "sdks", "go", "cmd", "lastro-go", "main.go") };
 export async function bundleCommands({ cli, command }) {
-  if (cli === "typescript") {
-    const r = await main([command, "--dir", join(tmpdir(), "lastro-no-workspace")]);
-    return { known: !/unknown command/.test(String(r.body.error ?? "")) };
-  }
-  const text = existsSync(CLI_SOURCE[cli]) ? readFileSync(CLI_SOURCE[cli], "utf8") : "";
-  return { known: text.includes(`case "${command}"`) };
+  const [exe, pre] = cli === "typescript" ? [process.execPath, [join(ROOT, "sdks", "typescript", "dist", "src", "cli.js")]] : otherCli(cli);
+  const ask = (name) => JSON.parse(spawnSync(exe, [...pre, name, "--dir", join(tmpdir(), "lastro-no-workspace")], { encoding: "utf8" }).stdout).error;
+  return { known: /unknown command/.test(ask("no-such-command")) && !/unknown command/.test(ask(command)) };
 }
 
 const DOCS = {

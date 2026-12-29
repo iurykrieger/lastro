@@ -1,0 +1,20 @@
+{
+  "name": "lean_proof",
+  "inputs": {
+    "proof": {
+      "type": "enum",
+      "values": [
+        "complete",
+        "sorry",
+        "own-axiom",
+        "wrong",
+        "native-decide"
+      ]
+    }
+  },
+  "outputs": {
+    "accepted": {
+      "type": "bool"
+    }
+  }
+}

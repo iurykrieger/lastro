@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
@@ -12,34 +11,29 @@ public enum ValueKind
     Bool,
     Number,
     String,
+    List,
 }
 
 /// <summary>
-/// A runtime value: boolean, number or string, with JavaScript <c>===</c> equality.
-/// Numbers are doubles, as in JSON, the TypeScript engine and the Rust prover.
+/// A runtime value: boolean, number, string or a list of values, equal when their contents are.
+/// Numbers are doubles, as in JSON, the TypeScript SDK and the engine.
 /// </summary>
 [JsonConverter(typeof(ValueConverter))]
 public readonly struct Value : IEquatable<Value>
 {
-    private readonly bool _bool;
-    private readonly double _number;
-    private readonly string? _string;
+    // A bool, a double, a string or a Value[]; null when missing.
+    private readonly object? _v;
 
-    public ValueKind Kind { get; }
+    private Value(object v) => _v = v;
 
-    private Value(ValueKind kind, bool b = false, double n = 0, string? s = null)
-    {
-        Kind = kind;
-        _bool = b;
-        _number = n;
-        _string = s;
-    }
+    public ValueKind Kind => _v switch { null => ValueKind.Missing, bool => ValueKind.Bool, double => ValueKind.Number, string => ValueKind.String, _ => ValueKind.List };
 
     public static readonly Value Missing = default;
 
-    public static Value Of(bool b) => new(ValueKind.Bool, b: b);
-    public static Value Of(double n) => new(ValueKind.Number, n: n);
-    public static Value Of(string s) => new(ValueKind.String, s: s);
+    public static Value Of(bool b) => new(b);
+    public static Value Of(double n) => new(n);
+    public static Value Of(string s) => new(s);
+    public static Value Of(IEnumerable<Value> items) => new(items.ToArray());
 
     /// <summary>Converts a CLR primitive (bool, any integer or floating type, string, JsonElement, Value).</summary>
     public static Value From(object? o) => o switch
@@ -59,6 +53,7 @@ public readonly struct Value : IEquatable<Value>
         ulong u => Of(u),
         JsonElement e => FromElement(e),
         JsonNode n => FromElement(JsonSerializer.SerializeToElement(n)),
+        System.Collections.IEnumerable items => Of(items.Cast<object?>().Select(From)),
         _ => throw new ArgumentException($"not a Lastro value: {o.GetType().Name}"),
     };
 
@@ -68,6 +63,7 @@ public readonly struct Value : IEquatable<Value>
         JsonValueKind.False => Of(false),
         JsonValueKind.Number => Of(e.GetDouble()),
         JsonValueKind.String => Of(e.GetString()!),
+        JsonValueKind.Array => Of(e.EnumerateArray().Select(FromElement)),
         JsonValueKind.Null or JsonValueKind.Undefined => Missing,
         _ => throw new JsonException($"not a Lastro value: {e.GetRawText()}"),
     };
@@ -77,101 +73,64 @@ public readonly struct Value : IEquatable<Value>
     public static implicit operator Value(long n) => Of(n);
     public static implicit operator Value(double n) => Of(n);
     public static implicit operator Value(string s) => Of(s);
+    public static implicit operator Value(Value[] items) => Of(items);
 
-    public bool IsBool => Kind == ValueKind.Bool;
-    public bool IsNumber => Kind == ValueKind.Number;
-    public bool IsString => Kind == ValueKind.String;
+    public bool IsBool => _v is bool;
+    public bool IsNumber => _v is double;
+    public bool IsString => _v is string;
+    public bool IsList => _v is Value[];
 
-    public bool AsBool => Kind == ValueKind.Bool ? _bool : throw new InvalidOperationException($"expected boolean, got {this}");
-    public double AsNumber => Kind == ValueKind.Number ? _number : throw new InvalidOperationException($"expected number, got {this}");
+    private T As<T>(string what) => _v is T v ? v : throw new InvalidOperationException($"expected {what}, got {this}");
+
+    public bool AsBool => As<bool>("boolean");
+    public double AsNumber => As<double>("number");
     public long AsLong => (long)AsNumber;
     public int AsInt => (int)AsNumber;
-    public string AsString => Kind == ValueKind.String ? _string! : throw new InvalidOperationException($"expected string, got {this}");
+    public string AsString => As<string>("string");
+    public IReadOnlyList<Value> AsList => As<Value[]>("list");
 
-    /// <summary>The CLR value: bool, string, or a number (long when integral, double otherwise).</summary>
-    public object? ToObject() => Kind switch
+    /// <summary>The CLR value: bool, string, a number (long when integral, double otherwise) or a list of them.</summary>
+    public object? ToObject() => _v switch
     {
-        ValueKind.Bool => _bool,
-        ValueKind.String => _string,
-        ValueKind.Number => Math.Floor(_number) == _number && Math.Abs(_number) < 9e15 ? (long)_number : _number,
-        _ => null,
+        double n when Math.Floor(n) == n && Math.Abs(n) < 9e15 => (long)n,
+        Value[] items => items.Select(v => v.ToObject()).ToList(),
+        _ => _v,
     };
 
-    public JsonNode? ToNode() => Kind switch
-    {
-        ValueKind.Bool => JsonValue.Create(_bool),
-        ValueKind.Number => JsonValue.Create(_number),
-        ValueKind.String => JsonValue.Create(_string),
-        _ => null,
-    };
+    public JsonNode? ToNode() => LastroJson.ToNode(this);
 
-    public bool Equals(Value other) => Kind == other.Kind && Kind switch
-    {
-        ValueKind.Bool => _bool == other._bool,
-        ValueKind.Number => _number == other._number,
-        ValueKind.String => string.Equals(_string, other._string, StringComparison.Ordinal),
-        _ => true,
-    };
+    public bool Equals(Value other) => _v is Value[] a && other._v is Value[] b ? a.SequenceEqual(b) : Equals(_v, other._v);
 
     public override bool Equals(object? obj) => obj is Value v && Equals(v);
 
-    public override int GetHashCode() => Kind switch
-    {
-        ValueKind.Bool => _bool.GetHashCode(),
-        ValueKind.Number => _number.GetHashCode(),
-        ValueKind.String => StringComparer.Ordinal.GetHashCode(_string!),
-        _ => 0,
-    };
+    public override int GetHashCode() => _v is Value[] items ? items.Aggregate(items.Length, HashCode.Combine) : _v?.GetHashCode() ?? 0;
 
     public static bool operator ==(Value a, Value b) => a.Equals(b);
     public static bool operator !=(Value a, Value b) => !a.Equals(b);
 
-    /// <summary>As <c>JSON.stringify</c> writes it.</summary>
-    public override string ToString() => Kind switch
-    {
-        ValueKind.Bool => _bool ? "true" : "false",
-        ValueKind.Number => JsJson.Number(_number),
-        ValueKind.String => JsJson.Quote(_string!),
-        _ => "undefined",
-    };
-
-    /// <summary>As JavaScript's <c>String(v)</c> writes it.</summary>
-    public string ToPlainString() => Kind == ValueKind.String ? _string! : ToString();
+    /// <summary>As JSON writes it.</summary>
+    public override string ToString() => _v is null ? "undefined" : LastroJson.Serialize(this);
 }
 
 public sealed class ValueConverter : JsonConverter<Value>
 {
     public override bool HandleNull => true;
 
-    public override Value Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) => reader.TokenType switch
+    public override Value Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
-        JsonTokenType.True => Value.Of(true),
-        JsonTokenType.False => Value.Of(false),
-        JsonTokenType.Number => Value.Of(reader.GetDouble()),
-        JsonTokenType.String => Value.Of(reader.GetString()!),
-        JsonTokenType.Null => Value.Missing,
-        _ => throw new JsonException("expected a boolean, number or string"),
-    };
+        using var doc = JsonDocument.ParseValue(ref reader);
+        return Value.From(doc.RootElement);
+    }
 
     public override void Write(Utf8JsonWriter writer, Value value, JsonSerializerOptions options)
     {
-        switch (value.Kind)
+        if (value.IsList)
         {
-            case ValueKind.Bool:
-                writer.WriteBooleanValue(value.AsBool);
-                break;
-            case ValueKind.Number:
-                var n = value.AsNumber;
-                if (Math.Floor(n) == n && Math.Abs(n) < 9e15) writer.WriteNumberValue((long)n);
-                else writer.WriteRawValue(JsJson.Number(n));
-                break;
-            case ValueKind.String:
-                writer.WriteStringValue(value.AsString);
-                break;
-            default:
-                writer.WriteNullValue();
-                break;
+            writer.WriteStartArray();
+            foreach (var v in value.AsList) Write(writer, v, options);
+            writer.WriteEndArray();
         }
+        else JsonSerializer.Serialize(writer, value.ToObject(), options);
     }
 }
 
@@ -193,13 +152,8 @@ public sealed class Env : Dictionary<string, Value>
 
     public Env Copy() => new(this);
 
-    /// <summary>As <c>JSON.stringify</c> writes it (insertion order).</summary>
-    public override string ToString() => JsJson.Stringify(LastroJson.ToNode(this));
+    /// <summary>As JSON writes it (insertion order).</summary>
+    public override string ToString() => LastroJson.Serialize(this);
 
     public Dictionary<string, object?> ToObjects() => this.ToDictionary(kv => kv.Key, kv => kv.Value.ToObject(), StringComparer.Ordinal);
-}
-
-internal static class Inv
-{
-    public static string F(double d, int digits) => d.ToString("F" + digits, CultureInfo.InvariantCulture);
 }

@@ -1,0 +1,9 @@
+{
+  "model": "code_runner",
+  "fields": {
+    "in.language": "enum[\"typescript\",\"dotnet\",\"go\",\"process\",\"table\"]",
+    "in.row": "enum[\"answers\",\"throws\",\"absent\"]",
+    "out.answered": "bool",
+    "out.error": "bool"
+  }
+}

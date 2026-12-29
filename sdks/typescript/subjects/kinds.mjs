@@ -7,15 +7,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { main } from "../dist/src/cli.js";
-import { setYamlKey } from "../dist/src/config.js";
+import { asked, holdsText } from "./toolchain.mjs";
+import { setYamlKey } from "../dist/src/workspace.js";
 import {
   DEFAULT_POLICY,
-  DEMONSTRATE_SYSTEM,
   DEMONSTRATION_KINDS,
   INTENT_KINDS,
   KIND_REQUIRES,
-  PROPOSE_SYSTEM,
-  REVIEWED_INTENTS_RULE,
   approveProposal,
   checkDemonstrations,
   demonstrateTargets,
@@ -164,7 +162,8 @@ const sameTable = (text) => {
   return TABLE.every(([k, d]) => pairs.some(([pk, pd]) => pk === k && pd === d)) && pairs.every(([k, d]) => KIND_REQUIRES[k] === d);
 };
 const listed = (text) => INTENT_KINDS.every((k) => text.includes(`"${k}"`)) && text.includes(`"tests"`);
-const generated = (file) => [PROPOSE_SYSTEM, DEMONSTRATE_SYSTEM, REVIEWED_INTENTS_RULE].every((s) => file.includes(JSON.stringify(s)));
+/** The SDK keeps no copy of what the AI is asked: the engine gives it. */
+const asksTheEngine = (sdk) => ["propose", "demonstrate"].every((step) => !holdsText(sdk, asked(step).slice(0, 80)));
 const FACTS = {
   "readme-kinds-table": () => {
     const readme = read("docs", "demonstrations", "README.md");
@@ -182,8 +181,8 @@ const FACTS = {
   "ts-kinds": () => sameTable(read("sdks", "typescript", "src", "kinds.ts")) && listed(read("sdks", "typescript", "src", "kinds.ts")),
   "go-kinds": () => sameTable(read("sdks", "go", "kinds.go")) && listed(read("sdks", "go", "kinds.go")),
   "dotnet-kinds": () => sameTable(read("sdks", "dotnet", "src", "Lastro", "IntentKinds.cs")) && listed(read("sdks", "dotnet", "src", "Lastro", "IntentKinds.cs")),
-  "dotnet-prompts-generated": () => generated(read("sdks", "dotnet", "src", "Lastro", "ProposalPrompts.g.cs")),
-  "go-prompts-generated": () => generated(read("sdks", "go", "prompts.go")),
+  "dotnet-prompts-generated": () => asksTheEngine("dotnet"),
+  "go-prompts-generated": () => asksTheEngine("go"),
   "ts-tests": () => {
     const t = read("sdks", "typescript", "test", "kinds.test.ts");
     return [/unknown kind/, /at least one kind/, /requiredDemonstrations\(/, /which its kinds require/, /missing: true/].every((r) => r.test(t));

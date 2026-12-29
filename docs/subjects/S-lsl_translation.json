@@ -1,0 +1,5 @@
+{
+  "name": "lsl_translation",
+  "module": "./sdks/typescript/subjects/engine.mjs",
+  "export": "lslTranslation"
+}

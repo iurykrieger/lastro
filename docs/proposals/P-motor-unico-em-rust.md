@@ -110,3 +110,100 @@ Hoje a conferência por dois motores independentes pega erros do próprio motor.
 - **I-11** add `F-prove-with-one-rust-engine` (approved): Os pacotes do npm, do NuGet e do Go trazem o motor já compilado para Windows, Linux e macOS. Quem usa o Lastro instala só o SDK, sem Rust e sem compilar nada. Em troca, os pacotes ficam maiores e cada versão precisa ser compilada para as três plataformas antes de sair. Numa plataforma sem motor pronto, o erro diz qual é.
 - **I-12** add `F-check-a-proof-in-an-app-test` (approved): Um teste, em qualquer framework, chama o SDK com o identificador de uma prova (ou de uma feature inteira) e a função a conferir. Ele passa quando a prova é provada ou evidenciada, e falha com o contraexemplo quando ela é violada. Uma prova que não pôde rodar nunca conta como aprovada. Nenhum arquivo do Lastro muda.
 - **I-13** add `F-feed-proofs-with-test-cases`, modify `F-evidence-by-sampling` (approved): A aplicação entrega ao Lastro os casos que os seus testes unitários e de integração já usam, e a função que prepara o ambiente de um teste de integração pode ser o código sob prova. Na conferência por amostras, os casos entram antes das sorteadas. Se rodar o código é caro demais, dá para conferir só os casos: a prova fica evidenciada, nunca provada, e o relatório diz quantos casos foram usados.
+
+## Applied
+
+- add `F-prove-with-one-rust-engine`
+- remove `F-cross-check-with-rust-prover`
+- modify `F-catch-vacuous-and-weak-clauses`
+- modify `F-return-contradictions-as-decisions`
+- modify `F-use-sdk-in-typescript-dotnet-go`
+- modify `F-render-receipt`
+- modify `F-explore-in-sandbox`
+- modify `F-prove-exhaustively`
+- modify `F-find-counterexamples`
+- add `F-choose-proof-technology`
+- modify `F-evidence-by-sampling`
+- modify `F-derive-proof-plan`
+- modify `F-run-pipeline-from-cli`
+- modify `F-configure-project`
+- modify `F-write-specs-in-lsl`
+- modify `F-declare-proof-model`
+- modify `F-read-proofs-as-rules`
+- modify `F-prove-code-in-any-language`
+- modify `F-serve-review-ui`
+- add `F-check-a-proof-in-an-app-test`
+- add `F-feed-proofs-with-test-cases`
+
+Proofs:
+
+- `P-every-verdict-from-rust.F-prove-with-one-rust-engine`
+- `P-proved-only-with-every-input.F-prove-with-one-rust-engine`
+- `P-stops-without-the-engine.F-prove-with-one-rust-engine`
+- `P-no-second-engine-to-compare.F-cross-check-with-rust-prover`
+- `P-weak-has-no-evidence.F-catch-vacuous-and-weak-clauses`
+- `P-same-conflicts-in-every-sdk.F-return-contradictions-as-decisions`
+- `P-same-report-in-every-sdk.F-use-sdk-in-typescript-dotnet-go`
+- `P-receipt-shows-what-was-checked.F-render-receipt`
+- `P-sandbox-shows-one-engine.F-explore-in-sandbox`
+- `P-bad-run-is-never-proved.F-prove-exhaustively`
+- `P-setup-error-is-not-run.F-prove-exhaustively`
+- `P-bad-run-is-the-counterexample.F-find-counterexamples`
+- `P-small-spaces-are-enumerated.F-choose-proof-technology`
+- `P-z3-decides-first.F-choose-proof-technology`
+- `P-cvc5-takes-texts-and-what-z3-leaves.F-choose-proof-technology`
+- `P-lean-takes-induction-and-the-rest.F-choose-proof-technology`
+- `P-samples-come-last.F-choose-proof-technology`
+- `P-disagreement-never-passes.F-choose-proof-technology`
+- `P-report-says-why.F-choose-proof-technology`
+- `P-receipt-names-the-technology.F-render-receipt`
+- `P-proved-needs-the-code-to-follow.F-choose-proof-technology`
+- `P-model-proved-code-sampled.F-evidence-by-sampling`
+- `P-lean-accepts-only-complete-proofs.F-choose-proof-technology`
+- `P-lean-proof-is-kept.F-derive-proof-plan`
+- `P-nothing-proved-without-the-tools.F-choose-proof-technology`
+- `P-init-installs-what-is-missing.F-run-pipeline-from-cli`
+- `P-failed-download-fails-init.F-run-pipeline-from-cli`
+- `P-init-again-keeps-versioned-files.F-run-pipeline-from-cli`
+- `P-smt-key-is-gone.F-configure-project`
+- `P-lsl-becomes-smt-and-lean.F-write-specs-in-lsl`
+- `P-old-proofs-stay-the-same.F-write-specs-in-lsl`
+- `P-new-constructs-run-and-translate.F-write-specs-in-lsl`
+- `P-division-is-exact.F-write-specs-in-lsl`
+- `P-bounded-lists-are-finite.F-declare-proof-model`
+- `P-new-constructs-read-the-same.F-read-proofs-as-rules`
+- `P-unsupported-construct-is-named.F-choose-proof-technology`
+- `P-one-copy-in-rust.F-use-sdk-in-typescript-dotnet-go`
+- `P-old-workspaces-stay-valid.F-use-sdk-in-typescript-dotnet-go`
+- `P-same-program-in-every-package.F-run-pipeline-from-cli`
+- `P-runner-per-language.F-prove-code-in-any-language`
+- `P-review-opens-without-node.F-serve-review-ui`
+- `P-engine-comes-ready.F-prove-with-one-rust-engine`
+- `P-passes-only-when-proved-or-evidenced.F-check-a-proof-in-an-app-test`
+- `P-failure-shows-why.F-check-a-proof-in-an-app-test`
+- `P-cases-alone-never-prove.F-feed-proofs-with-test-cases`
+- `P-case-outside-the-model-is-refused.F-feed-proofs-with-test-cases`
+- `P-every-input-ignores-the-cases.F-feed-proofs-with-test-cases`
+- `P-cases-before-samples.F-evidence-by-sampling`
+
+Replaced:
+
+- `P-correct-code-proved-by-both.F-cross-check-with-rust-prover`
+- `P-coverage-complete-rule.F-cross-check-with-rust-prover`
+- `P-dotnet-ui-args-arrive-whole.F-serve-review-ui`
+- `P-dotnet-ui-same-answer.F-serve-review-ui`
+- `P-go-ui-args-arrive-whole.F-serve-review-ui`
+- `P-i-12-correct-code-proved-by-both.F-explore-in-sandbox`
+- `P-invalid-runs-noted.F-prove-exhaustively`
+- `P-loader-loads-present-wasm.F-cross-check-with-rust-prover`
+- `P-loader-names-missing-wasm.F-cross-check-with-rust-prover`
+- `P-no-warning-with-prover.F-cross-check-with-rust-prover`
+- `P-ok-needs-both-engines.F-cross-check-with-rust-prover`
+- `P-other-clis-through-node.F-serve-review-ui`
+- `P-ports-quiet-with-prover.F-cross-check-with-rust-prover`
+- `P-ports-warn-without-prover.F-cross-check-with-rust-prover`
+- `P-proved-needs-complete-coverage.F-cross-check-with-rust-prover`
+- `P-table-digest.F-cross-check-with-rust-prover`
+- `P-warning-out-of-stream.F-cross-check-with-rust-prover`
+- `P-warns-without-prover.F-cross-check-with-rust-prover`
+- `P-weak.F-catch-vacuous-and-weak-clauses`

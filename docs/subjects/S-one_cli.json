@@ -1,0 +1,5 @@
+{
+  "name": "one_cli",
+  "module": "./sdks/typescript/subjects/engine.mjs",
+  "export": "oneCli"
+}

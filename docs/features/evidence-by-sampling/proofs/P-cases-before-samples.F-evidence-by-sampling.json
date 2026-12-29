@@ -1,0 +1,72 @@
+{
+  "id": "P-cases-before-samples.F-evidence-by-sampling",
+  "slug": "cases-before-samples",
+  "name": "Os casos vêm antes das amostras",
+  "description": "Num espaço grande demais, os casos da aplicação são conferidos antes das amostras sorteadas.",
+  "intent": "P-motor-unico-em-rust.I-13",
+  "model": "test_cases",
+  "subject": "test_cases",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.fits"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.space"
+            },
+            {
+              "const": "large"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.only"
+            },
+            {
+              "const": false
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.casesFirst"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A aplicação entrega ao Lastro os casos que os seus testes unitários e de integração já usam",
+    "Na conferência por amostras",
+    "dá para conferir só os casos",
+    "Na conferência por amostras, os casos entram antes das sorteadas"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

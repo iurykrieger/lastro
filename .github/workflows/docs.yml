@@ -1,5 +1,5 @@
 name: Docs
-# Builds apps/docs (with the WASM prover its live examples run) and publishes it to GitHub Pages on every push to main.
+# Builds apps/docs (with the engine its live examples run) and publishes it to GitHub Pages on every push to main.
 # One-time setup: Settings → Pages → Build and deployment → Source: GitHub Actions.
 on:
   push:
@@ -37,7 +37,7 @@ jobs:
           node-version: 22
       - name: Install
         run: npm install
-      - name: Build the Rust prover (WASM)
+      - name: Build the engine (WASM)
         # The interactive examples run it in the reader's browser.
         run: npm run wasm
       - name: Build the docs

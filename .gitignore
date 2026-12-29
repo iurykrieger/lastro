@@ -3,11 +3,15 @@ dist/
 dist-single/
 target/
 sdks/typescript/wasm/
+# The lastro program for each platform, which the npm and NuGet packages ship (.github/workflows/engine.yml)
+sdks/typescript/engine/
+*.tgz
 # The review app, built into the lastro package for `lastro ui` (npm run build:ui -w @lastro/review)
 sdks/typescript/review/
 *.tsbuildinfo
 .DS_Store
 bin/
+!crates/lastro-core/src/bin/
 obj/
 *.nupkg
 test-results/

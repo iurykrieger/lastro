@@ -1,14 +1,16 @@
 // Translation of earlier texts (P-022, F-087), the part outside the browser, as subjects Lastro can prove: a review
-// sent while reading a translation, run through the real review API (dist/src/ui/server.js) on a throwaway workspace,
+// sent while reading a translation, run through the real review API (createReviewApi) on a throwaway workspace,
 // and the framework's surface (SDKs, CLIs and AI steps) checked for a translate step. Build first with
 // `npm run build -w lastro`. The models are in docs/models/M-translated_review.json and M-no_translate_step.json.
+import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as sdk from "../dist/src/index.js";
 import { main } from "../dist/src/cli.js";
-import { createReviewApi } from "../dist/src/ui/server.js";
+import { createReviewApi } from "../dist/src/workspace.js";
+import { otherCli } from "./toolchain.mjs";
 
 const MODEL = { name: "toy", inputs: { x: { type: "int", min: 0, max: 9 } }, outputs: { y: { type: "int", min: 0, max: 9 } } };
 const PROSE = "Devolva a entrada sem mudar. Números acima de 5 também.";
@@ -84,16 +86,17 @@ export async function noTranslateStep({ sdk: which }) {
     const names = Object.keys(sdk).filter((k) => /^translate/i.test(k));
     const r = await main(["translate", "P-echo", "--dir", join(tmpdir(), "lastro-no-such-workspace")]);
     const usage = String((await main(["help"])).body.usage ?? (await main(["--help"])).body.usage ?? "");
-    const steps = filesUnder("sdks/typescript/src", ".ts").some((f) => /step:\s*"translate"/.test(src(f)));
+    const steps = sdk.AI_STEPS.includes("translate") || filesUnder("sdks/typescript/src", ".ts").some((f) => /step:\s*"translate"/.test(src(f)));
     return { translateApi: names.length > 0, translateCommand: r.code !== 2 || /\btranslate\b/.test(usage), translateStep: steps };
   }
   const dir = which === "go" ? "sdks/go" : "sdks/dotnet/src";
   const files = filesUnder(dir, which === "go" ? ".go" : ".cs").filter((f) => !/_test\.go$|[\\/](bin|obj)[\\/]/.test(f));
-  const cli = which === "go" ? src("sdks/go/cmd/lastro-go/main.go") : src("sdks/dotnet/src/Lastro.Cli/Cli.cs");
+  const [exe, pre] = otherCli(which);
+  const said = (...args) => spawnSync(exe, [...pre, ...args, "--dir", join(tmpdir(), "lastro-no-such-workspace")], { encoding: "utf8" }).stdout;
   return {
     translateApi: files.some((f) => TRANSLATES.test(src(f))),
-    translateCommand: /case\s+"translate"|\n\s+translate\b/.test(cli),
-    translateStep: files.some((f) => /Step\s*[:=]\s*"translate"|"translate"\s*=>/.test(src(f))),
+    translateCommand: !/unknown command/.test(said("translate", "P-echo")) || /\btranslate\b/.test(said("--help")),
+    translateStep: sdk.AI_STEPS.includes("translate") || files.some((f) => /Step\s*[:=]\s*"translate"|"translate"\s*=>/.test(src(f))),
   };
 }
 

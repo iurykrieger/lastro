@@ -1,0 +1,151 @@
+{
+  "model": "ui_without_node",
+  "subject": "ui_without_node",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "node": false,
+        "package": "npm",
+        "running": false
+      },
+      "after": {
+        "serves": true,
+        "returns": true,
+        "reused": false
+      }
+    },
+    {
+      "input": {
+        "node": false,
+        "package": "npm",
+        "running": true
+      },
+      "after": {
+        "serves": true,
+        "returns": true,
+        "reused": true
+      }
+    },
+    {
+      "input": {
+        "node": false,
+        "package": "nuget",
+        "running": false
+      },
+      "after": {
+        "serves": true,
+        "returns": true,
+        "reused": false
+      }
+    },
+    {
+      "input": {
+        "node": false,
+        "package": "nuget",
+        "running": true
+      },
+      "after": {
+        "serves": true,
+        "returns": true,
+        "reused": true
+      }
+    },
+    {
+      "input": {
+        "node": false,
+        "package": "go",
+        "running": false
+      },
+      "after": {
+        "serves": true,
+        "returns": true,
+        "reused": false
+      }
+    },
+    {
+      "input": {
+        "node": false,
+        "package": "go",
+        "running": true
+      },
+      "after": {
+        "serves": true,
+        "returns": true,
+        "reused": true
+      }
+    },
+    {
+      "input": {
+        "node": true,
+        "package": "npm",
+        "running": false
+      },
+      "after": {
+        "serves": true,
+        "returns": true,
+        "reused": false
+      }
+    },
+    {
+      "input": {
+        "node": true,
+        "package": "npm",
+        "running": true
+      },
+      "after": {
+        "serves": true,
+        "returns": true,
+        "reused": true
+      }
+    },
+    {
+      "input": {
+        "node": true,
+        "package": "nuget",
+        "running": false
+      },
+      "after": {
+        "serves": true,
+        "returns": true,
+        "reused": false
+      }
+    },
+    {
+      "input": {
+        "node": true,
+        "package": "nuget",
+        "running": true
+      },
+      "after": {
+        "serves": true,
+        "returns": true,
+        "reused": true
+      }
+    },
+    {
+      "input": {
+        "node": true,
+        "package": "go",
+        "running": false
+      },
+      "after": {
+        "serves": true,
+        "returns": true,
+        "reused": false
+      }
+    },
+    {
+      "input": {
+        "node": true,
+        "package": "go",
+        "running": true
+      },
+      "after": {
+        "serves": true,
+        "returns": true,
+        "reused": true
+      }
+    }
+  ]
+}

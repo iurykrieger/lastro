@@ -1,24 +1,21 @@
 /**
- * The engine behind the interactive examples: the real TypeScript SDK and the Rust prover (WASM), running in the
+ * The engine behind the interactive examples: the real TypeScript SDK and the Rust engine (WASM), running in the
  * reader's browser. Nothing here is a mock: every verdict on the page is computed by the same code the CLI runs.
  */
 import { useEffect, useState } from "react";
 import {
   artifactFromExtraction,
   approve,
-  loadRustProver,
+  loadEngine,
   planFromDerivation,
   renderReceipt,
   review,
-  tabulate,
   verify,
   type DeriveOut,
   type ExtractOut,
   type IntentArtifact,
   type Model,
   type ProofPlan,
-  type RustProofReport,
-  type RustProver,
   type Subject,
   type Trace,
   type VerificationReport,
@@ -31,43 +28,31 @@ import extractAnswer from "../../examples/shipping/answers/extract.json";
 import deriveAnswer from "../../examples/shipping/answers/derive.json";
 
 // ---------------------------------------------------------------------------
-// The Rust prover, loaded once per page.
+// The engine (lastro-core), loaded once per page.
 // ---------------------------------------------------------------------------
 
-let prover: Promise<RustProver> | null = null;
-export function rustProver(): Promise<RustProver> {
-  prover ??= fetch(wasmUrl)
+let ready: Promise<void> | null = null;
+export function engine(): Promise<void> {
+  ready ??= fetch(wasmUrl)
     .then((r) => {
-      if (!r.ok) throw new Error(`could not load the Rust prover (${r.status})`);
+      if (!r.ok) throw new Error(`could not load the engine (${r.status})`);
       return r.arrayBuffer();
     })
-    .then((b) => loadRustProver(b));
-  return prover;
+    .then((b) => loadEngine(b));
+  return ready;
 }
 
 export interface Run {
-  ts: VerificationReport;
-  rust: RustProofReport | null;
-  /** Both engines gave every clause the same verdict (null without the Rust prover). */
-  agree: boolean | null;
+  report: VerificationReport;
   receipt: string;
   ms: number;
 }
 
-/** Verify in the TypeScript engine, then (when the space is small enough to tabulate) in the Rust prover. */
-export async function prove(artifact: IntentArtifact, plan: ProofPlan, subject: Subject, opts: { traces?: Trace[]; exhaustiveLimit?: number; rust?: boolean } = {}): Promise<Run> {
+export async function prove(artifact: IntentArtifact, plan: ProofPlan, subject: Subject, opts: { traces?: Trace[] } = {}): Promise<Run> {
+  await engine();
   const t0 = performance.now();
-  const ts = await verify(artifact, plan, { subject, traces: opts.traces ?? [], ...(opts.exhaustiveLimit ? { exhaustiveLimit: opts.exhaustiveLimit } : {}) });
-  let rust: RustProofReport | null = null;
-  if (opts.rust !== false) {
-    try {
-      rust = (await rustProver()).prove(plan, await tabulate(plan.model, subject));
-    } catch {
-      rust = null; // no WASM (or an infinite space): the TS verdicts still stand
-    }
-  }
-  const agree = rust ? ts.clauses.every((c) => rust!.clauses.find((r) => r.clauseId === c.clauseId)?.verdict === c.verdict) : null;
-  return { ts, rust, agree, receipt: renderReceipt(ts, plan, rust ?? undefined), ms: performance.now() - t0 };
+  const report = await verify(artifact, plan, { subject, traces: opts.traces ?? [] });
+  return { report, receipt: renderReceipt(report, plan), ms: performance.now() - t0 };
 }
 
 /** Run an async computation whenever its key changes; keeps the last result while recomputing. */

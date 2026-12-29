@@ -15,20 +15,26 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Rust tests
-        run: cargo test -p lastro-core
-      - name: Clippy
-        run: cargo clippy -p lastro-core -- -D warnings
       - name: Install
         run: npm install
-      - name: Build WASM prover
-        run: npm run wasm
-      - name: SMT solver (z3) for the SDK's SMT proofs
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq z3
+      - name: Build the engine (WASM for the TypeScript SDK, a program for Go and .NET)
+        run: npm run wasm && cargo build --release -p lastro-core
+      - name: Z3, cvc5 and Lean 4, as `lastro init` installs them
+        uses: actions/cache@v4
+        with:
+          path: ~/.lastro/tools
+          key: lastro-tools-${{ runner.os }}-${{ hashFiles('crates/lastro-core/src/tools.rs') }}
+      - run: ./target/release/lastro engine install
+      - name: Rust tests (the enumeration against the solvers, and every LSL construct in each technology)
+        run: cargo test -p lastro-core
+        env:
+          LASTRO_REQUIRE_TOOLS: "1"
+      - name: Clippy
+        run: cargo clippy -p lastro-core -- -D warnings
       - name: SDK tests
         run: npm test -w lastro
         env:
-          LASTRO_REQUIRE_SMT: 1
+          LASTRO_REQUIRE_TOOLS: 1
       - name: Lastro's own feature proofs (regression run on the real SDK and plugin)
         run: npm run build -w lastro && node sdks/typescript/dist/src/cli.js regress
       - name: Plugin tests (Claude Code and Codex hooks, through the real CLI)
@@ -43,9 +49,7 @@ jobs:
         with:
           go-version-file: sdks/go/go.mod
           cache-dependency-path: sdks/go/go.sum
-      - name: Rust prover binary (for the Go cross-check)
-        run: cargo build --release -p lastro-core --bin lastro-prove
-      - name: Go SDK tests (cross-checked with the TS SDK and the Rust prover)
+      - name: Go SDK tests (compared with the TS SDK)
         working-directory: sdks/go
         run: |
           test -z "$(gofmt -l .)" || (gofmt -l . && exit 1)
@@ -72,9 +76,15 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 8.0.x
-      - name: Build the Rust prover CLI
-        run: cargo build --release -p lastro-core --bin lastro-prove
-      - name: Build the WASM prover and the TypeScript SDK (for the cross-check)
+      - name: Build the engine
+        run: cargo build --release -p lastro-core
+      - name: Z3, cvc5 and Lean 4, as `lastro init` installs them
+        uses: actions/cache@v4
+        with:
+          path: ~/.lastro/tools
+          key: lastro-tools-${{ runner.os }}-${{ hashFiles('crates/lastro-core/src/tools.rs') }}
+      - run: ./target/release/lastro engine install
+      - name: Build the TypeScript SDK and its engine (the tests compare the two SDKs)
         run: npm install && npm run wasm && npx tsc -p sdks/typescript
       - name: .NET SDK tests
         run: dotnet test sdks/dotnet
@@ -97,8 +107,14 @@ jobs:
           cache-dependency-path: apps/docs/examples/shipping/go-library/go.sum
       - name: Install
         run: npm install
-      - name: Build the WASM prover and the TS SDK
-        run: npm run wasm && npm run build -w lastro
+      - name: Build the engine and the TS SDK
+        run: npm run wasm && cargo build --release -p lastro-core && npm run build -w lastro
+      - name: Z3, cvc5 and Lean 4, as `lastro init` installs them
+        uses: actions/cache@v4
+        with:
+          path: ~/.lastro/tools
+          key: lastro-tools-${{ runner.os }}-${{ hashFiles('crates/lastro-core/src/tools.rs') }}
+      - run: ./target/release/lastro engine install
       - name: Docs examples (the quickstart and the library example, through the real SDK)
         run: npm run test:examples -w @lastro/docs
       - name: Go docs example

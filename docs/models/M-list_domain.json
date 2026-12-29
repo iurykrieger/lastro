@@ -1,0 +1,32 @@
+{
+  "name": "list_domain",
+  "inputs": {
+    "items": {
+      "type": "enum",
+      "values": [
+        "bool",
+        "int-0-2",
+        "decimal"
+      ]
+    },
+    "max": {
+      "type": "enum",
+      "values": [
+        "0",
+        "1",
+        "2",
+        "none"
+      ]
+    }
+  },
+  "outputs": {
+    "finite": {
+      "type": "bool"
+    },
+    "size": {
+      "type": "int",
+      "min": -1,
+      "max": 13
+    }
+  }
+}

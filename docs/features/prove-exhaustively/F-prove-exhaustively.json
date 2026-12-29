@@ -2,6 +2,9 @@
   "id": "F-prove-exhaustively",
   "slug": "prove-exhaustively",
   "name": "Prove a clause over a finite domain",
-  "description": "prove(spec, subject) runs the code on every input of the model when the input space has at most 100,000 points. Outputs outside their domain and inputs where the code throws are recorded as invalid runs and noted on every clause. A clause whose if-part applies to at least one run and whose then-part holds on every applicable run is proved, with formal evidence and the number of inputs checked.",
-  "history": []
+  "description": "prove(spec, subject) runs the code on every input of the model when the input space has at most 100,000 points. Uma entrada em que o código lança um erro ou devolve uma saída fora do domínio viola a prova, com essa entrada como contraexemplo; uma em que o código diz que não pode rodar nesta máquina deixa a prova como não executada. A clause whose if-part applies to at least one run and whose then-part holds on every applicable run is proved, with formal evidence and the number of inputs checked.",
+  "history": [
+    "P-motor-unico-em-rust"
+  ],
+  "language": "pt-BR"
 }

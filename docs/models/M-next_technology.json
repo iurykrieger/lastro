@@ -1,0 +1,38 @@
+{
+  "name": "next_technology",
+  "inputs": {
+    "construct": {
+      "type": "enum",
+      "values": [
+        "decimal",
+        "div",
+        "list-item",
+        "forall",
+        "exists"
+      ]
+    },
+    "unsupportedBy": {
+      "type": "enum",
+      "values": [
+        "none",
+        "z3",
+        "z3-and-cvc5",
+        "all"
+      ]
+    }
+  },
+  "outputs": {
+    "by": {
+      "type": "enum",
+      "values": [
+        "z3",
+        "cvc5",
+        "lean",
+        "samples"
+      ]
+    },
+    "namesConstruct": {
+      "type": "bool"
+    }
+  }
+}

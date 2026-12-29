@@ -3,8 +3,6 @@ package lastro
 import (
 	"context"
 	"encoding/json"
-	"fmt"
-	"strings"
 )
 
 // Transport-free LLM steps: prompts, JSON schemas, and the deterministic checks
@@ -76,32 +74,12 @@ type ExtractOut struct {
 
 // ExtractUserPrompt is the user turn of the extract step.
 func ExtractUserPrompt(prose, context string) string {
-	ctx := ""
-	if context != "" {
-		ctx = "<context>\n" + context + "\n</context>\n\n"
-	}
-	return ctx + "<prose>\n" + prose + "\n</prose>\n\nIntents are numbered from 0 in the order you list them; decisions reference them by index."
+	return rust[AskRequest]("extractAsk", prose, context).User
 }
 
 // ArtifactFromExtraction anchors and checks the extractor's answer.
 func ArtifactFromExtraction(prose string, out ExtractOut) (IntentArtifact, error) {
-	drafts := make([]IntentDraft, len(out.Intents))
-	for i, it := range out.Intents {
-		reason := it.BeyondProofReason
-		if reason == "none" {
-			reason = ""
-		}
-		drafts[i] = IntentDraft{Statement: it.Statement, Kind: it.Kind, Provability: it.Provability, BeyondProofReason: reason, Quote: it.Quote}
-	}
-	decisions := make([]DecisionDraft, len(out.Decisions))
-	for i, d := range out.Decisions {
-		ids := make([]string, len(d.IntentIndexes))
-		for j, n := range d.IntentIndexes {
-			ids[j] = fmt.Sprintf("I%d", n+1)
-		}
-		decisions[i] = DecisionDraft{IntentIDs: ids, Question: d.Question, Options: d.Options, Recommended: d.Recommended}
-	}
-	return CreateArtifact(prose, drafts, decisions, out.NotPromised)
+	return call[IntentArtifact]("artifactFromExtraction", prose, out)
 }
 
 // LLMExtractor is the extract step over any AskJSON transport.
@@ -112,15 +90,11 @@ type LLMExtractor struct {
 }
 
 func (x LLMExtractor) Extract(ctx context.Context, prose string) (IntentArtifact, error) {
-	raw, err := x.Ask(ctx, AskRequest{Step: "extract", System: ExtractSystem, User: ExtractUserPrompt(prose, x.Context), Schema: json.RawMessage(ExtractSchema)})
+	raw, err := answer[json.RawMessage](ctx, x.Ask, "extractAsk", prose, x.Context)
 	if err != nil {
 		return IntentArtifact{}, err
 	}
-	var out ExtractOut
-	if err := json.Unmarshal(raw, &out); err != nil {
-		return IntentArtifact{}, fmt.Errorf("extract: unreadable answer: %w", err)
-	}
-	return ArtifactFromExtraction(prose, out)
+	return call[IntentArtifact]("artifactFromExtraction", prose, raw)
 }
 
 // ---------------------------------------------------------------------------
@@ -137,6 +111,7 @@ type DeriveOut struct {
 		Requires    json.RawMessage `json:"requires"`
 		Ensures     json.RawMessage `json:"ensures"`
 		Assumes     []string        `json:"assumes"`
+		Lean        string          `json:"lean,omitempty"`
 	} `json:"clauses"`
 	Assumptions []Assumption `json:"assumptions"`
 	Scenarios   []struct {
@@ -154,122 +129,24 @@ type DeriveOut struct {
 // DeriveUserPrompt is the user turn of the derive step: the model, the approved intents and the
 // answered decisions, as JSON.stringify(..., null, 2) would print them.
 func DeriveUserPrompt(artifact IntentArtifact, model Model) (string, error) {
-	if artifact.Hash == "" {
-		return "", fmt.Errorf("approve() the artifact before deriving proofs")
-	}
-	type intent struct {
-		ID                string `json:"id"`
-		Statement         string `json:"statement"`
-		Kind              string `json:"kind"`
-		Provability       string `json:"provability"`
-		BeyondProofReason string `json:"beyondProofReason,omitempty"`
-	}
-	type decision struct {
-		Question string `json:"question"`
-		Answer   string `json:"answer,omitempty"`
-	}
-	intents := []intent{}
-	for _, i := range ApprovedIntents(artifact) {
-		intents = append(intents, intent{i.ID, i.Statement, i.Kind, i.Provability, i.BeyondProofReason})
-	}
-	decisions := []decision{}
-	for _, d := range artifact.Decisions {
-		pick := d.Recommended
-		if d.Chosen != nil {
-			pick = *d.Chosen
-		}
-		answer := ""
-		if pick >= 0 && pick < len(d.Options) {
-			answer = d.Options[pick].Label
-		}
-		decisions = append(decisions, decision{d.Question, answer})
-	}
-	return StringifyIndent(struct {
-		Model           Model      `json:"model"`
-		ApprovedIntents []intent   `json:"approvedIntents"`
-		Decisions       []decision `json:"decisions"`
-		NotPromised     []string   `json:"notPromised"`
-	}{model, intents, decisions, nonNil(artifact.NotPromised)}), nil
-}
-
-// lslText reads an LSL answer that is a JSON string holding the expression, or the expression itself.
-func lslText(raw json.RawMessage) (string, bool) {
-	var s string
-	if json.Unmarshal(raw, &s) == nil {
-		return s, true
-	}
-	return string(raw), false
+	r, err := call[AskRequest]("deriveAsk", artifact, model)
+	return r.User, err
 }
 
 // PlanFromDerivation parses and validates the deriver's answer, reporting every problem found.
 func PlanFromDerivation(artifact IntentArtifact, model Model, out DeriveOut) (ProofPlan, error) {
-	parse := func(where string, raw json.RawMessage) (Expr, error) {
-		text, _ := lslText(raw)
-		e, err := ParseExpr(text)
-		if err != nil {
-			return Expr{}, fmt.Errorf("%s: not valid JSON: %s", where, text)
-		}
-		if errs := ValidateExpr(e, model, nil, where); len(errs) > 0 {
-			return Expr{}, fmt.Errorf("%s", strings.Join(errs, "; "))
-		}
-		return e, nil
-	}
-	plan := ProofPlan{Lastro: "proof-plan/v0", ArtifactHash: artifact.Hash, Model: model,
-		Clauses: []Clause{}, Assumptions: nonNil(out.Assumptions), Scenarios: []Scenario{}, BeyondProof: nonNil(out.BeyondProof)}
-	for _, c := range out.Clauses {
-		clause := Clause{ID: c.ID, IntentIDs: nonNil(c.IntentIDs), Description: c.Description}
-		if text, _ := lslText(c.Requires); len(c.Requires) > 0 && string(c.Requires) != "null" && strings.TrimSpace(text) != "" {
-			req, err := parse(c.ID+".requires", c.Requires)
-			if err != nil {
-				return ProofPlan{}, err
-			}
-			clause.Requires = &req
-		}
-		ens, err := parse(c.ID+".ensures", c.Ensures)
-		if err != nil {
-			return ProofPlan{}, err
-		}
-		clause.Ensures = ens
-		if len(c.Assumes) > 0 {
-			clause.Assumes = c.Assumes
-		}
-		plan.Clauses = append(plan.Clauses, clause)
-	}
-	for _, s := range out.Scenarios {
-		text, _ := lslText(s.InputJSON)
-		var input map[string]any
-		if err := json.Unmarshal([]byte(text), &input); err != nil {
-			return ProofPlan{}, fmt.Errorf("%s.inputJson: not valid JSON: %s", s.ID, text)
-		}
-		for k, v := range input {
-			input[k] = Normalize(v)
-		}
-		expect, err := parse(s.ID+".expect", s.Expect)
-		if err != nil {
-			return ProofPlan{}, err
-		}
-		plan.Scenarios = append(plan.Scenarios, Scenario{ID: s.ID, IntentIDs: nonNil(s.IntentIDs), Given: s.Given, When: s.When, Then: s.Then, Input: input, Expect: expect})
-	}
-	return plan, nil
+	return call[ProofPlan]("planFromDerivation", artifact, model, out)
 }
 
 // LLMDeriver is the derive step over any AskJSON transport.
 type LLMDeriver struct{ Ask AskJSON }
 
 func (x LLMDeriver) Derive(ctx context.Context, artifact IntentArtifact, model Model) (ProofPlan, error) {
-	user, err := DeriveUserPrompt(artifact, model)
+	raw, err := answer[json.RawMessage](ctx, x.Ask, "deriveAsk", artifact, model)
 	if err != nil {
 		return ProofPlan{}, err
 	}
-	raw, err := x.Ask(ctx, AskRequest{Step: "derive", System: DeriveSystem, User: user, Schema: json.RawMessage(DeriveSchema)})
-	if err != nil {
-		return ProofPlan{}, err
-	}
-	var out DeriveOut
-	if err := json.Unmarshal(raw, &out); err != nil {
-		return ProofPlan{}, fmt.Errorf("derive: unreadable answer: %w", err)
-	}
-	return PlanFromDerivation(artifact, model, out)
+	return call[ProofPlan]("planFromDerivation", artifact, model, raw)
 }
 
 // ---------------------------------------------------------------------------
@@ -286,61 +163,13 @@ type Gap struct {
 
 // GapReviewUserPrompt is the user turn of the gap-review step.
 func GapReviewUserPrompt(artifact IntentArtifact, plan ProofPlan, source string) string {
-	type intent struct {
-		ID        string `json:"id"`
-		Statement string `json:"statement"`
-	}
-	type clause struct {
-		ID          string   `json:"id"`
-		IntentIDs   []string `json:"intentIds"`
-		Description string   `json:"description"`
-		Formal      string   `json:"formal"`
-	}
-	type piece struct {
-		ID       string `json:"id"`
-		Piece    string `json:"piece"`
-		Contract string `json:"contract"`
-	}
-	intents := []intent{}
-	for _, i := range ApprovedIntents(artifact) {
-		intents = append(intents, intent{i.ID, i.Statement})
-	}
-	clauses := []clause{}
-	for _, c := range plan.Clauses {
-		clauses = append(clauses, clause{c.ID, nonNil(c.IntentIDs), c.Description, showClause(c, " => ")})
-	}
-	pieces := []piece{}
-	for _, a := range plan.Assumptions {
-		pieces = append(pieces, piece{a.ID, a.Piece, a.Contract})
-	}
-	return StringifyIndent(struct {
-		ApprovedIntents []intent          `json:"approvedIntents"`
-		Clauses         []clause          `json:"clauses"`
-		TrustedPieces   []piece           `json:"trustedPieces"`
-		BeyondProof     []BeyondProofItem `json:"beyondProof"`
-		Code            string            `json:"code"`
-	}{intents, clauses, pieces, nonNil(plan.BeyondProof), source})
+	return rust[AskRequest]("gapReviewAsk", artifact, plan, source).User
 }
 
 // LLMGapReviewer asks an LLM what the proofs cannot see.
 type LLMGapReviewer struct{ Ask AskJSON }
 
 func (x LLMGapReviewer) Review(ctx context.Context, artifact IntentArtifact, plan ProofPlan, source string) ([]Gap, error) {
-	raw, err := x.Ask(ctx, AskRequest{Step: "gap-review", System: GapReviewSystem, User: GapReviewUserPrompt(artifact, plan, source), Schema: json.RawMessage(GapReviewSchema)})
-	if err != nil {
-		return nil, err
-	}
-	var out struct {
-		Gaps []Gap `json:"gaps"`
-	}
-	if err := json.Unmarshal(raw, &out); err != nil {
-		return []Gap{}, nil
-	}
-	return nonNil(out.Gaps), nil
-}
-
-// HandoffID names a request the way the TS CLI does (step + first 12 hex digits of the SHA-256 of
-// JSON.stringify(request)), so both CLIs find each other's handoff answers in .lastro/llm/.
-func HandoffID(req AskRequest) string {
-	return req.Step + "-" + sha256Hex(Stringify(req))[:12]
+	out, err := answer[struct{ Gaps []Gap }](ctx, x.Ask, "gapReviewAsk", artifact, plan, source)
+	return nonNil(out.Gaps), err
 }

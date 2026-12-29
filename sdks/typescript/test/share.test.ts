@@ -6,9 +6,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { approveProposal, approvesEverything, isProposalApproved, carryProposalReview, citesItem, proposalFromExtraction, reviewProposal, recordChatAnswer, type ProofEntry, type ProposeOut } from "../src/index.js";
-import { recordDocument, shareBase, shareDocument } from "../src/share.js";
-import { openWorkspace } from "../src/workspace.js";
-import { findBrowser } from "../src/ui/capture.js";
+import { findBrowser, openWorkspace, recordDocument, shareBase, shareDocument } from "../src/workspace.js";
 
 // Read by the Go and .NET tests too.
 const phrases = JSON.parse(readFileSync(new URL("../../test/phrases.fixture.json", import.meta.url), "utf8")) as Record<"everything" | "notEverything" | "citesI01" | "doesNotCiteI01", string[]>;
@@ -74,7 +72,7 @@ test("share: a <P> in the proposal's text stays text in the document, and each p
     const p = propose([["share", "Run share <P> or `share <P>`"]]);
     const proof = (name: string, status: ProofEntry["status"], verdict?: ProofEntry["verdict"]) => ({ id: name, slug: name, name, description: "", intent: p.intents[0]!.id, feature: "F-charge", model: "m", subject: "m", check: {}, status, ...(verdict ? { verdict } : {}) }) as unknown as ProofEntry;
     p.proofs = [proof("a", "passed", "proved"), proof("b", "failed", "violated"), proof("c", "failed", "not-run"), proof("d", "pending")];
-    const { document, note } = await shareDocument(ws, p, shareBase("http://127.0.0.1:5170/", ""), async () => { throw new Error("no <display>"); });
+    const { document, note } = shareDocument(ws, p, shareBase("http://127.0.0.1:5170/", ""), "no <display>");
     const text = readFileSync(join(root, document), "utf8");
     assert.match(text, /^### \[I-01 · Run share &lt;P> or `share <P>`\]\(/m);
     assert.ok(text.includes("- ✅ a\n- ❌ b\n- ⚠️ c (did not run on this machine)\n- ⚠️ d (waiting for a run)\n"));
@@ -86,8 +84,14 @@ test("share: a <P> in the proposal's text stays text in the document, and each p
 });
 
 test("share: LASTRO_CHROME names the browser, or none", () => {
-  assert.equal(findBrowser({ LASTRO_CHROME: "none" }), undefined);
-  assert.equal(findBrowser({ LASTRO_CHROME: process.execPath }), process.execPath);
-  assert.equal(findBrowser({ LASTRO_CHROME: "/no/such/browser" }), undefined);
-  assert.equal(findBrowser({ PATH: "/no/such/folder" }, "linux"), undefined);
+  const saved = process.env.LASTRO_CHROME;
+  const named = (path: string) => ((process.env.LASTRO_CHROME = path), findBrowser());
+  try {
+    assert.equal(named("none"), undefined);
+    assert.equal(named(process.execPath), process.execPath);
+    assert.equal(named("/no/such/browser"), undefined);
+  } finally {
+    if (saved === undefined) delete process.env.LASTRO_CHROME;
+    else process.env.LASTRO_CHROME = saved;
+  }
 });

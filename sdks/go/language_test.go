@@ -34,7 +34,7 @@ func TestLanguagePromptAndMessages(t *testing.T) {
 	var seen string
 	ask := LanguageAsk(func(_ context.Context, r AskRequest) (json.RawMessage, error) { seen = r.System; return nil, nil }, "pt-BR")
 	_, _ = ask(context.Background(), AskRequest{System: "S"})
-	if seen != "S\n\n"+strings.ReplaceAll(LanguageRule, "{language}", "pt-BR") {
+	if !strings.HasPrefix(seen, "S\n\nLanguage: ") || !strings.Contains(seen, "pt-BR") {
 		t.Fatalf("prompt: %q", seen)
 	}
 	if got := LocalizeMessage("pt-BR", "P-013.I-01 needs 1 more approval(s) from someone other than the submitter"); got != "P-013.I-01 precisa de mais 1 aprovação(ões) de alguém que não seja o autor" {

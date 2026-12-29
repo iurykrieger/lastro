@@ -39,7 +39,5 @@ public class ChatTests
         Assert.Equal(("ana", "approve", "P-shipping.I-01", "aprovo a I-01", "now"), (a.By, a.Action, Assert.Single(a.On), a.Phrase, a.At));
         Assert.Contains("does not cite P-shipping.I-02", Assert.Throws<ProposalException>(() => Chat.Record(P, "ana", "approve", ["I-01", "I-02"], "aprovo a I-01", "now")).Message);
         Assert.Throws<ProposalException>(() => Chat.Record(P, "ana", "approve-all", [], "ok", "now"));
-        Assert.Equal("P-shipping.I-02", Chat.Carry([a], new Dictionary<string, string> { ["P-shipping.I-01"] = "P-shipping.I-02" })![0].On[0]);
-        Assert.Null(Chat.Carry([a], new Dictionary<string, string>()));
     }
 }

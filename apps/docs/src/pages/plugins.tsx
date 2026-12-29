@@ -215,8 +215,8 @@ export function PluginReviewApp() {
       <P>
         <C>lastro ui [&lt;P&gt;]</C> serves the app, built into the <C>lastro</C> package, on <C>127.0.0.1</C> only, on the first free port from 5175, and prints the
         proposal's page. One server runs per workspace: a second <C>lastro ui</C> finds it through <C>.lastro/plugin/ui.json</C> and prints its address. It stops by
-        itself after 30 minutes without a request. <C>lastro-go ui</C> and the .NET CLI start the same server through the TypeScript CLI when Node.js is installed
-        (<C>LASTRO_NODE_CLI</C>, default <C>npx --yes lastro</C>), and otherwise say how to start it. The <A to="plugins/agents">plugin</A> runs it for you whenever
+        itself after 30 minutes without a request. The server is part of the program every package installs, so <C>lastro-go ui</C> and the .NET tool open it
+        without Node.js. The <A to="plugins/agents">plugin</A> runs it for you whenever
         intents wait for review.
       </P>
       <Code lang="bash" title="one address for every worktree of the repository" code={`$ npx lastro ui --hub                         # http://127.0.0.1:5170/, until stopped`} />

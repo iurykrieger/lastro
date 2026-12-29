@@ -1,0 +1,5 @@
+{
+  "name": "choose_technology",
+  "module": "./sdks/typescript/subjects/engine.mjs",
+  "export": "chooseTechnology"
+}

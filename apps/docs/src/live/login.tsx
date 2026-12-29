@@ -1,6 +1,6 @@
 /**
  * Interactive examples on the store login (sdks/typescript/examples/login): run one request, plant a bug, change
- * the review, and replay a production trace. Every verdict is computed live by the SDK and the Rust prover.
+ * the review, and replay a production trace. Every verdict is computed live by the engine.
  */
 import { useMemo, useState } from "react";
 import { ArrowRight, CircleDot, CircleSlash, CircleCheck } from "lucide-react";
@@ -129,10 +129,10 @@ export function BugHunt() {
   const spec = useMemo(() => loginSpec(), []);
   const { value: run, busy } = useAsync(bug, () => prove(spec.artifact, spec.plan, makeLogin(bug === "none" ? undefined : bug)));
   const planted = BUGS.find((b) => b.id === bug);
-  const feedback = run ? agentFeedback({ failures: failuresOf(spec.plan, run.ts), specGaps: specGapsOf(run.ts) }) : "";
+  const feedback = run ? agentFeedback({ failures: failuresOf(spec.plan, run.report), specGaps: specGapsOf(run.report) }) : "";
 
   return (
-    <Playground id="bug-hunt" title="Plant a bug" hint="Each bug is a small edit to the reference login. Both engines check every one of the 72 possible requests.">
+    <Playground id="bug-hunt" title="Plant a bug" hint="Each bug is a small edit to the reference login. The engine checks every one of the 72 possible requests.">
       <Select label="Implementation" value={bug} onChange={setBug} options={IMPLEMENTATIONS} />
       {planted && (
         <div className="space-y-2">
@@ -152,7 +152,7 @@ export function BugHunt() {
       )}
       <Outcome run={run} />
       <Engines run={run} busy={busy} />
-      {run && <ClauseRows clauses={spec.plan.clauses} results={run.ts.clauses} rust={run.rust?.clauses} />}
+      {run && <ClauseRows clauses={spec.plan.clauses} results={run.report.clauses} />}
       {run && <Code lang="text" title="agentFeedback(proof): what the coding agent gets back" code={feedback} wrap className="my-0" />}
     </Playground>
   );
@@ -231,7 +231,7 @@ export function ReviewPlayground() {
           <Engines run={run} busy={busy} />
         </div>
       </div>
-      {run && <ClauseRows clauses={spec.plan.clauses} results={run.ts.clauses} rust={run.rust?.clauses} />}
+      {run && <ClauseRows clauses={spec.plan.clauses} results={run.report.clauses} />}
     </Playground>
   );
 }
@@ -286,7 +286,7 @@ export function TrustPlayground() {
       <Engines run={run} busy={busy} />
       {run && (
         <ul className="divide-y rounded-lg border" aria-label="Intents">
-          {run.ts.intents.map((i) => (
+          {run.report.intents.map((i) => (
             <li key={i.intentId} data-intent={i.intentId} data-verdict={i.verdict} className="flex flex-col gap-1.5 p-3 text-sm sm:flex-row sm:items-start">
               <span className="w-8 shrink-0 font-mono text-xs font-semibold">{i.intentId}</span>
               <div className="min-w-0 flex-1 leading-6">
@@ -298,10 +298,10 @@ export function TrustPlayground() {
           ))}
         </ul>
       )}
-      {run?.ts.clauses.some((c) => c.traceViolation) && (
+      {run?.report.clauses.some((c) => c.traceViolation) && (
         <p className="text-sm leading-6" data-testid="trace-note">
           The code still passes every clause on the model, but the real system broke{" "}
-          {run.ts.clauses
+          {run.report.clauses
             .filter((c) => c.traceViolation)
             .map((c) => c.clauseId)
             .join(" and ")}

@@ -1,0 +1,8 @@
+{
+  "model": "smt_key",
+  "fields": {
+    "in.key": "enum[\"absent\",\"smt\"]",
+    "out.turnedOff": "bool",
+    "out.warned": "bool"
+  }
+}

@@ -21,9 +21,12 @@ public class RunProofsTests
         const step = (x) =>
           x.event === "read" && x.pc === "idle" ? { t: x.n, pc: "read" } : x.event === "write" && x.pc === "read" ? { n: x.t + 1, pc: "done" } : null;
         const drivers = { api: { baseUrl: process.argv[5] } };
-        const ws = { file: (p) => p, root: process.cwd() };
+        const ws = { dir: process.cwd() + "/.lastro" };
         const { outcomes } = await L.runProofs(proofs.map((proof) => ({ proof, role: "proposal" })), { models: { counter }, subjects: { counter: step }, drive: driveRunner(ws, drivers) });
-        process.stdout.write(JSON.stringify(outcomes));
+        // As failures, with a reference and a tolerance: the brief words every kind of check.
+        Object.assign(proofs[3].check, { tolerance: 0.25 }).steps[0].reference = "pay.png";
+        const feedback = L.proposalFeedback({ id: "P-001", proofs, lastRun: { outcomes: outcomes.map((o) => ({ ...o, passed: false })), unproved: [] } }, []);
+        process.stdout.write(JSON.stringify({ outcomes, feedback }));
         """;
 
     private const string Machine = """{"name":"counter","kind":"machine","actors":2,"state":{"n":{"type":"int","min":0,"max":9}},"local":{"pc":{"type":"enum","values":["idle","read","done"]},"t":{"type":"int","min":0,"max":9}},"initial":{"n":0,"pc":"idle","t":0},"events":{"read":{},"write":{}}}""";
@@ -81,7 +84,7 @@ public class RunProofsTests
 
         var dist = Path.Combine(RepoRoot, "sdks/typescript/dist/src");
         var (code, stdout, stderr) = Run("node", ["--input-type=module", "-e", Script, new Uri(Path.Combine(dist, "index.js")).AbsoluteUri,
-            new Uri(Path.Combine(dist, "evidence.js")).AbsoluteUri, proofs, Machine, baseUrl]);
+            new Uri(Path.Combine(dist, "workspace.js")).AbsoluteUri, proofs, Machine, baseUrl]);
         Assert.True(code == 0, stderr);
 
         var entries = LastroJson.FromNode<List<ProofEntry>>(JsonNode.Parse(proofs));
@@ -99,20 +102,25 @@ public class RunProofsTests
             return Task.FromResult(o);
         };
         var drivers = new JsonObject { ["api"] = new JsonObject { ["baseUrl"] = baseUrl } };
-        var (outcomes, _) = await Proposals.RunProofsAsync(entries.Select(e => (e, "proposal")).ToList(), new RunOptions(
+        var outcomes = await Proposals.RunProofsAsync(entries.Select(e => (e, "proposal")).ToList(), new RunOptions(
             new Dictionary<string, Subject> { ["counter"] = async x => (await step(x))! }, new Dictionary<string, Model>(),
-            Machines: new Dictionary<string, MachineModel> { ["counter"] = m }, Drive: new Drivers(drivers, ".", ".")));
+            Machines: new Dictionary<string, MachineModel> { ["counter"] = m }, Drive: new Drivers(drivers, ".lastro")));
 
-        var ts = JsonNode.Parse(stdout)!.AsArray();
+        var said = JsonNode.Parse(stdout)!;
+        var ts = said["outcomes"]!.AsArray();
         Assert.Equal(ts.Count, outcomes.Count);
         for (var i = 0; i < ts.Count; i++)
         {
-            var (want, got) = (JsJson.Canonical(ts[i]), JsJson.Canonical(LastroJson.ToNode(outcomes[i])));
+            var (want, got) = (Canonical.Json(ts[i]), Canonical.Json(LastroJson.ToNode(outcomes[i])));
             Assert.True(want == got, $"outcome {i}:\nTS   {want}\n.NET {got}");
         }
         // A proof's check is written back exactly as the TS SDK writes it.
         var all = JsonNode.Parse(proofs)!.AsArray();
         for (var i = 0; i < entries.Count; i++)
             Assert.Equal(all[i]!["check"]!.ToJsonString(), LastroJson.ToNode(entries[i].Check)!.ToJsonString());
+        entries[3].Check.Tolerance = 0.25;
+        entries[3].Check.Steps![0]!["reference"] = "pay.png";
+        foreach (var o in outcomes) o.Passed = false;
+        Assert.Equal(said["feedback"]!.GetValue<string>(), Proposals.Feedback(new Proposal { Id = "P-001", Proofs = entries, LastRun = new ProposalRun { Outcomes = [.. outcomes] } }, []));
     }
 }

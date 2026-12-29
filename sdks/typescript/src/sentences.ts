@@ -1,3 +1,4 @@
+import { call } from "./engine.js";
 // A feature's description before and after a proposal as a line diff, one sentence per line (P-024), with each
 // changed line given to the intent that changed it.
 
@@ -10,33 +11,12 @@ export interface Line {
 
 /** Sentences of a description: split after ".", "!" or "?" followed by a space and a capital, a digit or a quote. */
 export function sentences(text: string | undefined): string[] {
-  if (!text?.trim()) return [];
-  return text
-    .replace(/\s+/g, " ")
-    .trim()
-    .split(/(?<=[.!?])\s+(?=["“(A-Z0-9])/)
-    .map((s) => s.trim())
-    .filter(Boolean);
+  return call("sentences", text);
 }
 
 /** The line diff of two lists of sentences (longest common subsequence), removed lines before added ones. */
 export function lineDiff(before: string[], after: string[]): Line[] {
-  const n = before.length;
-  const m = after.length;
-  const L = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(0));
-  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i]![j] = before[i] === after[j] ? L[i + 1]![j + 1]! + 1 : Math.max(L[i + 1]![j]!, L[i]![j + 1]!);
-  const out: Line[] = [];
-  let i = 0;
-  let j = 0;
-  while (i < n || j < m) {
-    if (i < n && j < m && before[i] === after[j]) {
-      out.push({ kind: "same", text: before[i]! });
-      i++;
-      j++;
-    } else if (i < n && (j >= m || L[i + 1]![j]! >= L[i]![j + 1]!)) out.push({ kind: "removed", text: before[i++]! });
-    else out.push({ kind: "added", text: after[j++]! });
-  }
-  return out;
+  return call("lineDiff", before, after);
 }
 
 const words = (s: string) => new Set(s.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) ?? []);
@@ -92,5 +72,5 @@ export function assign(lines: Line[], intents: DiffIntent[]): Line[] {
 
 /** A feature's diff, each changed line with its intent. */
 export function featureDiff(before: string | undefined, after: string | undefined, intents: DiffIntent[]): Line[] {
-  return assign(lineDiff(sentences(before), sentences(after)), intents);
+  return call("featureDiff", before, after, intents);
 }

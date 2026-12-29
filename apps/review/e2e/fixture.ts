@@ -9,12 +9,16 @@ import { deflateSync } from "node:zlib";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Page } from "@playwright/test";
-import { L, approveProposal, baselineOf, withStatus, type Expr, type Model, type ProofEntry, type ProofOutcome, type Proposal, type Feature } from "../../../sdks/typescript/src/index.ts";
+import { L, approveProposal, instructions, baselineOf, withStatus, type Expr, type Model, type ProofEntry, type ProofOutcome, type Proposal, type Feature } from "../../../sdks/typescript/src/index.ts";
 import type { ProofRunRecord } from "../src/lib/api-types.ts";
-import { openWorkspace, writeJson } from "../../../sdks/typescript/src/workspace.ts";
+import { initialYaml, openWorkspace } from "../../../sdks/typescript/src/workspace.ts";
 import { sha256Hex } from "../../../sdks/typescript/src/sha256.ts";
-import { initialYaml } from "../../../sdks/typescript/src/config.ts";
-import { DERIVE_PROOFS_SCHEMA, DERIVE_PROOFS_SYSTEM, PROPOSE_SCHEMA, PROPOSE_SYSTEM, deriveProofsUserPrompt, proposeUserPrompt } from "../../../sdks/typescript/src/llm/proposal.ts";
+import { deriveProofsUserPrompt, proposeUserPrompt } from "../../../sdks/typescript/src/llm/proposal.ts";
+
+const writeJson = (file: string, value: unknown) => {
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`);
+};
 
 export const WORK_DIR = join(dirname(fileURLToPath(import.meta.url)), ".work", ".lastro");
 
@@ -438,7 +442,6 @@ export function provingRuns(): ProofRunRecord[] {
       regressions,
       replacedStillPass: [],
       unproved: [],
-      enginesAgree: true,
     };
   });
 }
@@ -748,9 +751,10 @@ export function resetWorkspace() {
  */
 export function handoffs(): { id: string; request: Record<string, unknown>; answer?: unknown }[] {
   const p2 = proposals()[1]!;
-  const extract = { step: "extract", system: PROPOSE_SYSTEM, user: proposeUserPrompt(p2.prose, features()), schema: PROPOSE_SCHEMA };
+  const request = (of: "propose" | "derive", step: string, user: string) => ({ step, system: instructions(of).system, user, schema: instructions(of).schema });
+  const extract = request("propose", "extract", proposeUserPrompt(p2.prose, features()));
   const p4 = expressFee();
-  const derive = { step: "derive", system: DERIVE_PROOFS_SYSTEM, user: deriveProofsUserPrompt(p4, features(), { shipping: SHIPPING_MODEL }, ["shipping"]), schema: DERIVE_PROOFS_SCHEMA };
+  const derive = request("derive", "derive", deriveProofsUserPrompt(p4, features(), { shipping: SHIPPING_MODEL }, ["shipping"]));
   const id = (req: object) => `${(req as { step: string }).step}-${sha256Hex(JSON.stringify(req)).slice(0, 12)}`;
   const answer = {
     name: p2.name,

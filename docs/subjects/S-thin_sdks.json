@@ -1,0 +1,5 @@
+{
+  "name": "thin_sdks",
+  "module": "./sdks/typescript/subjects/engine.mjs",
+  "export": "thinSdks"
+}

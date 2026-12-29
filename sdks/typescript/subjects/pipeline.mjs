@@ -3,7 +3,6 @@
 // small artifact, plan and code under proof, and reports what the SDK decided. The models are in .lastro/models/; the
 // proofs in each feature's proofs/ were derived from the features' descriptions (`lastro derive --features`).
 import * as Lastro from "../dist/src/index.js";
-import { loadRustProverWasm } from "./wasm.mjs";
 
 const PROSE = "The code returns x. The code may call a library. Nothing else is promised here.";
 const QUOTE = "The code returns x.";
@@ -305,38 +304,6 @@ export function explainRun({ applies, holds, erroring }) {
   return { status: Lastro.explainRun(p, { r: applies }, { y: holds, s: "a" })[0].status };
 }
 
-let prover;
-const rustProver = async () => (prover ??= await loadRustProverWasm());
-
-// F-025: the Rust prover re-checks every clause from the table of the code's runs.
-export async function crosscheck({ table, bug }) {
-  const model = toy(SMALL);
-  const a = approvedArtifact();
-  const p = plan(a, model, { clauses: [clause("C1", ["I1"], yIsX)] });
-  const code = bug ? VERIFY_CODE.wrong(SMALL) : VERIFY_CODE.none(SMALL);
-  // The table the prover gets: the code's runs, with one row dropped, repeated, contradicted or out of domain.
-  const alter = (rows) => {
-    if (table === "missing-row") return rows.slice(1);
-    if (table === "repeated-row") return [...rows, rows[1]];
-    if (table === "conflicting-row") return [...rows, { input: rows[1].input, output: { y: rows[1].output.y === 0 ? 1 : 0 } }];
-    if (table === "out-of-domain-row") return [...rows.slice(1), { input: rows[0].input, output: { y: -1 } }];
-    return rows;
-  };
-  const real = await rustProver();
-  let rust;
-  const lastro = Lastro.createLastro({ model, deriver: new Lastro.StaticDeriver(() => p), rust: { prove: (pl, rows) => (rust = real.prove(pl, alter(rows))) } });
-  const proof = await lastro.prove({ artifact: a, plan: p, contradictions: [], ok: true }, code);
-  return {
-    complete: rust.coverage.complete,
-    proved: rust.clauses[0].verdict === "proved",
-    rustOk: rust.ok,
-    digest: /^[0-9a-f]{64}$/.test(rust.tableDigest.replace(/^sha256:/, "")),
-    agree: proof.enginesAgree === true,
-    ok: proof.ok,
-    sdkOk: proof.report.ok,
-  };
-}
-
 // F-026: what the text of a proved proposal shows (its summary).
 export function receiptSections({ notPromised, regression, stillPass, violated }) {
   const prose = "Change the checkout.";
@@ -423,3 +390,4 @@ export async function untrustedAnswers({ via, quote, lsl }) {
 }
 
 export { refusal };
+

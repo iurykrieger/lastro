@@ -106,6 +106,5 @@ func TestDecisionsMatchTS(t *testing.T) {
 	problems("partial derivation", err, c.Partial.Problems)
 	text("markdown", lastro.ProposalMarkdown(dropped), c.Texts.Markdown)
 	text("derive prompt", lastro.DeriveProofsUserPrompt(frozen, in.Features, setup), c.Texts.Derive)
-	text("reviewed intents", lastro.Stringify(lastro.PreviousReviewedIntents(dropped)), c.Texts.Previous)
 	text("demonstration targets", string(must(json.Marshal(lastro.DemonstrateTargets(open, lastro.DemonstrationSet{}, nil)))), c.Texts.Targets)
 }

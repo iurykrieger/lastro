@@ -11,12 +11,10 @@
  * objects, so the same calls work in a script, a CI job, an app or an agent
  * harness.
  */
+import { call } from "./engine.js";
 import { carryReview, approve, pendingReview, raiseDecisions, Review, reopen } from "./artifact.js";
 import { validatePlan } from "./plan.js";
 import { renderReceipt } from "./receipt.js";
-import { show } from "./spec/expr.js";
-import type { RustProofReport, RustProver } from "./rust.js";
-import { tabulate } from "./rust.js";
 import type { DecisionCard, IntentArtifact, Model, ProofPlan, Subject, Trace, VerificationReport } from "./types.js";
 import { checkConsistency, verify, type VerifyOptions } from "./verify/engine.js";
 import type { IntentExtractor, ProofDeriver } from "./llm/interfaces.js";
@@ -31,8 +29,6 @@ export interface LastroOptions {
   deriver?: ProofDeriver;
   /** Distinct reviewers who must approve each intent (your team's policy). Default 1. */
   requiredApprovals?: number;
-  /** Independent Rust prover (see loadRustProver). Recommended in CI. */
-  rust?: RustProver;
   verify?: Omit<VerifyOptions, "subject" | "traces">;
 }
 
@@ -49,9 +45,6 @@ export interface Spec {
 export interface Proof {
   ok: boolean;
   report: VerificationReport;
-  rust?: RustProofReport;
-  /** Both engines gave every clause the same verdict (undefined without `rust`). */
-  enginesAgree?: boolean;
   /** Code problems, with counterexamples: what the coding agent (or person) must fix. See agentFeedback(). */
   failures: ProofFailure[];
   /** Spec problems (vacuous or weak clauses, intents with no obligation): what the team must fix. */
@@ -69,46 +62,21 @@ export interface ProofFailure {
   formal: string;
   input: Record<string, unknown>;
   output: Record<string, unknown> | null;
+  /** What the code threw. */
+  error?: string;
 }
 
 export function failuresOf(plan: ProofPlan, report: VerificationReport): ProofFailure[] {
-  const out: ProofFailure[] = [];
-  for (const r of report.clauses) {
-    if (r.verdict !== "violated" || !r.counterexample) continue;
-    const c = plan.clauses.find((x) => x.id === r.clauseId)!;
-    out.push({
-      kind: "clause",
-      id: c.id,
-      intentIds: c.intentIds,
-      description: c.description,
-      formal: `${c.requires ? `requires ${show(c.requires)}; ` : ""}ensures ${show(c.ensures)}`,
-      input: r.counterexample.input,
-      output: r.counterexample.output,
-    });
-  }
-  for (const s of report.scenarios) {
-    if (s.status !== "failed") continue;
-    const sc = plan.scenarios.find((x) => x.id === s.scenarioId)!;
-    out.push({ kind: "scenario", id: sc.id, intentIds: sc.intentIds, description: `given ${sc.given}, when ${sc.when}, then ${sc.then}`, formal: `expect ${show(sc.expect)}`, input: sc.input, output: s.output ?? null });
-  }
-  return out;
+  return call("failuresOf", plan, report);
 }
 
 /** Failures as a prompt-ready brief for whatever writes the code (a coding agent or a person). */
 export function agentFeedback(proof: Pick<Proof, "failures" | "specGaps">): string {
-  if (!proof.failures.length) return "Every proof passes." + (proof.specGaps.length ? ` Spec gaps for the team: ${proof.specGaps.join("; ")}` : "");
-  return [
-    "The implementation breaks these proof obligations. Fix the code so each holds for every input, without breaking the others:",
-    ...proof.failures.map((f) => `- ${f.id} (${f.intentIds.join(", ")}): ${f.description}\n  ${f.formal}\n  counterexample: ${JSON.stringify(f.input)} returned ${JSON.stringify(f.output)}`),
-  ].join("\n");
+  return call("agentFeedback", proof);
 }
 
 export function specGapsOf(report: VerificationReport): string[] {
-  const out: string[] = [];
-  for (const r of report.clauses) if (r.verdict === "vacuous" || r.verdict === "weak") out.push(`${r.clauseId} is ${r.verdict}: ${r.note ?? ""}`.trim());
-  for (const i of report.intents) if (i.verdict === "gap") out.push(`${i.intentId} has no proof obligation`);
-  for (const d of report.decisions) out.push(`Contradiction: ${d.question}`);
-  return out;
+  return call("specGapsOf", report);
 }
 
 export function createLastro(o: LastroOptions) {
@@ -154,22 +122,15 @@ export function createLastro(o: LastroOptions) {
       return raiseDecisions(spec.artifact, spec.contradictions);
     },
 
-    /** 3. Prove: check the code against every clause (and the Rust prover, if given). */
+    /** 3. Prove: check the code against every clause. */
     async prove(spec: Spec, subject: Subject, opts: { traces?: Trace[] } = {}): Promise<Proof> {
       const report = await verify(spec.artifact, spec.plan, { ...o.verify, subject, traces: opts.traces ?? [] });
-      let rust: RustProofReport | undefined;
-      let enginesAgree: boolean | undefined;
-      if (o.rust) {
-        rust = o.rust.prove(spec.plan, await tabulate(spec.plan.model, subject));
-        enginesAgree = report.clauses.every((c) => rust!.clauses.find((r) => r.clauseId === c.clauseId)?.verdict === c.verdict);
-      }
       return {
-        ok: report.ok && (rust ? rust.ok : true) && enginesAgree !== false,
+        ok: report.ok,
         report,
-        ...(rust ? { rust, enginesAgree } : {}),
         failures: failuresOf(spec.plan, report),
         specGaps: specGapsOf(report),
-        receipt: renderReceipt(report, spec.plan, rust),
+        receipt: renderReceipt(report, spec.plan),
       };
     },
 

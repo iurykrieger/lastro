@@ -1,0 +1,92 @@
+{
+  "id": "P-engine-comes-ready.F-prove-with-one-rust-engine",
+  "slug": "engine-comes-ready",
+  "name": "O pacote já traz o motor",
+  "description": "Em Windows, Linux e macOS o motor roda sem Rust; em outra plataforma, o erro diz qual é.",
+  "intent": "P-motor-unico-em-rust.I-11",
+  "model": "prebuilt_engine",
+  "subject": "prebuilt_engine",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "iff",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.runs"
+                },
+                {
+                  "const": true
+                }
+              ]
+            },
+            {
+              "op": "neq",
+              "args": [
+                {
+                  "var": "in.platform"
+                },
+                {
+                  "const": "other"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.needsRust"
+            },
+            {
+              "const": false
+            }
+          ]
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.namesPlatform"
+                },
+                {
+                  "const": true
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.platform"
+                },
+                {
+                  "const": "other"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "trazem o motor já compilado para Windows, Linux e macOS",
+    "sem Rust e sem compilar nada",
+    "Numa plataforma sem motor pronto, o erro diz qual é"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

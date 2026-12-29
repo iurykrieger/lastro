@@ -1,0 +1,7 @@
+{
+  "model": "old_workspace",
+  "fields": {
+    "in.part": "enum[\"files\",\"hashes\",\"approvals\"]",
+    "out.valid": "bool"
+  }
+}

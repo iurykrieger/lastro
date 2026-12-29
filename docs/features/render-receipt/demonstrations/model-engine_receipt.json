@@ -1,0 +1,11 @@
+{
+  "model": "engine_receipt",
+  "fields": {
+    "in.decidedBy": "enum[\"enumeration\",\"z3\",\"cvc5\",\"lean\",\"samples\"]",
+    "out.agreeLine": "bool",
+    "out.coverage": "bool",
+    "out.digest": "bool",
+    "out.namesTechnology": "bool",
+    "out.saysWhyNotEarlier": "bool"
+  }
+}

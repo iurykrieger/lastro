@@ -14,10 +14,9 @@
  *
  * Everything in this file is pure; scanning the disk and git lives in bootstrap/scan.ts.
  */
-import { canonicalJson } from "./artifact.js";
-import { proposalFromExtraction, ProposalError, SLUG, type ChangeKind, type Proposal, type ProposalPolicy, type ProposeOut, type Feature } from "./proposal.js";
-import { sha256Hex } from "./sha256.js";
-import type { Domain } from "./spec/domain.js";
+import { call } from "./engine.js";
+import { warned } from "./proposal.js";
+import { type Proposal, type ProposalPolicy, type Feature } from "./proposal.js";
 import { type DecisionOption, type Model, type Provability } from "./types.js";
 import type { MachineModel } from "./machine.js";
 
@@ -83,8 +82,7 @@ export interface RepoDigest {
 }
 
 export function digestHash(d: Omit<RepoDigest, "hash"> & { hash?: string }): string {
-  const { hash: _, ...core } = d;
-  return "sha256:" + sha256Hex(canonicalJson(core));
+  return call("digestHash", d);
 }
 
 // ---------------------------------------------------------------------------
@@ -167,39 +165,13 @@ export interface SurveyInput {
   policy: ProposalPolicy;
   /** Models and subjects already declared in docs/models and docs/subjects. */
   config: { models: Record<string, Model | MachineModel>; subjects: Record<string, SubjectDecl> };
-}
-
-const short = (sha: string) => sha.slice(0, 12);
-
-/** Resolve a commit reference (full hash or a prefix of at least 7) against the digest. */
-function resolveCommit(digest: RepoDigest, ref: string): string | undefined {
-  const r = ref.trim().toLowerCase();
-  if (r.length < 7) return undefined;
-  const hits = digest.commits.filter((c) => c.sha.startsWith(r));
-  return hits.length === 1 ? hits[0]!.sha : undefined;
-}
-
-function domainProblems(where: string, d: unknown): string[] {
-  const x = d as Domain;
-  if (!x || typeof x !== "object") return [`${where}: not a domain`];
-  if (x.type === "bool") return [];
-  if (x.type === "enum") return Array.isArray(x.values) && x.values.length && x.values.every((v) => typeof v === "string" || typeof v === "number") ? [] : [`${where}: enum needs values`];
-  if (x.type === "int") return (x.min === undefined || Number.isInteger(x.min)) && (x.max === undefined || Number.isInteger(x.max)) ? [] : [`${where}: int bounds must be integers`];
-  if (x.type === "string") return x.examples === undefined || (Array.isArray(x.examples) && x.examples.every((v) => typeof v === "string")) ? [] : [`${where}: string examples must be strings`];
-  return [`${where}: unknown domain type "${(x as { type?: unknown }).type}"`];
+  /** Filled with one line per dropped view. */
+  warnings?: string[];
 }
 
 /** Check a model's shape (the expressions in its defs are checked when proofs use them). */
 export function modelProblems(where: string, m: unknown): string[] {
-  const x = m as Model;
-  if (!x || typeof x !== "object") return [`${where}: not a model`];
-  const out: string[] = [];
-  if (typeof x.name !== "string" || !x.name) out.push(`${where}: model needs a name`);
-  for (const side of ["inputs", "outputs"] as const) {
-    if (!x[side] || typeof x[side] !== "object" || !Object.keys(x[side]).length) out.push(`${where}: model needs ${side}`);
-    else for (const [k, d] of Object.entries(x[side])) out.push(...domainProblems(`${where}.${side}.${k}`, d));
-  }
-  return out;
+  return call("modelProblems", where, m);
 }
 
 /**
@@ -208,32 +180,7 @@ export function modelProblems(where: string, m: unknown): string[] {
  * quote is anchored in it, and its grounds are listed under it.
  */
 export function renderSurveyReport(digest: RepoDigest, out: SurveyOut): string {
-  const commit = (sha: string) => {
-    const c = digest.commits.find((x) => x.sha === sha);
-    return c ? `${sha.slice(0, 7)} (${c.subject})` : sha.slice(0, 7);
-  };
-  const lines: string[] = [`# ${out.name}`, "", out.description, ""];
-  const read = `Read from ${digest.head ? `commit ${short(digest.head)}` : "a folder outside git"}: ${digest.files.length} files, ${digest.tests.length} tests, ${digest.commits.length} of ${digest.totals.commits} commits${digest.scope.length ? `, scope ${digest.scope.join(", ")}` : ""}.`;
-  lines.push(read, "");
-  for (const uc of out.features ?? []) {
-    lines.push(`## ${uc.name} (${uc.slug}, ${uc.change}, ${uc.confidence} confidence)`, "", uc.description, "");
-    for (const b of uc.behaviors ?? []) {
-      lines.push(`- ${b.description}`);
-      const g: string[] = [];
-      if (b.files?.length) g.push(`files ${b.files.map((f) => `\`${f}\``).join(", ")}`);
-      if (b.tests?.length) g.push(`tests ${b.tests.map((t) => `\`${t}\``).join(", ")}`);
-      const shas = (b.commits ?? []).map((c) => resolveCommit(digest, c) ?? c);
-      if (shas.length) g.push(`commits ${shas.map(commit).join(", ")}`);
-      if (g.length) lines.push(`  Grounds: ${g.join("; ")}.`);
-    }
-    lines.push("");
-  }
-  if (out.notCovered?.length) {
-    lines.push("## Not covered", "");
-    for (const n of out.notCovered) lines.push(`- \`${n.path}\`: ${n.reason}`);
-    lines.push("");
-  }
-  return lines.join("\n").trimEnd() + "\n";
+  return call("renderSurveyReport", digest, out);
 }
 
 /**
@@ -243,99 +190,7 @@ export function renderSurveyReport(digest: RepoDigest, out: SurveyOut): string {
  * ProposalError with every problem found.
  */
 export function proposalFromSurvey(input: SurveyInput, out: SurveyOut): Proposal {
-  const { digest, features } = input;
-  const problems: string[] = [];
-  const files = new Set(digest.files.map((f) => f.path));
-  const tests = new Set(digest.tests.map((t) => t.id));
-  const bySlug = new Map(features.map((u) => [u.slug, u]));
-  const grounds: Grounds[] = [];
-
-  if (!(out.features ?? []).length) problems.push("the survey found no feature");
-  for (const uc of out.features ?? []) {
-    const where = `feature "${uc.slug}"`;
-    if (!SLUG.test(uc.slug ?? "")) problems.push(`${where}: slug is not kebab-case`);
-    if (uc.change !== "add" && uc.change !== "modify") problems.push(`${where}: a bootstrap only adds or modifies features, not "${uc.change}"`);
-    const existing = bySlug.get(uc.slug);
-    if (uc.change === "add" && existing) problems.push(`${where}: already exists as ${existing.id}; modify it or leave it out`);
-    if (uc.change === "modify" && !existing) problems.push(`${where}: modify names an unknown feature`);
-    if (uc.change === "modify" && existing?.proofs.length) problems.push(`${where}: ${existing.id} already has proofs; change proven behavior with a proposal, not a bootstrap`);
-    if (!["high", "medium", "low"].includes(uc.confidence)) problems.push(`${where}: confidence must be high, medium or low`);
-    if (!(uc.behaviors ?? []).length) problems.push(`${where}: no behavior`);
-    for (const b of uc.behaviors ?? []) {
-      const bw = `behavior "${b.slug}"`;
-      const g: Grounds = { files: [], tests: [], commits: [], confidence: uc.confidence };
-      for (const f of b.files ?? []) {
-        if (files.has(f)) g.files.push(f);
-        else problems.push(`${bw}: file ${f} is not in the digest`);
-      }
-      for (const t of b.tests ?? []) {
-        if (tests.has(t)) g.tests.push(t);
-        else problems.push(`${bw}: test ${t} is not in the digest (use "<file>::<name>")`);
-      }
-      for (const c of b.commits ?? []) {
-        const sha = resolveCommit(digest, c);
-        if (sha) g.commits.push(sha);
-        else problems.push(`${bw}: commit ${c} is not in the digest (or the prefix is ambiguous)`);
-      }
-      if (!(b.files ?? []).length && !(b.tests ?? []).length) problems.push(`${bw}: needs at least one file or test as grounds`);
-      g.files = [...new Set(g.files)];
-      g.tests = [...new Set(g.tests)];
-      g.commits = [...new Set(g.commits)];
-      grounds.push(g);
-    }
-  }
-
-  // Models and subjects the proofs will need, reviewed with the intents.
-  const setup: ProposalSetup = { models: {}, subjects: {} };
-  for (const m of out.models ?? []) {
-    let model: unknown;
-    try {
-      model = JSON.parse(m.json);
-    } catch {
-      problems.push(`model ${m.name}: not valid JSON`);
-      continue;
-    }
-    const errs = modelProblems(`model ${m.name}`, model);
-    if ((model as Model)?.name !== m.name) errs.push(`model ${m.name}: its json names "${(model as Model)?.name}"`);
-    if (input.config.models[m.name]) errs.push(`model ${m.name} is already declared in docs/models`);
-    problems.push(...errs);
-    if (!errs.length) setup.models[m.name] = model as Model;
-  }
-  for (const s of out.subjects ?? []) {
-    if (!s.name || !s.module) problems.push(`subject "${s.name}": needs a name and a module`);
-    if (input.config.subjects[s.name]) problems.push(`subject ${s.name} is already declared in docs/subjects`);
-    if (s.model && !setup.models[s.model] && !input.config.models[s.model]) problems.push(`subject ${s.name}: unknown model ${s.model}`);
-    setup.subjects[s.name] = { module: s.module, ...(s.export && s.export !== "default" ? { export: s.export } : {}) };
-  }
-  if (problems.length) throw new ProposalError(problems);
-
-  const prose = renderSurveyReport(digest, out);
-  const propose: ProposeOut = {
-    name: out.name,
-    slug: out.slug,
-    description: out.description,
-    intents: out.features.flatMap((uc) =>
-      uc.behaviors.map((b) => ({
-        slug: b.slug,
-        name: b.name,
-        description: b.description,
-        change: uc.change as ChangeKind,
-        feature: uc.slug,
-        provability: b.provability,
-        beyondProofReason: b.beyondProofReason,
-        quote: b.description,
-        replaces: [],
-      })),
-    ),
-    features: out.features.map((uc) => ({ slug: uc.slug, change: uc.change, name: uc.name, after: uc.description })),
-    decisions: (out.decisions ?? []).map((d) => ({ slug: d.slug, name: d.name, question: d.question, options: d.options, recommended: d.recommended, intents: d.behaviors })),
-    notPromised: (out.notCovered ?? []).map((n) => `Not covered: ${n.path} (${n.reason})`),
-  };
-  const p = proposalFromExtraction({ ...(input.id ? { id: input.id } : {}), prose, submittedBy: input.submittedBy, features, policy: input.policy }, propose);
-  p.intents.forEach((it, k) => (it.grounds = grounds[k]));
-  p.origin = { kind: "bootstrap", head: digest.head, digest: digest.hash, scope: [...digest.scope] };
-  if (Object.keys(setup.models).length || Object.keys(setup.subjects).length) p.setup = setup;
-  return p;
+  return warned(input.warnings, call("proposalFromSurvey", input, out));
 }
 
 export const isBootstrap = (p: Proposal) => p.origin?.kind === "bootstrap";
@@ -351,5 +206,5 @@ export const BOOTSTRAP_FEEDBACK_NOTE =
 
 /** The digest's areas, largest first: how a large repository can split its bootstrap into one proposal per area. */
 export function suggestScopes(digest: RepoDigest): string[] {
-  return digest.areas.filter((a) => a.files > 0 && a.path !== ".").sort((a, b) => b.files - a.files || a.path.localeCompare(b.path)).map((a) => a.path);
+  return call("suggestScopes", digest);
 }

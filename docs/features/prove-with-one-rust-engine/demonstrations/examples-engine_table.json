@@ -1,0 +1,43 @@
+{
+  "model": "engine_table",
+  "subject": "engine_table",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "rows": "complete"
+      },
+      "after": {
+        "verdict": "proved",
+        "digest": true
+      }
+    },
+    {
+      "input": {
+        "rows": "repeated-same"
+      },
+      "after": {
+        "verdict": "proved",
+        "digest": true
+      }
+    },
+    {
+      "input": {
+        "rows": "missing"
+      },
+      "after": {
+        "verdict": "evidenced",
+        "digest": true
+      }
+    },
+    {
+      "input": {
+        "rows": "two-answers"
+      },
+      "after": {
+        "verdict": "evidenced",
+        "digest": true
+      }
+    }
+  ]
+}

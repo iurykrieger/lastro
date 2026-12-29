@@ -1,38 +1,21 @@
 /**
- * The workspace on disk (Node only). What is versioned is `.lastro.yaml` at the root and the `docs/` folder next to
- * `.lastro/` (`docs` in .lastro.yaml names another); the whole of `.lastro/` is each machine's work in progress.
- *
- *   .lastro.yaml                                          what people decide: language, review, proofs, docs, plugin... (config.ts)
- *   docs/subjects/S-<name>.json                           one subject per file: its name, module and export
- *   docs/features/index.json                              the feature map: each feature, its surfaces and dependencies
- *   docs/features/<feature-slug>/F-<feature-slug>.json    a feature: id, slug, name, description, history
- *   docs/features/<feature-slug>/demonstrations/          the demonstrations of its current state
- *   docs/features/<feature-slug>/proofs/P-<proof-slug>.F-<feature-slug>.json   one file per regression proof
- *   docs/proposals/P-<proposal-slug>.md                   a proposal's prose and intents, and what it changed once applied
- *   docs/demonstrations/D-<kind>.md                       how this repository demonstrates one kind (its guide)
- *   docs/models/M-<model-name>.json                       one model per file
- *   .lastro/proposals/P-<proposal-slug>.json              a proposal's record: intents, review, proofs (local)
- *   .lastro/proposals/P-<proposal-slug>.summary.md        its summary, for the pull request (local)
- *   .lastro/proposals/P-<proposal-slug>.runs.jsonl        every prove run, one JSON line each (local)
- *   .lastro/proposals/P-<proposal-slug>.stages.jsonl      every change of stage, one JSON line each (local)
- *   .lastro/proposals/P-<proposal-slug>.demonstrations.json  its demonstrations and the steps tried (local, demonstrate.ts)
- *   .lastro/demonstrations/setup.json                     the repository's demonstration tools and their status (local)
- *   .lastro/demonstrations/<P>/                           the files of a proposal's demonstrations (local)
- *   .lastro/docs/                                         before and after snapshots (local)
- *   (`lastro export` bundles one proposal's local files into P-<proposal-slug>.lastro-bundle.json; `lastro import` writes them back)
- *   .lastro/llm/                                          LLM handoff requests and answers (local)
+ * The workspace on disk, in Node: `.lastro/`, `docs/` and `.lastro.yaml`, the review app's API, the scan of a
+ * repository. Each function runs the `lastro` program this package ships, which does the work.
  */
-import { execFileSync } from "node:child_process";
-import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs";
-import { basename, dirname, join } from "node:path";
-import { PROPOSAL_STAGES, fileNameOf, proposalStage, readPolicy, type ProposalStage, type ProofEntry, type Proposal, type ProposalPolicy, type ProposalRun, type Feature } from "./proposal.js";
-import type { Model } from "./types.js";
-import { CONFIG_FILE, readProjectConfig, setYamlKey, type EnforcementLevel, type PluginOptions, type ProjectConfig } from "./config.js";
-import { isLanguageTag, normalizeLanguage, resolveLanguage, type LanguageChoice } from "./language.js";
-import { proposalMarkdown } from "./proposal-doc.js";
-import type { MachineModel } from "./machine.js";
-import type { DriverConfig } from "./drive.js";
+import { dirname, join } from "node:path";
+import { fromBase64, toBase64 } from "./bundle.js";
+import type { RepoDigest } from "./bootstrap.js";
+import { CONFIG_FILE, type EnforcementLevel, type PluginOptions, type ProjectConfig } from "./config.js";
 import type { DemonstrationSet, DemonstrationSetup } from "./demonstrate.js";
+import type { SurfaceKind } from "./features.js";
+import type { LanguageChoice, ShippedLanguage } from "./language.js";
+import type { MachineModel } from "./machine.js";
+import { call } from "./engine.js";
+import { runProofs, type DriveRunner, type Feature, type ProofOutcome, type Proposal, type ProposalPolicy, type ProposalRun, type ProposalStage } from "./proposal.js";
+import type { SnapshotSide } from "./snapshots.js";
+import { native } from "./tools.js";
+import type { Model, Subject } from "./types.js";
+import type { VerifyOptions } from "./verify/engine.js";
 
 export interface SubjectRef {
   /** Module path, relative to the folder that holds the workspace. */
@@ -43,10 +26,11 @@ export interface SubjectRef {
   sources?: string[];
   /** Runs alone, with no other subject at the same time. */
   exclusive?: boolean;
+  /** A JSON file with a list of inputs, the cases of your tests, checked before the samples; relative like `module`. */
+  cases?: string;
+  /** Checks the cases and nothing else: evidenced at most, never proved. */
+  onlyCases?: boolean;
 }
-
-/** A subject's keys in the order its file has them, without the ones that are not set. */
-const subjectRef = (r: SubjectRef): SubjectRef => ({ module: r.module, ...(r.export ? { export: r.export } : {}), ...(r.sources ? { sources: r.sources } : {}), ...(r.exclusive !== undefined ? { exclusive: r.exclusive } : {}) });
 
 export interface WorkspaceConfig {
   models: Record<string, Model | MachineModel>;
@@ -54,10 +38,8 @@ export interface WorkspaceConfig {
   /** How many pairs of model and subject run at once (`proofs.jobs`). */
   jobs?: number;
   review: ProposalPolicy;
-  /** How the application is driven through its surfaces (see drive.ts). */
+  /** How the application is driven through its surfaces . */
   drivers?: DriverConfig;
-  /** The SMT solver for spaces too large to enumerate (see solver.ts): a command reading SMT-LIB 2 on stdin. */
-  smt?: { command?: string; timeoutMs?: number };
   /** The project's language as a BCP 47 tag (en-US when unset). See language.ts. */
   language?: string;
   /** The versioned documentation folder, relative to the folder that holds the workspace (default "docs"). */
@@ -68,61 +50,6 @@ export interface WorkspaceConfig {
   enforcement: EnforcementLevel;
   /** The plugin's options (the `plugin` key); the plugin acts only when it is there. */
   plugin?: PluginOptions;
-}
-
-/** A subject's file, docs/subjects/S-<name>.json. */
-export interface SubjectFile extends SubjectRef {
-  name: string;
-}
-
-/** Files of the intent-artifact/v0 workspace, which proposal/v1 refuses. */
-export const LEGACY_FILES = ["intents.json", "spec.json", "proof.json"];
-
-export class WorkspaceError extends Error {}
-
-/** A feature folder's name: its slug. */
-const FEATURE_DIR = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-
-/** The line `lastro init` puts in .gitignore: the whole workspace folder stays local. */
-export const GITIGNORE_LINES = (ws: string) => [`${ws}/`];
-/** A .gitignore line that already keeps the workspace folder out of git. */
-const ignoresWorkspace = (line: string, ws: string) => [ws, `${ws}/`, `/${ws}`, `/${ws}/`].includes(line.trim());
-
-/** A feature's F-<slug>.json: every field but its proofs (in proofs/) and its links (in the map), in the same order in every SDK. */
-export function featureFile(u: Feature): Omit<Feature, "proofs" | "surfaces" | "dependsOn"> {
-  return { id: u.id, slug: u.slug, name: u.name, description: u.description, history: u.history ?? [], ...(u.language ? { language: u.language } : {}) };
-}
-
-/** One feature in docs/features/index.json, the feature map. */
-export interface FeatureMapEntry {
-  id: string;
-  slug: string;
-  name: string;
-  surfaces: NonNullable<Feature["surfaces"]>;
-  dependsOn: string[];
-}
-
-/** The feature index (docs/features/index.json): every feature in id order with its surfaces and dependencies. */
-export function featureIndex(features: Pick<Feature, "id" | "slug" | "name" | "surfaces" | "dependsOn">[]): { features: FeatureMapEntry[] } {
-  return {
-    features: [...features]
-      .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
-      .map((u) => ({ id: u.id, slug: u.slug, name: u.name, surfaces: u.surfaces ?? [], dependsOn: u.dependsOn ?? [] })),
-  };
-}
-
-/** A proof as its feature folder stores it: the folder names the feature, so the file does not. */
-export function proofFile(pr: ProofEntry): Omit<ProofEntry, "feature"> {
-  const o: Record<string, unknown> = { id: pr.id, slug: pr.slug, name: pr.name, description: pr.description };
-  if (pr.intent) o.intent = pr.intent;
-  Object.assign(o, { model: pr.model, subject: pr.subject, check: pr.check });
-  if (pr.because?.length) o.because = pr.because;
-  if (pr.replaces?.length) o.replaces = pr.replaces;
-  o.status = pr.status;
-  if (pr.verdict) o.verdict = pr.verdict;
-  if (pr.evidence) o.evidence = pr.evidence;
-  if (pr.language) o.language = pr.language; // what it was written in, when not en-US (P-022)
-  return o as Omit<ProofEntry, "feature">;
 }
 
 /** One line of `P-<slug>.runs.jsonl`: a prove run, when it happened and on which commit. */
@@ -145,414 +72,332 @@ export interface StageRecord extends ProposalStage {
   back?: boolean;
 }
 
-/**
- * The stage record to append when a proposal is written: one for a new proposal and one for each change of stage,
- * none when the stage is the same. Pure, so the three SDKs keep the same log.
- */
-export function stageRecord(before: Proposal | undefined, after: Proposal, at: string): StageRecord | undefined {
-  const next = proposalStage(after);
-  if (before) {
-    const prev = proposalStage(before);
-    if (prev.stage === next.stage && prev.outcome === next.outcome && prev.closed === next.closed) return undefined;
-    const order: string[] = ["draft", ...PROPOSAL_STAGES];
-    if (order.indexOf(next.stage) < order.indexOf(prev.stage)) return { ...next, at, back: true };
-  }
-  return { ...next, at };
-}
+type Local = { path: string; bytes: Uint8Array };
+type Named = { id: string };
 
-function git(cwd: string, ...args: string[]): string | undefined {
-  try {
-    return execFileSync("git", ["-C", cwd, ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
-  } catch {
-    return undefined;
-  }
-}
-
-const readJson = <T>(p: string): T => JSON.parse(readFileSync(p, "utf8")) as T;
-export const writeJson = (p: string, v: unknown) => {
-  mkdirSync(dirname(p), { recursive: true });
-  writeFileSync(p, JSON.stringify(v, null, 2) + "\n");
-};
-
+/** The workspace at `dir`, a `.lastro` folder. Every method reads or writes the files as they are now. */
 export function openWorkspace(dir: string) {
-  const file = (...parts: string[]) => join(dir, ...parts);
-  const listJson = (sub: string) => (existsSync(file(sub)) ? readdirSync(file(sub)).filter((f) => f.endsWith(".json")).sort() : []);
+  const on = <T>(method: string, ...args: unknown[]) => native<T>("workspace", dir, method, ...args);
   const root = dirname(dir);
-  const configPath = join(root, CONFIG_FILE);
-  /** .lastro.yaml read and validated (empty when there is none). A bad file throws ConfigError. */
-  const project = (): ProjectConfig => {
-    if (!existsSync(configPath)) return {};
-    return readProjectConfig(readFileSync(configPath, "utf8")).config;
-  };
-  // The last docs folder read: a .lastro.yaml caught half-written (another process saving it) keeps the one before.
-  let lastDocs = "docs";
-  const docsName = (): string => {
-    try {
-      lastDocs = project().docs ?? "docs";
-    } catch {
-      /* unreadable: keep lastDocs; the command that reads the config says why */
-    }
-    return lastDocs;
-  };
-  /** A path inside the versioned docs folder. */
-  const doc = (...parts: string[]) => join(root, docsName(), ...parts);
-  const listDoc = (sub: string, re: RegExp) => (existsSync(doc(sub)) ? readdirSync(doc(sub)).filter((f) => re.test(f)).sort() : []);
-
-  const ws = {
+  const doc = (...parts: string[]) => join(on<{ docs: string }>("paths").docs, ...parts);
+  return {
     dir,
-    file,
-    doc,
     /** The folder module paths in the config are relative to. */
     root,
-
     /** The project's configuration file, `.lastro.yaml` at the root. */
-    configPath,
-
-    exists: () => existsSync(configPath),
-
+    configPath: join(root, CONFIG_FILE),
+    file: (...parts: string[]) => join(dir, ...parts),
+    /** A path inside the versioned docs folder. */
+    doc,
+    exists: () => on<boolean>("exists"),
     /** .lastro.yaml as read and validated, without defaults. */
-    project,
-
+    project: () => on<ProjectConfig>("project"),
     /** The warnings .lastro.yaml gives (each unknown key); none when it is missing or invalid. */
-    configWarnings(): string[] {
-      try {
-        return existsSync(configPath) ? readProjectConfig(readFileSync(configPath, "utf8")).warnings : [];
-      } catch {
-        return [];
-      }
-    },
-
-    /** The subjects, one per file in docs/subjects/S-<name>.json. */
-    subjects(): Record<string, SubjectRef> {
-      const out: Record<string, SubjectRef> = {};
-      for (const f of listDoc("subjects", /^S-.+\.json$/)) {
-        const s = readJson<SubjectFile>(doc("subjects", f));
-        if (s.sources !== undefined && !(Array.isArray(s.sources) && s.sources.every((x) => typeof x === "string" && x))) throw new WorkspaceError(`${f}: sources accepts a list of path patterns`);
-        if (s.exclusive !== undefined && typeof s.exclusive !== "boolean") throw new WorkspaceError(`${f}: exclusive accepts true or false`);
-        out[s.name] = subjectRef(s);
-      }
-      return out;
-    },
-
-    /** intents.json, spec.json or proof.json from the old workspace format. */
-    legacy: () => LEGACY_FILES.filter((f) => existsSync(file(f))),
-
+    configWarnings: () => on<string[]>("warnings"),
+    config: () => on<WorkspaceConfig>("config"),
     /** The models, one per file in docs/models/M-<name>.json. */
-    models(): Record<string, Model | MachineModel> {
-      const out: Record<string, Model | MachineModel> = {};
-      for (const f of listDoc("models", /^M-.+\.json$/)) {
-        const m = readJson<Model | MachineModel>(doc("models", f));
-        out[m.name] = m;
-      }
-      return out;
-    },
-
-    config(): WorkspaceConfig {
-      if (!existsSync(configPath)) throw new WorkspaceError(`no workspace at ${root}: run \`lastro init\``);
-      const raw = project();
-      return {
-        models: ws.models(),
-        subjects: ws.subjects(),
-        review: readPolicy(raw),
-        enforcement: raw.proofs?.enforcement ?? "required",
-        ...(raw.proofs?.jobs !== undefined ? { jobs: raw.proofs.jobs } : {}),
-        ...(raw.plugin ? { plugin: raw.plugin } : {}),
-        ...(raw.drivers ? { drivers: raw.drivers as DriverConfig } : {}),
-        ...(raw.smt ? { smt: raw.smt } : {}),
-        ...(raw.docs ? { docs: raw.docs } : {}),
-        ...(raw.demonstrations ? { demonstrations: raw.demonstrations } : {}),
-        ...(typeof raw.language === "string" && raw.language ? { language: raw.language } : {}),
-      };
-    },
-
-    /**
-     * Write each model to docs/models/M-<name>.json and each subject to docs/subjects/S-<name>.json, deleting the
-     * files it no longer has; a file whose content is the same is left alone. .lastro.yaml is never touched.
-     */
-    writeConfig(c: Pick<WorkspaceConfig, "models" | "subjects">) {
-      const sync = (sub: string, prefix: string, items: [string, unknown][]) => {
-        const keep = new Set<string>();
-        for (const [name, v] of items) {
-          const f = `${prefix}-${name}.json`;
-          keep.add(f);
-          const path = doc(sub, f);
-          if (!existsSync(path) || readFileSync(path, "utf8") !== JSON.stringify(v, null, 2) + "\n") writeJson(path, v);
-        }
-        for (const f of listDoc(sub, new RegExp(`^${prefix}-.+\\.json$`))) if (!keep.has(f)) unlinkSync(doc(sub, f));
-      };
-      sync("models", "M", Object.values(c.models).map((m) => [m.name, m]));
-      sync("subjects", "S", Object.entries(c.subjects).map(([name, r]): [string, SubjectFile] => [name, { name, ...subjectRef(r) }]));
-    },
-
-    /** Write .lastro.yaml whole (`lastro init` in a new project), creating the folder that holds it. */
-    writeYaml(text: string) {
-      mkdirSync(root, { recursive: true });
-      writeFileSync(configPath, text);
-    },
-
+    models: () => on<Record<string, Model | MachineModel>>("models"),
+    /** The subjects, one per file in docs/subjects/S-<name>.json. */
+    subjects: () => on<Record<string, SubjectRef>>("subjects"),
+    /** Write the models and subjects, deleting the files of the ones that are gone. .lastro.yaml is never touched. */
+    writeConfig: (c: Pick<WorkspaceConfig, "models" | "subjects">) => on<void>("writeConfig", c),
+    writeYaml: (text: string) => on<void>("writeYaml", text),
     /** Set one key of .lastro.yaml (creating the file), keeping comments and every other line. */
-    setConfigKey(path: [string] | [string, string], value: string | number | boolean) {
-      const have = existsSync(configPath) ? readFileSync(configPath, "utf8") : "";
-      mkdirSync(root, { recursive: true });
-      writeFileSync(configPath, setYamlKey(have, path, value));
-    },
-
+    setConfigKey: (path: [string] | [string, string], value: string | number | boolean) => on<void>("setConfigKey", path.join("."), value),
     /** The project's language and what it gives (en-US when there is no workspace or no setting). */
-    language(): LanguageChoice {
-      if (!existsSync(configPath)) return resolveLanguage();
-      try {
-        return resolveLanguage(ws.config().language);
-      } catch {
-        return resolveLanguage();
-      }
-    },
-
-    /** Write the project's language to .lastro.yaml, keeping every other line as it is. */
-    setLanguage(tag: string): LanguageChoice {
-      if (!isLanguageTag(tag)) throw new WorkspaceError(`${tag} is not a BCP 47 tag, such as en-US or pt-BR`);
-      ws.setConfigKey(["language"], normalizeLanguage(tag));
-      return resolveLanguage(normalizeLanguage(tag));
-    },
-
+    language: () => on<LanguageChoice>("language"),
+    setLanguage: (tag: string) => on<LanguageChoice>("setLanguage", tag),
+    /** Start the docs folder (an empty feature map) and keep the whole workspace folder out of git, once. */
+    initDocs: () => on<void>("initDocs"),
     /** The folder of a feature: `docs/features/<slug>/`. */
     featureDir: (u: { slug: string }) => doc("features", u.slug),
-
-    /** The feature folders, in name order. Features are flat: only `<slug>/F-<slug>.json` directly under features/ counts. */
-    featureDirs(): string[] {
-      if (!existsSync(doc("features"))) return [];
-      return readdirSync(doc("features"))
-        .filter((d) => FEATURE_DIR.test(d) && statSync(doc("features", d)).isDirectory() && existsSync(doc("features", d, `F-${d}.json`)))
-        .sort();
-    },
-
-    /** The feature map, docs/features/index.json, by feature id. */
-    map(): Map<string, FeatureMapEntry> {
-      const path = doc("features", "index.json");
-      const m = existsSync(path) ? readJson<{ features?: FeatureMapEntry[] }>(path) : {};
-      return new Map((m.features ?? []).map((e) => [e.id, e]));
-    },
-
-    /** Every proof file of every feature, with the file it came from. A proof belongs to the feature whose folder holds it. */
-    proofFiles(): { file: string; proof: ProofEntry }[] {
-      return ws.featureDirs().flatMap((d) => {
-        const u = readJson<{ id: string }>(doc("features", d, `F-${d}.json`));
-        const pdir = doc("features", d, "proofs");
-        const names = existsSync(pdir) ? readdirSync(pdir).filter((f) => f.endsWith(".json")).sort() : [];
-        return names.map((f) => ({ file: join(pdir, f), proof: { ...readJson<Omit<ProofEntry, "feature">>(join(pdir, f)), feature: u.id } as ProofEntry }));
-      });
-    },
-
-    /** The features, each with the proofs in its folder's proofs/ and its surfaces and dependencies from the map. */
-    features(): Feature[] {
-      const files = ws.proofFiles();
-      const map = ws.map();
-      return ws.featureDirs().map((d) => {
-        const u = readJson<Omit<Feature, "proofs">>(doc("features", d, `F-${d}.json`));
-        const links = map.get(u.id);
-        return {
-          ...u,
-          ...(links?.surfaces.length ? { surfaces: links.surfaces } : {}),
-          ...(links?.dependsOn.length ? { dependsOn: links.dependsOn } : {}),
-          proofs: files.filter((x) => x.proof.feature === u.id).map((x) => x.proof),
-        } as Feature;
-      });
-    },
-
-    /** Rewrite docs/features/index.json from the features on disk. */
-    writeMap() {
-      writeJson(doc("features", "index.json"), featureIndex(ws.features()));
-    },
-
-    /** Write a feature's folder: F-<slug>.json, each proof to proofs/, deleting the proof files it no longer has; then the map. */
-    writeFeature(u: Feature) {
-      const { proofs } = u;
-      const fdir = ws.featureDir(u);
-      writeJson(join(fdir, `F-${u.slug}.json`), featureFile(u));
-      const keep = new Set<string>();
-      for (const pr of proofs) {
-        const path = join(fdir, "proofs", fileNameOf(pr));
-        keep.add(path);
-        writeJson(path, proofFile(pr));
-      }
-      const proofsDir = join(fdir, "proofs");
-      if (existsSync(proofsDir)) for (const f of readdirSync(proofsDir)) if (f.endsWith(".json") && !keep.has(join(proofsDir, f))) unlinkSync(join(proofsDir, f));
-      const map = ws.map();
-      map.set(u.id, { id: u.id, slug: u.slug, name: u.name, surfaces: u.surfaces ?? [], dependsOn: u.dependsOn ?? [] });
-      writeJson(doc("features", "index.json"), featureIndex([...map.values()]));
-    },
-
-    /** Delete a feature's whole folder, its proofs and demonstrations with it, and its entry in the map. */
-    removeFeature(u: { id: string; slug: string }) {
-      rmSync(ws.featureDir(u), { recursive: true, force: true });
-      const map = ws.map();
-      map.delete(u.id);
-      writeJson(doc("features", "index.json"), featureIndex([...map.values()]));
-    },
-
+    /** The features, each with its proofs and its surfaces and dependencies from the map. */
+    features: () => on<Feature[]>("features"),
+    writeFeature: (u: Feature) => on<void>("writeFeature", u),
+    removeFeature: (u: { id: string; slug: string }) => on<void>("removeFeature", u),
     /** Replace a feature's demonstrations/ with these files (the after of the proposal that changed it). */
-    writeDemonstrations(u: { slug: string }, files: string[]) {
-      const ddir = join(ws.featureDir(u), "demonstrations");
-      rmSync(ddir, { recursive: true, force: true });
-      for (const f of files) {
-        mkdirSync(ddir, { recursive: true });
-        copyFileSync(f, join(ddir, f.split(/[\\/]/).pop()!));
-      }
-    },
-
-    /** Start the docs folder (an empty feature map) and keep the whole workspace folder out of git, once. */
-    initDocs() {
-      mkdirSync(dir, { recursive: true }); // .lastro/, this machine's work in progress
-      if (!existsSync(doc("features", "index.json"))) writeJson(doc("features", "index.json"), featureIndex([]));
-      for (const sub of ["proposals", "models", "subjects", "demonstrations"]) mkdirSync(doc(sub), { recursive: true });
-      const path = join(root, ".gitignore");
-      const have = existsSync(path) ? readFileSync(path, "utf8") : "";
-      const lines = have.split(/\r?\n/);
-      const missing = lines.some((l) => ignoresWorkspace(l, basename(dir))) ? [] : GITIGNORE_LINES(basename(dir));
-      if (missing.length) writeFileSync(path, have + (have && !have.endsWith("\n") ? "\n" : "") + missing.join("\n") + "\n");
-    },
-
-    /**
-     * The folder of the demonstration guides, relative to the repository root: `demonstrations.guides` in .lastro.yaml,
-     * else `<docs>/demonstrations` (P-025, P-026).
-     */
-    guidesFolder(): string {
-      return project().demonstrations?.guides ?? `${docsName()}/demonstrations`;
-    },
-
+    writeDemonstrations: (u: { slug: string }, files: string[]) => on<void>("writeDemonstrations", u, files),
+    /** The folder of the demonstration guides, relative to the repository root. */
+    guidesFolder: () => on<string>("guidesFolder"),
     /** The demonstration guides, `<guides folder>/D-<kind>.md`, by kind. */
-    guides(): Record<string, string> {
-      const folder = join(root, ws.guidesFolder());
-      const names = existsSync(folder) ? readdirSync(folder).filter((f) => /^D-.+\.md$/.test(f)).sort() : [];
-      return Object.fromEntries(names.map((f) => [f.slice(2, -3), readFileSync(join(folder, f), "utf8")]));
-    },
-
-    proposals(): Proposal[] {
-      // A proposal is P-<slug>.json; P-<slug>.demonstrations.json beside it is not one.
-      return listJson("proposals")
-        .filter((f) => !f.endsWith(".demonstrations.json"))
-        .map((f) => readJson<Proposal>(file("proposals", f)));
-    },
-
+    guides: () => on<Record<string, string>>("guides"),
+    proposals: () => on<Proposal[]>("proposals"),
     /** A proposal by id (`P-<slug>`) or slug; without one, the latest that is not applied or closed. */
-    proposal(ref?: string): Proposal {
-      const all = ws.proposals();
-      if (!ref) {
-        const open = all.filter((p) => p.status !== "applied" && p.status !== "closed");
-        const last = open[open.length - 1];
-        if (!last) throw new WorkspaceError("no open proposal: run `lastro propose <prose-file>`");
-        return last;
-      }
-      const p = all.find((x) => x.id === ref || x.slug === ref);
-      if (!p) throw new WorkspaceError(`no proposal ${ref}`);
-      return p;
-    },
-
+    proposal: (ref?: string) => on<Proposal>("proposal", ref),
     /** A proposal's local file (`.lastro/proposals/P-<slug><ext>`); its prose, `.md`, is the versioned `docs/proposals/P-<slug>.md`. */
-    proposalPath: (p: { id: string }, ext = ".json") => (ext === ".md" ? doc("proposals", `${p.id}.md`) : file("proposals", `${p.id}${ext}`)),
-
-    /** Write a proposal, and log its stage in `P-<slug>.stages.jsonl` when the stage changed. */
-    writeProposal(p: Proposal) {
-      const path = ws.proposalPath(p);
-      const before = existsSync(path) ? readJson<Proposal>(path) : undefined;
-      writeJson(path, p);
-      const md = ws.proposalPath(p, ".md");
-      mkdirSync(dirname(md), { recursive: true });
-      writeFileSync(md, proposalMarkdown(p));
-      const record = stageRecord(before, p, new Date().toISOString());
-      if (record) appendFileSync(ws.proposalPath(p, ".stages.jsonl"), JSON.stringify(record) + "\n");
-    },
-
+    proposalPath: (p: Named, ext = ".json") => (ext === ".md" ? doc("proposals", `${p.id}.md`) : join(dir, "proposals", `${p.id}${ext}`)),
+    /** Write a proposal and its document, and log its stage when the stage changed. */
+    writeProposal: (p: Proposal) => on<void>("writeProposal", p),
     /** A proposal's local files (record, logs, summary, snapshots), by their path inside the workspace folder. */
-    proposalFiles(p: { id: string }): { path: string; bytes: Uint8Array }[] {
-      const out: { path: string; bytes: Uint8Array }[] = [];
-      for (const ext of [".json", ".runs.jsonl", ".stages.jsonl", ".summary.md"]) {
-        const f = ws.proposalPath(p, ext);
-        if (existsSync(f)) out.push({ path: `proposals/${p.id}${ext}`, bytes: readFileSync(f) });
-      }
-      const walk = (rel: string) => {
-        for (const name of readdirSync(file(rel)).sort()) {
-          const r = `${rel}/${name}`;
-          if (statSync(file(r)).isDirectory()) walk(r);
-          else out.push({ path: r, bytes: readFileSync(file(r)) });
-        }
-      };
-      if (existsSync(file("docs", p.id))) walk(`docs/${p.id}`);
-      return out;
-    },
-
-    /** Replace a proposal's local files with these (paths inside the workspace folder), then regenerate its prose. */
-    replaceProposalFiles(p: Proposal, files: { path: string; bytes: Uint8Array }[]) {
-      for (const ext of [".json", ".runs.jsonl", ".stages.jsonl", ".summary.md", ".receipt.md"]) rmSync(ws.proposalPath(p, ext), { force: true });
-      rmSync(file("docs", p.id), { recursive: true, force: true });
-      for (const f of files) {
-        mkdirSync(dirname(file(f.path)), { recursive: true });
-        writeFileSync(file(f.path), f.bytes);
-      }
-      const md = ws.proposalPath(p, ".md");
-      mkdirSync(dirname(md), { recursive: true });
-      writeFileSync(md, proposalMarkdown(p));
-    },
-
+    proposalFiles: (p: Named): Local[] => on<{ path: string; base64: string }[]>("proposalFiles", p).map((f) => ({ path: f.path, bytes: fromBase64(f.base64) })),
+    /** Replace a proposal's local files with these, then write its document again. */
+    replaceProposalFiles: (p: Proposal, files: Local[]) => on<void>("replaceProposalFiles", p, files.map((f) => ({ path: f.path, base64: toBase64(f.bytes) }))),
     /** Every stage a proposal entered since its stages were logged, oldest first. */
-    stages(p: { id: string }): StageRecord[] {
-      const path = ws.proposalPath(p, ".stages.jsonl");
-      if (!existsSync(path)) return [];
-      return readFileSync(path, "utf8")
-        .split("\n")
-        .filter((l) => l.trim())
-        .map((l) => JSON.parse(l) as StageRecord);
-    },
-
-    /** A proposal's demonstrations (none yet: an empty set). */
-    demonstrationSet(p: { id: string }): DemonstrationSet {
-      const path = ws.proposalPath(p, ".demonstrations.json");
-      return existsSync(path) ? readJson<DemonstrationSet>(path) : { proposal: p.id, demonstrations: [] };
-    },
-    writeDemonstrationSet(p: { id: string }, set: DemonstrationSet) {
-      writeJson(ws.proposalPath(p, ".demonstrations.json"), set);
-    },
-    /** The repository's demonstration tools and their status. */
-    demonstrationSetup(): DemonstrationSetup {
-      const path = file("demonstrations", "setup.json");
-      return existsSync(path) ? readJson<DemonstrationSetup>(path) : { tools: [] };
-    },
-    writeDemonstrationSetup(setup: DemonstrationSetup) {
-      writeJson(file("demonstrations", "setup.json"), setup);
-    },
-
+    stages: (p: Named) => on<StageRecord[]>("stages", p),
     /** Every prove run of a proposal, oldest first. */
-    runs(p: { id: string }): RunRecord[] {
-      const path = ws.proposalPath(p, ".runs.jsonl");
-      if (!existsSync(path)) return [];
-      return readFileSync(path, "utf8")
-        .split("\n")
-        .filter((l) => l.trim())
-        .map((l) => JSON.parse(l) as RunRecord);
-    },
-
+    runs: (p: Named) => on<RunRecord[]>("runs", p),
     /** Append a prove run, stamped with the time and the git commit. Timestamps live only here, never in hashed files. */
-    appendRun(p: { id: string }, run: ProposalRun): RunRecord {
-      const commit = git(ws.root, "rev-parse", "HEAD");
-      const dirty = commit !== undefined && !!git(ws.root, "status", "--porcelain");
-      const record: RunRecord = {
-        run: ws.runs(p).length + 1,
-        at: new Date().toISOString(),
-        ...(commit ? { commit } : {}),
-        ...(dirty ? { dirty: true } : {}),
-        ok: run.ok,
-        outcomes: run.outcomes,
-        regressions: run.regressions,
-        notRun: run.notRun ?? [],
-        replacedStillPass: run.replacedStillPass,
-        unproved: run.unproved,
-        ...(run.enginesAgree !== undefined ? { enginesAgree: run.enginesAgree } : {}),
-      };
-      mkdirSync(dirname(ws.proposalPath(p)), { recursive: true });
-      appendFileSync(ws.proposalPath(p, ".runs.jsonl"), JSON.stringify(record) + "\n");
-      return record;
-    },
+    appendRun: (p: Named, run: ProposalRun) => on<RunRecord>("appendRun", p, run),
+    /** A proposal's demonstrations (none yet: an empty set). */
+    demonstrationSet: (p: Named) => on<DemonstrationSet>("demonstrationSet", p),
+    writeDemonstrationSet: (p: Named, set: DemonstrationSet) => on<void>("writeDemonstrationSet", p, set),
+    /** The repository's demonstration tools and their status. */
+    demonstrationSetup: () => on<DemonstrationSetup>("demonstrationSetup"),
+    writeDemonstrationSetup: (setup: DemonstrationSetup) => on<void>("writeDemonstrationSetup", setup),
   };
-  return ws;
 }
 
 export type Workspace = ReturnType<typeof openWorkspace>;
+
+/** The stage to log when a proposal is written: one for a new proposal and one for each change of stage. */
+export const stageRecord = (before: Proposal | undefined, after: Proposal, at: string) => native<StageRecord | undefined>("stageRecord", before, after, at);
+
+// .lastro.yaml ------------------------------------------------------------------------------------------------------
+
+/** The configuration as read and validated, without defaults, and one warning for each unknown key. */
+export const readProjectConfig = (text: string) => native<{ config: ProjectConfig; warnings: string[] }>("readConfig", text);
+
+/** The file with one key set, keeping comments and every other line. */
+export const setYamlKey = (text: string, path: [string] | [string, string], value: string | number | boolean) => native<string>("setConfig", text, path.join("."), value);
+
+/** The file `lastro init` writes in a new project. */
+export const initialYaml = (o: { language: string; approvals: number; submitterCanApprove: boolean }) => native<string>("initialConfig", o);
+
+// Running -----------------------------------------------------------------------------------------------------------
+
+export type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
+
+export type SurfaceDriver =
+  | { webdriver: string; capabilities?: Record<string, Json>; baseUrl?: string }
+  | { appium: string; capabilities?: Record<string, Json> }
+  | { baseUrl: string; headers?: Record<string, string> }
+  | { process: true; cwd?: string }
+  | { jsonlines: string; cwd?: string };
+
+export interface DriverConfig {
+  screen?: SurfaceDriver;
+  /** Falls back to `screen`. */
+  route?: SurfaceDriver;
+  api?: SurfaceDriver;
+  command?: SurfaceDriver;
+  /** Per action, in milliseconds. Default 30,000. */
+  timeoutMs?: number;
+  /** A command that prints the structure of the application's data as JSON: { "tables": {...} } or a JSON Schema. */
+  data?: { command: string; cwd?: string };
+}
+
+/** Runs driven scenarios and properties through the application's surfaces, for `RunOptions.drive`. */
+export const driveRunner = (ws: Pick<Workspace, "dir">, drivers: DriverConfig | undefined): DriveRunner => ({ run: async (proof) => native("drive", proof, drivers ?? {}, ws.dir) });
+
+/** A proof checked in a test of the application did not pass. The message has the counterexample, or why it did not run. */
+export class ProofError extends Error {
+  override name = "ProofError";
+  constructor(message: string, readonly outcomes: ProofOutcome[]) {
+    super(message);
+  }
+}
+
+/**
+ * Checks a proof (`P-<slug>.F-<feature>`), or every proof of a feature (`F-<slug>`), against `code`, in a test of any
+ * framework. Rejects with a `ProofError` unless each one is proved or evidenced. No file of the workspace changes.
+ */
+export async function checkProof(id: string, code: Subject, opts: Omit<VerifyOptions, "subject" | "traces"> & {
+  /** The workspace (`.lastro`). Default: the one of the nearest folder above with a `.lastro.yaml`. */
+  dir?: string;
+} = {}): Promise<ProofOutcome[]> {
+  const { dir, ...verify } = opts;
+  const asked = native<{ proofs: Parameters<typeof runProofs>[0]; models: Record<string, Model>; machines: Record<string, MachineModel>; drivers?: DriverConfig; dir: string }>("proofsAsked", id, dir ?? "");
+  const subjects = Object.fromEntries(asked.proofs.map((x) => [x.proof.subject, code]));
+  const { outcomes } = await runProofs(asked.proofs, { models: { ...asked.models, ...asked.machines }, subjects, verify, drive: driveRunner(asked, asked.drivers) });
+  const failure = call<string>("proofFailure", outcomes);
+  if (failure) throw new ProofError(failure, outcomes);
+  return outcomes;
+}
+
+/** The proposal with the snapshots of one side taken on the code as it is now, with the workspace's models, subjects and drivers. */
+export const takeSnapshots = (ws: Pick<Workspace, "dir">, p: Proposal, side: SnapshotSide) => native<Proposal>("takeSnapshots", ws.dir, p, side);
+
+/** How many pairs run at once: the `--jobs` flag, else `proofs.jobs`, else half the cores. */
+export const resolveJobs = (flag?: string, configured?: number) => native<number>("resolveJobs", flag, configured);
+
+/** The repository's files a subject's `sources` pattern names. */
+export const filesMatching = (root: string, pattern: string) => native<string[]>("filesMatching", root, pattern);
+
+export interface ScanOptions {
+  /** Only these path prefixes (folders or files), relative to the root. Default: the whole repository. */
+  scope?: string[];
+  /** Newest commits to read (default 400). 0 skips the history. */
+  maxCommits?: number;
+  /** Only commits after this date (anything `git log --since` accepts). */
+  since?: string;
+  /** Files to list (default 5000); the digest says when it was cut. */
+  maxFiles?: number;
+}
+
+/** The digest of a repository: files, symbols, tests, manifests and commits. */
+export const scanRepo = (root: string, opts: ScanOptions = {}) => native<RepoDigest>("scanRepo", root, opts);
+
+/** Source text for the survey, within a budget of characters. */
+export const excerptsOf = (root: string, digest: RepoDigest, budget?: number) => native<{ path: string; text: string; truncated: boolean }[]>("excerptsOf", root, digest, budget);
+
+// Sharing -----------------------------------------------------------------------------------------------------------
+
+export interface ShareLink {
+  url: string;
+  /** No outside address is configured: the link opens only on the computer that runs the review app. */
+  onlyThisComputer: boolean;
+}
+
+export interface ShareDocument {
+  /** The Markdown document, relative to the repository root. */
+  document: string;
+  /** The images and videos it uses, relative to the repository root: the drawn ones, and the original files. */
+  files: string[];
+  /** Why any drawn image is missing. */
+  note?: string;
+}
+
+/** The address a document's links start from: `outside` when this machine has one, else the review app's own on this computer. */
+export const shareBase = (local: string, outside: string | undefined = process.env.LASTRO_REVIEW_URL) => native<ShareLink>("shareBase", local, outside);
+
+/** Write the proposal's document to publish, `.lastro/share/<P>/`, without drawn images; `lastro share` draws them. */
+export const shareDocument = (ws: Pick<Workspace, "dir">, p: Proposal, base: ShareLink, why?: string) => native<ShareDocument>("shareDocument", ws.dir, p, base, why);
+
+/** The proposal with the address of its published document. */
+export const recordDocument = (p: Proposal, url: string) => native<Proposal>("recordDocument", p, url);
+
+/** The Chrome, Edge or Chromium that draws a document's images. */
+export const findBrowser = () => native<string | undefined>("findBrowser");
+
+// Review ------------------------------------------------------------------------------------------------------------
+
+export type ReviewerSource = "env" | "github" | "git" | "none";
+
+export interface FoundReviewer {
+  /** The reviewer's name: the GitHub login, git's user.name or LASTRO_REVIEWER; "" when none was found. */
+  reviewer: string;
+  /** The reviewer's picture: the GitHub avatar's address, or "" (the app draws the name's initials). */
+  avatar: string;
+  /** Where the name came from: "env" (LASTRO_REVIEWER), "github", "git" or "none". */
+  source: ReviewerSource;
+}
+
+/** What `findReviewer` looks at. Tests pass their own environment and commands. */
+
+/** The file Windows runs for `cmd`: the first folder of PATH that holds it with an extension of PATHEXT. "" when there is none. */
+export const findOnWindowsPath = (cmd: string, env: Record<string, string | undefined> = process.env) => native<string>("findOnWindowsPath", cmd, env);
+
+/** Who reviews on this machine: the GitHub CLI's account, else git's user.name (LASTRO_REVIEWER for tests and CI). */
+export const findReviewer = () => native<FoundReviewer>("findReviewer");
+
+/** One AI step of a proposal, as the handoff files keep it: the request and, once written, the answer. */
+export interface HandoffTurn {
+  /** The handoff id: `<step>-<hash of the request>`. */
+  id: string;
+  step: string;
+  system: string;
+  user: string;
+  answer?: unknown;
+  /** When this machine wrote the request (its file's time): the Conversation dates the AI step with it. */
+  at?: string;
+}
+
+/** What the app loads from the workspace. */
+export interface WorkspaceSnapshot {
+  /** The `.lastro/` folder the server reads and writes. */
+  dir: string;
+  /** The reviewer (see findReviewer): the GitHub CLI's account, else git's user.name (LASTRO_REVIEWER for tests and CI). */
+  reviewer: string;
+  /** The reviewer's GitHub avatar, or "" (the app draws the name's initials). */
+  reviewerAvatar: string;
+  /** Where the reviewer's name came from: "env", "github", "git" or "none". */
+  reviewerSource: ReviewerSource;
+  /** How "recombine" reaches the LLM: Claude (ANTHROPIC_API_KEY set) or a handoff file an agent answers. */
+  llm: "anthropic" | "handoff";
+  features: Feature[];
+  /** The models in docs/models, by name. */
+  models: Record<string, Model>;
+  proposals: Proposal[];
+  /** Each proposal's AI steps, from this machine's LLM handoff files; absent for a proposal run elsewhere. */
+  transcripts: Record<string, HandoffTurn[]>;
+  /** Each proposal's proof-run history (`<id>-<slug>.runs.jsonl`), oldest first. */
+  runs: Record<string, RunRecord[]>;
+  /** Each proposal's stage log (`<id>-<slug>.stages.jsonl`), oldest first: when it entered each stage (P-017). */
+  stages: Record<string, StageRecord[]>;
+  /** Each proposal's demonstrations (`lastro demonstrate`), when it has any. */
+  demonstrations: Record<string, DemonstrationSet>;
+  /** The repository's demonstration tools and their status (`.lastro/demonstrations/setup.json`). */
+  demonstrationSetup: DemonstrationSetup;
+  /** The folder of the repository's demonstration guides, relative to its root (P-025; .lastro.yaml demonstrations.guides). */
+  guidesFolder: string;
+  /** The project's language (.lastro.yaml `language`), the language the app's texts use, and the shipped ones. */
+  language: WorkspaceLanguage;
+  /** Whether the agent hears about the review of each proposal. */
+  wake: Record<string, WakeState>;
+}
+
+/** waiting: a conversation stopped and the next review action wakes it; told: it was told at `at` and works; none: nobody waits. */
+export interface WakeState {
+  state: "waiting" | "told" | "none";
+  at?: string;
+}
+
+export interface WorkspaceLanguage extends LanguageChoice {
+  shipped: { tag: ShippedLanguage; name: string }[];
+}
+
+/** One review action, applied by the SDK's ProposalReview on the server. */
+export type ReviewAction =
+  | { type: "approve"; intent: string }
+  /** Several intents in one write: if one is refused, none is approved. */
+  | { type: "approve"; intents: string[] }
+  | { type: "amend"; intent: string; description: string; note?: string; kinds?: string[]; drop?: string[] }
+  | { type: "reject"; intent: string; note: string }
+  | { type: "answer"; decision: string; option: number }
+  | { type: "comment"; on: string; text: string }
+  | { type: "reply"; thread: string; text: string }
+  | { type: "resolve"; thread: string }
+  /** Correct the problem the proposal solves: at any stage, and no approval is lost. */
+  | { type: "problem"; text: string }
+  | { type: "rewrite"; feature: string; after: string }
+  | { type: "recombine"; feature: string; instructions?: string }
+  /** After the proof run: sign off an intent beyond proof (the after screenshots listed become references). */
+  | { type: "signoff"; intent: string; references?: string[] }
+  | { type: "request-changes"; intent: string; note: string }
+  /** Accept an unexpected change (U1, U2...). */
+  | { type: "accept"; change: string }
+  /** Waive a regression that could not run on this machine (not-run in the last run), with a reason. */
+  | { type: "waive"; proof: string; reason: string };
+
+export interface ReviewResult {
+  proposal: Proposal;
+  note?: string;
+}
+
+/** A request the review API refused, with its HTTP status. */
+export class ApiError extends Error {
+  constructor(
+    public readonly status: number,
+    message: string,
+    public readonly extra: Record<string, unknown> = {},
+  ) {
+    super(message);
+  }
+}
+
+/** The API behind the review app (`lastro ui`), without a server. */
+export function createReviewApi(dir: string, opts: { reviewer?: FoundReviewer } = {}) {
+  const reviewer = opts.reviewer ?? findReviewer();
+  const ask = <T>(method: string, path: string, body?: unknown, who = reviewer): T => {
+    const r = native<{ status: number; body: { error?: string } }>("reviewApi", dir, who, method, path, body);
+    const { error, ...extra } = r.body;
+    if (r.status !== 200) throw new ApiError(r.status, error ?? "", extra);
+    return r.body as T;
+  };
+  return {
+    snapshot: () => ask<WorkspaceSnapshot>("GET", "/api/workspace"),
+    setLanguage: (language: string) => ask<WorkspaceLanguage>("PUT", "/api/language", { language }),
+    review: async (ref: string, name: string, action: ReviewAction, translated?: { from: string; to: string }) =>
+      ask<ReviewResult>("POST", `/api/proposals/${encodeURIComponent(ref)}/review`, { action, translated }, { ...reviewer, reviewer: name }),
+  };
+}

@@ -3,13 +3,14 @@
 // (summarizeProposal), the same the pull request's text follows.
 import { useState, type ReactNode } from "react";
 import { ArrowLeftRight, Braces, ChevronRight, Circle, CircleCheck, CircleDashed, CircleX, Clock3, Film, Image, Pencil, Route, Table2, Terminal, Webhook, Workflow, type LucideIcon } from "lucide-react";
-import { SUMMARY_TEXTS, summarizeProposal, type Demonstration, type DemonstrationKind, type Proposal, type SummaryMark, type SummaryProof, type SummaryStatus } from "@lastro/sdk";
+import { summarizeProposal, summaryTexts, type Demonstration, type DemonstrationKind, type Proposal, type SummaryMark, type SummaryProof, type SummaryStatus } from "@lastro/sdk";
 import { Badge, type BadgeProps } from "@lastro/ui/components/ui/badge";
 import { Button } from "@lastro/ui/components/ui/button";
 import { Carousel } from "@lastro/ui/components/demo/carousel";
 import { Textarea } from "@lastro/ui/components/ui/textarea";
 import { Built, served, useDemonstrations } from "@/components/Demonstrations";
 import { proofPath } from "@/components/ProofsTab";
+import { happened } from "@/lib/proofs";
 import { shortId } from "@/lib/review";
 import { href } from "@/lib/router";
 import { useTx } from "@/lib/translation";
@@ -63,7 +64,7 @@ function ProofLine({ x, to }: { x: SummaryProof; to: string }) {
           <span className="underline decoration-border underline-offset-4 group-hover:decoration-current">{tx(x.name)}</span>
           {x.counterexample && (
             <code className="break-all font-mono text-xs">
-              {JSON.stringify(x.counterexample.input)} → {JSON.stringify(x.counterexample.output)}
+              {JSON.stringify(x.counterexample.input)} → {happened(x.counterexample)}
             </code>
           )}
           {x.waivedBy && (
@@ -178,7 +179,7 @@ export function Summary({ p }: { p: Proposal }) {
   const tx = useTx();
   const { set } = useDemonstrations(p);
   const s = summarizeProposal(p, data?.features ?? []);
-  const texts = SUMMARY_TEXTS[data?.language?.texts ?? "en-US"];
+  const texts = summaryTexts(data?.language?.texts);
   const order = new Map(s.intents.map((i, k) => [i.id, k]));
   const demos = (set?.demonstrations ?? [])
     .filter((d) => d.status === "built" && (!d.intent || order.has(d.intent)))
@@ -234,11 +235,6 @@ export function Summary({ p }: { p: Proposal }) {
             </li>
           )}
         </ol>
-        {s.enginesDisagree && (
-          <p className="flex items-start gap-2 text-sm text-fail">
-            <Mark mark="failed" /> {texts.enginesDisagree}
-          </p>
-        )}
       </Section>
       {demos.length > 0 && <Demonstrations demos={demos} />}
     </div>

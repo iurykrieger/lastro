@@ -33,7 +33,7 @@ export function unifiedLines(before: string, after: string): { kind: "same" | "r
 
 function SideView({ side, of, empty, words }: { side: CompareSide; of: "before" | "after"; empty: string; words: Words }) {
   return (
-    <figure className="grid min-w-0 content-start gap-1" data-testid="compare-side" data-side={of === "after" ? words("After", "Depois") : words("Before", "Antes")}>
+    <figure className="row-span-2 grid min-w-0 grid-rows-subgrid content-start gap-1" data-testid="compare-side" data-side={of === "after" ? words("After", "Depois") : words("Before", "Antes")}>
       <SideCaption side={of} words={words} />
       <Media side={side} empty={empty} />
     </figure>

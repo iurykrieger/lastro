@@ -50,7 +50,7 @@ export function Pan({ children }: { children: ReactNode }) {
   return stage ? <Pane stage={stage}>{children}</Pane> : <div className="overflow-x-auto rounded-md border bg-background">{children}</div>;
 }
 
-/** At 100% the picture fits the pane's width. */
+/** At 100% the picture fits the pane's width, and the wheel or a finger over it scrolls the page: only zoomed in or in full screen does the pane scroll by itself. */
 function Pane({ stage: { scale, setScale, full }, children }: { stage: StageState; children: ReactNode }) {
   const pane = useRef<HTMLDivElement>(null);
   const was = useRef(scale);
@@ -91,7 +91,7 @@ function Pane({ stage: { scale, setScale, full }, children }: { stage: StageStat
       data-testid="demo-pane"
       data-swipe={scale > 1 || full ? "own" : undefined}
       tabIndex={0}
-      className={cn("min-w-0 cursor-grab overflow-auto rounded-md border bg-background active:cursor-grabbing", full ? "max-h-[calc(100dvh-11rem)]" : "max-h-[31rem]")}
+      className={cn("min-w-0 cursor-grab rounded-md border bg-background active:cursor-grabbing", scale > 1 || full ? "overflow-auto" : "overflow-hidden", full ? "max-h-[calc(100dvh-11rem)]" : "max-h-[31rem]")}
       style={{ backgroundImage: "radial-gradient(hsl(var(--muted-foreground) / 0.22) 1px, transparent 1px)", backgroundSize: "16px 16px" }}
       onPointerDown={grab}
       onPointerMove={(e) => {

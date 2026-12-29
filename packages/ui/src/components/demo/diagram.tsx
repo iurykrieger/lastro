@@ -106,7 +106,7 @@ export function MermaidDrawing({ text, marks = [], words = (en) => en, className
 function Pane({ text, of, words }: { text?: string; of: "before" | "after"; words: Words }) {
   const label = of === "after" ? words("After", "Depois") : words("Before", "Antes");
   return (
-    <figure className="grid min-w-0 content-start gap-1" data-testid="diagram-pane" data-side={label} data-shows={diagramPane({ text })}>
+    <figure className="row-span-2 grid min-w-0 grid-rows-subgrid content-start gap-1" data-testid="diagram-pane" data-side={label} data-shows={diagramPane({ text })}>
       <SideCaption side={of} words={words} />
       {text === undefined ? (
         <p className="rounded-md border border-dashed p-3 text-xs text-muted-foreground" data-testid="diagram-missing">

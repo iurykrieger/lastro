@@ -27,7 +27,7 @@ async function scrollTo(page: Page, at: Locator) {
   await at.evaluate((e) => window.scrollBy({ top: e.getBoundingClientRect().top - 150, behavior: "instant" }));
 }
 
-test("every intent is on the page, one below the other, with a wide gap and no Next intent button", async ({ page }) => {
+test("every intent is on the page, one below the other, with a wide gap and no Next intent button", async ({ page, isMobile }) => {
   await page.goto("#/proposals/P-002/features");
   const cards = page.getByTestId("feed").getByTestId("intent-view");
   await expect(cards).toHaveCount(3);
@@ -39,6 +39,17 @@ test("every intent is on the page, one below the other, with a wide gap and no N
   }
   await expect(page.getByRole("button", { name: "Next intent" })).toHaveCount(0);
   await expect(page.getByTestId("next-intent")).toHaveCount(0);
+  if (isMobile) return;
+  // A demonstration taller than its pane does not hold the wheel: the page scrolls on.
+  await openCard(page, "#/proposals/P-003/features/F-004/I-02");
+  const pane = card(page).getByTestId("demo-pane").first();
+  await expect(pane.locator("svg")).toBeVisible();
+  await pane.getByTestId("demo-picture").evaluate((e) => (e.style.height = "2000px"));
+  await pane.hover();
+  const before = await scrollY(page);
+  await page.mouse.wheel(0, 300);
+  await expect.poll(() => scrollY(page)).toBeGreaterThan(before + 50);
+  expect(await pane.evaluate((e) => e.scrollTop)).toBe(0);
 });
 
 test("the menu marks the intent and the feature on screen while the page scrolls, without filling the history", async ({ page, isMobile }) => {

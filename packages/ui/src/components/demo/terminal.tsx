@@ -40,7 +40,7 @@ export function TerminalCompare({ view, before, after, words = (en) => en }: { v
     const text = of === "after" ? after : before;
     const label = of === "after" ? words("After", "Depois") : words("Before", "Antes");
     return (
-      <figure className="grid min-w-0 content-start gap-1" data-testid="compare-side" data-side={label}>
+      <figure className="row-span-2 grid min-w-0 grid-rows-subgrid content-start gap-1" data-testid="compare-side" data-side={label}>
         <SideCaption side={of} words={words} />
         {text === undefined ? none : <TerminalPane lines={terminalLines(text)} label={label} />}
       </figure>

@@ -3,12 +3,15 @@
 // the proof as not run here; any other failure throws the command and its output, so no build error is swallowed.
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, readdirSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { instructions } from "../dist/src/index.js";
 
 export const REPO = fileURLToPath(new URL("../../../", import.meta.url));
+
+/** Where Z3, cvc5 and Lean are on this machine, for the runs with another home folder: without it each `init` there downloads them again. */
+export const toolsDir = process.env.LASTRO_TOOLS || join(homedir(), ".lastro", "tools");
 
 /** What the engine tells the AI in a step: one text for every SDK. */
 export const asked = (step) => instructions(step).system;

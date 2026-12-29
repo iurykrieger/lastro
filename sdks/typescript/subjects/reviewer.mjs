@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { main } from "../dist/src/cli.js";
-import { otherCli } from "./toolchain.mjs";
+import { otherCli, toolsDir } from "./toolchain.mjs";
 import { createReviewApi, findOnWindowsPath, findReviewer } from "../dist/src/workspace.js";
 import { serve } from "./server.mjs";
 
@@ -58,7 +58,7 @@ console.log(s.text ?? "github.com\\n  ✓ Logged in to github.com account " + s.
   }
   writeFileSync(join(root, ".gitconfig"), gitName ? `[user]\n\tname = ${gitName}\n\temail = ${EMAIL}\n` : "");
   const vars = {
-    HOME: root, USERPROFILE: root, [PATH_KEY]: `${bin}${delimiter}${process.env[PATH_KEY] ?? ""}`,
+    HOME: root, USERPROFILE: root, LASTRO_TOOLS: toolsDir, [PATH_KEY]: `${bin}${delimiter}${process.env[PATH_KEY] ?? ""}`,
     GIT_CONFIG_GLOBAL: join(root, ".gitconfig"), GIT_CONFIG_NOSYSTEM: "1", GIT_DIR: join(root, "no-repository"), LASTRO_REVIEWER: undefined,
   };
   return { vars, askedToken: () => existsSync(log) && /--show-token|^auth token/m.test(readFileSync(log, "utf8")) };

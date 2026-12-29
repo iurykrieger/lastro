@@ -12,7 +12,7 @@ import { openWorkspace } from "../dist/src/workspace.js";
 import { cliFlow, COMMANDS, filesOf, writeFiles } from "./cli-flow.mjs";
 import { BY_INDUCTION, clause, dotnetCode, holds, k, one, op, proof, realTool, session, steps, STEPS, TOOLS, v, verifyOne, withWorkspace } from "./engine.mjs";
 import { timeless } from "./pieces.mjs";
-import { engineProgram, otherCli, REPO, runTool } from "./toolchain.mjs";
+import { engineProgram, otherCli, REPO, runTool, toolsDir } from "./toolchain.mjs";
 
 const SDK = join(REPO, "sdks", "typescript");
 const EXE = process.platform === "win32" ? ".exe" : "";
@@ -383,7 +383,7 @@ function place(dir) {
 /** The environment of a machine without Rust and without this checkout. */
 function machine(root) {
   const { LASTRO_PROGRAM: _, LASTRO_WASM: _w, CARGO_HOME: _c, RUSTUP_HOME: _r, ...env } = process.env;
-  return { ...env, [PATH]: pathWithout("cargo"), HOME: root, USERPROFILE: root };
+  return { ...env, [PATH]: pathWithout("cargo"), HOME: root, USERPROFILE: root, LASTRO_TOOLS: toolsDir };
 }
 const installed = memo((name) =>
   inTemp("lastro-installed-", (root) => {

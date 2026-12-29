@@ -368,6 +368,6 @@ const typescript = new Map();
 export async function speedParity({ sdk, case: which }) {
   if (!typescript.has(which)) typescript.set(which, JSON.stringify(await speedCase("ts", which)));
   const theirs = JSON.stringify(await speedCase(sdk, which));
-  if (process.env.SPEED_SHOW && theirs !== typescript.get(which)) console.error(`${which}\n  ts  ${typescript.get(which)}\n  ${sdk} ${theirs}`);
+  if (theirs !== typescript.get(which)) console.error(`${which}\n  ts  ${typescript.get(which)}\n  ${sdk} ${theirs}`);
   return { same: theirs === typescript.get(which) };
 }

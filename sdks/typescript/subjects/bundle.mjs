@@ -1,7 +1,7 @@
 // Carrying a proposal between machines (P-carry-proposal-between-machines) as subjects Lastro can prove: each export
 // takes a model's inputs (docs/models/M-bundle_*.json), builds a workspace in a temporary folder and runs the real
 // `lastro export` and `lastro import` through the CLI's main (dist/, so build it first with `npm run build -w lastro`).
-import { execFileSync, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import * as Lastro from "../dist/src/index.js";
 import { main } from "../dist/src/cli.js";
 import { sha256Hex } from "../dist/src/sha256.js";
-import { otherCli } from "./toolchain.mjs";
+import { otherCli, runTool } from "./toolchain.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const ID = "P-ship";
@@ -171,10 +171,12 @@ const parityRuns = new Map();
 export function bundleParity({ sdk }) {
   if (!parityRuns.has(sdk)) {
     try {
-      if (sdk === "go") execFileSync("go", ["test", "-count=1", "-run", "Bundle", "./..."], { cwd: join(ROOT, "sdks", "go"), stdio: "ignore" });
-      else execFileSync("dotnet", ["test", join(ROOT, "sdks", "dotnet"), "--filter", "FullyQualifiedName~Bundle"], { stdio: "ignore", env: { ...process.env, LASTRO_REQUIRE_CROSSCHECK: "1" } });
+      if (sdk === "go") runTool("go", ["test", "-count=1", "-run", "Bundle", "./..."], { cwd: join(ROOT, "sdks", "go") });
+      else runTool("dotnet", ["test", join(ROOT, "sdks", "dotnet"), "--filter", "FullyQualifiedName~Bundle"], { env: { ...process.env, LASTRO_REQUIRE_CROSSCHECK: "1" } });
       parityRuns.set(sdk, true);
-    } catch {
+    } catch (e) {
+      if (e.name === "LastroSetupError") throw e;
+      console.error(e.message);
       parityRuns.set(sdk, false);
     }
   }

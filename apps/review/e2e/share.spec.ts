@@ -79,6 +79,6 @@ test("an answer given in the chat shows on its intent and its decision with the 
   const answer = page.getByTestId("chat-answers").first();
   await expect(answer.getByTestId("chat-phrase")).toHaveText("aprovo a I-02, ficou claro");
   await expect(answer).toContainText("dana approved, from the chat");
-  await page.goto("#/proposals/P-002/conversation");
+  await page.goto("#/proposals/P-002/decisions");
   await expect(page.getByTestId("decision").getByTestId("chat-phrase")).toHaveText(`na ${d.id}, a primeira`);
 });

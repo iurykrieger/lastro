@@ -171,7 +171,7 @@ test("the proposals page explains the four entities and links from the pipeline"
   await expect(page.getByRole("figure", { name: "The Lastro pipeline" })).toContainText("apply");
   await page.locator("main").getByRole("link", { name: "proposal", exact: true }).first().click();
   await expect(page.getByRole("heading", { level: 1, name: "Features and proposals" })).toBeVisible();
-  for (const id of ["charge-shipping", "shipping-fee", "shipping-fee.I1", "free-from-100"]) await expect(page.locator("main table").first()).toContainText(id);
+  for (const id of ["charge-shipping", "shipping-fee", "P12.I1", "free-from-100"]) await expect(page.locator("main table").first()).toContainText(id);
   await expect(page.getByText('"replaces": [{ "proof": "free-from-100"')).toBeAttached();
 });
 
@@ -242,7 +242,7 @@ test("the existing-repositories page walks through scan, bootstrap, review, prov
 test("proofs live in their feature's folder, and the CLI page shows how to derive them from the features", async ({ page }) => {
   await page.goto("#/cli/workspace");
   // Each feature is a folder: <slug>.json without its proofs, and the proofs in proofs/, where the folder names the feature.
-  await expect(page.locator("figure[data-code]", { hasText: "docs/features/charge-shipping/proofs/free-from-100.json" })).toContainText('"id": "free-from-100"');
+  await expect(page.locator("figure[data-code]", { hasText: "docs/features/charge-shipping/proofs/free-from-100.json" })).toContainText('"slug": "free-from-100"');
   await expect(page.locator("figure[data-code]", { hasText: "docs/features/charge-shipping/proofs/free-from-100.json" })).not.toContainText('"feature"');
   await expect(page.locator("figure[data-code]", { hasText: "docs/features/charge-shipping/charge-shipping.json" })).not.toContainText('"proofs"');
   await page.goto("#/cli/overview");

@@ -66,7 +66,8 @@ const occupy = (port) =>
 // I2: the first free port, counted from 5175, on 127.0.0.1 only. The run counts from a high port, so a review server
 // already open on this machine does not change the answer, and reports the port as counted from the default one.
 export async function uiPort({ taken }) {
-  const from = 47175 + Math.floor(Math.random() * 100) * 60;
+  // Below 50000, where Windows reserves ranges of ports that nobody can open.
+  const from = 47175 + Math.floor(Math.random() * 47) * 60;
   const blockers = [];
   for (let i = 0; i < taken; i++) blockers.push(await occupy(from + i));
   try {

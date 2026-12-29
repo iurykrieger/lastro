@@ -148,8 +148,9 @@ export function demonstrationsAsk({ proposal: state, first, second }) {
     const ask = context.split("\n").find((l) => / demonstrate shipping`/.test(l)) ?? "";
     return {
       asks: ask.startsWith("Before asking the user to review"),
-      namesFirst: ask.includes("I1"),
-      namesSecond: ask.includes("I2"),
+      // Whole ids: the line also holds the temp folder, whose random name can contain "I2".
+      namesFirst: /\bI1\b/.test(ask),
+      namesSecond: /\bI2\b/.test(ask),
       planned: ask.includes("the before from today's behavior and the after as planned"),
       opens: context.includes("Lastro started the review UI for shipping"),
     };

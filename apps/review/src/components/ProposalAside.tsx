@@ -1,6 +1,6 @@
 // What is worth keeping in sight about a proposal: its reviewers, stage, kinds, features and implementation. One panel,
-// shown three ways: a sticky column beside the Summary and the Conversation (WithAside, from xl up), and below xl a
-// one-line strip that stays under the header (ProposalStrip) and opens the same panel downwards.
+// shown three ways: a sticky column beside the Summary, the Conversation and the Decisions (WithAside, from xl up), and below
+// xl a one-line strip that stays under the header (ProposalStrip) and opens the same panel downwards.
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronDown, CircleDashed, GitPullRequest, Layers, Lock, Tag, X } from "lucide-react";
 import { countedApprovals, isProposalApproved, pendingProposal, type IntentKind, type Proposal } from "@lastro/sdk";

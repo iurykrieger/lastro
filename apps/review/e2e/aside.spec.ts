@@ -1,6 +1,6 @@
 // P-proposta-sempre-a-vista: a proposal's reviewers, stage, kinds, features and pull requests always in sight. From
-// 1280 px they are a column beside the Summary and the Conversation; below that, a one-line strip on every tab that
-// opens the same sections downwards. No test writes a screenshot.
+// 1280 px they are a column beside the Summary, the Conversation and the Decisions; below that, a one-line strip on every tab
+// that opens the same sections downwards. No test writes a screenshot.
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
@@ -13,14 +13,16 @@ test.skip(({ isMobile }) => isMobile, "sets its own window widths");
 
 test.beforeEach(() => {
   resetWorkspace();
-  // P-003 (testing, approved by ana, two pull requests) with two kinds and a revision, so every tab and count exists.
+  // P-003 (testing, approved by ana, two pull requests) with two kinds, a revision and an answered decision, so every tab
+  // and count exists.
   const file = join(WORK_DIR, "proposals", "P-003.json");
   const p = JSON.parse(readFileSync(file, "utf8")) as Proposal;
   p.intents[0]!.kinds = ["ui"];
   p.intents[1]!.kinds = ["logic"];
   const intents = p.intents.map((i) => ({ id: i.id, slug: i.slug, name: i.name, description: i.description }));
   Object.assign(p, { revisions: [{ n: 1, at: "2026-11-10T09:00:00.000Z", by: "bruno", prose: p.prose, intents, added: intents.map((i) => i.id), changed: [], removed: [] }] });
-  // The kinds are part of what ana approved.
+  p.decisions = [{ id: "D1", origin: "extraction", slug: "who-sees-it", name: "Who sees it", question: "Do guests see it?", options: [{ label: "Yes", consequence: "Everyone sees it." }, { label: "No", consequence: "Only who signed in." }], recommended: 0, intents: [p.intents[0]!.id], chosen: 0, answeredBy: "ana" }];
+  // The kinds and the decision are part of what ana approved.
   const { status, proofs, lastRun } = p;
   writeFileSync(file, JSON.stringify({ ...approveProposal(p, features()), status, proofs, lastRun }));
 });
@@ -45,10 +47,10 @@ const panel = (page: Page) => page.getByTestId("proposal-panel");
 const scrollY = (page: Page) => page.evaluate(() => window.scrollY);
 const headerBottom = (page: Page) => page.evaluate(() => document.querySelector("header")!.getBoundingClientRect().bottom);
 
-test("from 1280 px the Summary and the Conversation show the same column in the same place, and it stays while the page scrolls", async ({ page }) => {
+test("from 1280 px the Summary, the Conversation and the Decisions show the same column in the same place, and it stays while the page scrolls", async ({ page }) => {
   for (const width of [1280, 1440]) {
     const places: { x: number; y: number; width: number }[] = [];
-    for (const tab of ["summary", "conversation"]) {
+    for (const tab of ["summary", "conversation", "decisions"]) {
       await open(page, width, tab);
       const column = page.getByTestId("conversation-sidebar");
       await expect(column).toBeVisible();
@@ -58,7 +60,7 @@ test("from 1280 px the Summary and the Conversation show the same column in the 
       const box = (await column.boundingBox())!;
       places.push({ x: box.x, y: box.y, width: box.width });
       // On the right of the tab's content, inside the window.
-      const content = (await page.getByTestId(tab === "summary" ? "summary" : "timeline").first().boundingBox())!;
+      const content = (await page.getByTestId(tab === "conversation" ? "timeline" : tab).first().boundingBox())!;
       expect(box.x).toBeGreaterThanOrEqual(content.x + content.width);
       expect(box.x + box.width).toBeLessThanOrEqual(width);
       await page.evaluate(() => window.scrollTo(0, 700));
@@ -67,7 +69,7 @@ test("from 1280 px the Summary and the Conversation show the same column in the 
       expect(top).toBeGreaterThanOrEqual(await headerBottom(page));
       expect(top).toBeLessThan(100);
     }
-    expect(places[1], `${width} px`).toEqual(places[0]);
+    for (const place of places) expect(place, `${width} px`).toEqual(places[0]);
   }
 });
 
@@ -95,7 +97,7 @@ test("the stages' names and progress follow the project's language, in the colum
 test("below 1280 px every tab shows the strip in one line that stays in sight while the page scrolls, instead of the column", async ({ page }) => {
   test.slow();
   for (const width of [1279, 768, 390])
-    for (const tab of ["summary", "conversation", "features", "proofs", "runs", "revisions"]) {
+    for (const tab of ["summary", "conversation", "decisions", "features", "proofs", "runs", "revisions"]) {
       await open(page, width, tab);
       await expect(strip(page), `${tab} at ${width} px`).toBeVisible();
       await expect(page.getByTestId("conversation-sidebar").filter({ visible: true })).toHaveCount(0);
@@ -127,7 +129,7 @@ test("what does not fit the strip becomes a count, the stage comes first and the
   await expect(page.getByTestId("strip-kind-names")).toBeVisible();
   await expect(page.getByTestId("strip-kinds")).toBeHidden();
   for (const width of [1279, 768, 390])
-    for (const tab of ["summary", "conversation", "features", "proofs", "runs", "revisions"]) {
+    for (const tab of ["summary", "conversation", "decisions", "features", "proofs", "runs", "revisions"]) {
       await open(page, width, tab);
       const [button, stage, review] = [(await toggle(page).boundingBox())!, (await page.getByTestId("strip-stage").boundingBox())!, (await page.getByTestId("strip-review").boundingBox())!];
       expect(stage.x - button.x).toBeLessThanOrEqual(24);

@@ -1,0 +1,25 @@
+{
+  "name": "dt_tabs",
+  "inputs": {
+    "decisions": {
+      "type": "int",
+      "min": 0,
+      "max": 2
+    },
+    "revisions": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "conversationAt": {
+      "type": "int",
+      "min": 0,
+      "max": 7
+    },
+    "decisionsAt": {
+      "type": "int",
+      "min": 0,
+      "max": 7
+    }
+  }
+}

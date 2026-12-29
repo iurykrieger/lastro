@@ -4,8 +4,11 @@ import { countedApprovals, isProposalApproved, localizeMessage, pendingProposal,
 import { Separator } from "@lastro/ui/components/ui/separator";
 import { Person } from "@/components/bits";
 import { WakeLine } from "@/components/WakeLine";
+import { reviewChecks } from "@/lib/checks";
 import { counts, need } from "@/lib/review";
 import type { stagesOf } from "@/lib/stages";
+import { href } from "@/lib/router";
+import { useWorkspace } from "@/lib/workspace";
 import { cn } from "@/lib/utils";
 import { plural, t, textLanguage, words } from "@/lib/i18n";
 
@@ -14,25 +17,26 @@ import { plural, t, textLanguage, words } from "@/lib/i18n";
  * approval, then the proposal's stages as a vertical checklist (P-017) with the review's checks in In review.
  */
 export function ReviewBox({ p, stages, onSelect }: { p: Proposal; stages: ReturnType<typeof stagesOf>; onSelect?: (stage: string) => void }) {
+  const { reviewer } = useWorkspace();
   const pending = pendingProposal(p);
   const c = counts(p);
   const approved = isProposalApproved(p);
-  const openDecisions = p.decisions.filter((d) => d.chosen === undefined).length;
-  const openThreads = p.threads.filter((t) => !t.resolved).length;
-  const stale = p.features.filter((u) => u.stale && u.intents.some((i) => p.intents.find((x) => x.id === i)?.status !== "rejected")).length;
   const people = new Map<string, number>();
   for (const it of p.intents) for (const a of countedApprovals(p, it)) people.set(a, (people.get(a) ?? 0) + 1);
 
-  const review: StageCheck[] = [
-    {
-      ok: c.settled === p.intents.length,
-      text: t("{settled} of {total} intents settled", { settled: c.settled, total: p.intents.length }),
-      note: t("{approved} approved · {amended} amended · {rejected} rejected · {proposed} to review", { approved: c.approved, amended: c.amended, rejected: c.rejected, proposed: c.proposed }),
-    },
-    { ok: openDecisions === 0, text: openDecisions ? plural(openDecisions, "{n} decision to answer", "{n} decisions to answer") : t("Every decision answered") },
-    { ok: openThreads === 0, text: openThreads ? plural(openThreads, "{n} open thread", "{n} open threads") : t("No open threads") },
-    { ok: stale === 0, text: stale ? plural(stale, "{n} feature with a stale after", "{n} features with a stale after") : t("Every after is current") },
-  ];
+  // The review's checks: the decisions to answer lead to their tab, the only place to answer them.
+  const review: StageCheck[] = reviewChecks(p, reviewer).map(({ id, ok, text, to }) => ({
+    ok,
+    text:
+      id === "decisions" && to ? (
+        <a className="underline underline-offset-4" href={href(to)}>
+          {text}
+        </a>
+      ) : (
+        text
+      ),
+    ...(id === "intents" ? { note: t("{approved} approved · {amended} amended · {rejected} rejected · {proposed} to review", { approved: c.approved, amended: c.amended, rejected: c.rejected, proposed: c.proposed }) } : {}),
+  }));
 
   // The sidebar's first two sections (P-conversation I-09, I-10): Reviewers (the review's status, who approved,
   // the policy and what blocks it) and Stage (the vertical stage list, In review holding the review's checks).

@@ -1,0 +1,29 @@
+{
+  "name": "dt_badge",
+  "inputs": {
+    "waiting": {
+      "type": "int",
+      "min": 0,
+      "max": 3
+    },
+    "total": {
+      "type": "int",
+      "min": 0,
+      "max": 3
+    }
+  },
+  "outputs": {
+    "kind": {
+      "type": "enum",
+      "values": [
+        "waiting",
+        "total"
+      ]
+    },
+    "n": {
+      "type": "int",
+      "min": 0,
+      "max": 3
+    }
+  }
+}

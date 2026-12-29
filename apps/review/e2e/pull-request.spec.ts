@@ -1,5 +1,5 @@
 // P-024: a proposal reviewed like a GitHub pull request (F-102 to F-105). No test writes a screenshot.
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { REVIEWER_PORTS, WORK_DIR, resetWorkspace, projectLanguage } from "./fixture";
@@ -9,6 +9,8 @@ test.beforeEach(() => resetWorkspace());
 const onDisk = () => JSON.parse(readFileSync(join(WORK_DIR, "proposals", "P-002.json"), "utf8"));
 
 test("five tabs, the summary first, each at its own address, and a header that says who wants to change what", async ({ page }) => {
+  // Without decisions: with them there is a sixth tab, Decisions (e2e/decisions-tab.spec.ts).
+  writeFileSync(join(WORK_DIR, "proposals", "P-002.json"), JSON.stringify({ ...onDisk(), decisions: [] }));
   await page.goto("#/proposals/P-002");
   await expect(page.getByTestId("proposal-summary")).toHaveText(/ana wants to change 2 features with 3 intents/);
   const tabs = page.getByRole("tablist").first().getByRole("tab");

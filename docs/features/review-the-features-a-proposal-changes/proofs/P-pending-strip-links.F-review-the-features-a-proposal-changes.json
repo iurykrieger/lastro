@@ -1,0 +1,148 @@
+{
+  "id": "P-pending-strip-links.F-review-the-features-a-proposal-changes",
+  "slug": "pending-strip-links",
+  "name": "Cada item que falta leva a onde se resolve",
+  "description": "O que está pronto não tem link; o que falta leva ao primeiro intent, à primeira decisão, à Conversa ou à primeira feature desatualizada.",
+  "intent": "P-aba-de-decisoes-e-pendencias.I-04",
+  "model": "dt_strip",
+  "subject": "dt_strip",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.intentsTo"
+            },
+            {
+              "op": "ite",
+              "args": [
+                {
+                  "op": "gt",
+                  "args": [
+                    {
+                      "var": "in.intents"
+                    },
+                    {
+                      "const": 0
+                    }
+                  ]
+                },
+                {
+                  "const": "first"
+                },
+                {
+                  "const": "none"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.decisionsTo"
+            },
+            {
+              "op": "ite",
+              "args": [
+                {
+                  "op": "gt",
+                  "args": [
+                    {
+                      "var": "in.decisions"
+                    },
+                    {
+                      "const": 0
+                    }
+                  ]
+                },
+                {
+                  "const": "first"
+                },
+                {
+                  "const": "none"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.threadsTo"
+            },
+            {
+              "op": "ite",
+              "args": [
+                {
+                  "op": "gt",
+                  "args": [
+                    {
+                      "var": "in.threads"
+                    },
+                    {
+                      "const": 0
+                    }
+                  ]
+                },
+                {
+                  "const": "conversation"
+                },
+                {
+                  "const": "none"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.staleTo"
+            },
+            {
+              "op": "ite",
+              "args": [
+                {
+                  "op": "gt",
+                  "args": [
+                    {
+                      "var": "in.stale"
+                    },
+                    {
+                      "const": 0
+                    }
+                  ]
+                },
+                {
+                  "const": "first"
+                },
+                {
+                  "const": "none"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "em verde o que está pronto, em amarelo o que falta, com um link para onde se resolve",
+    "em verde o que está pronto, em amarelo o que falta, com um link para onde se resolve",
+    "em verde o que está pronto, em amarelo o que falta, com um link para onde se resolve",
+    "em verde o que está pronto, em amarelo o que falta, com um link para onde se resolve"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

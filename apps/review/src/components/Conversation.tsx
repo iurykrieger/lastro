@@ -10,7 +10,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import type { HandoffTurn, ProofRunRecord } from "@/lib/api-types";
 import { Person } from "@/components/bits";
 import { featurePath } from "@/components/ChangesTab";
-import { DecisionView } from "@/components/Decision";
+import { DecisionLine } from "@/components/Decision";
 import { Markdown } from "@/components/Markdown";
 import { IdPill } from "@/components/Menu";
 import { WithAside } from "@/components/ProposalAside";
@@ -303,7 +303,7 @@ export function Conversation({ p }: { p: Proposal }) {
           ))}
         {p.decisions.map((d) => (
           <Item key={d.id} kind="decision" icon={<ShieldCheck />}>
-            <DecisionView p={p} d={d} />
+            <DecisionLine p={p} d={d} />
           </Item>
         ))}
         {p.threads.map((x) => (

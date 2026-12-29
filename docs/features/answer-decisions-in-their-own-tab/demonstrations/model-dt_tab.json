@@ -1,0 +1,7 @@
+{
+  "model": "dt_tab",
+  "fields": {
+    "in.address": "enum[\"none\",\"decisions\",\"decision\"]",
+    "out.tab": "enum[\"summary\",\"decisions\"]"
+  }
+}

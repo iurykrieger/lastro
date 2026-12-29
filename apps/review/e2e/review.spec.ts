@@ -114,7 +114,7 @@ test("the proposals list shows status and progress, and opens a proposal", async
   await expect(page.getByRole("tab", { name: "Summary" })).toHaveAttribute("aria-selected", "true");
   await page.goto("#/proposals/P-002/conversation");
   await expect(page.getByTestId("prose")).toContainText("Free shipping now starts at 150");
-  await expect(page.getByTestId("decision")).toContainText("Does the shipping estimate round to whole units?");
+  await expect(page.getByTestId("decision-line")).toContainText("Does the shipping estimate round to whole units?");
   await expect(page.getByTestId("review-box")).toContainText("0 of 3 intents settled");
   await expect(page.getByTestId("review-box")).toContainText("2 approvals per intent; the submitter (ana) does not count");
 });
@@ -224,7 +224,7 @@ test("amending an intent keeps the extracted wording and counts as the amender's
 });
 
 test("decisions are answered, and threads are resolved only by their author or the submitter", async ({ page }) => {
-  await page.goto("#/proposals/P-002/conversation");
+  await page.goto("#/proposals/P-002/decisions");
   await reviewAs(page, "carla");
   const d = page.getByTestId("decision");
   await d.getByRole("radio", { name: /Round up/ }).click();
@@ -233,6 +233,7 @@ test("decisions are answered, and threads are resolved only by their author or t
   await expect(d).toContainText("→ Round up");
   expect(proposalOnDisk().decisions[0]).toMatchObject({ chosen: 1, answeredBy: "carla" });
 
+  await page.getByRole("tab", { name: /^Conversation/ }).click();
   const t1 = page.locator('[data-thread="T1"]');
   await t1.getByLabel("Reply").fill("Before discounts.");
   await t1.getByRole("button", { name: "Reply" }).click();
@@ -250,9 +251,10 @@ test("decisions are answered, and threads are resolved only by their author or t
 });
 
 test("once every intent, decision and thread is settled, the proposal is approved", async ({ page, browser }) => {
-  await page.goto("#/proposals/P-002/conversation");
+  await page.goto("#/proposals/P-002/decisions");
   await reviewAs(page, "bruno");
   await page.getByTestId("decision").getByRole("button", { name: "Answer" }).click();
+  await page.getByRole("tab", { name: /^Conversation/ }).click();
   await page.locator('[data-thread="T1"]').getByRole("button", { name: "Resolve thread" }).click();
   await page.getByRole("tab", { name: /^Changes/ }).click();
   await expect(page).toHaveURL(/#\/proposals\/P-002\/features$/);

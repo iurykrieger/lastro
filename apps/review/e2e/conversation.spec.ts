@@ -147,19 +147,20 @@ test("in review, the review actions are grouped by person, with links to the int
   expect(all.indexOf("review")).toBeGreaterThan((await page.getByTestId("timeline").getByTestId("timeline-item").evaluateAll((ls) => ls.findIndex((l) => l.querySelector('[data-stage="in-review"]')))));
 });
 
-test("a decision is a card with its name on top, its question, radio options with Recommended and an Answer button; answered, it shows the option and who chose it", async ({ page }) => {
+test("each decision is a short line with its question, and its answer or the notice that it waits for one, and opens the decision in the Decisions tab, the only place to answer", async ({ page }) => {
   await page.goto("#/proposals/P-002/conversation");
-  const d = page.getByTestId("timeline").getByTestId("decision");
-  await expect(d.getByTestId("decision-name")).toContainText("Decision D1");
-  await expect(d).toContainText("Does the shipping estimate round to whole units?");
-  await expect(d.getByRole("radio")).toHaveCount(2);
-  await expect(d.getByRole("radio", { name: /Show cents/ })).toBeChecked();
-  await expect(d.getByText("Recommended")).toBeVisible();
-  await d.getByRole("radio", { name: /Round up/ }).click();
-  await d.getByRole("button", { name: "Answer" }).click();
-  await expect(d.getByTestId("decision-chosen")).toContainText("Round up");
-  await expect(d.getByTestId("decision-by")).toContainText("dana chose this option");
-  await expect(d.getByRole("radio")).toHaveCount(0);
+  const line = page.getByTestId("timeline").getByTestId("decision-line");
+  await expect(line).toContainText("Does the shipping estimate round to whole units?");
+  await expect(line).toContainText("Waiting for your answer. Answer in the Decisions tab");
+  await expect(page.getByTestId("timeline").getByRole("radio")).toHaveCount(0);
+  await line.click();
+  await expect(page).toHaveURL(/#\/proposals\/P-002\/decisions\/D1$/);
+  await page.getByTestId("decision").getByRole("radio", { name: /Round up/ }).click();
+  await page.getByTestId("decision").getByRole("button", { name: "Answer" }).click();
+  await expect(page.getByTestId("decision-chosen")).toContainText("Round up");
+  await page.goto("#/proposals/P-002/conversation");
+  await expect(line).toContainText("dana chose Round up");
+  await expect(line).not.toContainText("Waiting for your answer");
 });
 
 test("comments are cards at the timeline's width, with avatar, name and a link to what they are on", async ({ page }) => {

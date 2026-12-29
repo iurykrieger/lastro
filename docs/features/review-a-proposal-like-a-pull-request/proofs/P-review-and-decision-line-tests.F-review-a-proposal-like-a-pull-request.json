@@ -1,0 +1,49 @@
+{
+  "id": "P-review-and-decision-line-tests.F-review-a-proposal-like-a-pull-request",
+  "slug": "review-and-decision-line-tests",
+  "name": "As ações por pessoa e o resumo da decisão têm seus testes",
+  "description": "Existem os testes Playwright das ações de revisão agrupadas por pessoa e do resumo de cada decisão na Conversa, que abre a aba Decisões e não deixa responder ali.",
+  "intent": "P-aba-de-decisoes-e-pendencias.I-02",
+  "model": "cv_ui_tests",
+  "subject": "cv_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "review-by-person"
+        },
+        {
+          "const": "decision-card"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Na Conversa, cada decisão vira um resumo curto, com a pergunta e a resposta ou o aviso de que espera uma",
+    "que abre a decisão na aba Decisões"
+  ],
+  "replaces": [
+    "P-review-and-decision-tests.F-review-a-proposal-like-a-pull-request"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

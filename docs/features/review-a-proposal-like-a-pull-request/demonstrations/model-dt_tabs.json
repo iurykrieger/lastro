@@ -1,0 +1,9 @@
+{
+  "model": "dt_tabs",
+  "fields": {
+    "in.decisions": "int[0..2]",
+    "in.revisions": "bool",
+    "out.conversationAt": "int[0..7]",
+    "out.decisionsAt": "int[0..7]"
+  }
+}

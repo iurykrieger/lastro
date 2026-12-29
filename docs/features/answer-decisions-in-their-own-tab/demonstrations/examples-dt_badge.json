@@ -1,0 +1,167 @@
+{
+  "model": "dt_badge",
+  "subject": "dt_badge",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "total": 0,
+        "waiting": 0
+      },
+      "after": {
+        "kind": "total",
+        "n": 0
+      }
+    },
+    {
+      "input": {
+        "total": 0,
+        "waiting": 1
+      },
+      "after": {
+        "kind": "waiting",
+        "n": 1
+      }
+    },
+    {
+      "input": {
+        "total": 0,
+        "waiting": 2
+      },
+      "after": {
+        "kind": "waiting",
+        "n": 2
+      }
+    },
+    {
+      "input": {
+        "total": 0,
+        "waiting": 3
+      },
+      "after": {
+        "kind": "waiting",
+        "n": 3
+      }
+    },
+    {
+      "input": {
+        "total": 1,
+        "waiting": 0
+      },
+      "after": {
+        "kind": "total",
+        "n": 1
+      }
+    },
+    {
+      "input": {
+        "total": 1,
+        "waiting": 1
+      },
+      "after": {
+        "kind": "waiting",
+        "n": 1
+      }
+    },
+    {
+      "input": {
+        "total": 1,
+        "waiting": 2
+      },
+      "after": {
+        "kind": "waiting",
+        "n": 2
+      }
+    },
+    {
+      "input": {
+        "total": 1,
+        "waiting": 3
+      },
+      "after": {
+        "kind": "waiting",
+        "n": 3
+      }
+    },
+    {
+      "input": {
+        "total": 2,
+        "waiting": 0
+      },
+      "after": {
+        "kind": "total",
+        "n": 2
+      }
+    },
+    {
+      "input": {
+        "total": 2,
+        "waiting": 1
+      },
+      "after": {
+        "kind": "waiting",
+        "n": 1
+      }
+    },
+    {
+      "input": {
+        "total": 2,
+        "waiting": 2
+      },
+      "after": {
+        "kind": "waiting",
+        "n": 2
+      }
+    },
+    {
+      "input": {
+        "total": 2,
+        "waiting": 3
+      },
+      "after": {
+        "kind": "waiting",
+        "n": 3
+      }
+    },
+    {
+      "input": {
+        "total": 3,
+        "waiting": 0
+      },
+      "after": {
+        "kind": "total",
+        "n": 3
+      }
+    },
+    {
+      "input": {
+        "total": 3,
+        "waiting": 1
+      },
+      "after": {
+        "kind": "waiting",
+        "n": 1
+      }
+    },
+    {
+      "input": {
+        "total": 3,
+        "waiting": 2
+      },
+      "after": {
+        "kind": "waiting",
+        "n": 2
+      }
+    },
+    {
+      "input": {
+        "total": 3,
+        "waiting": 3
+      },
+      "after": {
+        "kind": "waiting",
+        "n": 3
+      }
+    }
+  ]
+}

@@ -1,0 +1,1031 @@
+{
+  "model": "wake_action",
+  "subject": "wake_action",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "action": "none",
+        "last": false,
+        "own": false,
+        "working": false
+      },
+      "after": {
+        "wakes": false,
+        "finished": false,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "none",
+        "last": false,
+        "own": false,
+        "working": true
+      },
+      "after": {
+        "wakes": false,
+        "finished": false,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "none",
+        "last": false,
+        "own": true,
+        "working": false
+      },
+      "after": {
+        "wakes": false,
+        "finished": false,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "none",
+        "last": false,
+        "own": true,
+        "working": true
+      },
+      "after": {
+        "wakes": false,
+        "finished": false,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "none",
+        "last": true,
+        "own": false,
+        "working": false
+      },
+      "after": {
+        "wakes": false,
+        "finished": false,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "none",
+        "last": true,
+        "own": false,
+        "working": true
+      },
+      "after": {
+        "wakes": false,
+        "finished": false,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "none",
+        "last": true,
+        "own": true,
+        "working": false
+      },
+      "after": {
+        "wakes": false,
+        "finished": false,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "none",
+        "last": true,
+        "own": true,
+        "working": true
+      },
+      "after": {
+        "wakes": false,
+        "finished": false,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "last": false,
+        "own": false,
+        "working": false
+      },
+      "after": {
+        "wakes": true,
+        "finished": false,
+        "remaining": true,
+        "silent": true,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "last": false,
+        "own": false,
+        "working": true
+      },
+      "after": {
+        "wakes": true,
+        "finished": false,
+        "remaining": true,
+        "silent": true,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "last": false,
+        "own": true,
+        "working": false
+      },
+      "after": {
+        "wakes": false,
+        "finished": false,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "last": false,
+        "own": true,
+        "working": true
+      },
+      "after": {
+        "wakes": false,
+        "finished": false,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "last": true,
+        "own": false,
+        "working": false
+      },
+      "after": {
+        "wakes": true,
+        "finished": true,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "last": true,
+        "own": false,
+        "working": true
+      },
+      "after": {
+        "wakes": true,
+        "finished": true,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "last": true,
+        "own": true,
+        "working": false
+      },
+      "after": {
+        "wakes": false,
+        "finished": false,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "last": true,
+        "own": true,
+        "working": true
+      },
+      "after": {
+        "wakes": false,
+        "finished": false,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "approve-batch",
+        "last": false,
+        "own": false,
+        "working": false
+      },
+      "after": {
+        "wakes": true,
+        "finished": false,
+        "remaining": true,
+        "silent": true,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "approve-batch",
+        "last": false,
+        "own": false,
+        "working": true
+      },
+      "after": {
+        "wakes": true,
+        "finished": false,
+        "remaining": true,
+        "silent": true,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "approve-batch",
+        "last": false,
+        "own": true,
+        "working": false
+      },
+      "after": {
+        "wakes": false,
+        "finished": false,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "approve-batch",
+        "last": false,
+        "own": true,
+        "working": true
+      },
+      "after": {
+        "wakes": false,
+        "finished": false,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "approve-batch",
+        "last": true,
+        "own": false,
+        "working": false
+      },
+      "after": {
+        "wakes": true,
+        "finished": true,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "approve-batch",
+        "last": true,
+        "own": false,
+        "working": true
+      },
+      "after": {
+        "wakes": true,
+        "finished": true,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "approve-batch",
+        "last": true,
+        "own": true,
+        "working": false
+      },
+      "after": {
+        "wakes": false,
+        "finished": false,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "approve-batch",
+        "last": true,
+        "own": true,
+        "working": true
+      },
+      "after": {
+        "wakes": false,
+        "finished": false,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "last": false,
+        "own": false,
+        "working": false
+      },
+      "after": {
+        "wakes": true,
+        "finished": false,
+        "remaining": true,
+        "silent": false,
+        "onlyThat": true,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "last": false,
+        "own": false,
+        "working": true
+      },
+      "after": {
+        "wakes": true,
+        "finished": false,
+        "remaining": true,
+        "silent": false,
+        "onlyThat": true,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "last": false,
+        "own": true,
+        "working": false
+      },
+      "after": {
+        "wakes": false,
+        "finished": false,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "last": false,
+        "own": true,
+        "working": true
+      },
+      "after": {
+        "wakes": false,
+        "finished": false,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "last": true,
+        "own": false,
+        "working": false
+      },
+      "after": {
+        "wakes": true,
+        "finished": true,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": true,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "last": true,
+        "own": false,
+        "working": true
+      },
+      "after": {
+        "wakes": true,
+        "finished": true,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": true,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "last": true,
+        "own": true,
+        "working": false
+      },
+      "after": {
+        "wakes": false,
+        "finished": false,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "last": true,
+        "own": true,
+        "working": true
+      },
+      "after": {
+        "wakes": false,
+        "finished": false,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "amend",
+        "last": false,
+        "own": false,
+        "working": false
+      },
+      "after": {
+        "wakes": true,
+        "finished": false,
+        "remaining": true,
+        "silent": false,
+        "onlyThat": true,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "amend",
+        "last": false,
+        "own": false,
+        "working": true
+      },
+      "after": {
+        "wakes": true,
+        "finished": false,
+        "remaining": true,
+        "silent": false,
+        "onlyThat": true,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "amend",
+        "last": false,
+        "own": true,
+        "working": false
+      },
+      "after": {
+        "wakes": false,
+        "finished": false,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "amend",
+        "last": false,
+        "own": true,
+        "working": true
+      },
+      "after": {
+        "wakes": false,
+        "finished": false,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "amend",
+        "last": true,
+        "own": false,
+        "working": false
+      },
+      "after": {
+        "wakes": true,
+        "finished": true,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": true,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "amend",
+        "last": true,
+        "own": false,
+        "working": true
+      },
+      "after": {
+        "wakes": true,
+        "finished": true,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": true,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "amend",
+        "last": true,
+        "own": true,
+        "working": false
+      },
+      "after": {
+        "wakes": false,
+        "finished": false,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "amend",
+        "last": true,
+        "own": true,
+        "working": true
+      },
+      "after": {
+        "wakes": false,
+        "finished": false,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "last": false,
+        "own": false,
+        "working": false
+      },
+      "after": {
+        "wakes": true,
+        "finished": false,
+        "remaining": true,
+        "silent": true,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "last": false,
+        "own": false,
+        "working": true
+      },
+      "after": {
+        "wakes": true,
+        "finished": false,
+        "remaining": true,
+        "silent": true,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "last": false,
+        "own": true,
+        "working": false
+      },
+      "after": {
+        "wakes": false,
+        "finished": false,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "last": false,
+        "own": true,
+        "working": true
+      },
+      "after": {
+        "wakes": false,
+        "finished": false,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "last": true,
+        "own": false,
+        "working": false
+      },
+      "after": {
+        "wakes": true,
+        "finished": true,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "last": true,
+        "own": false,
+        "working": true
+      },
+      "after": {
+        "wakes": true,
+        "finished": true,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "last": true,
+        "own": true,
+        "working": false
+      },
+      "after": {
+        "wakes": false,
+        "finished": false,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "answer",
+        "last": true,
+        "own": true,
+        "working": true
+      },
+      "after": {
+        "wakes": false,
+        "finished": false,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "comment",
+        "last": false,
+        "own": false,
+        "working": false
+      },
+      "after": {
+        "wakes": true,
+        "finished": false,
+        "remaining": true,
+        "silent": false,
+        "onlyThat": true,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "comment",
+        "last": false,
+        "own": false,
+        "working": true
+      },
+      "after": {
+        "wakes": true,
+        "finished": false,
+        "remaining": true,
+        "silent": false,
+        "onlyThat": true,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "comment",
+        "last": false,
+        "own": true,
+        "working": false
+      },
+      "after": {
+        "wakes": false,
+        "finished": false,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "comment",
+        "last": false,
+        "own": true,
+        "working": true
+      },
+      "after": {
+        "wakes": false,
+        "finished": false,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "comment",
+        "last": true,
+        "own": false,
+        "working": false
+      },
+      "after": {
+        "wakes": true,
+        "finished": true,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": true,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "comment",
+        "last": true,
+        "own": false,
+        "working": true
+      },
+      "after": {
+        "wakes": true,
+        "finished": true,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": true,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "comment",
+        "last": true,
+        "own": true,
+        "working": false
+      },
+      "after": {
+        "wakes": false,
+        "finished": false,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "comment",
+        "last": true,
+        "own": true,
+        "working": true
+      },
+      "after": {
+        "wakes": false,
+        "finished": false,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "reply",
+        "last": false,
+        "own": false,
+        "working": false
+      },
+      "after": {
+        "wakes": true,
+        "finished": false,
+        "remaining": true,
+        "silent": false,
+        "onlyThat": true,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "reply",
+        "last": false,
+        "own": false,
+        "working": true
+      },
+      "after": {
+        "wakes": true,
+        "finished": false,
+        "remaining": true,
+        "silent": false,
+        "onlyThat": true,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "reply",
+        "last": false,
+        "own": true,
+        "working": false
+      },
+      "after": {
+        "wakes": false,
+        "finished": false,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "reply",
+        "last": false,
+        "own": true,
+        "working": true
+      },
+      "after": {
+        "wakes": false,
+        "finished": false,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "reply",
+        "last": true,
+        "own": false,
+        "working": false
+      },
+      "after": {
+        "wakes": true,
+        "finished": true,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": true,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "reply",
+        "last": true,
+        "own": false,
+        "working": true
+      },
+      "after": {
+        "wakes": true,
+        "finished": true,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": true,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "reply",
+        "last": true,
+        "own": true,
+        "working": false
+      },
+      "after": {
+        "wakes": false,
+        "finished": false,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": false,
+        "again": false
+      }
+    },
+    {
+      "input": {
+        "action": "reply",
+        "last": true,
+        "own": true,
+        "working": true
+      },
+      "after": {
+        "wakes": false,
+        "finished": false,
+        "remaining": false,
+        "silent": false,
+        "onlyThat": false,
+        "again": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,2311 @@
+{
+  "model": "wake_notice",
+  "subject": "wake_notice",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "amended": false,
+        "answered": false,
+        "approved": false,
+        "commented": false,
+        "missing": 0,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": false,
+        "hasNewText": false,
+        "hasReason": false,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": false,
+        "saysWait": false,
+        "missingSaid": false,
+        "approvesNothing": false,
+        "notPermission": false
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": false,
+        "approved": false,
+        "commented": false,
+        "missing": 0,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": false,
+        "hasNewText": false,
+        "hasReason": true,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": false,
+        "missingSaid": false,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": false,
+        "approved": false,
+        "commented": false,
+        "missing": 1,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": false,
+        "hasNewText": false,
+        "hasReason": false,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": false,
+        "saysWait": false,
+        "missingSaid": false,
+        "approvesNothing": false,
+        "notPermission": false
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": false,
+        "approved": false,
+        "commented": false,
+        "missing": 1,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": false,
+        "hasNewText": false,
+        "hasReason": true,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": false,
+        "approved": false,
+        "commented": false,
+        "missing": 2,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": false,
+        "hasNewText": false,
+        "hasReason": false,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": false,
+        "saysWait": false,
+        "missingSaid": false,
+        "approvesNothing": false,
+        "notPermission": false
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": false,
+        "approved": false,
+        "commented": false,
+        "missing": 2,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": false,
+        "hasNewText": false,
+        "hasReason": true,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": false,
+        "approved": false,
+        "commented": true,
+        "missing": 0,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": false,
+        "hasNewText": false,
+        "hasReason": false,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": false,
+        "missingSaid": false,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": false,
+        "approved": false,
+        "commented": true,
+        "missing": 0,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": false,
+        "hasNewText": false,
+        "hasReason": true,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": false,
+        "missingSaid": false,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": false,
+        "approved": false,
+        "commented": true,
+        "missing": 1,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": false,
+        "hasNewText": false,
+        "hasReason": false,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": false,
+        "approved": false,
+        "commented": true,
+        "missing": 1,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": false,
+        "hasNewText": false,
+        "hasReason": true,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": false,
+        "approved": false,
+        "commented": true,
+        "missing": 2,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": false,
+        "hasNewText": false,
+        "hasReason": false,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": false,
+        "approved": false,
+        "commented": true,
+        "missing": 2,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": false,
+        "hasNewText": false,
+        "hasReason": true,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": false,
+        "approved": true,
+        "commented": false,
+        "missing": 0,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": false,
+        "hasNewText": false,
+        "hasReason": false,
+        "hasComment": false,
+        "saysDerive": true,
+        "saysTreat": false,
+        "saysWait": false,
+        "missingSaid": false,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": false,
+        "approved": true,
+        "commented": false,
+        "missing": 0,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": false,
+        "hasNewText": false,
+        "hasReason": true,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": false,
+        "missingSaid": false,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": false,
+        "approved": true,
+        "commented": false,
+        "missing": 1,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": false,
+        "hasNewText": false,
+        "hasReason": false,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": false,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": false,
+        "approved": true,
+        "commented": false,
+        "missing": 1,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": false,
+        "hasNewText": false,
+        "hasReason": true,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": false,
+        "approved": true,
+        "commented": false,
+        "missing": 2,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": false,
+        "hasNewText": false,
+        "hasReason": false,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": false,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": false,
+        "approved": true,
+        "commented": false,
+        "missing": 2,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": false,
+        "hasNewText": false,
+        "hasReason": true,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": false,
+        "approved": true,
+        "commented": true,
+        "missing": 0,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": false,
+        "hasNewText": false,
+        "hasReason": false,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": false,
+        "missingSaid": false,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": false,
+        "approved": true,
+        "commented": true,
+        "missing": 0,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": false,
+        "hasNewText": false,
+        "hasReason": true,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": false,
+        "missingSaid": false,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": false,
+        "approved": true,
+        "commented": true,
+        "missing": 1,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": false,
+        "hasNewText": false,
+        "hasReason": false,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": false,
+        "approved": true,
+        "commented": true,
+        "missing": 1,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": false,
+        "hasNewText": false,
+        "hasReason": true,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": false,
+        "approved": true,
+        "commented": true,
+        "missing": 2,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": false,
+        "hasNewText": false,
+        "hasReason": false,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": false,
+        "approved": true,
+        "commented": true,
+        "missing": 2,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": false,
+        "hasNewText": false,
+        "hasReason": true,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": true,
+        "approved": false,
+        "commented": false,
+        "missing": 0,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": true,
+        "hasNewText": false,
+        "hasReason": false,
+        "hasComment": false,
+        "saysDerive": true,
+        "saysTreat": false,
+        "saysWait": false,
+        "missingSaid": false,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": true,
+        "approved": false,
+        "commented": false,
+        "missing": 0,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": true,
+        "hasNewText": false,
+        "hasReason": true,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": false,
+        "missingSaid": false,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": true,
+        "approved": false,
+        "commented": false,
+        "missing": 1,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": true,
+        "hasNewText": false,
+        "hasReason": false,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": false,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": true,
+        "approved": false,
+        "commented": false,
+        "missing": 1,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": true,
+        "hasNewText": false,
+        "hasReason": true,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": true,
+        "approved": false,
+        "commented": false,
+        "missing": 2,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": true,
+        "hasNewText": false,
+        "hasReason": false,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": false,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": true,
+        "approved": false,
+        "commented": false,
+        "missing": 2,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": true,
+        "hasNewText": false,
+        "hasReason": true,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": true,
+        "approved": false,
+        "commented": true,
+        "missing": 0,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": true,
+        "hasNewText": false,
+        "hasReason": false,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": false,
+        "missingSaid": false,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": true,
+        "approved": false,
+        "commented": true,
+        "missing": 0,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": true,
+        "hasNewText": false,
+        "hasReason": true,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": false,
+        "missingSaid": false,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": true,
+        "approved": false,
+        "commented": true,
+        "missing": 1,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": true,
+        "hasNewText": false,
+        "hasReason": false,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": true,
+        "approved": false,
+        "commented": true,
+        "missing": 1,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": true,
+        "hasNewText": false,
+        "hasReason": true,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": true,
+        "approved": false,
+        "commented": true,
+        "missing": 2,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": true,
+        "hasNewText": false,
+        "hasReason": false,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": true,
+        "approved": false,
+        "commented": true,
+        "missing": 2,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": true,
+        "hasNewText": false,
+        "hasReason": true,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": true,
+        "approved": true,
+        "commented": false,
+        "missing": 0,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": true,
+        "hasNewText": false,
+        "hasReason": false,
+        "hasComment": false,
+        "saysDerive": true,
+        "saysTreat": false,
+        "saysWait": false,
+        "missingSaid": false,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": true,
+        "approved": true,
+        "commented": false,
+        "missing": 0,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": true,
+        "hasNewText": false,
+        "hasReason": true,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": false,
+        "missingSaid": false,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": true,
+        "approved": true,
+        "commented": false,
+        "missing": 1,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": true,
+        "hasNewText": false,
+        "hasReason": false,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": false,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": true,
+        "approved": true,
+        "commented": false,
+        "missing": 1,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": true,
+        "hasNewText": false,
+        "hasReason": true,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": true,
+        "approved": true,
+        "commented": false,
+        "missing": 2,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": true,
+        "hasNewText": false,
+        "hasReason": false,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": false,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": true,
+        "approved": true,
+        "commented": false,
+        "missing": 2,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": true,
+        "hasNewText": false,
+        "hasReason": true,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": true,
+        "approved": true,
+        "commented": true,
+        "missing": 0,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": true,
+        "hasNewText": false,
+        "hasReason": false,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": false,
+        "missingSaid": false,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": true,
+        "approved": true,
+        "commented": true,
+        "missing": 0,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": true,
+        "hasNewText": false,
+        "hasReason": true,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": false,
+        "missingSaid": false,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": true,
+        "approved": true,
+        "commented": true,
+        "missing": 1,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": true,
+        "hasNewText": false,
+        "hasReason": false,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": true,
+        "approved": true,
+        "commented": true,
+        "missing": 1,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": true,
+        "hasNewText": false,
+        "hasReason": true,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": true,
+        "approved": true,
+        "commented": true,
+        "missing": 2,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": true,
+        "hasNewText": false,
+        "hasReason": false,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": false,
+        "answered": true,
+        "approved": true,
+        "commented": true,
+        "missing": 2,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": true,
+        "hasNewText": false,
+        "hasReason": true,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": false,
+        "approved": false,
+        "commented": false,
+        "missing": 0,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": false,
+        "hasNewText": true,
+        "hasReason": false,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": false,
+        "missingSaid": false,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": false,
+        "approved": false,
+        "commented": false,
+        "missing": 0,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": false,
+        "hasNewText": true,
+        "hasReason": true,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": false,
+        "missingSaid": false,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": false,
+        "approved": false,
+        "commented": false,
+        "missing": 1,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": false,
+        "hasNewText": true,
+        "hasReason": false,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": false,
+        "approved": false,
+        "commented": false,
+        "missing": 1,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": false,
+        "hasNewText": true,
+        "hasReason": true,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": false,
+        "approved": false,
+        "commented": false,
+        "missing": 2,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": false,
+        "hasNewText": true,
+        "hasReason": false,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": false,
+        "approved": false,
+        "commented": false,
+        "missing": 2,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": false,
+        "hasNewText": true,
+        "hasReason": true,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": false,
+        "approved": false,
+        "commented": true,
+        "missing": 0,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": false,
+        "hasNewText": true,
+        "hasReason": false,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": false,
+        "missingSaid": false,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": false,
+        "approved": false,
+        "commented": true,
+        "missing": 0,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": false,
+        "hasNewText": true,
+        "hasReason": true,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": false,
+        "missingSaid": false,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": false,
+        "approved": false,
+        "commented": true,
+        "missing": 1,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": false,
+        "hasNewText": true,
+        "hasReason": false,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": false,
+        "approved": false,
+        "commented": true,
+        "missing": 1,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": false,
+        "hasNewText": true,
+        "hasReason": true,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": false,
+        "approved": false,
+        "commented": true,
+        "missing": 2,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": false,
+        "hasNewText": true,
+        "hasReason": false,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": false,
+        "approved": false,
+        "commented": true,
+        "missing": 2,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": false,
+        "hasNewText": true,
+        "hasReason": true,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": false,
+        "approved": true,
+        "commented": false,
+        "missing": 0,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": false,
+        "hasNewText": true,
+        "hasReason": false,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": false,
+        "missingSaid": false,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": false,
+        "approved": true,
+        "commented": false,
+        "missing": 0,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": false,
+        "hasNewText": true,
+        "hasReason": true,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": false,
+        "missingSaid": false,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": false,
+        "approved": true,
+        "commented": false,
+        "missing": 1,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": false,
+        "hasNewText": true,
+        "hasReason": false,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": false,
+        "approved": true,
+        "commented": false,
+        "missing": 1,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": false,
+        "hasNewText": true,
+        "hasReason": true,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": false,
+        "approved": true,
+        "commented": false,
+        "missing": 2,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": false,
+        "hasNewText": true,
+        "hasReason": false,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": false,
+        "approved": true,
+        "commented": false,
+        "missing": 2,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": false,
+        "hasNewText": true,
+        "hasReason": true,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": false,
+        "approved": true,
+        "commented": true,
+        "missing": 0,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": false,
+        "hasNewText": true,
+        "hasReason": false,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": false,
+        "missingSaid": false,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": false,
+        "approved": true,
+        "commented": true,
+        "missing": 0,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": false,
+        "hasNewText": true,
+        "hasReason": true,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": false,
+        "missingSaid": false,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": false,
+        "approved": true,
+        "commented": true,
+        "missing": 1,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": false,
+        "hasNewText": true,
+        "hasReason": false,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": false,
+        "approved": true,
+        "commented": true,
+        "missing": 1,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": false,
+        "hasNewText": true,
+        "hasReason": true,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": false,
+        "approved": true,
+        "commented": true,
+        "missing": 2,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": false,
+        "hasNewText": true,
+        "hasReason": false,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": false,
+        "approved": true,
+        "commented": true,
+        "missing": 2,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": false,
+        "hasNewText": true,
+        "hasReason": true,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": true,
+        "approved": false,
+        "commented": false,
+        "missing": 0,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": true,
+        "hasNewText": true,
+        "hasReason": false,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": false,
+        "missingSaid": false,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": true,
+        "approved": false,
+        "commented": false,
+        "missing": 0,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": true,
+        "hasNewText": true,
+        "hasReason": true,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": false,
+        "missingSaid": false,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": true,
+        "approved": false,
+        "commented": false,
+        "missing": 1,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": true,
+        "hasNewText": true,
+        "hasReason": false,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": true,
+        "approved": false,
+        "commented": false,
+        "missing": 1,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": true,
+        "hasNewText": true,
+        "hasReason": true,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": true,
+        "approved": false,
+        "commented": false,
+        "missing": 2,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": true,
+        "hasNewText": true,
+        "hasReason": false,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": true,
+        "approved": false,
+        "commented": false,
+        "missing": 2,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": true,
+        "hasNewText": true,
+        "hasReason": true,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": true,
+        "approved": false,
+        "commented": true,
+        "missing": 0,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": true,
+        "hasNewText": true,
+        "hasReason": false,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": false,
+        "missingSaid": false,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": true,
+        "approved": false,
+        "commented": true,
+        "missing": 0,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": true,
+        "hasNewText": true,
+        "hasReason": true,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": false,
+        "missingSaid": false,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": true,
+        "approved": false,
+        "commented": true,
+        "missing": 1,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": true,
+        "hasNewText": true,
+        "hasReason": false,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": true,
+        "approved": false,
+        "commented": true,
+        "missing": 1,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": true,
+        "hasNewText": true,
+        "hasReason": true,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": true,
+        "approved": false,
+        "commented": true,
+        "missing": 2,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": true,
+        "hasNewText": true,
+        "hasReason": false,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": true,
+        "approved": false,
+        "commented": true,
+        "missing": 2,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": false,
+        "hasAnswer": true,
+        "hasNewText": true,
+        "hasReason": true,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": true,
+        "approved": true,
+        "commented": false,
+        "missing": 0,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": true,
+        "hasNewText": true,
+        "hasReason": false,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": false,
+        "missingSaid": false,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": true,
+        "approved": true,
+        "commented": false,
+        "missing": 0,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": true,
+        "hasNewText": true,
+        "hasReason": true,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": false,
+        "missingSaid": false,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": true,
+        "approved": true,
+        "commented": false,
+        "missing": 1,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": true,
+        "hasNewText": true,
+        "hasReason": false,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": true,
+        "approved": true,
+        "commented": false,
+        "missing": 1,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": true,
+        "hasNewText": true,
+        "hasReason": true,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": true,
+        "approved": true,
+        "commented": false,
+        "missing": 2,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": true,
+        "hasNewText": true,
+        "hasReason": false,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": true,
+        "approved": true,
+        "commented": false,
+        "missing": 2,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": true,
+        "hasNewText": true,
+        "hasReason": true,
+        "hasComment": false,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": true,
+        "approved": true,
+        "commented": true,
+        "missing": 0,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": true,
+        "hasNewText": true,
+        "hasReason": false,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": false,
+        "missingSaid": false,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": true,
+        "approved": true,
+        "commented": true,
+        "missing": 0,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": true,
+        "hasNewText": true,
+        "hasReason": true,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": false,
+        "missingSaid": false,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": true,
+        "approved": true,
+        "commented": true,
+        "missing": 1,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": true,
+        "hasNewText": true,
+        "hasReason": false,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": true,
+        "approved": true,
+        "commented": true,
+        "missing": 1,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": true,
+        "hasNewText": true,
+        "hasReason": true,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": true,
+        "approved": true,
+        "commented": true,
+        "missing": 2,
+        "rejected": false
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": true,
+        "hasNewText": true,
+        "hasReason": false,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    },
+    {
+      "input": {
+        "amended": true,
+        "answered": true,
+        "approved": true,
+        "commented": true,
+        "missing": 2,
+        "rejected": true
+      },
+      "after": {
+        "names": true,
+        "listsApproved": true,
+        "hasAnswer": true,
+        "hasNewText": true,
+        "hasReason": true,
+        "hasComment": true,
+        "saysDerive": false,
+        "saysTreat": true,
+        "saysWait": true,
+        "missingSaid": true,
+        "approvesNothing": true,
+        "notPermission": true
+      }
+    }
+  ]
+}

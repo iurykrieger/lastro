@@ -1,0 +1,25 @@
+{
+  "model": "wake_source",
+  "subject": "wake_source",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "source": "app"
+      },
+      "after": {
+        "wakes": true,
+        "ports": 0
+      }
+    },
+    {
+      "input": {
+        "source": "command-line"
+      },
+      "after": {
+        "wakes": true,
+        "ports": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "model": "wake_later",
+  "fields": {
+    "in.next": "enum[\"open\",\"message\"]",
+    "in.why": "enum[\"closed\",\"seven-days\",\"codex\"]",
+    "out.delivered": "bool",
+    "out.times": "int[0..2]",
+    "out.woke": "bool"
+  }
+}

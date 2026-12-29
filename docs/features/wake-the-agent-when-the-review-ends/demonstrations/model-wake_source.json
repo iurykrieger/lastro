@@ -1,0 +1,8 @@
+{
+  "model": "wake_source",
+  "fields": {
+    "in.source": "enum[\"app\",\"command-line\"]",
+    "out.ports": "int[0..1]",
+    "out.wakes": "bool"
+  }
+}

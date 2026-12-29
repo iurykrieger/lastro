@@ -1,0 +1,43 @@
+{
+  "id": "P-stage-decisions-link-test.F-follow-proposal-stages",
+  "slug": "stage-decisions-link-test",
+  "name": "As decisões a responder da barra levam à aba",
+  "description": "Existe o teste Playwright do item das decisões a responder, na barra da direita, que abre a aba Decisões.",
+  "intent": "P-aba-de-decisoes-e-pendencias.I-02",
+  "model": "dt_ui_tests",
+  "subject": "dt_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "stage-link"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "As decisões a responder, na barra da direita",
+    "também levam à aba"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

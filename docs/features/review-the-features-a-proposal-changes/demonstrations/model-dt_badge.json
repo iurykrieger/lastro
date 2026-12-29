@@ -1,0 +1,9 @@
+{
+  "model": "dt_badge",
+  "fields": {
+    "in.total": "int[0..3]",
+    "in.waiting": "int[0..3]",
+    "out.kind": "enum[\"waiting\",\"total\"]",
+    "out.n": "int[0..3]"
+  }
+}

@@ -45,3 +45,29 @@ implementação começa, a faixa não aparece mais.
 - **I-03** modify `F-review-the-features-a-proposal-changes` (approved): A aba Mudanças mostra um selo amarelo com quantos intents esperam a revisão de quem está lendo, como "4 para você"; sem nenhum, mostra a contagem de features, como hoje.
 - **I-04** modify `F-review-the-features-a-proposal-changes` (approved): No topo da aba Mudanças, uma faixa mostra o que a proposta precisa para passar à implementação: em verde o que está pronto, em amarelo o que falta, com um link para onde se resolve. Com tudo verde, ela diz que a proposta está pronta para a implementação, e depois que a implementação começa ela não aparece mais.
 - **I-05** add `F-answer-decisions-in-their-own-tab` (approved): A partir de 1280 px de largura, a aba Decisões mostra à direita a mesma coluna de resumo da Conversa: revisores, etapa, kinds, features e implementação. Abaixo disso, os cartões usam a largura toda.
+
+## Applied
+
+- add `F-answer-decisions-in-their-own-tab`
+- modify `F-review-a-proposal-like-a-pull-request`
+- modify `F-follow-proposal-stages`
+- modify `F-review-the-features-a-proposal-changes`
+
+Proofs:
+
+- `P-decisions-address-opens-tab.F-answer-decisions-in-their-own-tab`
+- `P-decisions-badge.F-answer-decisions-in-their-own-tab`
+- `P-decisions-tab-tests.F-answer-decisions-in-their-own-tab`
+- `P-decisions-after-conversation.F-review-a-proposal-like-a-pull-request`
+- `P-review-and-decision-line-tests.F-review-a-proposal-like-a-pull-request`
+- `P-stage-decisions-link-test.F-follow-proposal-stages`
+- `P-changes-badge.F-review-the-features-a-proposal-changes`
+- `P-changes-badge-test.F-review-the-features-a-proposal-changes`
+- `P-pending-strip-shown.F-review-the-features-a-proposal-changes`
+- `P-pending-strip-links.F-review-the-features-a-proposal-changes`
+- `P-pending-strip-test.F-review-the-features-a-proposal-changes`
+- `P-decisions-column-test.F-answer-decisions-in-their-own-tab`
+
+Replaced:
+
+- `P-review-and-decision-tests.F-review-a-proposal-like-a-pull-request`

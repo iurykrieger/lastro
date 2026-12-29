@@ -1,0 +1,43 @@
+{
+  "id": "PRF828",
+  "slug": "skill-demonstrates-before-review",
+  "name": "A skill propose traz o passo das demonstrações",
+  "description": "O passo fica entre a extração e a revisão.",
+  "intent": "instrucoes-dizem-o-que-o-lastro-faz.I1",
+  "model": "agent_instructions",
+  "subject": "agent_instructions",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.fact"
+        },
+        {
+          "const": "propose-builds-demonstrations"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.holds"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A skill propose traz esse passo",
+    "entre a extração e a revisão"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

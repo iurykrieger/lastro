@@ -1,0 +1,103 @@
+{
+  "id": "PRF861",
+  "slug": "samples-come-last",
+  "name": "As amostras vêm por último",
+  "description": "Sem modelo definido em LSL, ou quando nenhuma tecnologia decide, valem as amostras.",
+  "intent": "motor-unico-em-rust.I3",
+  "model": "choose_technology",
+  "subject": "choose_technology",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "neq",
+          "args": [
+            {
+              "var": "in.space"
+            },
+            {
+              "const": "small"
+            }
+          ]
+        },
+        {
+          "op": "or",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.defined"
+                },
+                {
+                  "const": false
+                }
+              ]
+            },
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.z3"
+                    },
+                    {
+                      "const": "undecided"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.cvc5"
+                    },
+                    {
+                      "const": "undecided"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.lean"
+                    },
+                    {
+                      "const": "fails"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.by"
+        },
+        {
+          "const": "samples"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Acima disso ou sem limite, tenta o Z3",
+    "no fim, amostras",
+    "no fim, amostras"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

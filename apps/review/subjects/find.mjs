@@ -1,4 +1,4 @@
-// The review app's search and filters (P-016, F-083) as subjects Lastro can prove: the real src/lib/find.ts that the
+// The review app's search and filters (P16, F83) as subjects Lastro can prove: the real src/lib/find.ts that the
 // proposals and features pages run in the browser, loaded by Node as it is (type-only imports). The models are in
 // .lastro/models/find_*.json. The parts that only a browser shows (address, back button, / key) are evidenced by the
 // Playwright tests that find_ui_tests checks for.
@@ -25,7 +25,8 @@ const WORD = "Zanzibar";
 
 function proposal(id, over = {}) {
   return {
-    id,
+    id: "P1",
+    slug: id,
     name: "Shipping",
     description: "Free shipping rules.",
     prose: "Orders ship for free.",
@@ -39,7 +40,7 @@ function proposal(id, over = {}) {
   };
 }
 
-const ids = (xs) => xs.map((x) => x.id);
+const ids = (xs) => xs.map((x) => x.slug);
 
 // I1: the search finds a word in any of the proposal's texts, whatever its case, and hides proposals without it.
 export function findProposalSearch({ field, upper }) {
@@ -51,10 +52,10 @@ export function findProposalSearch({ field, upper }) {
   else target[field] = `About ${w}.`;
   const items = [proposalItem(target, false), proposalItem(proposal("raise-free-shipping-threshold"), false)];
   const shown = ids(applyFind(items, PROPOSAL_FILTERS, { q: WORD.toLowerCase(), filters: {} }));
-  return { matched: shown.includes(target.id), othersHidden: !shown.includes("raise-free-shipping-threshold") };
+  return { matched: shown.includes(target.slug), othersHidden: !shown.includes("raise-free-shipping-threshold") };
 }
 
-// I2: a proposal's stage, by P-017's rule, from its status, its review and its last proof run.
+// I2: a proposal's stage, by P17's rule, from its status, its review and its last proof run.
 export function proposalStageOf({ status, reviewed, ran, passed }) {
   const p = proposal("free-shipping", {
     status,
@@ -81,7 +82,7 @@ export function findProposalFilters({ stage, waiting, submitter, touches, stageF
 export function findFeatureSearch({ field, upper }) {
   const w = upper ? WORD.toUpperCase() : WORD;
   const u = { id: "F1", slug: "free-shipping", name: "Free shipping", description: "Orders over 100 ship free.", proofs: [{ slug: "free-over-100", name: "Free over 100", status: "passed" }] };
-  if (field === "id") u.slug = `${w}`;
+  if (field === "id") u.id = `${w}`;
   else if (field === "slug") u.slug = `about-${w}`;
   else if (field === "proofName") u.proofs[0].name = `About ${w}`;
   else u[field] = `About ${w}.`;
@@ -94,7 +95,7 @@ const PROOF_STATUS = { proved: ["passed"], none: [], failing: ["passed", "failed
 
 // I4: the feature filters: proofs, changing (an open proposal touches it) and proposal.
 export function findFeatureFilters({ proofs, touchedBy, proofsFilter, changing, proposalFilter }) {
-  const u = { id: "F1", slug: "u", name: "U", description: "", proofs: PROOF_STATUS[proofs].map((status, i) => ({ id: `PF-${i}`, name: "", status })) };
+  const u = { id: "F1", slug: "free-shipping", name: "U", description: "", proofs: PROOF_STATUS[proofs].map((status, i) => ({ id: `PF-${i}`, name: "", status })) };
   const props = [{ slug: "raise-free-shipping-threshold", status: "open", features: [] }];
   if (touchedBy !== "none") props.push({ slug: "free-shipping", status: touchedBy, features: [{ feature: "free-shipping", intents: ["free-shipping.I1"] }] });
   const filters = {};

@@ -1,0 +1,75 @@
+{
+  "id": "PRF540",
+  "slug": "dispensa-registrada",
+  "name": "Dispensa registrada pelo CLI",
+  "description": "lastro waive grava a prova, quem dispensou, o motivo e quando, quando um revisor dispensa uma regressão not-run.",
+  "intent": "aplicar-com-regressoes-de-ambiente.I10",
+  "model": "waive_rules",
+  "subject": "waive_rules",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.target"
+        },
+        {
+          "const": "notrun-regression"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "implies",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.by"
+            },
+            {
+              "const": "reviewer"
+            }
+          ]
+        },
+        {
+          "op": "and",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.recorded"
+                },
+                {
+                  "const": true
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.complete"
+                },
+                {
+                  "const": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "lastro waive <prova> --reason \"<motivo>\"",
+    "grava na proposta a prova, quem dispensou, o motivo e quando"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

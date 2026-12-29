@@ -1,0 +1,79 @@
+{
+  "id": "PRF722",
+  "slug": "app-aberto-e-agente-espera",
+  "name": "O app continua aberto e o agente espera",
+  "description": "Enquanto a revisão está pendente, com ou sem documento a publicar, ela fica aberta no app e o agente espera a resposta.",
+  "intent": "review-from-the-chat.I3",
+  "model": "document_post",
+  "subject": "document_post",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "not",
+      "args": [
+        {
+          "op": "or",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.document"
+                },
+                {
+                  "const": "approved"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.document"
+                },
+                {
+                  "const": "proofs-derived"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.document"
+                },
+                {
+                  "const": "result-changed"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.uiOpen"
+        },
+        {
+          "var": "out.waits"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "além de abrir o app como hoje",
+    "além de abrir o app como hoje",
+    "além de abrir o app como hoje"
+  ],
+  "replaces": [
+    "agent-waits-instead-of-asking"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

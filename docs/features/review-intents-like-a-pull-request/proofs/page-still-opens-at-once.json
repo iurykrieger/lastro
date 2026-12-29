@@ -1,0 +1,43 @@
+{
+  "id": "PRF821",
+  "slug": "page-still-opens-at-once",
+  "name": "A página da revisão abre logo",
+  "description": "A página abre para uma proposta em revisão, com ou sem demonstrações.",
+  "intent": "instrucoes-dizem-o-que-o-lastro-faz.I1",
+  "model": "demonstrations_ask",
+  "subject": "demonstrations_ask",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.proposal"
+        },
+        {
+          "const": "open"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.opens"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "quando há intents a revisar",
+    "antes de pedir a revisão ao usuário"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

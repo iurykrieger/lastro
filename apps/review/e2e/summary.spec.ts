@@ -11,16 +11,16 @@ test.beforeEach(() => resetWorkspace());
 const file = (id: string) => join(WORK_DIR, "proposals", `${id}.json`);
 const onDisk = (id: string) => JSON.parse(readFileSync(file(id), "utf8")) as Proposal;
 
-/** Today's proof ids: the proof's name and its feature's, unlike the fixture's older p-003-pf-01. */
+/** The proofs' slugs in these tests. */
 const IDS = ["ten-percent", "shipping-kept", "expired"];
 
-/** discount-codes with today's proof ids and the outcomes a test needs; every other proof is proved. */
+/** discount-codes with these proofs and the outcomes a test needs; every other proof is proved. */
 function proving(change: (p: Proposal) => void) {
   const p = onDisk("discount-codes");
-  p.proofs.forEach((x, k) => (x.id = IDS[k]!));
+  p.proofs.forEach((x, k) => (x.slug = IDS[k]!));
   p.lastRun = {
     ok: true,
-    outcomes: p.proofs.map((x) => ({ proof: x.id, feature: x.feature, intent: x.intent!, role: "proposal", verdict: "proved", passed: true })),
+    outcomes: p.proofs.map((x) => ({ proof: x.slug, feature: x.feature, intent: x.intent!, role: "proposal", verdict: "proved", passed: true })),
     regressions: [],
     replacedStillPass: [],
     unproved: [],
@@ -112,11 +112,11 @@ test("second-proof: an intent's second proof opens the second proof, from the su
   await expect(link).toHaveAttribute("href", `#/proposals/discount-codes/proofs/I1/${IDS[1]}`);
   await page.goto(`${await link.getAttribute("href")}`);
   await expect(page.getByTestId("proof-detail")).toHaveAttribute("data-proof", IDS[1]!);
-  // Addresses of older proposals still open their proof.
+  // Addresses with the old prefixed ids still open their proof.
   resetWorkspace();
-  await page.goto("#/proposals/discount-codes/proofs/I1/PF-02");
+  await page.goto("#/proposals/discount-codes/proofs/I-01/P-shipping-is-not-discounted.F-discount-codes");
   await page.reload();
-  await expect(page.getByTestId("proof-detail")).toHaveAttribute("data-proof", "p-003-pf-02");
+  await expect(page.getByTestId("proof-detail")).toHaveAttribute("data-proof", "shipping-is-not-discounted");
 });
 
 test("other-changes: another change's proof shows only when it broke, did not run or was waived", async ({ page }) => {

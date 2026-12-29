@@ -1,0 +1,63 @@
+{
+  "id": "PRF282",
+  "slug": "models-in-their-files",
+  "name": "Um modelo por arquivo",
+  "description": "Cada modelo tem o seu arquivo em docs/models e nenhum fica na configuração.",
+  "intent": "essential-config-in-lastro-yaml.I16",
+  "model": "docs_models",
+  "subject": "docs_models",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.files"
+            },
+            {
+              "var": "in.models"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.named"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.inConfig"
+            },
+            {
+              "const": false
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "um modelo por arquivo",
+    "`docs/models/M-<model-slug>.json`",
+    "só o CLI escreve nessas duas pastas"
+  ],
+  "replaces": [
+    "models-one-file-each"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

@@ -1,0 +1,25 @@
+{
+  "id": "PRF719",
+  "slug": "ui-test-pull-requests",
+  "name": "Um teste de navegador confere a lista de PRs",
+  "description": "O teste Playwright \"pull-requests\" da UI de revisão existe e cobre isso.",
+  "intent": "iterate-on-drafts-and-amend-until-merged.I22",
+  "model": "dm_ui_tests",
+  "subject": "dm_ui_tests",
+  "check": {
+    "kind": "scenario",
+    "input": {
+      "test": "pull-requests"
+    },
+    "expect": {
+      "var": "out.present"
+    }
+  },
+  "because": [
+    "lists its linked pull requests in stack order, each linking to its page with its state, and says whether the proposal is still mutable or sealed"
+  ],
+  "status": "passed",
+  "verdict": "evidenced",
+  "evidence": "empirical",
+  "language": "pt-BR"
+}

@@ -13,7 +13,7 @@ test("the persistent server's home lists every worktree's open proposals, each l
     const section = page.locator(`[data-worktree="${name}"]`);
     await expect(section.getByRole("link", { name: "raise-free-shipping-threshold" })).toBeVisible();
     // free-shipping is applied and discount-codes-closed closed: neither is open.
-    await expect(section.getByRole("link", { name: "free-shipping" })).toHaveCount(0);
+    await expect(section.getByRole("link", { name: "free-shipping", exact: true })).toHaveCount(0);
     await expect(section.getByRole("link", { name: "discount-codes-closed" })).toHaveCount(0);
   }
   await page.locator(`[data-worktree="${SIDE}"]`).getByRole("link", { name: "raise-free-shipping-threshold" }).click();

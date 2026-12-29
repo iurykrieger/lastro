@@ -256,7 +256,7 @@ export interface Waiver {
   at: string;
 }
 
-/** draft: iterated without review until `lastro propose` extracts it (P-iterate-on-drafts-and-amend-until-merged). */
+/** draft: iterated without review until `lastro propose` extracts it (iterate-on-drafts-and-amend-until-merged). */
 export type ProposalStatus = "draft" | "open" | "changes-requested" | "approved" | "proving" | "proved" | "applied" | "closed";
 
 /** One proof's outcome in the last run. */

@@ -180,7 +180,7 @@ test("the proposals and features lists show their facts as columns of each row",
   const bottom = Math.min(...boxes.map((b) => b.bottom));
   for (const b of boxes) expect(b.top).toBeLessThan(bottom);
   await expect(row.getByTestId("cell-intents")).toContainText("0/3");
-  await expect(page.getByTestId("proposal-row").filter({ hasText: "discount-codes" }).getByRole("cell").last().locator("time")).toBeVisible();
+  await expect(page.locator('[data-testid="proposal-row"][data-slug="discount-codes"]').getByRole("cell").last().locator("time")).toBeVisible();
   expect(await overflow(page)).toBeLessThanOrEqual(0);
   // The name keeps room to read.
   expect(boxes[1]!.width).toBeGreaterThan(200);
@@ -191,7 +191,7 @@ test("the proposals and features lists show their facts as columns of each row",
 
   await at(page, 1280, "#/features");
   await expect(page.getByTestId("features-table").getByRole("columnheader")).toHaveText(["Id", "Feature", "Proofs", "Changes in review", "Last changed by"]);
-  const uc = page.getByTestId("feature-row").filter({ hasText: "free-shipping" });
+  const uc = page.locator('[data-testid="feature-row"][data-slug="free-shipping"]');
   await expect(uc.getByRole("cell")).toHaveCount(5);
   await expect(uc.getByRole("cell").nth(2)).toContainText("proof");
   expect(await overflow(page)).toBeLessThanOrEqual(0);

@@ -1,0 +1,10 @@
+{
+  "id": "F80",
+  "slug": "run-proofs-in-parallel",
+  "name": "Rodar as provas em paralelo",
+  "description": "Pares diferentes de modelo e sujeito rodam ao mesmo tempo, em processos separados: por padrão, metade dos núcleos da máquina, no mínimo um. A opção --jobs <n> de prove e regress vence a chave proofs.jobs do .lastro.yaml, que vence o padrão; com 1, tudo roda em fila. Um número menor que 1 ou que não é inteiro é recusado com um erro que diz qual valor foi recebido. Um sujeito que declara exclusive: true no arquivo dele em docs/subjects roda sozinho, sem nenhum outro ao mesmo tempo. A ordem e o conteúdo do relatório não dependem do número de processos. As CLIs de TypeScript, Go e .NET fazem o mesmo.",
+  "history": [
+    "provar-mais-rapido"
+  ],
+  "language": "pt-BR"
+}

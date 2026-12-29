@@ -1,4 +1,4 @@
-// Terminal demonstrations as a terminal (P-compose-demonstrations-by-kind): a dark background, a monospaced font, the
+// Terminal demonstrations as a terminal (compose-demonstrations-by-kind): a dark background, a monospaced font, the
 // command line (the one that starts with $) set apart from the output, and in Unified the lines that entered and left.
 import { cn } from "../../lib/utils";
 import { terminalLines, terminalUnified, type TerminalLine } from "../../lib/compose";

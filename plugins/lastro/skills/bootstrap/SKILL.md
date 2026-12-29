@@ -37,7 +37,7 @@ Run `<cli> bootstrap --as <user> [--scope <area>]` (`--as` names who asked for i
   again. Describe what the code **does**, not what it should do; when code, tests and commits disagree, write a
   decision instead of picking. Ground every behavior in files, tests or commits of the digest: the CLI refuses
   anything else and lists every problem, so fix the answer and run again.
-- **Exit 1 or 0**: the proposal `<P>` is created as `.lastro/proposals/<P>.json` (`<P>` is `P-` and the slug of the answer), and its report (one section per
+- **Exit 1 or 0**: the proposal `<P>` is created as `.lastro/proposals/<P>.json` (`<P>` is the slug of the answer), and its report (one section per
   feature, one line per behavior with its grounds) as `docs/proposals/<P>.md`.
 
 ## 3. The review (the user's, like a pull request)

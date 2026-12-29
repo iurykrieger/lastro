@@ -58,7 +58,7 @@ test("lastro share writes one document, with the images an installed browser dra
   expect(out.note).toBeUndefined();
   expect(out).toMatchObject({ document: ".lastro/share/raise-free-shipping-threshold/proposal.md", published: null, link: { onlyThisComputer: false } });
   const own = readFileSync(join(dirname(WORK_DIR), out.document), "utf8").split(/^### /m).find((s) => s.startsWith("[I3 "))!;
-  expect(own).toContain("](https://pc.example.test/#/proposals/raise-free-shipping-threshold/features/f-003/I3)");
+  expect(own).toContain("](https://pc.example.test/#/proposals/raise-free-shipping-threshold/features/shipping-estimate/I3)");
   const drawn = [...own.matchAll(/^!\[.*\]\((I3-[^)]+\.png)\)$/gm)].map((m) => `.lastro/share/raise-free-shipping-threshold/${m[1]}`);
   expect(out.files).toEqual(expect.arrayContaining(drawn));
   expect(drawn).toHaveLength(6);

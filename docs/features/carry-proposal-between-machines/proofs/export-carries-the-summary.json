@@ -1,0 +1,58 @@
+{
+  "id": "PRF758",
+  "slug": "export-carries-the-summary",
+  "name": "O pacote leva tudo o que é local, com o resumo",
+  "description": "Com os snapshots em ordem, o pacote leva o registro, os históricos de execuções e de estágios, o resumo e os snapshots.",
+  "intent": "summary-instead-of-receipt.I1",
+  "model": "bundle_export",
+  "subject": "bundle_export",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "implies",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.snapshot"
+            },
+            {
+              "const": "ok"
+            }
+          ]
+        },
+        {
+          "op": "and",
+          "args": [
+            {
+              "var": "out.hasRecord"
+            },
+            {
+              "var": "out.hasRuns"
+            },
+            {
+              "var": "out.hasStages"
+            },
+            {
+              "var": "out.hasSummary"
+            },
+            {
+              "var": "out.hasSnapshots"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "O recibo da proposta vira um resumo curto"
+  ],
+  "replaces": [
+    "export-carries-everything"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

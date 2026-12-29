@@ -1,0 +1,188 @@
+{
+  "id": "PRF576",
+  "slug": "import-all-or-nothing",
+  "name": "Recusa sem escrever e lista tudo",
+  "description": "Quando recusa, o workspace fica intocado e a lista tem ao menos um problema por conferência que falhou.",
+  "intent": "carry-proposal-between-machines.I6",
+  "model": "bundle_import",
+  "subject": "bundle_import",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "implies",
+          "args": [
+            {
+              "var": "out.refused"
+            },
+            {
+              "var": "out.untouched"
+            }
+          ]
+        },
+        {
+          "op": "ge",
+          "args": [
+            {
+              "var": "out.problems"
+            },
+            {
+              "op": "add",
+              "args": [
+                {
+                  "op": "add",
+                  "args": [
+                    {
+                      "op": "add",
+                      "args": [
+                        {
+                          "op": "add",
+                          "args": [
+                            {
+                              "op": "ite",
+                              "args": [
+                                {
+                                  "op": "neq",
+                                  "args": [
+                                    {
+                                      "var": "in.tamper"
+                                    },
+                                    {
+                                      "const": "none"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "const": 1
+                                },
+                                {
+                                  "const": 0
+                                }
+                              ]
+                            },
+                            {
+                              "op": "ite",
+                              "args": [
+                                {
+                                  "op": "neq",
+                                  "args": [
+                                    {
+                                      "var": "in.path"
+                                    },
+                                    {
+                                      "const": "safe"
+                                    }
+                                  ]
+                                },
+                                {
+                                  "const": 1
+                                },
+                                {
+                                  "const": 0
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "op": "ite",
+                          "args": [
+                            {
+                              "op": "eq",
+                              "args": [
+                                {
+                                  "var": "in.approval"
+                                },
+                                {
+                                  "const": "forged"
+                                }
+                              ]
+                            },
+                            {
+                              "const": 1
+                            },
+                            {
+                              "const": 0
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "op": "ite",
+                      "args": [
+                        {
+                          "op": "eq",
+                          "args": [
+                            {
+                              "var": "in.baseline"
+                            },
+                            {
+                              "const": "changed"
+                            }
+                          ]
+                        },
+                        {
+                          "const": 1
+                        },
+                        {
+                          "const": 0
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "op": "ite",
+                  "args": [
+                    {
+                      "op": "and",
+                      "args": [
+                        {
+                          "op": "eq",
+                          "args": [
+                            {
+                              "var": "in.local"
+                            },
+                            {
+                              "const": "different"
+                            }
+                          ]
+                        },
+                        {
+                          "op": "not",
+                          "args": [
+                            {
+                              "var": "in.force"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "const": 1
+                    },
+                    {
+                      "const": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "não escreve nenhum arquivo",
+    "listando todos os problemas"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

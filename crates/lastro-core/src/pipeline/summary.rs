@@ -377,3 +377,16 @@ pub fn coverage(p: &J, run: &J) -> J {
     }
     json!({ "formal": unique(formal), "evidenced": evidenced, "beyond": beyond })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_old_document_keeps_its_prose_and_names_things_by_slug() {
+        let old = format!("The P-old rule of `F-checkout`.\n\n{GENERATED_MARK}\n\n## Intents\n\n- **I-01** add `F-checkout` (approved): What the P-old rule does.\n\n## Applied\n\n- add `F-checkout`\n- `P-same-total.F-checkout`\n");
+        let new = format!("The P-old rule of `F-checkout`.\n\n{GENERATED_MARK}\n\n{ID_MARK}P7\n\n## Intents\n\n- **I1** add `checkout` (approved): What the P-old rule does.\n\n## Applied\n\n- add `checkout`\n- `same-total`\n");
+        assert_eq!(modern_document(&old, "P7"), new);
+        assert_eq!((id_of(&new), id_of(&old)), ("P7", ""));
+    }
+}

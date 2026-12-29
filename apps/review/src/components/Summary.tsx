@@ -1,4 +1,4 @@
-// The Summary tab (P-summary-instead-of-receipt): the problem the proposal solves with its status in the corner, the
+// The Summary tab (summary-instead-of-receipt): the problem the proposal solves with its status in the corner, the
 // intents with the proofs that hold each one, and every intent's demonstrations. The rules are the SDK's
 // (summarizeProposal), the same the pull request's text follows.
 import { useState, type ReactNode } from "react";
@@ -57,7 +57,7 @@ function Section({ title, corner, testId, children }: { title: ReactNode; corner
 function ProofLine({ x, to }: { x: SummaryProof; to: string }) {
   const tx = useTx();
   return (
-    <li data-testid="summary-proof" data-proof={x.id} data-mark={x.mark}>
+    <li data-testid="summary-proof" data-proof={x.slug} data-mark={x.mark}>
       <a href={href(to)} className="group -mx-2 flex items-start gap-2 rounded-md px-2 py-1.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground">
         <Mark mark={x.mark} />
         <span className="grid min-w-0 gap-0.5">
@@ -107,7 +107,7 @@ function Problem({ p, text, corner }: { p: Proposal; text: string; corner: React
           className="grid gap-3"
           onSubmit={async (ev) => {
             ev.preventDefault();
-            if (await act(p.id, { type: "problem", text: draft })) setDraft(undefined);
+            if (await act(p.slug, { type: "problem", text: draft })) setDraft(undefined);
           }}
         >
           <Textarea aria-label={t("Problem")} rows={3} autoFocus value={draft} onChange={(ev) => setDraft(ev.target.value)} className="text-base leading-relaxed" />
@@ -199,7 +199,7 @@ export function Summary({ p }: { p: Proposal }) {
         <ol className="grid gap-5">
           {s.intents.map((i) => (
             <li key={i.id} className="grid min-w-0 gap-1.5" data-testid="summary-intent" data-intent={i.id}>
-              <a className="break-words text-lg font-semibold leading-snug underline-offset-4 hover:underline" href={href(`proposals/${p.id}/features/${shortId(i.id)}`)}>
+              <a className="break-words text-lg font-semibold leading-snug underline-offset-4 hover:underline" href={href(`proposals/${p.slug}/features/${shortId(i.id)}`)}>
                 {tx(i.name)}
               </a>
               {i.beyond && (
@@ -213,7 +213,7 @@ export function Summary({ p }: { p: Proposal }) {
               {i.shown.length > 0 && (
                 <ul className="grid">
                   {i.shown.map((x) => (
-                    <ProofLine key={x.id} x={x} to={proofPath(p, i.id, x.id)} />
+                    <ProofLine key={x.slug} x={x} to={proofPath(p, i.id, x.slug)} />
                   ))}
                 </ul>
               )}
@@ -229,7 +229,7 @@ export function Summary({ p }: { p: Proposal }) {
               <span className="text-lg font-semibold leading-snug">{texts.others}</span>
               <ul className="grid">
                 {s.regressions.map((x) => (
-                  <ProofLine key={x.id} x={x} to={x.mark === "not-run" ? proofPath(p) : `features/${feature(x.id) ?? ""}`} />
+                  <ProofLine key={x.slug} x={x} to={x.mark === "not-run" ? proofPath(p) : `features/${feature(x.slug) ?? ""}`} />
                 ))}
               </ul>
             </li>

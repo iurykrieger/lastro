@@ -18,8 +18,8 @@ export const PT_BR: Record<string, string> = {
   Search: "Buscar",
   "Search proposals, intents, features and proofs": "Buscar propostas, intents, features e provas",
   "Go to": "Ir para",
-  "Find a proposal, intent, feature or proof by id or name": "Encontre uma proposta, intent, feature ou prova pelo id ou nome",
-  "Type an id or a name…": "Digite um id ou um nome…",
+  "Find a proposal, intent, feature or proof by id, slug or name": "Encontre uma proposta, intent, feature ou prova pelo id, slug ou nome",
+  "Type an id, a slug or a name…": "Digite um id, um slug ou um nome…",
   "Nothing matches.": "Nada encontrado.",
   Intents: "Intents",
   Proofs: "Provas",
@@ -28,7 +28,7 @@ export const PT_BR: Record<string, string> = {
   "There is nothing at this address.": "Não há nada neste endereço.",
   Request: "Pedido",
   Answer: "Responder",
-  "{id} is approved: every intent is reviewed, and its proofs can be derived.": "{id} está aprovada: todos os intents foram revisados e as provas já podem ser derivadas.",
+  "{name} is approved: every intent is reviewed, and its proofs can be derived.": "{name}: aprovada. Todos os intents foram revisados e as provas já podem ser derivadas.",
 
   // Statuses and kinds (labels only: the stored values never change)
   "In review": "Em revisão",
@@ -227,7 +227,7 @@ export const PT_BR: Record<string, string> = {
   "{n} proof": "{n} prova",
   "{n} proofs": "{n} provas",
   unproved: "sem prova",
-  "in {id}": "em {id}",
+  "in {name}": "em {name}",
   "from {intent}": "de {intent}",
   "Check ({kind}, model {model}, subject {subject})": "Checagem ({kind}, modelo {model}, subject {subject})",
   "No feature {id}.": "A feature {id} não existe.",
@@ -241,9 +241,9 @@ export const PT_BR: Record<string, string> = {
   "No applied proposal has changed it yet.": "Nenhuma proposta aplicada o alterou ainda.",
 
   // Behavior and evidence
-  "Behavior of {id}": "Comportamento de {id}",
+  "Behavior of {name}": "Comportamento de {name}",
   "The picture of the decided behavior appears once the proofs are derived": "A figura do comportamento decidido aparece quando as provas são derivadas",
-  "Evidence for {id}": "Evidências de {id}",
+  "Evidence for {name}": "Evidências de {name}",
   "Feature map": "Mapa de features",
   "not reachable by a driver": "não alcançável por um driver",
   "Statechart of {model}": "Statechart de {model}",
@@ -272,8 +272,8 @@ export const PT_BR: Record<string, string> = {
   "What should change?": "O que deve mudar?",
 
   // Transcript
-  "No AI transcript here: the requests and answers of {id}'s AI steps stay in .lastro/llm/ on the machine that ran the proposal, and are never committed.":
-    "Sem transcrição da IA aqui: os pedidos e respostas das etapas de IA de {id} ficam em .lastro/llm/ na máquina que rodou a proposta e nunca vão para o commit.",
+  "No AI transcript here: the requests and answers of the proposal's AI steps stay in .lastro/llm/ on the machine that ran it, and are never committed.":
+    "Sem transcrição da IA aqui: os pedidos e respostas das etapas de IA da proposta ficam em .lastro/llm/ na máquina que a rodou e nunca vão para o commit.",
   "Lastro asked": "O Lastro perguntou",
   System: "Sistema",
   "The AI answered": "A IA respondeu",
@@ -369,6 +369,16 @@ export const PT_BR: Record<string, string> = {
   "Changes requested or rejected": "Mudanças pedidas ou rejeitada",
   "Waits for you": "Espera por você",
   "Waits for another reviewer": "Espera outro revisor",
+  "Name": "Nome",
+  "Copied": "Copiado",
+  "Sort by": "Ordenar por",
+  "Slug": "Slug",
+  "Proof status": "Status das provas",
+  "ascending": "crescente",
+  "descending": "decrescente",
+  "Copy the slug": "Copiar o slug",
+  "new": "nova",
+  "on branch": "na branch",
   "Copy the command": "Copiar o comando",
   "Ready": "Pronta",
   "Missing": "Faltando",
@@ -521,7 +531,7 @@ export const PT_BR: Record<string, string> = {
   "Open the brief": "Abrir o briefing",
   "Run {run} of {n}": "Execução {run} de {n}",
   "Run history": "Histórico de execuções",
-  // P-conversation-like-a-pull-request: the Conversation's timeline and sidebar.
+  // conversation-like-a-pull-request: the Conversation's timeline and sidebar.
   "Decision {id}": "Decisão {id}",
   "{name} chose this option": "{name} escolheu esta opção",
   "No approvals yet.": "Nenhuma aprovação ainda.",

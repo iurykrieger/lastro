@@ -1,0 +1,35 @@
+{
+  "id": "PRF589",
+  "slug": "missing-toolchain-is-setup-error",
+  "name": "Toolchain ausente vira erro de setup",
+  "description": "Uma ferramenta que não está no PATH lança o erro de setup.",
+  "intent": "parity-proofs-say-why-they-did-not-run.I2",
+  "model": "tool_errors",
+  "subject": "tool_errors",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.failure"
+        },
+        {
+          "const": "missing"
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.setupError"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Sem a toolchain Go ou .NET na máquina",
+    "as provas de paridade lançam o erro de setup"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

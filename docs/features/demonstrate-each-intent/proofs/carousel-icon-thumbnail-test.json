@@ -1,0 +1,43 @@
+{
+  "id": "PRF746",
+  "slug": "carousel-icon-thumbnail-test",
+  "name": "A miniatura sem imagem tem teste",
+  "description": "O teste Playwright que vê a imagem do depois na miniatura de uma captura de tela, e o ícone do tipo com o título na de uma demonstração sem imagem, existe.",
+  "intent": "demonstrations-carousel.I1",
+  "model": "dc_ui_tests",
+  "subject": "dc_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "icon-thumbnail"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Miniaturas acima do título substituem as abas",
+    "Miniaturas acima do título substituem as abas"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

@@ -1,0 +1,42 @@
+{
+  "id": "PRF218",
+  "slug": "view-names-tests",
+  "name": "Os nomes das visualizações têm teste",
+  "description": "O teste Playwright que lê os nomes das visualizações em português existe.",
+  "intent": "summary-instead-of-receipt.I7",
+  "model": "su_ui_tests",
+  "subject": "su_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "view-modes"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "saem no idioma do projeto",
+    "saem no idioma do projeto"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

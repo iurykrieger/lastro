@@ -1,0 +1,96 @@
+{
+  "id": "PRF853",
+  "slug": "proved-needs-the-code-to-follow",
+  "name": "Só é provado quando o código segue o modelo em todos os casos",
+  "description": "Com o modelo provado, a prova é provada se o código o segue em todos os casos, e violada se difere em algum.",
+  "intent": "motor-unico-em-rust.I4",
+  "model": "model_against_code",
+  "subject": "model_against_code",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "iff",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.verdict"
+                },
+                {
+                  "const": "proved"
+                }
+              ]
+            },
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.checked"
+                    },
+                    {
+                      "const": "every-case"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.code"
+                    },
+                    {
+                      "const": "follows"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.verdict"
+                },
+                {
+                  "const": "violated"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.code"
+                },
+                {
+                  "const": "differs"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "se a comparação cobre todos os casos, a prova é provada",
+    "O motor ainda compara o código com o modelo"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

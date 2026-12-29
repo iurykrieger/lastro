@@ -55,8 +55,8 @@ export function stagesOf(p: Proposal, log: StageRecords = [], runs: ProofRunReco
     const from = log[i - 1];
     if (from && to.stage === now.stage) back = { from: from.stage, to: to.stage, label: `Sent back from ${STAGE_LABELS[from.stage as ProposalStageName] ?? from.stage} on ${day(to.at)}: intents need review again.` };
   }
-  return { stage: now, steps, back, label: `Stages of ${p.id}: ${steps.map((s) => `${s.label} ${s.state}`).join(", ")}${now.closed ? ", closed" : ""}` };
+  return { stage: now, steps, back, label: `Stages of ${p.slug}: ${steps.map((s) => `${s.label} ${s.state}`).join(", ")}${now.closed ? ", closed" : ""}` };
 }
 
 /** Where selecting a stage leads: the review, the proofs or the summary. */
-export const stageTarget = (p: Proposal, stage: string): string => `proposals/${p.id}/${tabOfStage(stage)}`;
+export const stageTarget = (p: Proposal, stage: string): string => `proposals/${p.slug}/${tabOfStage(stage)}`;

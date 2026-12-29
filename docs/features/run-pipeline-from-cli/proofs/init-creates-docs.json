@@ -1,0 +1,27 @@
+{
+  "id": "PRF280",
+  "slug": "init-creates-docs",
+  "name": "init cria o docs/",
+  "description": "`lastro init` cria `docs/features/index.json`, `docs/proposals/`, `docs/models/` e `docs/demonstrations/`.",
+  "intent": "version-only-the-regression-in-docs.I15",
+  "model": "docs_init",
+  "subject": "docs_init",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.docs"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

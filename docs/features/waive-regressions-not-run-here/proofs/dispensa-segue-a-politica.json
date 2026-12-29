@@ -1,0 +1,95 @@
+{
+  "id": "PRF541",
+  "slug": "dispensa-segue-a-politica",
+  "name": "Dispensa segue a política de aprovação",
+  "description": "Uma regressão not-run é dispensada exatamente por um revisor, ou pelo autor quando a política deixa o autor aprovar; um agente nunca.",
+  "intent": "aplicar-com-regressoes-de-ambiente.I11",
+  "model": "waive_rules",
+  "subject": "waive_rules",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "implies",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.target"
+            },
+            {
+              "const": "notrun-regression"
+            }
+          ]
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.recorded"
+                },
+                {
+                  "const": true
+                }
+              ]
+            },
+            {
+              "op": "or",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.by"
+                    },
+                    {
+                      "const": "reviewer"
+                    }
+                  ]
+                },
+                {
+                  "op": "and",
+                  "args": [
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "var": "in.by"
+                        },
+                        {
+                          "const": "submitter"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "var": "in.submitterCanApprove"
+                        },
+                        {
+                          "const": true
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Quem dispensa é um revisor; o autor da proposta só pode dispensar quando a política deixa o autor aprovar, e um nome de agente é recusado"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

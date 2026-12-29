@@ -113,7 +113,7 @@ const TESTS = {
   "line-opens-intent": [REVIEW, "a feature shows its text as a line diff whose changed lines open their intent, and an intent the proofs it replaces", [/data-kind="removed"/, /data-kind="added"/, /diff-line/]],
   "intent-alone": [PR, "an intent shows only the feature's sentences it changes, and the feature view waits for every demonstration", [/from-prose"\)\)\.toHaveCount\(0\)/, /data-intent", id!/]],
   "intent-view-holds": [LAYOUT, "an intent's view holds its sentence, demonstrations and review; its proofs and evidence are in the Proofs tab", [/intent-proofs"\)\)\.toHaveCount\(0\)/, /Comment/]],
-  "next-intent-across": [PR, "Next intent crosses from a feature's last intent to the next feature's first", [/next-intent/, /f-003\\\/I3/]],
+  "next-intent-across": [PR, "Next intent crosses from a feature's last intent to the next feature's first", [/next-intent/, /shipping-estimate\\\/I3/]],
   "next-intent": [REVIEW, "below 1024 px the side menu sits above the content; an intent opens from it, review works there, and Next intent goes on", [/next-intent/]],
   "global-demonstration": [DEMOS, "a feature's global demonstration waits for its intents, then shows the whole feature", [/global-waits/, /global-demonstration/]],
   "demonstration-tabs": [DEMOS, "an intent shows one tab per demonstration, named by its kind, and each kind offers its own views", [/"Terminal", "Flowchart", "Sequence", "State machine", "Data", "API contract"/, /"Side by side", "Unified", "After only"/]],

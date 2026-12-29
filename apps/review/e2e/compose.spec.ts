@@ -11,8 +11,8 @@ const tab = (page: Page, title: string) => page.getByTestId("demo-tab").nth(TITL
 const view = (page: Page, m: string) => page.getByTestId("demo-modes").locator(`[data-mode="${m}"]`);
 const panel = (page: Page) => page.getByTestId("demo-panel");
 const TITLES = ["record", "codes", "api", "cli", "flow", "sequence", "states", "broken"];
-const I01 = "#/proposals/discount-codes/features/f-004/I1";
-const I02 = "#/proposals/discount-codes/features/f-004/I2";
+const I01 = "#/proposals/discount-codes/features/discount-codes/I1";
+const I02 = "#/proposals/discount-codes/features/discount-codes/I2";
 
 test("a flowchart, a sequence and a state machine are drawn with their nodes", async ({ page }) => {
   await page.goto(I02);

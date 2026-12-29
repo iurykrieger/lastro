@@ -26,7 +26,7 @@ test("an intent's kinds are chips under its name, in the app's language", async 
 });
 
 test("an intent without kinds shows no chips", async ({ page }) => {
-  await page.goto("#/proposals/raise-free-shipping-threshold/features/f-003/I3");
+  await page.goto("#/proposals/raise-free-shipping-threshold/features/shipping-estimate/I3");
   await expect(view(page)).toBeVisible();
   await expect(page.getByTestId("intent-kinds")).toHaveCount(0);
 });
@@ -70,12 +70,12 @@ test("an intent missing a demonstration its kinds require has a red mark in the 
   const row = (id: string) => page.locator(`[data-testid="menu-intent"][data-intent="raise-free-shipping-threshold.${id}"]`);
   await expect(row("I2").getByTestId("missing-required")).toBeVisible();
   await expect(row("I1").getByTestId("missing-required")).toHaveCount(0);
-  await page.goto("#/proposals/raise-free-shipping-threshold/features/f-003");
+  await page.goto("#/proposals/raise-free-shipping-threshold/features/shipping-estimate");
   await expect(row("I3").getByTestId("missing-required")).toHaveCount(0);
 });
 
 test("Amend changes an intent's kinds, and the intent shows them", async ({ page }) => {
-  await page.goto(`http://localhost:${REVIEWER_PORTS.carla}/#/proposals/raise-free-shipping-threshold/features/f-003/I3`);
+  await page.goto(`http://localhost:${REVIEWER_PORTS.carla}/#/proposals/raise-free-shipping-threshold/features/shipping-estimate/I3`);
   await expect(page.getByTestId("reviewer")).toHaveText("carla");
   await view(page).getByRole("button", { name: "Amend" }).click();
   const kinds = view(page).getByTestId("amend-kinds");

@@ -1,4 +1,4 @@
-// What a reviewer answered in the chat about an intent or a decision (P-review-from-the-chat): their exact phrase, and
+// What a reviewer answered in the chat about an intent or a decision (review-from-the-chat): their exact phrase, and
 // that the action came from there. Lastro does not prove who wrote it, so the page says where it was read, not who typed.
 import { MessageCircle } from "lucide-react";
 import type { Proposal } from "@lastro/sdk";

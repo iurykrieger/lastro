@@ -83,7 +83,7 @@ test("proposals list, proposal and features render without errors or horizontal 
     ["#/proposals/raise-free-shipping-threshold/features/free-shipping", "Raise the free shipping threshold"],
     ["#/proposals/raise-free-shipping-threshold/features/free-shipping/I1", "Raise the free shipping threshold"],
     ["#/proposals/express-fee/proofs/I1", "Express fee"],
-    ["#/proposals/express-fee/proofs/I1/PF-01", "Express fee"],
+    ["#/proposals/express-fee/proofs/I1/free-above-150", "Express fee"],
     ["#/proposals/discount-codes/runs", "Discount codes"],
     ["#/proposals/order-counter", "Order counter"],
     ["#/features", "Features"],
@@ -104,12 +104,12 @@ test("the proposals list shows status and progress, and opens a proposal", async
   await page.goto("./");
   const rows = page.getByTestId("proposal-row");
   await expect(rows).toHaveCount(7);
-  await expect(rows.filter({ hasText: "discount-codes" })).toContainText("Proving");
-  const p2 = rows.filter({ hasText: "raise-free-shipping-threshold" });
+  await expect(page.locator('[data-testid="proposal-row"][data-slug="discount-codes"]')).toContainText("Proving");
+  const p2 = page.locator('[data-testid="proposal-row"][data-slug="raise-free-shipping-threshold"]');
   await expect(p2).toContainText("In review");
   await expect(p2.getByTestId("cell-intents")).toContainText("0/3");
-  await expect(rows.filter({ hasText: "free-shipping" })).toContainText("Applied");
-  await p2.getByRole("link").click();
+  await expect(page.locator('[data-testid="proposal-row"][data-slug="free-shipping"]')).toContainText("Applied");
+  await p2.getByTestId("row-link").click();
   await expect(page).toHaveURL(/#\/proposals\/raise-free-shipping-threshold$/);
   await expect(page.getByRole("tab", { name: "Summary" })).toHaveAttribute("aria-selected", "true");
   await page.goto("#/proposals/raise-free-shipping-threshold/conversation");
@@ -125,11 +125,11 @@ test("features show their proofs, history and the changes proposed to them", asy
   await page.getByLabel("Search features").fill("checkout");
   await expect(page.getByTestId("feature-row")).toHaveCount(1);
   await page.getByLabel("Search features").fill("");
-  await page.getByRole("link", { name: /free-shipping/ }).click();
+  await page.getByRole("link", { name: "Free shipping over a threshold" }).click();
   await expect(page.getByTestId("proof")).toContainText("Free over 100");
-  await expect(page.getByRole("region", { name: "Proposed changes" })).toContainText("raise-free-shipping-threshold Raise the free shipping threshold");
+  await expect(page.getByRole("region", { name: "Proposed changes" })).toContainText("Raise the free shipping threshold");
   await expect(page.getByTestId("diff").locator("ins").first()).toBeVisible();
-  await page.getByRole("link", { name: "raise-free-shipping-threshold Raise the free shipping threshold" }).click();
+  await page.getByRole("link", { name: "Raise the free shipping threshold" }).click();
   await expect(page).toHaveURL(/#\/proposals\/raise-free-shipping-threshold\/features\/free-shipping$/);
 });
 
@@ -142,12 +142,12 @@ test("a feature shows its text as a line diff whose changed lines open their int
   await expect(uc1).toContainText("Orders whose total is over 100 ship for free");
   await uc1.getByRole("radio", { name: "Diff" }).click();
   await uc1.getByTestId("diff-line").first().click();
-  await expect(page).toHaveURL(/#\/proposals\/raise-free-shipping-threshold\/features\/free-shipping\/I0\d$/);
+  await expect(page).toHaveURL(/#\/proposals\/raise-free-shipping-threshold\/features\/free-shipping\/I\d$/);
   await expect(page.getByTestId("intent-view")).toBeVisible();
   const i1 = await openIntent(page, "I1");
   await expect(i1.getByTestId("replaces")).toContainText("Approving I1 replaces 1 existing proof");
   await expect(i1.getByTestId("replaces")).toContainText("Free over 100");
-  await expect(await openFeature(page, "f-003")).toContainText("Shipping estimate at checkout");
+  await expect(await openFeature(page, "shipping-estimate")).toContainText("Shipping estimate at checkout");
 });
 
 test("an agent's name cannot review, and the submitter cannot approve under this policy", async ({ page }) => {
@@ -220,7 +220,7 @@ test("amending an intent keeps the extracted wording and counts as the amender's
   await expect(intent(page, "I3").getByTestId("intent-status")).toHaveText("Amended");
   await expect(intent(page, "I3")).toContainText("Extracted as: Before payment, the checkout shows the shipping fee");
   await expect(intent(page, "I3").getByTestId("approvals")).toContainText("1 of 2 approvals");
-  await expect((await openFeature(page, "f-003")).getByTestId("stale")).toBeVisible();
+  await expect((await openFeature(page, "shipping-estimate")).getByTestId("stale")).toBeVisible();
 });
 
 test("decisions are answered, and threads are resolved only by their author or the submitter", async ({ page }) => {
@@ -264,7 +264,7 @@ test("once every intent, decision and thread is settled, the proposal is approve
   const carla = await newReviewer(browser, "carla");
   for (const id of ["I1", "I2", "I3"]) await (await openIntent(carla.page, id)).getByRole("button", { name: "Approve" }).click();
   await expect(carla.page.getByTestId("reviewed-count")).toContainText("You reviewed 3 of 3 intents");
-  await expect(carla.page.getByTestId("flash")).toContainText("raise-free-shipping-threshold is approved");
+  await expect(carla.page.getByTestId("flash")).toContainText("Raise the free shipping threshold is approved");
   await expect(page.getByTestId("proposal-status")).toHaveText("Approved");
   await page.getByRole("tab", { name: /^Conversation/ }).click();
   await expect(page.getByTestId("review-box")).toContainText("Approved: the intents are the brief");
@@ -317,7 +317,7 @@ test.describe("proof time-lapse", () => {
     const run = page.getByTestId("run-detail");
     await expect(run).toContainText("Run 2");
     await expect(run).toContainText("1/3 proposal proofs pass");
-    await expect(run.getByTestId("flips")).toContainText("p-003-pf-01 now passes");
+    await expect(run.getByTestId("flips")).toContainText("Ten percent off the items now passes");
     const proof = page.getByTestId("proof-detail");
     await expect(proof).toContainText("Expired codes change nothing");
     await expect(proof).toContainText('in.code = "expired"');
@@ -325,7 +325,7 @@ test.describe("proof time-lapse", () => {
 
     await page.getByRole("columnheader", { name: /^Run 3 at/ }).click();
     await expect(run).toContainText("1 regression(s)");
-    await expect(run.getByTestId("flips")).toContainText("free-over-100 now fails (violated)");
+    await expect(run.getByTestId("flips")).toContainText("Free over 100 now fails (violated)");
     await proof.getByRole("button", { name: "Run 4: evidenced" }).click();
     await expect(run).toContainText("Run 4");
     await expect(run).toContainText("+ uncommitted changes");
@@ -355,7 +355,7 @@ test.describe("proof time-lapse", () => {
   test("a proposal without runs explains where they come from", async ({ page }) => {
     await page.goto("#/proposals/raise-free-shipping-threshold/timeline");
     await expect(page.getByText("No proof runs yet.")).toBeVisible();
-    await expect(page.getByText("raise-free-shipping-threshold-raise-free-shipping-threshold.runs.jsonl")).toBeVisible();
+    await expect(page.getByText("raise-free-shipping-threshold.runs.jsonl")).toBeVisible();
   });
 });
 
@@ -366,17 +366,17 @@ test.describe("proof time-lapse", () => {
 test.describe("proof notation", () => {
   test("each intent shows its proofs as rules; a condition highlights the words it comes from, and a toggle shows the LSL JSON", async ({ page }) => {
     const errors = watchErrors(page);
-    await page.goto("#/proposals/express-fee/proofs/I1/PF-01");
+    await page.goto("#/proposals/express-fee/proofs/I1/free-above-150");
     await expect(page.locator('[data-testid="menu-proof-intent"][data-intent="express-fee.I1"]').getByTestId("menu-proof")).toHaveCount(2);
     const card = page.getByTestId("proof-detail");
     await card.getByTestId("proof-rule-fold").locator("summary").click();
     // This part is about focus: the pointer leaves the rule it just unfolded.
     await page.mouse.move(0, 0);
-    const rule = card.locator('[data-testid="proof-rule"][data-proof="p-005-pf-01"]');
+    const rule = card.locator('[data-testid="proof-rule"][data-proof="free-above-150"]');
     // One block per line, so the text reads (and copies) as the notation.
     await expect.poll(() => rule.getByTestId("proof-notation").innerText()).toBe(
       [
-        "proof p-005-pf-01 on shipping",
+        "proof free-above-150 on shipping",
         "when",
         '  -- "above 150"',
         "  input.total > 150",
@@ -402,30 +402,30 @@ test.describe("proof notation", () => {
     await expect(text).toHaveText("Standard orders above 150 ship free; orders up to 150 pay 9.90.");
 
     // The raw LSL the engines prove, and back.
-    await rule.getByRole("button", { name: "Show p-005-pf-01 as LSL JSON" }).click();
+    await rule.getByRole("button", { name: "Show Free above 150 as LSL JSON" }).click();
     await expect(rule.getByTestId("proof-notation")).toHaveCount(0);
     const json = JSON.parse((await rule.getByTestId("proof-json").textContent()) ?? "");
     expect(json.requires).toEqual({ op: "and", args: [{ op: "gt", args: [{ var: "in.total" }, { const: 150 }] }, { op: "not", args: [{ var: "in.express" }] }] });
-    await rule.getByRole("button", { name: "Show p-005-pf-01 as a rule" }).click();
-    await expect(rule.getByTestId("proof-notation")).toContainText("proof p-005-pf-01 on shipping");
+    await rule.getByRole("button", { name: "Show Free above 150 as a rule" }).click();
+    await expect(rule.getByTestId("proof-notation")).toContainText("proof free-above-150 on shipping");
     expect(errors).toEqual([]);
   });
 
   test("hovering a condition highlights its quote, and a proof derived without quotes renders without comments", async ({ page, isMobile }) => {
     test.skip(isMobile, "no hover on touch screens; focus is covered above");
-    await page.goto("#/proposals/express-fee/proofs/I1/PF-02");
+    await page.goto("#/proposals/express-fee/proofs/I1/pays-up-to-150");
     const card = page.getByTestId("proof-detail");
     await card.getByTestId("proof-rule-fold").locator("summary").click();
-    const pays = card.locator('[data-testid="proof-rule"][data-proof="p-005-pf-02"]');
+    const pays = card.locator('[data-testid="proof-rule"][data-proof="pays-up-to-150"]');
     await pays.locator('[data-quote="orders up to 150"]').hover();
     await expect(card.getByTestId("intent-text").getByTestId("quote-highlight")).toHaveText("orders up to 150");
     await page.mouse.move(0, 0);
     await expect(card.getByTestId("intent-text").getByTestId("quote-highlight")).toHaveCount(0);
 
-    await page.goto("#/proposals/express-fee/proofs/I2/PF-03");
+    await page.goto("#/proposals/express-fee/proofs/I2/express-pays");
     await page.getByTestId("proof-rule-fold").locator("summary").click();
-    const express = page.locator('[data-testid="proof-rule"][data-proof="p-005-pf-03"]');
-    await expect.poll(() => express.getByTestId("proof-notation").innerText()).toBe("proof p-005-pf-03 on shipping\nwhen\n  input.express\nensures\n  output.fee = 9.9");
+    const express = page.locator('[data-testid="proof-rule"][data-proof="express-pays"]');
+    await expect.poll(() => express.getByTestId("proof-notation").innerText()).toBe("proof express-pays on shipping\nwhen\n  input.express\nensures\n  output.fee = 9.9");
     await expect(express.locator("[data-quote]")).toHaveCount(0);
   });
 });
@@ -452,7 +452,7 @@ test.describe("behavior", () => {
     await expect(decides.getByTestId("legend")).toContainText("any output");
     await expect(decides.getByTestId("rule")).toHaveText(
       [
-        "proof p-005-pf-01 on shipping",
+        "proof free-above-150 on shipping",
         "when",
         '  -- "above 150"',
         "  input.total > 150",
@@ -462,7 +462,7 @@ test.describe("behavior", () => {
         '  -- "ship free"',
         "  output.fee = 0",
         "",
-        "proof p-005-pf-02 on shipping",
+        "proof pays-up-to-150 on shipping",
         "when",
         '  -- "orders up to 150"',
         "  input.total <= 150",
@@ -477,7 +477,7 @@ test.describe("behavior", () => {
 
   test("a modified feature shows the same picture before and after, side by side", async ({ page }) => {
     await page.goto("#/proposals/express-fee/features/free-shipping");
-    const pair = feature(page, "free-shipping").getByRole("region", { name: "Behavior of I2" }).getByTestId("before-after");
+    const pair = feature(page, "free-shipping").getByRole("region", { name: "Behavior of Express pays" }).getByTestId("before-after");
     const before = pair.getByRole("region", { name: "Free shipping over a threshold: before" });
     const after = pair.getByRole("region", { name: "Free shipping over a threshold: after" });
     // Before: only free-over-100 (over 100 is free); after: express-fee's three proofs take its place.
@@ -512,19 +512,19 @@ test.describe("navigation", () => {
     await page.keyboard.press("Control+k");
     const dialog = page.getByRole("dialog", { name: "Go to" });
     await expect(dialog).toBeVisible();
-    await dialog.getByPlaceholder("Type an id or a name…").fill("free-over-100");
-    await expect(dialog.getByTestId("palette-item")).toHaveCount(1);
+    await dialog.getByPlaceholder("Type an id, a slug or a name…").fill("free-over-100");
+    await expect(dialog.getByTestId("palette-item").first().getByTestId("slug")).toHaveText("free-over-100");
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/#\/features\/free-shipping$/);
     await page.keyboard.press("Meta+k");
-    await page.getByPlaceholder("Type an id or a name…").fill("express is never");
-    await expect(page.getByTestId("palette-item").first()).toContainText("raise-free-shipping-threshold.I2");
+    await page.getByPlaceholder("Type an id, a slug or a name…").fill("express is never");
+    await expect(page.getByTestId("palette-item").first()).toContainText("P2.I2");
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/#\/proposals\/raise-free-shipping-threshold\/features\/raise-free-shipping-threshold\.I2$/);
+    await expect(page).toHaveURL(/#\/proposals\/raise-free-shipping-threshold\/features\/I2$/);
     await expectOpenIntent(page, "raise-free-shipping-threshold.I2");
     await page.keyboard.press("Control+k");
     await expect(page.getByRole("dialog", { name: "Go to" })).toBeVisible();
-    await page.getByPlaceholder("Type an id or a name…").fill("discount");
+    await page.getByPlaceholder("Type an id, a slug or a name…").fill("discount");
     await expect(page.getByTestId("palette-item").filter({ hasText: "discount-codes" }).first()).toBeVisible();
     await page.keyboard.press("Escape");
     expect(errors).toEqual([]);
@@ -908,7 +908,7 @@ test.describe("stages (P-017)", () => {
 
   test("each row of the proposals list shows a small graph of the same stages", async ({ page }) => {
     await page.goto("#/proposals");
-    const row = (id: string) => page.getByTestId("proposal-row").filter({ hasText: id }).getByTestId("stage-steps-compact");
+    const row = (id: string) => page.locator(`[data-testid="proposal-row"][data-slug="${id}"]`).getByTestId("stage-steps-compact");
     await expect(row("discount-codes").locator('[data-state="current"]')).toHaveAttribute("data-stage", "testing");
     await expect(row("discount-codes").locator('[data-state="done"]')).toHaveCount(3);
     await expect(row("discount-codes").locator('[data-look="running"]')).toHaveAttribute("data-stage", "testing");
@@ -945,7 +945,7 @@ test.describe("search and filters (P-016)", () => {
     // discount-codes and its two later takes (discount-codes-again, discount-codes-closed) are the discount-code proposals.
     await search.fill("discount");
     await expect(rows(page)).toHaveCount(3);
-    await expect(rows(page).filter({ hasText: "discount-codes" })).toHaveCount(1);
+    await expect(page.locator('[data-testid="proposal-row"][data-slug="discount-codes"]')).toHaveCount(1);
     await expect(page.getByTestId("find-count")).toHaveText("3 of 7 proposals");
     // An intent's name: "Express is never free" belongs to raise-free-shipping-threshold.I2.
     await search.fill("never free");
@@ -975,7 +975,7 @@ test.describe("search and filters (P-016)", () => {
     await page.getByRole("button", { name: "Clear search and filters" }).first().click();
     await page.getByLabel("Feature", { exact: true }).selectOption("free-shipping");
     await expect(rows(page)).toHaveCount(2);
-    await expect(page.getByLabel("Feature", { exact: true })).toContainText("free-shipping Free shipping over a threshold (2)");
+    await expect(page.getByLabel("Feature", { exact: true })).toContainText("Free shipping over a threshold (2)");
     await search.fill("above 150");
     await expect(rows(page)).toHaveCount(1);
     await expect(rows(page)).toContainText("express-fee");

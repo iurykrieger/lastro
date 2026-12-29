@@ -59,7 +59,7 @@ export function DecisionView({ p, d }: { p: Proposal; d: ProposalDecision }) {
           className="mt-3 grid gap-3"
           onSubmit={async (e) => {
             e.preventDefault();
-            if (await act(p.id, { type: "answer", decision: d.id, option: Number(choice) })) setEditing(false);
+            if (await act(p.slug, { type: "answer", decision: d.id, option: Number(choice) })) setEditing(false);
           }}
         >
           <RadioGroup value={choice} onValueChange={setChoice} aria-label={d.question}>

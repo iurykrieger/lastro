@@ -1,14 +1,14 @@
 {
   "features": [
     {
-      "id": "F-add-missed-intent",
+      "id": "F1",
       "slug": "add-missed-intent",
       "name": "Add an intent the extractor missed",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-amend-proposal-until-merged",
+      "id": "F72",
       "slug": "amend-proposal-until-merged",
       "name": "Amend a proposal until its pull requests merge",
       "surfaces": [
@@ -19,60 +19,60 @@
         }
       ],
       "dependsOn": [
-        "F-link-pull-requests",
-        "F-carry-review-on-re-extraction",
-        "F-apply-proposal"
+        "link-pull-requests",
+        "carry-review-on-re-extraction",
+        "apply-proposal"
       ]
     },
     {
-      "id": "F-anchor-intents-to-prose",
+      "id": "F2",
       "slug": "anchor-intents-to-prose",
       "name": "Anchor every intent to the prose",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-answer-decisions",
+      "id": "F3",
       "slug": "answer-decisions",
       "name": "Answer decision cards",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-apply-proposal",
+      "id": "F51",
       "slug": "apply-proposal",
       "name": "Apply a proposal",
       "surfaces": [],
       "dependsOn": [
-        "F-waive-regressions-not-run-here",
-        "F-set-proof-enforcement"
+        "waive-regressions-not-run-here",
+        "set-proof-enforcement"
       ]
     },
     {
-      "id": "F-approve-reviewed-intents",
+      "id": "F4",
       "slug": "approve-reviewed-intents",
       "name": "Approve the reviewed intents",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-call-claude",
+      "id": "F5",
       "slug": "call-claude",
       "name": "Run the AI steps on Claude",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-capture-plan-as-proposal",
+      "id": "F52",
       "slug": "capture-plan-as-proposal",
       "name": "Turn an agent's plan into a proposal",
       "surfaces": [],
       "dependsOn": [
-        "F-draft-a-proposal"
+        "draft-a-proposal"
       ]
     },
     {
-      "id": "F-carry-proposal-between-machines",
+      "id": "F66",
       "slug": "carry-proposal-between-machines",
       "name": "Levar uma proposta entre máquinas",
       "surfaces": [
@@ -88,27 +88,27 @@
         }
       ],
       "dependsOn": [
-        "F-store-use-cases-and-proposals",
-        "F-approve-reviewed-intents",
-        "F-share-workspace-across-sdks"
+        "store-use-cases-and-proposals",
+        "approve-reviewed-intents",
+        "share-workspace-across-sdks"
       ]
     },
     {
-      "id": "F-carry-review-on-re-extraction",
+      "id": "F44",
       "slug": "carry-review-on-re-extraction",
       "name": "Carry the review on re-extraction",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-catch-vacuous-and-weak-clauses",
+      "id": "F6",
       "slug": "catch-vacuous-and-weak-clauses",
       "name": "Catch clauses that prove nothing",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-check-a-proof-in-an-app-test",
+      "id": "F82",
       "slug": "check-a-proof-in-an-app-test",
       "name": "Conferir uma prova num teste da aplicação",
       "surfaces": [
@@ -119,47 +119,47 @@
         }
       ],
       "dependsOn": [
-        "F-keep-proofs-in-use-cases",
-        "F-prove-with-one-rust-engine",
-        "F-use-sdk-in-typescript-dotnet-go"
+        "keep-proofs-in-use-cases",
+        "prove-with-one-rust-engine",
+        "use-sdk-in-typescript-dotnet-go"
       ]
     },
     {
-      "id": "F-check-production-traces",
+      "id": "F7",
       "slug": "check-production-traces",
       "name": "Check recorded production runs",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-choose-project-language",
+      "id": "F58",
       "slug": "choose-project-language",
       "name": "Choose the project's language",
       "surfaces": [],
       "dependsOn": [
-        "F-configure-project"
+        "configure-project"
       ]
     },
     {
-      "id": "F-choose-proof-technology",
+      "id": "F83",
       "slug": "choose-proof-technology",
       "name": "Escolher a tecnologia de cada prova",
       "surfaces": [],
       "dependsOn": [
-        "F-prove-with-one-rust-engine",
-        "F-write-specs-in-lsl",
-        "F-evidence-by-sampling"
+        "prove-with-one-rust-engine",
+        "write-specs-in-lsl",
+        "evidence-by-sampling"
       ]
     },
     {
-      "id": "F-comment-on-intents",
+      "id": "F8",
       "slug": "comment-on-intents",
       "name": "Comment on intents and proofs",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-configure-project",
+      "id": "F70",
       "slug": "configure-project",
       "name": "Configurar o projeto em .lastro.yaml",
       "surfaces": [
@@ -172,14 +172,14 @@
       "dependsOn": []
     },
     {
-      "id": "F-declare-proof-model",
+      "id": "F9",
       "slug": "declare-proof-model",
       "name": "Declare the proof vocabulary",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-demonstrate-each-intent",
+      "id": "F60",
       "slug": "demonstrate-each-intent",
       "name": "Demonstrate what each intent changes",
       "surfaces": [
@@ -190,25 +190,25 @@
         }
       ],
       "dependsOn": [
-        "F-store-use-cases-and-proposals"
+        "store-use-cases-and-proposals"
       ]
     },
     {
-      "id": "F-derive-proof-plan",
+      "id": "F45",
       "slug": "derive-proof-plan",
       "name": "Derive the proof plan",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-derive-proofs-from-use-cases",
+      "id": "F53",
       "slug": "derive-proofs-from-use-cases",
       "name": "Derive proofs from the established features",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-draft-a-proposal",
+      "id": "F73",
       "slug": "draft-a-proposal",
       "name": "Iterate on a draft without review",
       "surfaces": [
@@ -219,89 +219,89 @@
         }
       ],
       "dependsOn": [
-        "F-extract-intents",
-        "F-store-use-cases-and-proposals"
+        "extract-intents",
+        "store-use-cases-and-proposals"
       ]
     },
     {
-      "id": "F-enforce-approval-policy",
+      "id": "F10",
       "slug": "enforce-approval-policy",
       "name": "Enforce the team's approval policy",
       "surfaces": [],
       "dependsOn": [
-        "F-configure-project"
+        "configure-project"
       ]
     },
     {
-      "id": "F-evidence-by-sampling",
+      "id": "F11",
       "slug": "evidence-by-sampling",
       "name": "Give evidence over large domains",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-explain-single-run",
+      "id": "F12",
       "slug": "explain-single-run",
       "name": "Explain one run",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-explore-in-sandbox",
+      "id": "F46",
       "slug": "explore-in-sandbox",
       "name": "Explore the pipeline in the sandbox",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-extract-from-document-section",
+      "id": "F13",
       "slug": "extract-from-document-section",
       "name": "Extract from one section of a document",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-extract-intents",
+      "id": "F47",
       "slug": "extract-intents",
       "name": "Extract intents from prose",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-feed-proofs-with-test-cases",
+      "id": "F84",
       "slug": "feed-proofs-with-test-cases",
       "name": "Usar os casos dos testes nas provas",
       "surfaces": [],
       "dependsOn": [
-        "F-prove-code-in-any-language",
-        "F-evidence-by-sampling"
+        "prove-code-in-any-language",
+        "evidence-by-sampling"
       ]
     },
     {
-      "id": "F-feedback-for-implementer",
+      "id": "F14",
       "slug": "feedback-for-implementer",
       "name": "Hand failures to whoever writes the code",
       "surfaces": [],
       "dependsOn": [
-        "F-report-proofs-not-run-here"
+        "report-proofs-not-run-here"
       ]
     },
     {
-      "id": "F-find-counterexamples",
+      "id": "F15",
       "slug": "find-counterexamples",
       "name": "Report counterexamples",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-find-proposals-and-features",
+      "id": "F40",
       "slug": "find-proposals-and-features",
       "name": "Find proposals and features",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-follow-proof-runs",
+      "id": "F61",
       "slug": "follow-proof-runs",
       "name": "Follow proof runs and troubleshoot a failing proof",
       "surfaces": [
@@ -312,58 +312,58 @@
         }
       ],
       "dependsOn": [
-        "F-render-receipt",
-        "F-feedback-for-implementer"
+        "render-receipt",
+        "feedback-for-implementer"
       ]
     },
     {
-      "id": "F-follow-proposal-stages",
+      "id": "F41",
       "slug": "follow-proposal-stages",
       "name": "Follow a proposal through its stages",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-gate-agent-edits-on-review",
+      "id": "F16",
       "slug": "gate-agent-edits-on-review",
       "name": "Gate an agent's code edits on reviewed intents",
       "surfaces": [],
       "dependsOn": [
-        "F-set-proof-enforcement",
-        "F-draft-a-proposal",
-        "F-amend-proposal-until-merged"
+        "set-proof-enforcement",
+        "draft-a-proposal",
+        "amend-proposal-until-merged"
       ]
     },
     {
-      "id": "F-hand-off-ai-steps",
+      "id": "F17",
       "slug": "hand-off-ai-steps",
       "name": "Hand the AI steps to the calling agent",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-identify-the-reviewer",
+      "id": "F42",
       "slug": "identify-the-reviewer",
       "name": "Identify the reviewer",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-keep-proofs-in-use-cases",
+      "id": "F54",
       "slug": "keep-proofs-in-use-cases",
       "name": "Keep proofs as regression tests",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-lay-out-the-review-app-across-the-screen",
+      "id": "F62",
       "slug": "lay-out-the-review-app-across-the-screen",
       "name": "Lay out the review app across the screen",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-link-pull-requests",
+      "id": "F74",
       "slug": "link-pull-requests",
       "name": "Link a proposal to its pull requests",
       "surfaces": [
@@ -374,48 +374,48 @@
         }
       ],
       "dependsOn": [
-        "F-store-use-cases-and-proposals"
+        "store-use-cases-and-proposals"
       ]
     },
     {
-      "id": "F-mark-beyond-proof",
+      "id": "F18",
       "slug": "mark-beyond-proof",
       "name": "Mark where proof stops",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-plug-any-llm",
+      "id": "F19",
       "slug": "plug-any-llm",
       "name": "Plug in any LLM transport",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-prove-code-in-any-language",
+      "id": "F20",
       "slug": "prove-code-in-any-language",
       "name": "Prove code written in any language",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-prove-exhaustively",
+      "id": "F21",
       "slug": "prove-exhaustively",
       "name": "Prove a clause over a finite domain",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-prove-when-the-agent-stops",
+      "id": "F22",
       "slug": "prove-when-the-agent-stops",
       "name": "Prove the agent's implementation when it stops",
       "surfaces": [],
       "dependsOn": [
-        "F-set-proof-enforcement"
+        "set-proof-enforcement"
       ]
     },
     {
-      "id": "F-prove-with-one-rust-engine",
+      "id": "F85",
       "slug": "prove-with-one-rust-engine",
       "name": "Provar com um motor único em Rust",
       "surfaces": [
@@ -426,43 +426,43 @@
         }
       ],
       "dependsOn": [
-        "F-prove-code-in-any-language",
-        "F-write-specs-in-lsl"
+        "prove-code-in-any-language",
+        "write-specs-in-lsl"
       ]
     },
     {
-      "id": "F-raise-ambiguity-as-decisions",
+      "id": "F23",
       "slug": "raise-ambiguity-as-decisions",
       "name": "Turn ambiguity into decision cards",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-read-proofs-as-rules",
+      "id": "F38",
       "slug": "read-proofs-as-rules",
       "name": "Read proofs as rules",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-record-not-promised",
+      "id": "F24",
       "slug": "record-not-promised",
       "name": "Record what is not promised",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-record-proposal-revisions",
+      "id": "F75",
       "slug": "record-proposal-revisions",
       "name": "Keep a proposal's revisions",
       "surfaces": [],
       "dependsOn": [
-        "F-extract-intents",
-        "F-carry-review-on-re-extraction"
+        "extract-intents",
+        "carry-review-on-re-extraction"
       ]
     },
     {
-      "id": "F-release-plugin-on-merge",
+      "id": "F43",
       "slug": "release-plugin-on-merge",
       "name": "Release the plugin on every merge to main",
       "surfaces": [
@@ -475,16 +475,16 @@
       "dependsOn": []
     },
     {
-      "id": "F-render-receipt",
+      "id": "F48",
       "slug": "render-receipt",
       "name": "Resumir a mudança e como foi provada",
       "surfaces": [],
       "dependsOn": [
-        "F-waive-regressions-not-run-here"
+        "waive-regressions-not-run-here"
       ]
     },
     {
-      "id": "F-report-proofs-not-run-here",
+      "id": "F67",
       "slug": "report-proofs-not-run-here",
       "name": "Separar o que não rodou nesta máquina",
       "surfaces": [
@@ -495,19 +495,19 @@
         }
       ],
       "dependsOn": [
-        "F-keep-proofs-in-use-cases",
-        "F-run-scenarios"
+        "keep-proofs-in-use-cases",
+        "run-scenarios"
       ]
     },
     {
-      "id": "F-return-contradictions-as-decisions",
+      "id": "F25",
       "slug": "return-contradictions-as-decisions",
       "name": "Return contradictions to the team",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-reuse-unchanged-proofs",
+      "id": "F78",
       "slug": "reuse-unchanged-proofs",
       "name": "Reaproveitar as provas que não mudaram",
       "surfaces": [
@@ -518,11 +518,11 @@
         }
       ],
       "dependsOn": [
-        "F-keep-proofs-in-use-cases"
+        "keep-proofs-in-use-cases"
       ]
     },
     {
-      "id": "F-review-a-proposal-like-a-pull-request",
+      "id": "F63",
       "slug": "review-a-proposal-like-a-pull-request",
       "name": "Review a proposal like a pull request",
       "surfaces": [
@@ -538,35 +538,35 @@
         }
       ],
       "dependsOn": [
-        "F-serve-review-ui",
-        "F-wake-the-agent-when-the-review-ends"
+        "serve-review-ui",
+        "wake-the-agent-when-the-review-ends"
       ]
     },
     {
-      "id": "F-review-gaps-with-llm",
+      "id": "F26",
       "slug": "review-gaps-with-llm",
       "name": "Review gaps the proofs cannot see",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-review-intents",
+      "id": "F27",
       "slug": "review-intents",
       "name": "Review intents",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-review-intents-like-a-pull-request",
+      "id": "F28",
       "slug": "review-intents-like-a-pull-request",
       "name": "Review intents like a pull request",
       "surfaces": [],
       "dependsOn": [
-        "F-share-the-review-in-the-chat"
+        "share-the-review-in-the-chat"
       ]
     },
     {
-      "id": "F-review-the-features-a-proposal-changes",
+      "id": "F64",
       "slug": "review-the-features-a-proposal-changes",
       "name": "Review the features a proposal changes",
       "surfaces": [
@@ -577,33 +577,33 @@
         }
       ],
       "dependsOn": [
-        "F-review-a-proposal-like-a-pull-request",
-        "F-review-intents",
-        "F-comment-on-intents",
-        "F-demonstrate-each-intent",
-        "F-approve-reviewed-intents",
-        "F-wake-the-agent-when-the-review-ends"
+        "review-a-proposal-like-a-pull-request",
+        "review-intents",
+        "comment-on-intents",
+        "demonstrate-each-intent",
+        "approve-reviewed-intents",
+        "wake-the-agent-when-the-review-ends"
       ]
     },
     {
-      "id": "F-roll-up-intent-verdicts",
+      "id": "F29",
       "slug": "roll-up-intent-verdicts",
       "name": "Roll up a verdict per intent",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-run-each-input-once",
+      "id": "F79",
       "slug": "run-each-input-once",
       "name": "Rodar cada entrada uma vez",
       "surfaces": [],
       "dependsOn": [
-        "F-prove-exhaustively",
-        "F-run-scenarios"
+        "prove-exhaustively",
+        "run-scenarios"
       ]
     },
     {
-      "id": "F-run-pipeline-from-cli",
+      "id": "F55",
       "slug": "run-pipeline-from-cli",
       "name": "Run the pipeline from a CLI",
       "surfaces": [
@@ -626,7 +626,7 @@
       "dependsOn": []
     },
     {
-      "id": "F-run-proofs-in-parallel",
+      "id": "F80",
       "slug": "run-proofs-in-parallel",
       "name": "Rodar as provas em paralelo",
       "surfaces": [
@@ -637,25 +637,25 @@
         }
       ],
       "dependsOn": [
-        "F-prove-code-in-any-language"
+        "prove-code-in-any-language"
       ]
     },
     {
-      "id": "F-run-scenarios",
+      "id": "F30",
       "slug": "run-scenarios",
       "name": "Run Given/When/Then scenarios",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-see-proofs-next-to-their-words",
+      "id": "F39",
       "slug": "see-proofs-next-to-their-words",
       "name": "See each proof next to the words it checks",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-serve-review-hub",
+      "id": "F68",
       "slug": "serve-review-hub",
       "name": "Servidor de revisão persistente para todas as worktrees",
       "surfaces": [
@@ -676,11 +676,11 @@
         }
       ],
       "dependsOn": [
-        "F-serve-review-ui"
+        "serve-review-ui"
       ]
     },
     {
-      "id": "F-serve-review-ui",
+      "id": "F37",
       "slug": "serve-review-ui",
       "name": "Serve the review UI from the CLI",
       "surfaces": [
@@ -693,23 +693,23 @@
       "dependsOn": []
     },
     {
-      "id": "F-set-proof-enforcement",
+      "id": "F71",
       "slug": "set-proof-enforcement",
       "name": "Escolher o nível de enforcement das provas",
       "surfaces": [],
       "dependsOn": [
-        "F-configure-project"
+        "configure-project"
       ]
     },
     {
-      "id": "F-set-the-review-app-typography",
+      "id": "F65",
       "slug": "set-the-review-app-typography",
       "name": "Set the review app's typography",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-share-the-review-in-the-chat",
+      "id": "F77",
       "slug": "share-the-review-in-the-chat",
       "name": "Compartilhar a revisão no chat",
       "surfaces": [
@@ -720,35 +720,35 @@
         }
       ],
       "dependsOn": [
-        "F-demonstrate-each-intent",
-        "F-serve-review-ui"
+        "demonstrate-each-intent",
+        "serve-review-ui"
       ]
     },
     {
-      "id": "F-share-workspace-across-sdks",
+      "id": "F56",
       "slug": "share-workspace-across-sdks",
       "name": "Share one workspace across CLIs",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-show-live-board-in-claude-code",
+      "id": "F49",
       "slug": "show-live-board-in-claude-code",
       "name": "Show approvals and proofs live beside the chat",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-show-proof-progress-board",
+      "id": "F31",
       "slug": "show-proof-progress-board",
       "name": "Show the proposal's progress board",
       "surfaces": [],
       "dependsOn": [
-        "F-waive-regressions-not-run-here"
+        "waive-regressions-not-run-here"
       ]
     },
     {
-      "id": "F-show-proposal-lifecycle",
+      "id": "F76",
       "slug": "show-proposal-lifecycle",
       "name": "See a proposal's drafts, revisions and pull requests",
       "surfaces": [
@@ -759,42 +759,42 @@
         }
       ],
       "dependsOn": [
-        "F-record-proposal-revisions",
-        "F-link-pull-requests",
-        "F-draft-a-proposal",
-        "F-serve-review-ui"
+        "record-proposal-revisions",
+        "link-pull-requests",
+        "draft-a-proposal",
+        "serve-review-ui"
       ]
     },
     {
-      "id": "F-store-use-cases-and-proposals",
+      "id": "F57",
       "slug": "store-use-cases-and-proposals",
       "name": "Store features and proposals",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-stream-proof-progress",
+      "id": "F32",
       "slug": "stream-proof-progress",
       "name": "Stream a proof run as it happens",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-track-proposal-status",
+      "id": "F33",
       "slug": "track-proposal-status",
       "name": "Track proposal status",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-track-trusted-assumptions",
+      "id": "F34",
       "slug": "track-trusted-assumptions",
       "name": "Track trusted pieces",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-translate-earlier-texts",
+      "id": "F59",
       "slug": "translate-earlier-texts",
       "name": "Translate earlier texts into the project's language",
       "surfaces": [
@@ -810,26 +810,26 @@
         }
       ],
       "dependsOn": [
-        "F-choose-project-language",
-        "F-serve-review-ui"
+        "choose-project-language",
+        "serve-review-ui"
       ]
     },
     {
-      "id": "F-use-sdk-in-typescript-dotnet-go",
+      "id": "F50",
       "slug": "use-sdk-in-typescript-dotnet-go",
       "name": "Use Lastro from TypeScript, .NET or Go",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-validate-proof-plan",
+      "id": "F35",
       "slug": "validate-proof-plan",
       "name": "Validate the proof plan",
       "surfaces": [],
       "dependsOn": []
     },
     {
-      "id": "F-waive-regressions-not-run-here",
+      "id": "F69",
       "slug": "waive-regressions-not-run-here",
       "name": "Dispensar regressões que não rodaram aqui",
       "surfaces": [
@@ -845,23 +845,23 @@
         }
       ],
       "dependsOn": [
-        "F-report-proofs-not-run-here",
-        "F-enforce-approval-policy",
-        "F-identify-the-reviewer"
+        "report-proofs-not-run-here",
+        "enforce-approval-policy",
+        "identify-the-reviewer"
       ]
     },
     {
-      "id": "F-wake-the-agent-when-the-review-ends",
+      "id": "F81",
       "slug": "wake-the-agent-when-the-review-ends",
       "name": "Acordar o agente quando a revisão termina",
       "surfaces": [],
       "dependsOn": [
-        "F-review-intents-like-a-pull-request",
-        "F-gate-agent-edits-on-review"
+        "review-intents-like-a-pull-request",
+        "gate-agent-edits-on-review"
       ]
     },
     {
-      "id": "F-write-specs-in-lsl",
+      "id": "F36",
       "slug": "write-specs-in-lsl",
       "name": "Write specs in LSL",
       "surfaces": [],

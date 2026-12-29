@@ -102,7 +102,7 @@ test("the confirmation groups the intents by feature, scrolls only the list, and
     a!.replaces = [];
     delete p.intents[1]!.previous;
     for (let n = 4; n <= 40; n++) p.intents.push({ ...structuredClone(c!), id: `raise-free-shipping-threshold.I${String(n).padStart(2, "0")}`, slug: `estimate-${n}`, name: `Estimate ${n}` });
-    p.features[1]!.intents = p.intents.filter((i) => i.feature === "f-003").map((i) => i.id);
+    p.features[1]!.intents = p.intents.filter((i) => i.feature === "shipping-estimate").map((i) => i.id);
     p.decisions = [];
     p.threads = [];
     p.policy = { approvals: 1, submitterCanApprove: true };

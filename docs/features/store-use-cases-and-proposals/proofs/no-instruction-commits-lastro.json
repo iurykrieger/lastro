@@ -1,0 +1,46 @@
+{
+  "id": "PRF820",
+  "slug": "no-instruction-commits-lastro",
+  "name": "Nenhuma instrução commita .lastro/",
+  "description": "As skills, o CLAUDE.md e os guias não mandam commitar .lastro/, e a skill bootstrap manda commitar docs/.",
+  "intent": "instrucoes-dizem-o-que-o-lastro-faz.I2",
+  "model": "agent_instructions",
+  "subject": "agent_instructions",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.fact"
+        },
+        {
+          "const": "nothing-commits-lastro"
+        },
+        {
+          "const": "bootstrap-commits-docs"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.holds"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Nenhuma instrução manda commitar arquivos de .lastro/",
+    "a skill bootstrap manda commitar docs/"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

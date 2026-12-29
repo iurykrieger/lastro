@@ -74,10 +74,10 @@ test("the Proofs tab lists intents with their proofs, and a proof shows its kind
   const overview = page.getByTestId("proofs-intent");
   await expect(overview).toHaveAttribute("data-intent", "order-counter.I1");
   await expect(overview.getByTestId("proof-counts")).toContainText("Failing");
-  await expect(overview.getByTestId("generated-tests").getByRole("listitem").first()).toContainText(".lastro/proof/PF-01-");
+  await expect(overview.getByTestId("generated-tests").getByRole("listitem").first()).toContainText(".lastro/proof/count-is-exact");
 
   await page.locator('[data-testid="menu-proof"][data-proof="count-is-exact"]').getByRole("link").click();
-  await expect(page).toHaveURL(/#\/proposals\/order-counter\/proofs\/I1\/PF-01$/);
+  await expect(page).toHaveURL(/#\/proposals\/order-counter\/proofs\/I1\/count-is-exact$/);
   const detail = page.getByTestId("proof-detail");
   await expect(detail.getByTestId("proof-kind")).toHaveAttribute("data-kind", /.+/);
   await expect(detail.getByTestId("proof-result")).toHaveAttribute("data-result", "failing");
@@ -113,7 +113,7 @@ test("the conversation shows the stack of pull requests with their checks and in
   await expect(prs.nth(1).getByTestId("pr-url")).toHaveAttribute("href", "https://github.com/acme/shop/pull/42");
   await expect(prs.nth(1).getByTestId("pr-url")).toHaveText("github.com/acme/shop/pull/42");
   await prs.nth(1).getByText("I2").click();
-  await expect(page).toHaveURL(/#\/proposals\/discount-codes\/features\/f-004\/I2$/);
+  await expect(page).toHaveURL(/#\/proposals\/discount-codes\/features\/discount-codes\/I2$/);
 
   await page.goto("#/proposals/raise-free-shipping-threshold/conversation");
   await expect(page.getByTestId("pr-stack-empty")).toBeVisible();
@@ -153,18 +153,18 @@ test("the Runs tab lists the runs newest first, marks when each proof first pass
   await expect(history.first().getByTestId("run-counts")).toHaveText("4 passed · 0 failed");
   await expect(history.last().getByTestId("run-counts")).toHaveText("1 passed · 3 failed");
 
-  for (const [proof, first, attempts] of [["p-003-pf-01", "2", "2"], ["p-003-pf-02", "3", "3"], ["p-003-pf-03", "4", "4"]]) {
-    // An evidenced result passes: PF-03 first passes at run 4.
+  for (const [proof, first, attempts] of [["ten-percent-off-the-items", "2", "2"], ["shipping-is-not-discounted", "3", "3"], ["expired-codes-change-nothing", "4", "4"]]) {
+    // An evidenced result passes: the third first passes at run 4.
     const a = page.locator(`[data-testid="attempts"][data-proof="${proof}"]`);
     await expect(a).toHaveAttribute("data-first-passed", first);
     await expect(a).toHaveAttribute("data-attempts", attempts);
   }
-  await expect(page.locator('[data-testid="attempts"][data-proof="p-003-pf-01"]')).toHaveText("passed at run 2, 2 runs");
+  await expect(page.locator('[data-testid="attempts"][data-proof="ten-percent-off-the-items"]')).toHaveText("passed at run 2, 2 runs");
   await expect(page.locator('[data-first-pass="true"]')).toHaveCount(4);
 
   // Run 1: the first proof fails; its troubleshooting shows the smallest case and what to do.
   await history.last().click();
-  await page.getByTestId("run-detail").getByRole("button", { name: /discount-codes\.PF-01/ }).click();
+  await page.getByTestId("run-detail").getByRole("button", { name: /Ten percent off the items/ }).click();
   const t = page.getByTestId("troubleshooting");
   await expect(t.getByTestId("smallest-case")).toHaveText('{"code":"valid","items":80}');
   await expect(t.getByTestId("happened")).toHaveText('{"discount":10}');
@@ -199,20 +199,20 @@ test("no page says use case, in English or Portuguese, and ids are small pills b
     }
   }
   await projectLanguage(page, "en-US");
-  // A feature's and an intent's id is a pill in the corner of its menu row and card, never in a heading.
+  // An intent's id is a pill in the corner of its menu row and card, never in a heading; a feature's row has its name alone.
   await page.goto("#/proposals/raise-free-shipping-threshold/features/free-shipping/I1");
   const row = page.getByTestId("menu-feature").first();
-  await expect(row.getByTestId("id-pill").first()).toHaveText("free-shipping");
+  await expect(row).toHaveText("Free shipping over a threshold");
   await expect(page.locator('[data-testid="menu-intent"][data-intent="raise-free-shipping-threshold.I1"]').getByTestId("id-pill")).toHaveText("I1");
   const view = page.getByTestId("intent-view");
   await expect(view.getByTestId("id-pill").first()).toHaveText("I1");
   await expect(view.getByTestId("id-pill").first()).toHaveClass(/type-id/);
-  for (const h of await page.getByRole("heading").all()) await expect(h).not.toContainText(/\b(UC|I|P)-\d{2,3}\b/);
+  for (const h of await page.getByRole("heading").all()) await expect(h).not.toContainText(/\b(P|F|PRF|I)-?\d+\b/);
 });
 
 test("Next intent crosses from a feature's last intent to the next feature's first", async ({ page }) => {
   await page.goto("#/proposals/raise-free-shipping-threshold/features/free-shipping/I2");
   await page.getByTestId("intent-view").getByTestId("next-intent").click();
-  await expect(page).toHaveURL(/#\/proposals\/raise-free-shipping-threshold\/features\/f-003\/I3$/);
+  await expect(page).toHaveURL(/#\/proposals\/raise-free-shipping-threshold\/features\/shipping-estimate\/I3$/);
   await expect(page.getByTestId("intent-view")).toHaveAttribute("data-intent", "raise-free-shipping-threshold.I3");
 });

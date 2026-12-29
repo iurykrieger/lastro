@@ -1,0 +1,31 @@
+{
+  "id": "PRF849",
+  "slug": "old-proofs-stay-the-same",
+  "name": "As provas de hoje não mudam",
+  "description": "Toda prova que este repositório já tinha mantém o hash e o veredito.",
+  "intent": "motor-unico-em-rust.I7",
+  "model": "lsl_unchanged",
+  "subject": "lsl_unchanged",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.same"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "As provas que já existem mantêm o hash e o veredito"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

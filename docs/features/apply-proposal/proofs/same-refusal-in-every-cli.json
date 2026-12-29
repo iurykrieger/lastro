@@ -1,0 +1,43 @@
+{
+  "id": "PRF787",
+  "slug": "same-refusal-in-every-cli",
+  "name": "As três CLIs recusam o apply do mesmo jeito",
+  "description": "Go e .NET recusam com o mesmo erro.",
+  "intent": "provar-mais-rapido.I3",
+  "model": "speed_parity",
+  "subject": "speed_parity",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.case"
+        },
+        {
+          "const": "apply-reused"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.same"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "o apply exige uma execução sem nada reaproveitado",
+    "o apply exige uma execução sem nada reaproveitado"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

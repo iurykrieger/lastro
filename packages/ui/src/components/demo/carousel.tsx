@@ -1,4 +1,4 @@
-// Lastro's own carousel (P-demonstrations-carousel), in the shape of shadcn/ui's
+// Lastro's own carousel (demonstrations-carousel), in the shape of shadcn/ui's
 // (https://ui.shadcn.com/docs/components/carousel) without Embla: only the open item is mounted, so a heavy viewer loads
 // one at a time, and items may differ in height without moving the page. The thumbnails are its tabs.
 import { useId, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode, type TouchEvent } from "react";

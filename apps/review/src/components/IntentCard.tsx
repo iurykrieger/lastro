@@ -1,4 +1,4 @@
-// The selected intent as one card (P-compose-demonstrations-by-kind, I-13 to I-16): its name, kinds and id; each
+// The selected intent as one card (compose-demonstrations-by-kind, I-13 to I-16): its name, kinds and id; each
 // feature it affects with the sentence it changes there, with a Differences, Before and After switch; its demonstrations in tabs; and in the
 // footer its approvals and the review actions. Nothing is drawn below the card. The intent's description and the prose
 // words it came from stay in the proposal (Amend edits the description; the Proofs tab marks the quote).
@@ -240,7 +240,7 @@ export function IntentCard({
                     size="sm"
                     // One primary action per screen: the menu's "Approve n intents", when it is there.
                     variant={approvalBatch(p, reviewer).approve.length ? "outline" : "default"}
-                    onClick={() => act(p.id, { type: "approve", intent: it.id })}
+                    onClick={() => act(p.slug, { type: "approve", intent: it.id })}
                     disabled={busy || !approvable}
                     title={!reviewer ? t("Say who you are first") : !mayApprove(p, reviewer) ? t("Under this policy the submitter can amend but not approve") : undefined}
                   >
@@ -266,7 +266,7 @@ export function IntentCard({
             className="grid gap-2"
             onSubmit={async (e) => {
               e.preventDefault();
-              if (await act(p.id, { type: "amend", intent: it.id, description, note: note || undefined, ...(kindsChanged ? { kinds } : {}), ...(dropped.length ? { drop: dropped } : {}) })) close();
+              if (await act(p.slug, { type: "amend", intent: it.id, description, note: note || undefined, ...(kindsChanged ? { kinds } : {}), ...(dropped.length ? { drop: dropped } : {}) })) close();
             }}
           >
             <label className="text-xs font-medium" htmlFor={`${it.id}-amend`}>
@@ -312,7 +312,7 @@ export function IntentCard({
             className="grid gap-2"
             onSubmit={async (e) => {
               e.preventDefault();
-              if (await act(p.id, { type: "comment", on: it.id, text: note })) close();
+              if (await act(p.slug, { type: "comment", on: it.id, text: note })) close();
             }}
           >
             <label className="text-xs font-medium" htmlFor={`${it.id}-changes`}>
@@ -335,7 +335,7 @@ export function IntentCard({
             className="grid gap-2"
             onSubmit={async (e) => {
               e.preventDefault();
-              if (await act(p.id, { type: "reject", intent: it.id, note })) close();
+              if (await act(p.slug, { type: "reject", intent: it.id, note })) close();
             }}
           >
             <label className="text-xs font-medium" htmlFor={`${it.id}-reject`}>

@@ -1,5 +1,5 @@
 /**
- * A proposal's bundle (P-carry-proposal-between-machines): everything local to one open proposal (its record, runs,
+ * A proposal's bundle (carry-proposal-between-machines): everything local to one open proposal (its record, runs,
  * stages, summary and snapshots, all under `.lastro/`) in one canonical JSON file, so a proposal reviewed on one
  * machine can be proved and applied on another. The bundle checks itself; it proves integrity, not who approved.
  */

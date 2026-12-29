@@ -1,0 +1,39 @@
+{
+  "id": "PRF698",
+  "slug": "gh-pr-create-links",
+  "name": "O plugin liga sozinho o PR que o gh pr create abriu",
+  "description": "Um gh pr create que deu certo liga o novo PR à proposta atual; um que falhou ou outro comando não liga nada.",
+  "intent": "iterate-on-drafts-and-amend-until-merged.I8",
+  "model": "dm_autolink",
+  "subject": "dm_autolink",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.linked"
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.cmd"
+            },
+            {
+              "const": "gh-pr-create-ok"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "appends pull requests to the proposal"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

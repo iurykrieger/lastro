@@ -1,0 +1,25 @@
+{
+  "id": "PRF568",
+  "slug": "go-tracks-rename",
+  "name": "Go registra renamedFrom",
+  "description": "O SDK de Go tem o campo renamedFrom e o teste dele.",
+  "intent": "show-feature-renames-in-review.I3",
+  "model": "rename_checks",
+  "subject": "rename_checks",
+  "check": {
+    "kind": "scenario",
+    "input": {
+      "check": "go-tracks-rename"
+    },
+    "expect": {
+      "var": "out.holds"
+    }
+  },
+  "because": [
+    "Os SDKs de TypeScript, Go e .NET registram renamedFrom do mesmo jeito"
+  ],
+  "status": "passed",
+  "verdict": "evidenced",
+  "evidence": "empirical",
+  "language": "pt-BR"
+}

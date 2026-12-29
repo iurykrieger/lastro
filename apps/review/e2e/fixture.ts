@@ -204,7 +204,7 @@ export function proposals(): Proposal[] {
         name: "Shipping estimate at checkout",
         description: "Before payment, the checkout shows the shipping fee the order will pay.",
         change: "add",
-        feature: "f-003",
+        feature: "shipping-estimate",
         provability: "empirical",
         source: quote("The checkout shows an estimate of the shipping fee before the customer pays."),
         replaces: [],
@@ -223,7 +223,7 @@ export function proposals(): Proposal[] {
         intents: ["raise-free-shipping-threshold.I1", "raise-free-shipping-threshold.I2"],
       },
       {
-        feature: "f-003",
+        feature: "shipping-estimate",
         slug: "shipping-estimate",
         change: "add",
         name: "Shipping estimate at checkout",
@@ -305,9 +305,9 @@ export const SHIPPING_MODEL: Model = {
 
 const EXPRESS_PROSE = "Free shipping starts above 150. Express always pays 9.90.";
 
-function feeProof(n: number, intent: string, name: string, description: string, requires: Expr, ensures: Expr, because?: string[]): ProofEntry {
+function feeProof(intent: string, name: string, description: string, requires: Expr, ensures: Expr, because?: string[]): ProofEntry {
   const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-  return { id: `p-005-pf-0${n}`, slug, name, description, intent, feature: "free-shipping", model: "shipping", subject: "shipping", check: { kind: "clause", requires, ensures, assumptions: [] }, ...(because ? { because } : {}), status: "pending" };
+  return { slug, name, description, intent, feature: "free-shipping", model: "shipping", subject: "shipping", check: { kind: "clause", requires, ensures, assumptions: [] }, ...(because ? { because } : {}), status: "pending" };
 }
 
 /** express-fee: approved, with clause proofs over the shipping model that replace free-over-100 (Behavior: heat map, before and after). */
@@ -340,13 +340,13 @@ export function expressFee(): Proposal {
   };
   const p = approveProposal(draft, ucs);
   p.proofs = [
-    feeProof(1, "express-fee.I1", "Free above 150", "A standard order above 150 pays no fee.", L.and(L.gt(L.in("total"), 150), L.not(L.in("express"))), L.eq(L.out("fee"), 0), [
+    feeProof("express-fee.I1", "Free above 150", "A standard order above 150 pays no fee.", L.and(L.gt(L.in("total"), 150), L.not(L.in("express"))), L.eq(L.out("fee"), 0), [
       "above 150",
       "Standard orders",
       "ship free",
     ]),
-    feeProof(2, "express-fee.I1", "Pays up to 150", "An order of 150 or less pays 9.90.", L.le(L.in("total"), 150), L.eq(L.out("fee"), 9.9), ["orders up to 150", "pay 9.90"]),
-    feeProof(3, "express-fee.I2", "Express pays", "An express order pays 9.90.", L.in("express"), L.eq(L.out("fee"), 9.9)),
+    feeProof("express-fee.I1", "Pays up to 150", "An order of 150 or less pays 9.90.", L.le(L.in("total"), 150), L.eq(L.out("fee"), 9.9), ["orders up to 150", "pay 9.90"]),
+    feeProof("express-fee.I2", "Express pays", "An express order pays 9.90.", L.in("express"), L.eq(L.out("fee"), 9.9)),
   ];
   p.supersedes = ["free-over-100"];
   return withStatus(p);
@@ -355,8 +355,8 @@ export function expressFee(): Proposal {
 const DISCOUNT_PROSE = "A discount code takes 10% off the items. Expired codes are refused.";
 const at = (prose: string, q: string) => ({ quote: q, start: prose.indexOf(q), end: prose.indexOf(q) + q.length });
 
-function pf(n: number, intent: string, name: string, description: string, check: ProofEntry["check"]): ProofEntry {
-  return { id: `p-003-pf-0${n}`, slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"), name, description, intent, feature: "f-004", model: "checkout", subject: "checkout", check, status: "pending" };
+function pf(intent: string, name: string, description: string, check: ProofEntry["check"]): ProofEntry {
+  return { slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-"), name, description, intent, feature: "discount-codes", model: "checkout", subject: "checkout", check, status: "pending" };
 }
 
 /** discount-codes: approved, with derived proofs and five `lastro prove` runs while the code was written. */
@@ -373,10 +373,10 @@ export function proving(): Proposal {
     prose: DISCOUNT_PROSE,
     baseline: baselineOf(ucs),
     intents: [
-      { id: "discount-codes.I1", slug: "ten-percent-off", name: "Ten percent off", description: "A valid code takes 10% off the items, never the shipping fee.", change: "add", feature: "f-004", provability: "formal", source: at(DISCOUNT_PROSE, "A discount code takes 10% off the items."), replaces: [], status: "approved", approvals: ["ana"] },
-      { id: "discount-codes.I2", slug: "expired-refused", name: "Expired codes are refused", description: "An expired code changes nothing and is reported as expired.", change: "add", feature: "f-004", provability: "formal", source: at(DISCOUNT_PROSE, "Expired codes are refused."), replaces: [], status: "approved", approvals: ["ana"] },
+      { id: "discount-codes.I1", slug: "ten-percent-off", name: "Ten percent off", description: "A valid code takes 10% off the items, never the shipping fee.", change: "add", feature: "discount-codes", provability: "formal", source: at(DISCOUNT_PROSE, "A discount code takes 10% off the items."), replaces: [], status: "approved", approvals: ["ana"] },
+      { id: "discount-codes.I2", slug: "expired-refused", name: "Expired codes are refused", description: "An expired code changes nothing and is reported as expired.", change: "add", feature: "discount-codes", provability: "formal", source: at(DISCOUNT_PROSE, "Expired codes are refused."), replaces: [], status: "approved", approvals: ["ana"] },
     ],
-    features: [{ feature: "f-004", slug: "discount-codes", change: "add", name: "Discount codes", after: "A valid discount code takes 10% off the items, never the shipping fee; an expired code changes nothing and is reported as expired.", intents: ["discount-codes.I1", "discount-codes.I2"] }],
+    features: [{ feature: "discount-codes", slug: "discount-codes", change: "add", name: "Discount codes", after: "A valid discount code takes 10% off the items, never the shipping fee; an expired code changes nothing and is reported as expired.", intents: ["discount-codes.I1", "discount-codes.I2"] }],
     decisions: [],
     threads: [],
     notPromised: [],
@@ -386,9 +386,9 @@ export function proving(): Proposal {
   };
   const p = approveProposal(draft, ucs);
   p.proofs = [
-    pf(1, "discount-codes.I1", "Ten percent off the items", "With a valid code, the discount is 10% of the items' total.", { kind: "clause", requires: L.eq(L.in("code"), "valid"), ensures: L.eq(L.out("discount"), L.v("tenPercent")), assumptions: [] }),
-    pf(2, "discount-codes.I1", "Shipping is not discounted", "With any code, the shipping fee is the same as without one.", { kind: "clause", ensures: L.eq(L.out("fee"), L.v("feeWithoutCode")), assumptions: [] }),
-    pf(3, "discount-codes.I2", "Expired codes change nothing", "With an expired code, the discount is 0 and the reason is expired.", { kind: "clause", requires: L.eq(L.in("code"), "expired"), ensures: L.and(L.eq(L.out("discount"), 0), L.eq(L.out("reason"), "expired")), assumptions: [] }),
+    pf("discount-codes.I1", "Ten percent off the items", "With a valid code, the discount is 10% of the items' total.", { kind: "clause", requires: L.eq(L.in("code"), "valid"), ensures: L.eq(L.out("discount"), L.v("tenPercent")), assumptions: [] }),
+    pf("discount-codes.I1", "Shipping is not discounted", "With any code, the shipping fee is the same as without one.", { kind: "clause", ensures: L.eq(L.out("fee"), L.v("feeWithoutCode")), assumptions: [] }),
+    pf("discount-codes.I2", "Expired codes change nothing", "With an expired code, the discount is 0 and the reason is expired.", { kind: "clause", requires: L.eq(L.in("code"), "expired"), ensures: L.and(L.eq(L.out("discount"), 0), L.eq(L.out("reason"), "expired")), assumptions: [] }),
   ];
   const { run: _run, at: _at, commit: _commit, dirty: _dirty, ...third } = provingRuns()[2]!;
   p.lastRun = third;
@@ -404,9 +404,9 @@ export function proving(): Proposal {
 
 const o = (proof: string, intent: string, verdict: ProofOutcome["verdict"], extra: Partial<ProofOutcome> = {}): ProofOutcome => ({
   proof,
-  feature: proof.startsWith("free-shipping") ? "free-shipping" : "f-004",
+  feature: proof === "free-over-100" ? "free-shipping" : "discount-codes",
   intent,
-  role: proof.startsWith("free-shipping") ? "regression" : "proposal",
+  role: proof === "free-over-100" ? "regression" : "proposal",
   verdict,
   passed: verdict === "proved" || verdict === "evidenced",
   ...extra,
@@ -425,9 +425,9 @@ export function provingRuns(): ProofRunRecord[] {
   ];
   return table.map(([a, b, c, reg], i) => {
     const outcomes = [
-      o("p-003-pf-01", "discount-codes.I1", a, a === V ? { counterexample: { input: { code: "valid", items: 80 }, output: { discount: 10 } } } : {}),
-      o("p-003-pf-02", "discount-codes.I1", b, b === V ? { counterexample: { input: { code: "valid", items: 80, shipping: 9.9 }, output: { fee: 8.91 } } } : {}),
-      o("p-003-pf-03", "discount-codes.I2", c, c === V ? { counterexample: { input: { code: "expired", items: 50 }, output: { discount: 5, reason: "ok" } } } : {}),
+      o("ten-percent-off-the-items", "discount-codes.I1", a, a === V ? { counterexample: { input: { code: "valid", items: 80 }, output: { discount: 10 } } } : {}),
+      o("shipping-is-not-discounted", "discount-codes.I1", b, b === V ? { counterexample: { input: { code: "valid", items: 80, shipping: 9.9 }, output: { fee: 8.91 } } } : {}),
+      o("expired-codes-change-nothing", "discount-codes.I2", c, c === V ? { counterexample: { input: { code: "expired", items: 50 }, output: { discount: 5, reason: "ok" } } } : {}),
       o("free-over-100", "free-shipping.I1", reg, reg === V ? { counterexample: { input: { total: 120 }, output: { fee: 9.9 } } } : {}),
     ];
     const regressions = outcomes.filter((x) => x.role === "regression" && !x.passed).map((x) => x.proof);
@@ -512,18 +512,18 @@ const DEMO = "demonstrations/raise-free-shipping-threshold";
 const DEMO_FILES: Record<string, Buffer | string> = {
   [`${DEMO}/free-shipping/I1/before/checkout.png`]: png(160, 90, [230, 230, 230]),
   [`${DEMO}/free-shipping/I1/after/checkout.png`]: png(160, 90, [40, 120, 200]),
-  [`${DEMO}/f-003/I3/after/estimate.txt`]: "$ shop estimate --total 120\nshipping: 9.90\n",
-  [`${DEMO}/f-003/I3/before/flow.mmd`]: "flowchart LR\n  cart --> pay\n",
-  [`${DEMO}/f-003/I3/after/flow.mmd`]: "flowchart LR\n  cart --> estimate\n  estimate --> pay\n",
-  [`${DEMO}/f-003/I3/before/sequence.mmd`]: "sequenceDiagram\n  participant shop\n  shop->>shop: pay\n",
-  [`${DEMO}/f-003/I3/after/sequence.mmd`]: "sequenceDiagram\n  participant shop\n  participant rates\n  shop->>rates: estimate\n  rates-->>shop: 9.90\n  shop->>shop: pay\n",
-  [`${DEMO}/f-003/I3/before/statechart.mmd`]: "stateDiagram-v2\n  [*] --> cart\n  cart --> paid\n",
-  [`${DEMO}/f-003/I3/after/statechart.mmd`]: "stateDiagram-v2\n  [*] --> cart\n  cart --> estimated\n  estimated --> paid\n",
-  [`${DEMO}/f-003/I3/before/data.json`]: JSON.stringify({ total: 120 }, null, 2),
-  [`${DEMO}/f-003/I3/after/data.json`]: JSON.stringify({ total: 120, shipping: 9.9 }, null, 2),
-  [`${DEMO}/f-003/I3/before/api.txt`]: 'GET /estimate\n404 text/plain\nnot found\n',
-  [`${DEMO}/f-003/I3/after/api.txt`]: 'GET /estimate\n200 application/json\n{ "shipping": 9.9 }\n',
-  [`${DEMO}/f-003/global/after/walkthrough.mmd`]: "flowchart LR\n  cart --> estimate --> pay\n",
+  [`${DEMO}/shipping-estimate/I3/after/estimate.txt`]: "$ shop estimate --total 120\nshipping: 9.90\n",
+  [`${DEMO}/shipping-estimate/I3/before/flow.mmd`]: "flowchart LR\n  cart --> pay\n",
+  [`${DEMO}/shipping-estimate/I3/after/flow.mmd`]: "flowchart LR\n  cart --> estimate\n  estimate --> pay\n",
+  [`${DEMO}/shipping-estimate/I3/before/sequence.mmd`]: "sequenceDiagram\n  participant shop\n  shop->>shop: pay\n",
+  [`${DEMO}/shipping-estimate/I3/after/sequence.mmd`]: "sequenceDiagram\n  participant shop\n  participant rates\n  shop->>rates: estimate\n  rates-->>shop: 9.90\n  shop->>shop: pay\n",
+  [`${DEMO}/shipping-estimate/I3/before/statechart.mmd`]: "stateDiagram-v2\n  [*] --> cart\n  cart --> paid\n",
+  [`${DEMO}/shipping-estimate/I3/after/statechart.mmd`]: "stateDiagram-v2\n  [*] --> cart\n  cart --> estimated\n  estimated --> paid\n",
+  [`${DEMO}/shipping-estimate/I3/before/data.json`]: JSON.stringify({ total: 120 }, null, 2),
+  [`${DEMO}/shipping-estimate/I3/after/data.json`]: JSON.stringify({ total: 120, shipping: 9.9 }, null, 2),
+  [`${DEMO}/shipping-estimate/I3/before/api.txt`]: 'GET /estimate\n404 text/plain\nnot found\n',
+  [`${DEMO}/shipping-estimate/I3/after/api.txt`]: 'GET /estimate\n200 application/json\n{ "shipping": 9.9 }\n',
+  [`${DEMO}/shipping-estimate/global/after/walkthrough.mmd`]: "flowchart LR\n  cart --> estimate --> pay\n",
 };
 const at_ = (p: string) => `.lastro/${p}`;
 export function demonstrations() {
@@ -565,10 +565,10 @@ export function demonstrations() {
           { step: "Record the express checkout", ok: false, missing: "a video encoder (ffmpeg)" },
         ],
       },
-      { ...base, intent: "raise-free-shipping-threshold.I3", feature: "f-003", kind: "terminal", title: "The estimate on the command line", status: "built", before: [], after: [at_(`${DEMO}/f-003/I3/after/estimate.txt`)] },
-      { ...base, intent: "raise-free-shipping-threshold.I3", feature: "f-003", kind: "flowchart", title: "Checkout steps", status: "built", before: [at_(`${DEMO}/f-003/I3/before/flow.mmd`)], after: [at_(`${DEMO}/f-003/I3/after/flow.mmd`)] },
-      ...([["sequence", "Estimate request", "mmd"], ["statechart", "Checkout states", "mmd"], ["data", "Estimate record", "json"], ["api", "GET /estimate", "txt"]] as const).map(([kind, title, ext]) => ({ ...base, intent: "raise-free-shipping-threshold.I3", feature: "f-003", kind, title, status: "built", before: [at_(`${DEMO}/f-003/I3/before/${kind}.${ext}`)], after: [at_(`${DEMO}/f-003/I3/after/${kind}.${ext}`)] })),
-      { ...base, intent: "", feature: "f-003", kind: "flowchart", title: "The whole checkout", status: "built", before: [], after: [at_(`${DEMO}/f-003/global/after/walkthrough.mmd`)] },
+      { ...base, intent: "raise-free-shipping-threshold.I3", feature: "shipping-estimate", kind: "terminal", title: "The estimate on the command line", status: "built", before: [], after: [at_(`${DEMO}/shipping-estimate/I3/after/estimate.txt`)] },
+      { ...base, intent: "raise-free-shipping-threshold.I3", feature: "shipping-estimate", kind: "flowchart", title: "Checkout steps", status: "built", before: [at_(`${DEMO}/shipping-estimate/I3/before/flow.mmd`)], after: [at_(`${DEMO}/shipping-estimate/I3/after/flow.mmd`)] },
+      ...([["sequence", "Estimate request", "mmd"], ["statechart", "Checkout states", "mmd"], ["data", "Estimate record", "json"], ["api", "GET /estimate", "txt"]] as const).map(([kind, title, ext]) => ({ ...base, intent: "raise-free-shipping-threshold.I3", feature: "shipping-estimate", kind, title, status: "built", before: [at_(`${DEMO}/shipping-estimate/I3/before/${kind}.${ext}`)], after: [at_(`${DEMO}/shipping-estimate/I3/after/${kind}.${ext}`)] })),
+      { ...base, intent: "", feature: "shipping-estimate", kind: "flowchart", title: "The whole checkout", status: "built", before: [], after: [at_(`${DEMO}/shipping-estimate/global/after/walkthrough.mmd`)] },
     ],
   };
 }
@@ -596,7 +596,7 @@ const COMPOSED: Record<string, string> = {
 };
 export function composedDemonstrations() {
   const base = { rows: [], tools: ["code"], steps: [{ step: "Read the discount rule", ok: true, missing: "" }], status: "built" };
-  const both = (intent: string, kind: string, title: string, file: string) => ({ ...base, intent: `discount-codes.${intent}`, feature: "f-004", kind, title, before: [at_(`${DEMO3}/${intent}/before/${file}`)], after: [at_(`${DEMO3}/${intent}/after/${file}`)] });
+  const both = (intent: string, kind: string, title: string, file: string) => ({ ...base, intent: `discount-codes.${intent}`, feature: "discount-codes", kind, title, before: [at_(`${DEMO3}/${intent}/before/${file}`)], after: [at_(`${DEMO3}/${intent}/after/${file}`)] });
   const after = (intent: string, kind: string, title: string, file: string) => ({ ...both(intent, kind, title, file), before: [] });
   return {
     proposal: "discount-codes",

@@ -207,9 +207,9 @@ export async function translateCache({ visit, storage, scope }) {
 // and put back; slugs, quotes copied from the prose and LSL are never among a page's texts.
 const IN_TEXT = {
   "intent-id": "shipping-fee.I1",
-  "proposal-id": "shipping-fee",
-  "feature-id": "charge-shipping",
-  "proof-id": "free-from-100",
+  "proposal-id": "P12",
+  "feature-id": "F81",
+  "proof-id": "PRF412",
   "short-id": "I2",
   decision: "D1",
   thread: "T3",

@@ -1,4 +1,4 @@
-// The Conversation tab as a GitHub pull request's (P-conversation-like-a-pull-request): one timeline on the left,
+// The Conversation tab as a GitHub pull request's (conversation-like-a-pull-request): one timeline on the left,
 // every item at one width and joined by a line, each saying who and when; a sticky sidebar on the right with the
 // reviewers, the stage, the kinds, the features and the implementation. Both sit together, centered up to 80rem.
 import { useMemo, useState, type ReactNode } from "react";
@@ -146,7 +146,7 @@ function AiEvent({ p, turn, previous }: { p: Proposal; turn: HandoffTurn; previo
         </ul>
       )}
       {turn.step === "derive" && proofs.length > 0 && (
-        <a className="text-sm hover:underline" href={href(`proposals/${p.id}/proofs`)}>
+        <a className="text-sm hover:underline" href={href(`proposals/${p.slug}/proofs`)}>
           {t("See the proofs")}
         </a>
       )}
@@ -273,10 +273,10 @@ function FeaturesSection({ p }: { p: Proposal }) {
 
 export function Conversation({ p }: { p: Proposal }) {
   const { data } = useWorkspace();
-  const turns = data?.transcripts?.[p.id] ?? [];
-  const runs = data?.runs?.[p.id] ?? [];
-  const log = data?.stages?.[p.id] ?? [];
-  const set = data?.demonstrations?.[p.id];
+  const turns = data?.transcripts?.[p.slug] ?? [];
+  const runs = data?.runs?.[p.slug] ?? [];
+  const log = data?.stages?.[p.slug] ?? [];
+  const set = data?.demonstrations?.[p.slug];
   const stages = stagesOf(p, log, runs);
   const people = useMemo(() => reviewActions(p), [p]);
   const extracts = turns.filter((x) => x.step === "extract");
@@ -314,7 +314,7 @@ export function Conversation({ p }: { p: Proposal }) {
         {!turns.length && (
           <Item kind="ai" icon={<Bot />}>
             <p className="text-sm text-muted-foreground" data-testid="transcript-absent">
-              {t("No AI transcript here: the requests and answers of {id}'s AI steps stay in .lastro/llm/ on the machine that ran the proposal, and are never committed.", { id: p.id })}
+              {t("No AI transcript here: the requests and answers of the proposal's AI steps stay in .lastro/llm/ on the machine that ran it, and are never committed.")}
             </p>
           </Item>
         )}
@@ -325,7 +325,7 @@ export function Conversation({ p }: { p: Proposal }) {
                 {plural(built, "built {n} demonstration", "built {n} demonstrations")}
                 {missing > 0 && <> · {t("{n} could not be built", { n: missing })}</>}
               </Who>
-              <a className="text-sm hover:underline" href={href(`proposals/${p.id}/features`)}>
+              <a className="text-sm hover:underline" href={href(`proposals/${p.slug}/features`)}>
                 {t("See them in Changes")}
               </a>
             </div>
@@ -360,7 +360,7 @@ export function Conversation({ p }: { p: Proposal }) {
           const passed = own.filter((o) => o.passed).length;
           return (
             <Item key={`run-${r.run}`} kind="run" icon={<FlaskConical />}>
-              <a className="grid gap-0.5 rounded-xl border bg-card px-4 py-2 hover:bg-muted/40" href={href(`proposals/${p.id}/runs`)} data-testid="run-event" data-run={r.run} data-ok={r.ok}>
+              <a className="grid gap-0.5 rounded-xl border bg-card px-4 py-2 hover:bg-muted/40" href={href(`proposals/${p.slug}/runs`)} data-testid="run-event" data-run={r.run} data-ok={r.ok}>
                 <Who name="Lastro" ai at={r.at}>
                   {t("ran the proofs (run {n}): {passed} of {total} passed", { n: r.run, passed, total: own.length })}
                 </Who>

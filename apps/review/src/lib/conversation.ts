@@ -1,5 +1,5 @@
 /**
- * The Conversation tab's rules (P-conversation-like-a-pull-request): what each person did in the review, and what a
+ * The Conversation tab's rules (conversation-like-a-pull-request): what each person did in the review, and what a
  * new extraction changed against the one before. Pure functions, so Lastro proves them (apps/review/subjects/conversation.mjs).
  */
 import type { Proposal } from "@lastro/sdk";

@@ -1,0 +1,44 @@
+{
+  "id": "PRF703",
+  "slug": "plan-becomes-draft",
+  "name": "Sair do modo de plano grava um rascunho",
+  "description": "Ao sair do modo de plano o plano vira uma proposta em rascunho e o agente é lembrado de rodar lastro propose.",
+  "intent": "iterate-on-drafts-and-amend-until-merged.I7",
+  "model": "dm_plan",
+  "subject": "dm_plan",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.tool"
+        },
+        {
+          "const": "ExitPlanMode"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.draft"
+        },
+        {
+          "var": "out.reminder"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "When Claude Code leaves plan mode",
+    "the plan is recorded as a draft proposal",
+    "the agent is told to rewrite it as behavior and run lastro propose on it before editing source"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

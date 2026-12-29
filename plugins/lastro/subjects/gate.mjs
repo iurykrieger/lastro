@@ -114,9 +114,9 @@ export function dirQuoteTests({ test }) {
 const PHASED = {
   "review-pending": {},
   "needs-proofs": { hash: "sha256:x" },
-  implementing: { hash: "sha256:x", proofs: [{ id: "PF-01" }] },
-  failed: { hash: "sha256:x", proofs: [{ id: "PF-01" }], lastRun: { ok: false } },
-  passed: { hash: "sha256:x", proofs: [{ id: "PF-01" }], lastRun: { ok: true } },
+  implementing: { hash: "sha256:x", proofs: [{ slug: "free-over-100" }] },
+  failed: { hash: "sha256:x", proofs: [{ slug: "free-over-100" }], lastRun: { ok: false } },
+  passed: { hash: "sha256:x", proofs: [{ slug: "free-over-100" }], lastRun: { ok: true } },
 };
 
 export function currentProposal({ first, second }) {

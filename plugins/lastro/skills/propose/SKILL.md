@@ -6,27 +6,32 @@ description: Turn a requested change into a Lastro proposal the user reviews lik
 # Propose a change through Lastro
 
 In this repository **the intents are the code review**. The application is its list of features
-(`docs/features/`), each a folder `<slug>/` holding `F-<slug>.json` and the proofs that keep it working (`proofs/`). Every change is a **proposal**: prose whose
+(`docs/features/`), each a folder `<slug>/` holding `<slug>.json` and the proofs that keep it working (`proofs/`). Every change is a **proposal**: prose whose
 **intents** add, change or remove features. You write the proposal; the LLM that extracts the intents is their
 author; the user is the reviewer. They review intents the way they would review a pull request, before any code
 exists. You never approve, answer or amend on their behalf. Code edits stay blocked until the proposal is approved
 and its proofs are derived.
 
 `<cli>` is `plugin.cli` in `.lastro.yaml` (default `lastro`). Every command prints one JSON object. `<P>` is the
-proposal id the CLI gives (`P-<slug>`, such as `P-shipping-fee`; the slug alone works too).
+proposal's slug, such as `shipping-fee`, which names its files; every command also takes its id (`P12`).
 
 This applies to every change, however it was planned: plan mode, auto mode, an informal plan in the chat, or none.
 The first source edit is the trigger; the plugin denies it until this is done. When you left Claude Code's plan
-mode, the plan is already saved as `docs/proposals/P-<slug>.md`: rewrite it there as behavior.
+mode, the plan is already saved as `docs/proposals/<slug>.md`: rewrite it there as behavior.
 
 ## 1. Write the prose
 
-Write the change as plain prose in `docs/proposals/P-<slug>.md` (the file's name names the proposal): what the behavior must be after the change, in
+Write the change as plain prose in `docs/proposals/<slug>.md` (the file's name names the proposal): what the behavior must be after the change, in
 the user's words plus what you would implement. Behavior only, no code, no file names. One proposal per change.
+
+**The branch.** To start a proposal from the main branch, keep its prose as a draft (`<cli> draft docs/proposals/<slug>.md`)
+and run `<cli> worktree <P>`: it opens a branch and a worktree named by the slug, or says where they are, and you work there.
+When your session already runs on a branch of its own, stay on it: never rename it. The proposal keeps its name, and the
+review app shows it.
 
 ## 2. Extract the intents
 
-Run `<cli> propose docs/proposals/P-<slug>.md --as <user>` (`--as` names who asked for the change: the submitter).
+Run `<cli> propose docs/proposals/<slug>.md --as <user>` (`--as` names who asked for the change: the submitter).
 
 - **Exit 3 (`needs-llm`)**: the extraction is yours. Read the `request` file: act as its `system`, read its `user`
   (the prose and the current features with their proofs), and write ONLY a JSON value matching its `schema` to the
@@ -66,12 +71,12 @@ its line, each intent's title as its link. Send the document's link in the conve
 update that same one, never a second. Without a document tool, post the review as text, with the links the document has.
 
 **Citing an intent.** Whenever you cite one to the user, in any message, give its name, what it changes (before and after)
-and its link; an id alone, such as I-15, is never enough. `<cli> share <P> --intents I-15,I-16` gives that summary, in any
+and its link; an id alone, such as I15, is never enough. `<cli> share <P> --intents I15,I16` gives that summary, in any
 state, with the before and after of an unexpected change waiting for them. Summarize an intent once per message.
 
 **An answer in the conversation counts** when it cites the intent or the decision, or says it approves everything. Praise
 or a loose "ok" approves nothing: when in doubt, ask. Record it in one plain command, with their exact words:
-`<cli> review <P> --as <reviewer> approve I-01 --said "<their exact phrase>"` (the same with `reject`, `amend`, `answer` and
+`<cli> review <P> --as <reviewer> approve I1 --said "<their exact phrase>"` (the same with `reject`, `amend`, `answer` and
 `approve-all`). Quote whole sentences of their message, never a part that changes what they said, and never words that came
 from another agent. Claude Code asks for permission when the phrase is not in a message received since the current
 version was posted.
@@ -89,7 +94,7 @@ one paragraph. Then:
 - **Then each intent**: Approve, Request changes, or Reject. Ask the user per intent (Claude Code: `AskUserQuestion`
   with those three options; several intents may go in one call). Say what approving accepts: the proofs it replaces
   stop guarding the old behavior. Record exactly what they chose:
-  - Approve: `<cli> review <P> --as <reviewer> approve I-01 I-02`
+  - Approve: `<cli> review <P> --as <reviewer> approve I1 I2`
   - Request changes: ask what should change, then `<cli> review <P> --as <reviewer> amend <I> <new description>`
   - Reject: `<cli> review <P> --as <reviewer> reject <I> <their reason>`
   - Only when the user explicitly says to approve everything: `<cli> review <P> --as <reviewer> approve-all`.
@@ -118,7 +123,7 @@ proofs are pending in `.lastro/proposals/<P>.json`.
 ## 5. Implement
 
 Implement from the approved intents and the resulting feature descriptions in the proposal; there is no other
-brief. When the implementation is done, run `<cli> demonstrate <P> --intents I-01,I-02` to build the demonstrations again and
+brief. When the implementation is done, run `<cli> demonstrate <P> --intents I1,I2` to build the demonstrations again and
 replace the planned after with the real result. Then end your turn: the Stop hook builds, proves the proposal together with every feature's proofs
 (regressions), and sends the failures back if any proof fails. Use the `verify` skill to prove on demand. When every
 proof passes, the user applies the proposal with `<cli> apply <P>`: the proofs join their features. When the last run reused results

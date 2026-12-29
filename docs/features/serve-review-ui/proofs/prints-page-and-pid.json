@@ -1,0 +1,19 @@
+{
+  "id": "PRF142",
+  "slug": "prints-page-and-pid",
+  "name": "lastro ui prints the page and the pid",
+  "description": "lastro ui always prints the proposals page of the running server and that server's pid.",
+  "intent": "open-review-ui.I2",
+  "model": "ui_reuse",
+  "subject": "ui_reuse",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "var": "out.printsAddress"
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

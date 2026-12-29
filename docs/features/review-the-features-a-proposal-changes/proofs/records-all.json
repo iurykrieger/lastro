@@ -1,0 +1,60 @@
+{
+  "id": "PRF656",
+  "slug": "records-all",
+  "name": "A aprovação entra em todas",
+  "description": "Uma aprovação aceita é gravada em todas as intents enviadas.",
+  "intent": "approve-everything-at-once.I1",
+  "model": "aa_record",
+  "subject": "aa_record",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.bad"
+        },
+        {
+          "const": "none"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.accepted"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.approved"
+            },
+            {
+              "var": "in.size"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "a aprovação do revisor é gravada em todas de uma vez",
+    "a aprovação do revisor é gravada em todas de uma vez",
+    "a aprovação do revisor é gravada em todas de uma vez"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

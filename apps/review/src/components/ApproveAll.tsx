@@ -1,5 +1,5 @@
 // Approve every intent that waits for the reviewer, in the proposal or in one feature, after one confirmation
-// (P-approve-everything-at-once). What it covers is `approvalBatch`; the server records it in one write, or not at all.
+// (approve-everything-at-once). What it covers is `approvalBatch`; the server records it in one write, or not at all.
 import { useState, type ReactNode } from "react";
 import { Check } from "lucide-react";
 import { affectsOf, type Proposal, type ProposalIntent } from "@lastro/sdk";
@@ -126,7 +126,7 @@ export function ApproveAll({ p, feature }: { p: Proposal; feature?: string }) {
               size="sm"
               disabled={busy}
               onClick={async () => {
-                await act(p.id, { type: "approve", intents: batch.approve.map((i) => i.id) });
+                await act(p.slug, { type: "approve", intents: batch.approve.map((i) => i.id) });
                 setOpen(false);
               }}
             >

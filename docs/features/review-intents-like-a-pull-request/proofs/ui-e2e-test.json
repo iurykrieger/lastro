@@ -1,0 +1,25 @@
+{
+  "id": "PRF615",
+  "slug": "ui-e2e-test",
+  "name": "Teste Playwright do renome",
+  "description": "Existe o teste Playwright do renome na review UI.",
+  "intent": "show-feature-renames-in-review.I5",
+  "model": "rename_checks",
+  "subject": "rename_checks",
+  "check": {
+    "kind": "scenario",
+    "input": {
+      "check": "ui-e2e-test"
+    },
+    "expect": {
+      "var": "out.holds"
+    }
+  },
+  "because": [
+    "Um teste Playwright da review UI confere isso."
+  ],
+  "status": "passed",
+  "verdict": "evidenced",
+  "evidence": "empirical",
+  "language": "pt-BR"
+}

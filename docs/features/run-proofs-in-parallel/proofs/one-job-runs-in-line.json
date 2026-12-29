@@ -1,0 +1,60 @@
+{
+  "id": "PRF777",
+  "slug": "one-job-runs-in-line",
+  "name": "Com 1, tudo roda em fila",
+  "description": "Com um processo, nunca há dois pares rodando ao mesmo tempo.",
+  "intent": "provar-mais-rapido.I2",
+  "model": "exclusive_alone",
+  "subject": "exclusive_alone",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.jobs"
+        },
+        {
+          "const": 1
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.together"
+            },
+            {
+              "const": false
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.alone"
+            },
+            {
+              "const": true
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "o número de --jobs",
+    "o número de --jobs",
+    "o número de --jobs"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

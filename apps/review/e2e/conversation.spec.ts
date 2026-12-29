@@ -84,7 +84,7 @@ test("each AI step is a short event in plain words, and its request and answer o
   await expect(extract).toContainText("The AI extracted 3 intents");
   // Each intent's name goes to the intent.
   await expect(extract.getByTestId("ai-intent")).toHaveCount(3);
-  await expect(extract.getByRole("link", { name: /Express/ })).toHaveAttribute("href", /#\/proposals\/raise-free-shipping-threshold\/features\/F-\d+\/I2$/);
+  await expect(extract.getByRole("link", { name: /Express/ })).toHaveAttribute("href", /#\/proposals\/raise-free-shipping-threshold\/features\/free-shipping\/I2$/);
   // No JSON on the page until the panel opens.
   await expect(page.getByTestId("timeline").locator("pre")).toHaveCount(0);
   await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -101,7 +101,7 @@ test("each AI step is a short event in plain words, and its request and answer o
   await expect(page.getByTestId("ai-event").filter({ hasText: "derived" })).toContainText("The AI derived 3 proofs");
   // Without the handoff files, the event says they stay on the machine that ran the proposal.
   await page.goto("#/proposals/discount-codes/conversation");
-  await expect(page.getByTestId("transcript-absent")).toContainText("stay in .lastro/llm/ on the machine that ran the proposal");
+  await expect(page.getByTestId("transcript-absent")).toContainText("stay in .lastro/llm/ on the machine that ran it");
 });
 
 test("a new extraction says how many intents are new, changed and unchanged", async ({ page }) => {
@@ -134,7 +134,7 @@ test("in review, the review actions are grouped by person, with links to the int
   await page.goto("#/proposals/raise-free-shipping-threshold/conversation");
   const carla = page.locator('[data-testid="review-actions"][data-person="carla"]');
   await expect(carla.locator('[data-action="approved"]')).toContainText("approved 1 intent");
-  await expect(carla.locator('[data-action="approved"]').getByRole("link")).toHaveAttribute("href", /#\/proposals\/raise-free-shipping-threshold\/features\/F-\d+\/I1$/);
+  await expect(carla.locator('[data-action="approved"]').getByRole("link")).toHaveAttribute("href", /#\/proposals\/raise-free-shipping-threshold\/features\/free-shipping\/I1$/);
   await expect(carla.locator('[data-action="rejected"]')).toContainText("rejected 1 intent");
   await expect(carla.locator('[data-action="requested"]')).toContainText("requested changes on 1 intent");
   const bruno = page.locator('[data-testid="review-actions"][data-person="bruno"]');
@@ -171,7 +171,7 @@ test("comments are cards at the timeline's width, with avatar, name and a link t
   await expect(prose.getByTestId("comment-target")).toHaveText("the proposal");
   const onIntent = page.locator('[data-testid="comment-card"][data-thread="T2"]');
   await expect(onIntent.getByTestId("item-who")).toHaveText("carla");
-  await expect(onIntent.getByTestId("comment-target")).toHaveAttribute("href", /#\/proposals\/raise-free-shipping-threshold\/features\/F-\d+\/I2$/);
+  await expect(onIntent.getByTestId("comment-target")).toHaveAttribute("href", /#\/proposals\/raise-free-shipping-threshold\/features\/free-shipping\/I2$/);
   await expect(onIntent).toContainText("Every express order?");
   const widths = await page.getByTestId("timeline").getByTestId("item-body").evaluateAll((ls) => ls.map((l) => Math.round(l.getBoundingClientRect().width)));
   expect(new Set(widths).size).toBe(1);
@@ -206,7 +206,7 @@ test("the sidebar stays in place and holds Reviewers, Stage, Kinds, Features and
   for (const [section, heading] of [["reviewers", "Reviewers"], ["stage", "Stage"], ["kinds", "Kinds"], ["features", "Features"], ["implementation", "Implementation"]])
     await expect(sidebar.locator(`[data-section="${section}"]`).getByRole("heading").first()).toHaveText(heading);
   await expect(sidebar.getByTestId("sidebar-divider")).toHaveCount(4);
-  await expect(sidebar.locator('[data-section="features"]').getByRole("link", { name: "Discount codes" })).toHaveAttribute("href", /#\/proposals\/discount-codes\/features\/F-004$/);
+  await expect(sidebar.locator('[data-section="features"]').getByRole("link", { name: "Discount codes" })).toHaveAttribute("href", /#\/proposals\/discount-codes\/features\/discount-codes$/);
   // It stays in view while the timeline scrolls.
   const before = (await sidebar.boundingBox())!.y;
   await page.mouse.wheel(0, 600);

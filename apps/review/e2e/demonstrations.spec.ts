@@ -18,7 +18,7 @@ test("an intent shows one tab per demonstration, named by its kind, and each kin
     data: ["Differences", "Side by side", "Text"],
     api: ["Differences", "Side by side", "Text"],
   };
-  await page.goto("#/proposals/raise-free-shipping-threshold/features/f-003/I3");
+  await page.goto("#/proposals/raise-free-shipping-threshold/features/shipping-estimate/I3");
   await expect(tabs(page)).toHaveText(["Terminal", "Flowchart", "Sequence", "State machine", "Data", "API contract"]);
   for (const kind of ["terminal", "flowchart", "sequence", "statechart", "data", "api"]) {
     await tabs(page).and(page.locator(`[data-kind="${kind}"]`)).click();
@@ -137,7 +137,7 @@ test("a demonstration that could not be built shows its steps, what is missing, 
 test("a feature's global demonstration waits for its intents, then shows the whole feature", async ({ page }) => {
   await page.goto("#/proposals/raise-free-shipping-threshold/features/free-shipping");
   await expect(page.getByTestId("global-waits")).toContainText("1 of its intents");
-  await page.goto("#/proposals/raise-free-shipping-threshold/features/f-003");
+  await page.goto("#/proposals/raise-free-shipping-threshold/features/shipping-estimate");
   const global = page.getByTestId("global-demonstration");
   await expect(global.getByTestId("demo-tab")).toHaveText(["Flowchart"]);
   await expect(global.getByTestId("diagram").locator("svg")).toContainText("estimate");

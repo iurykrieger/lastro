@@ -1,0 +1,35 @@
+{
+  "id": "PRF574",
+  "slug": "home-ui-test",
+  "name": "Um teste de UI cobre a página inicial",
+  "description": "Os testes Playwright do app de revisão abrem a página inicial do servidor persistente e seguem o link de uma proposta aberta.",
+  "intent": "persistent-review-server.I4",
+  "model": "hub_tests",
+  "subject": "hub_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "home-lists-open-proposals"
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.present"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A página inicial do servidor persistente",
+    "lista as worktrees com as suas propostas abertas"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

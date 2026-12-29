@@ -1,4 +1,4 @@
-// Data demonstrations in JSON as a tree whose objects and lists open and close (P-compose-demonstrations-by-kind). The
+// Data demonstrations in JSON as a tree whose objects and lists open and close (compose-demonstrations-by-kind). The
 // Differences view compares both sides by the path of each value: a field that entered is green, one that left red, a
 // changed value shows the old one struck beside the new, and the unchanged fields beside a change fold into a count.
 import type { ReactNode } from "react";

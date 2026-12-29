@@ -1,5 +1,5 @@
 /**
- * A proposal's life around its review (P-iterate-on-drafts-and-amend-until-merged): a draft that is iterated without
+ * A proposal's life around its review (iterate-on-drafts-and-amend-until-merged): a draft that is iterated without
  * review, the pull requests that carry its work, the seal those pull requests put on it once merged, the revisions
  * every extraction adds, and taking back an apply so an applied proposal can still be amended.
  *

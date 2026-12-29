@@ -48,23 +48,27 @@ Every SDK lives in `sdks/<language>`; a new language port goes there too.
   implementations come from any agent or person, and Lastro judges them. `lastro demonstrate` is no AI step: it always
   hands the calling agent the work of building evidence (demonstrations), and only checks and keeps what it built.
 - What the framework keeps is versioned in `docs/` at the root: `docs/features/` (the map `index.json` and one folder per
-  feature), `docs/proposals/P-<slug>.md` (each proposal's text, intents and, once applied, the ids of the features and
+  feature), `docs/proposals/<slug>.md` (each proposal's text, id, intents and, once applied, the slugs of the features and
   proofs it produced), `docs/models/M-<name>.json`, `docs/subjects/S-<name>.json` and `docs/demonstrations/D-<kind>.md` (how this repository
   demonstrates each kind). `.lastro.yaml` at the root holds the configuration a person decides (language, review policy,
   `proofs.enforcement`, the plugin's options; versioned). `.lastro/` holds, out of git, each machine's work in progress: open proposals
-  (`.lastro/proposals/P-<slug>.json` with runs, stages, summary), before/after snapshots, demonstration outputs and LLM
+  (`.lastro/proposals/<slug>.json` with runs, stages, summary), before/after snapshots, demonstration outputs and LLM
   handoff files. `lastro share` writes there the proposal's document to publish, with its images
   (`.lastro/share/`). Never commit those, and never write framework files anywhere else.
-- Lastro's own features live one folder each, `docs/features/<slug>/`: `F-<slug>.json` (`id`, `slug`, `name`,
+- Lastro's own features live one folder each, `docs/features/<slug>/`: `<slug>.json` (`id`, `slug`, `name`,
   `description`, `history`), each description stating the complete behavior as the source implements it, the feature's
-  proofs one per file in `proofs/P-<proof-slug>.F-<slug>.json`, and the after demonstrations of its last change in
+  proofs one per file in `proofs/<proof-slug>.json`, and the after demonstrations of its last change in
   `demonstrations/`; its feature-map links (`surfaces`, `dependsOn`) live in `docs/features/index.json`. Features are flat,
   and only the CLI writes them (`apply`, `derive --features`, `prove --features`). When a change adds, alters or removes
-  behavior, it goes through a proposal. Ids are the kind and the slug (`F-<slug>`, `P-<slug>`, `M-<name>`, `D-<kind>`,
-  `P-<proof-slug>.F-<feature-slug>`); slugs are stable kebab-case, unique per kind (a proof's within its feature).
+  behavior, it goes through a proposal. A **slug** names each proposal, feature and
+  proof (files, folders, branch, every reference, the review app's addresses): stable kebab-case, unique per kind in the whole
+  repository, with no prefix. Its **id** is a short label to cite and sort by, never a reference: `P12`, `F81`, `PRF412`. The CLI
+  gives it (a proposal when it is created, a feature or a proof when it is applied) and may change it when two branches took the
+  same number; it is outside approvals and baselines. Every command takes either. Models and guides keep `M-<name>` and `D-<kind>`.
   An intent is one decision with every feature it affects (the first one inline, the others in `also`; read them with
   `affectsOf`), never one intent per feature; its proofs stay per feature.
-  Intents stay numbered inside their proposal (`P-<slug>.I-01`).
+  Intents and decisions are numbered inside their proposal (`I1`, `D1`; stored as `<slug>.I1`, cited outside it as `P12.I1`).
+  `lastro worktree <proposal>` opens a proposal's branch and worktree, both named by its slug, from main.
 - Stay harness-agnostic: no dependency on a specific agent product. New surfaces wrap `createLastro`.
 - When you change the CLI, an SDK's public API or a verdict, update `apps/docs` in the same change
   (`npm run test:examples -w @lastro/docs` catches drift in the quickstart and the library examples).

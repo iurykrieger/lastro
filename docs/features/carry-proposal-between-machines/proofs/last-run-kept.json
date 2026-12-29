@@ -1,0 +1,39 @@
+{
+  "id": "PRF587",
+  "slug": "last-run-kept",
+  "name": "A última execução vai como está",
+  "description": "O registro importado guarda a mesma última execução e o mesmo histórico de execuções.",
+  "intent": "carry-proposal-between-machines.I3",
+  "model": "bundle_export",
+  "subject": "bundle_export",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "implies",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.snapshot"
+            },
+            {
+              "const": "ok"
+            }
+          ]
+        },
+        {
+          "var": "out.lastRunKept"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A última execução e o histórico de execuções viajam no pacote como estão"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

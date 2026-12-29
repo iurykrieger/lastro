@@ -1,0 +1,60 @@
+{
+  "id": "PRF796",
+  "slug": "draft-never-waits",
+  "name": "Um rascunho nunca gera espera",
+  "description": "Com a proposta ainda em rascunho, nenhuma conversa espera nem é avisada.",
+  "intent": "avisar-quando-a-revisao-termina.I1",
+  "model": "wake_waiter",
+  "subject": "wake_waiter",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.draft"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.waiting"
+            },
+            {
+              "const": "none"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.told"
+            },
+            {
+              "const": "none"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Quando nada mais espera pelo revisor",
+    "a conversa parada",
+    "Só a conversa que parou por último naquela pasta é avisada"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

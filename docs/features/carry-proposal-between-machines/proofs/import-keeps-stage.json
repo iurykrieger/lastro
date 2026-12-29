@@ -1,0 +1,36 @@
+{
+  "id": "PRF582",
+  "slug": "import-keeps-stage",
+  "name": "A proposta segue no mesmo estágio",
+  "description": "Depois de uma importação aceita, a proposta está no mesmo estágio e status de antes da exportação.",
+  "intent": "carry-proposal-between-machines.I13",
+  "model": "bundle_import",
+  "subject": "bundle_import",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "implies",
+      "args": [
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.refused"
+            }
+          ]
+        },
+        {
+          "var": "out.sameStage"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "a proposta fica no mesmo estágio em que foi exportada"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

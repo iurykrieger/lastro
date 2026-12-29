@@ -1,0 +1,218 @@
+{
+  "id": "PRF663",
+  "slug": "apply-follows-level",
+  "name": "O apply segue o nível de enforcement",
+  "description": "O apply recusa sem aprovação ou com mudança desde ela, e quanto às provas segue o nível.",
+  "intent": "essential-config-in-lastro-yaml.I8",
+  "model": "apply_enforcement",
+  "subject": "apply_enforcement",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "or",
+              "args": [
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "var": "in.approved"
+                    }
+                  ]
+                },
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "var": "in.sameBaseline"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "not",
+              "args": [
+                {
+                  "var": "out.applied"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "and",
+                  "args": [
+                    {
+                      "var": "in.approved"
+                    },
+                    {
+                      "var": "in.sameBaseline"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.level"
+                    },
+                    {
+                      "const": "required"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "iff",
+              "args": [
+                {
+                  "var": "out.applied"
+                },
+                {
+                  "op": "and",
+                  "args": [
+                    {
+                      "var": "in.derived"
+                    },
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "var": "in.run"
+                        },
+                        {
+                          "const": "passed"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "and",
+                  "args": [
+                    {
+                      "var": "in.approved"
+                    },
+                    {
+                      "var": "in.sameBaseline"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.level"
+                    },
+                    {
+                      "const": "warn"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "iff",
+              "args": [
+                {
+                  "var": "out.applied"
+                },
+                {
+                  "op": "and",
+                  "args": [
+                    {
+                      "var": "in.derived"
+                    },
+                    {
+                      "op": "neq",
+                      "args": [
+                        {
+                          "var": "in.run"
+                        },
+                        {
+                          "const": "none"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "and",
+                  "args": [
+                    {
+                      "var": "in.approved"
+                    },
+                    {
+                      "var": "in.sameBaseline"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.level"
+                    },
+                    {
+                      "const": "none"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "var": "out.applied"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "recusa, em qualquer nível de enforcement, a menos que a proposta esteja aprovada, sem mudança desde a aprovação",
+    "em `required`, todas precisam ter passado na última execução",
+    "em `warn`, precisam ter rodado, mesmo com falhas",
+    "em `none`, o apply aceita até sem provas derivadas ou sem execução"
+  ],
+  "replaces": [
+    "apply-com-not-run-dispensado"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

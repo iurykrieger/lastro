@@ -1,0 +1,25 @@
+{
+  "id": "PRF710",
+  "slug": "session-rule-iterate-freely",
+  "name": "A regra da sessão: iterate-freely",
+  "description": "As regras do SessionStart trazem a regra \"iterate-freely\".",
+  "intent": "iterate-on-drafts-and-amend-until-merged.I5",
+  "model": "dm_session_rules",
+  "subject": "dm_session_rules",
+  "check": {
+    "kind": "scenario",
+    "input": {
+      "rule": "iterate-freely"
+    },
+    "expect": {
+      "var": "out.present"
+    }
+  },
+  "because": [
+    "the agent iterates freely"
+  ],
+  "status": "passed",
+  "verdict": "evidenced",
+  "evidence": "empirical",
+  "language": "pt-BR"
+}

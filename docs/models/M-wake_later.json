@@ -1,0 +1,33 @@
+{
+  "name": "wake_later",
+  "inputs": {
+    "why": {
+      "type": "enum",
+      "values": [
+        "closed",
+        "seven-days",
+        "codex"
+      ]
+    },
+    "next": {
+      "type": "enum",
+      "values": [
+        "open",
+        "message"
+      ]
+    }
+  },
+  "outputs": {
+    "woke": {
+      "type": "bool"
+    },
+    "delivered": {
+      "type": "bool"
+    },
+    "times": {
+      "type": "int",
+      "min": 0,
+      "max": 2
+    }
+  }
+}

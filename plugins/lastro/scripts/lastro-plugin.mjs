@@ -3,12 +3,13 @@
 //
 //   node lastro-plugin.mjs hook <Event>     a harness hook: event JSON on stdin, hook JSON on stdout
 //   node lastro-plugin.mjs board [--line]   print the progress board (or one line, e.g. for a status line)
+//   node lastro-plugin.mjs wait             Claude Code's background Stop hook: exits 2 with a notice when a reviewer acts
 //   node lastro-plugin.mjs prove            build (if configured), prove, and print the board
 //
 // Both harnesses send the same hook fields (hook_event_name, cwd, tool_name, tool_input, stop_hook_active)
 // and read the same answers (hookSpecificOutput.permissionDecision, additionalContext, decision/reason,
 // systemMessage), so one script serves both.
-import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync, writeSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
@@ -38,6 +39,7 @@ import {
   writeState,
 } from "./lib.mjs";
 import { SHELL_TOOLS, answerRule, answeredInChat, citeRule, documentDue, documentLine, markPosted, recordMessage } from "./chat.mjs";
+import { endWait, keptNotice, recordOwn, waitForReview } from "./wake.mjs";
 
 const AGENT_NAMES = /--as\s+["']?(claude|codex|agent|assistant|ai|bot)\b/i;
 
@@ -288,6 +290,8 @@ export function handle(event, input, env = process.env) {
   const ws = loadWorkspace(input.cwd ?? process.cwd(), env);
   if (!ws || !ws.config.enabled) return {}; // the repository does not use the plugin, or turned it off
   const harness = harnessOf(input, env);
+  // Any event but the stop itself: this conversation works again, or closed, so it no longer waits for the reviewer.
+  if (event !== "Stop") endWait(ws, input.session_id);
 
   switch (event) {
     case "SessionStart": {
@@ -295,6 +299,7 @@ export function handle(event, input, env = process.env) {
       const first = snapshot(ws);
       const s = first.proposal && refreshPullRequests(ws, first.proposal, env) ? snapshot(ws) : first;
       remember(ws, input, { line: renderLine(s), review: null });
+      const kept = keptNotice(ws);
       const stale = staleLine(ws, harness, env);
       const context = [
         ...(stale ? [stale, ""] : []),
@@ -309,6 +314,7 @@ export function handle(event, input, env = process.env) {
         citeRule(ws),
         "",
         renderBoard(s),
+        ...(kept ? ["", kept] : []),
       ].join("\n");
       return { ...(stale ? { systemMessage: stale } : {}), hookSpecificOutput: { hookEventName: event, additionalContext: context } };
     }
@@ -317,9 +323,12 @@ export function handle(event, input, env = process.env) {
       // Every prompt stays in the conversation, so this adds one short line, and only when the board moved since the
       // agent last saw it in this session.
       const line = renderLine(snapshot(ws));
-      if (seen(ws, input).line === line) return {};
+      const kept = keptNotice(ws);
+      const moved = seen(ws, input).line !== line;
+      if (!moved && !kept) return {};
       remember(ws, input, { line });
-      const context = `${line}. Reminder: you author Lastro proposals and never approve them; extract the intents before the first source edit (lastro \`propose\` skill).`;
+      const reminder = `${line}. Reminder: you author Lastro proposals and never approve them; extract the intents before the first source edit (lastro \`propose\` skill).`;
+      const context = [moved && reminder, kept].filter(Boolean).join("\n\n");
       return { hookSpecificOutput: { hookEventName: event, additionalContext: context } };
     }
 
@@ -387,6 +396,7 @@ export function handle(event, input, env = process.env) {
           return r.code === 0 ? { systemMessage: `Lastro: linked ${url} to ${s.proposal.id}.` } : {};
         }
         if (!isLastroCommand(command)) return {};
+        recordOwn(ws, command);
         const s = snapshot(ws);
         // The document was just written: what is published from now on is this version.
         const shared = /\bshare\b/.test(command) && !/--(intents|at)\b/.test(command) && !failed(input.tool_response) ? command.match(/\bP-[a-z0-9-]+/)?.[0] : undefined;
@@ -441,7 +451,9 @@ export function handle(event, input, env = process.env) {
               documentLine(ws, s.proposal, REVIEW_TEXT),
               answerRule(ws, s.proposal.id),
               citeRule(ws, s.proposal.id),
-              `When they say they are done, run \`${ws.config.cli} status ${s.proposal.id}\`: once it is approved, derive the proofs. Until then source edits stay blocked.`,
+              harness === "claude"
+                ? "End your turn then: each thing the user does in the review wakes you with a notice of what they did and the next step, so never ask them to say they are done. Until the proofs are derived source edits stay blocked."
+                : `When they say they are done, run \`${ws.config.cli} status ${s.proposal.id}\`: once it is approved, derive the proofs. Until then source edits stay blocked.`,
             ].filter(Boolean).join("\n"),
           },
         };
@@ -502,14 +514,39 @@ export function handle(event, input, env = process.env) {
   return {};
 }
 
-function main(argv) {
+/**
+ * The background Stop hook of Claude Code (`asyncRewake`): exit code 2 resumes the idle conversation with the notice.
+ * Codex has no such hook, so there the notice is kept for the next message; so it is for `claude -p` and the Agent SDK
+ * (CLAUDE_CODE_ENTRYPOINT "sdk-..."), where the process would not end before this wait does.
+ */
+export async function wait(input, env = process.env, opts = {}) {
+  const ws = loadWorkspace(input.cwd ?? process.cwd(), env);
+  if (!ws || !ws.config.enabled || harnessOf(input, env) !== "claude" || /^sdk-/.test(env.CLAUDE_CODE_ENTRYPOINT ?? "")) return "";
+  return waitForReview(ws, input.session_id, opts);
+}
+
+async function main(argv) {
   const [cmd, arg] = argv;
-  if (cmd === "hook") {
+  if (cmd === "hook" || cmd === "wait") {
     let input = {};
     try {
       input = JSON.parse(readFileSync(0, "utf8") || "{}");
     } catch {
       /* no input */
+    }
+    if (cmd === "wait") {
+      const parent = process.ppid;
+      // A session killed without its SessionEnd leaves this process behind: its stderr is closed (an empty write fails
+      // on Windows) or its parent is another one. ponytail: under a shell that outlives the session, only the notice finds out.
+      const listening = () => {
+        try {
+          writeSync(2, "");
+          return process.ppid === parent;
+        } catch {
+          return false;
+        }
+      };
+      return (await wait(input, process.env, { tell: (text) => writeSync(2, text + "\n"), listening })) ? 2 : 0;
     }
     let out;
     try {
@@ -540,7 +577,7 @@ function main(argv) {
     process.stdout.write(renderBoard(snapshot(ws)) + "\n");
     return r.ok ? 0 : 1;
   }
-  process.stderr.write("usage: lastro-plugin.mjs hook <Event> | board [--line] | review | prove\n");
+  process.stderr.write("usage: lastro-plugin.mjs hook <Event> | wait | board [--line] | review | prove\n");
   return 2;
 }
 
@@ -551,4 +588,4 @@ const invoked = (() => {
     return false;
   }
 })();
-if (invoked) process.exitCode = main(process.argv.slice(2));
+if (invoked) process.exitCode = await main(process.argv.slice(2));

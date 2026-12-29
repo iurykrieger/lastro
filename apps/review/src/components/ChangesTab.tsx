@@ -8,6 +8,7 @@ import { IntentCard } from "@/components/IntentCard";
 import { DemonstrationTabs, needingSetup, useDemonstrations } from "@/components/Demonstrations";
 import { Dot, IdPill, MenuAndContent, MenuLink } from "@/components/Menu";
 import { FeatureTools } from "@/components/FeatureChange";
+import { WakeLine } from "@/components/WakeLine";
 import { plural, t } from "@/lib/i18n";
 import { actedOn, approvalBatch, shortId, toneOf } from "@/lib/review";
 import { href } from "@/lib/router";
@@ -215,6 +216,7 @@ export function ChangesTab({ p, uc, intent, proofs }: { p: Proposal; uc?: string
         <div className="mb-1 h-1 overflow-hidden rounded-full bg-muted" aria-hidden data-testid="review-progress">
           <div className="h-full bg-proved transition-[width]" style={{ width: `${(100 * acted) / Math.max(1, p.intents.length)}%` }} />
         </div>
+        <WakeLine p={p} />
         <ApproveAll p={p} />
         <Button asChild size="sm" variant={approvalBatch(p, reviewer).approve.length ? "ghost" : "outline"}>
           <a href={href(`proposals/${p.id}/conversation`)}>{t("Finish your review")}</a>

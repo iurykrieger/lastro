@@ -1,0 +1,22 @@
+{
+  "name": "wake_source",
+  "inputs": {
+    "source": {
+      "type": "enum",
+      "values": [
+        "app",
+        "command-line"
+      ]
+    }
+  },
+  "outputs": {
+    "wakes": {
+      "type": "bool"
+    },
+    "ports": {
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  }
+}

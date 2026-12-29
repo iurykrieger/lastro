@@ -78,6 +78,14 @@ export function PluginAgents() {
             answer is recorded with no other prompt; when it is not, or cannot be checked, a permission prompt asks you, and that click is your approval. This keeps the
             agent from making up your answer. It does not prove who wrote it: a message another agent sent to the conversation can pass the check.
           </P>
+          <P>
+            In Claude Code you never have to say you are done. Each approval, amendment, rejection, answer or comment, in the review UI or on the command line,
+            wakes the conversation that last stopped in this folder. It gets everything you did since the last notice, with each intent's name, what still waits for
+            you and the next step. The agent answers a comment at once and changes only the intent it is about; it writes nothing for an approval that does not end
+            the review. The notice approves nothing: what counts is what the proposal records. While the agent works, or with the conversation closed, for over seven
+            days, in Codex or in <C>claude -p</C>, the notice is kept, and comes once when the agent stops or with the next conversation or message in the folder. The review UI shows, below
+            your review's progress and in Reviewers, whether a conversation is waiting, when the agent was told, or that none is waiting.
+          </P>
           <Code lang="text" title="the board, review pending" code={BOARDS.review} />
         </Step>
         <Step title="The proofs are derived into the repository">
@@ -114,6 +122,8 @@ export function PluginAgents() {
           [<C>PreToolUse</C>, "Denies the first source edit of a change, in any mode, with the steps to extract its intents; lets edits through only while the approved proposal's proofs have not passed yet. Denies edits to files only the CLI writes. Asks you before each review command, in any shell (PowerShell too), unless this conversation already received the answer it records; refuses --as with an agent's name."],
           [<C>PostToolUse</C>, "Shows the board after each lastro command. When something new waits for review (a new proposal, a re-extraction, intents a derivation sent back), starts lastro ui and opens the proposal's page once, in the agent app's browser or the default one; the agent says where the review is and waits. Asks the agent to publish the proposal's document once its demonstrations are built, and to update that same document whenever something it shows changes. Reminds it that an intent is cited with its name, what it changes and its link, never by its id alone. When the UI cannot start, hands the agent the review as Markdown (one list item per decision and intent, grouped, with its quote) to ask in the chat. Marks the last proof stale after a code edit. Saves Claude Code's plan (ExitPlanMode) as a proposal draft; reminds Codex after update_plan."],
           [<C>Stop</C>, "Builds, runs lastro prove --stream into .lastro/plugin/progress.jsonl, and sends failing proofs back to the agent; shows the board either way. When they pass and the proposal has a published document, asks the agent once to update it."],
+          [<><C>Stop</C> (Claude Code, in the background)</>, "Waits, without holding the session, for the next review action on an open proposal, then resumes the conversation with a notice of what the reviewer did (an asyncRewake hook). It reads .lastro/ on this computer once a second and opens no port. A message from you in the conversation ends the wait; it starts again at the next stop."],
+          [<><C>SessionEnd</C> (Claude Code)</>, "Ends the wait, so the notice is kept for the next conversation."],
         ]}
       />
       <P>

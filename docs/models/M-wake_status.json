@@ -1,0 +1,30 @@
+{
+  "name": "wake_status",
+  "inputs": {
+    "waiter": {
+      "type": "enum",
+      "values": [
+        "none",
+        "alive",
+        "dead",
+        "other-proposal"
+      ]
+    },
+    "told": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "state": {
+      "type": "enum",
+      "values": [
+        "waiting",
+        "told",
+        "none"
+      ]
+    },
+    "timed": {
+      "type": "bool"
+    }
+  }
+}

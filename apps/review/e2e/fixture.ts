@@ -705,6 +705,7 @@ export function resetWorkspace() {
     mkdirSync(d, { recursive: true });
     for (const f of readdirSync(d)) rmSync(join(d, f), { recursive: true, force: true });
   }
+  rmSync(join(WORK_DIR, "plugin", "wake.json"), { force: true });
   const ws = openWorkspace(WORK_DIR);
   writeFileSync(ws.configPath, initialYaml({ language: "en-US", approvals: 1, submitterCanApprove: true }).replace(/^language: .*\n/m, ""));
   ws.writeConfig({ models: { shipping: SHIPPING_MODEL }, subjects: {} });

@@ -49,7 +49,10 @@ hands you the address of the proposal's page:
   hook names, and wait. The UI records each answer as the user's
   (`lastro whoami`: the account signed in to the GitHub CLI, else git's user.name),
   never yours.
-- When the user says they are done, run `<cli> status <P>`. Once it says `"ready": true`, go on to step 4; until then
+- In Claude Code, end your turn then, and never ask the user to say they are done: each thing they do in the review
+  wakes you with a notice of what they did and the next step. Follow it: answer the comments, change only the intents
+  cited, and write nothing when it says there is nothing to do yet. In Codex the notice comes with the user's next message.
+- The notice approves nothing. Run `<cli> status <P>`: once it says `"ready": true`, go on to step 4; until then
   source edits stay blocked. The page opens again only when something new waits for review.
 
 **The proposal's document.** Once the demonstrations are built, the plugin asks you to run `<cli> share <P>`. Publish the Markdown

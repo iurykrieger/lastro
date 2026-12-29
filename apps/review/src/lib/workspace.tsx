@@ -33,10 +33,15 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [busy, setBusy] = useState(false);
   const [flash, setFlash] = useState<Flash>();
   const loading = useRef<Promise<void>>();
+  const again = useRef(false);
 
   const reload = useCallback(async () => {
     // Coalesce bursts of change events into one request at a time.
-    if (loading.current) return loading.current;
+    // A change that comes during a request may be newer than what it read, so one more follows it.
+    if (loading.current) {
+      again.current = true;
+      return loading.current;
+    }
     loading.current = (async () => {
       try {
         const r = await fetch("api/workspace", { cache: "no-store" });
@@ -48,6 +53,10 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         setError((e as Error).message);
       } finally {
         loading.current = undefined;
+      }
+      if (again.current) {
+        again.current = false;
+        await reload();
       }
     })();
     return loading.current;

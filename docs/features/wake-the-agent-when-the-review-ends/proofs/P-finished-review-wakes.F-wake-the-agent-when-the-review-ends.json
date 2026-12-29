@@ -1,0 +1,89 @@
+{
+  "id": "P-finished-review-wakes.F-wake-the-agent-when-the-review-ends",
+  "slug": "finished-review-wakes",
+  "name": "O fim da revisão acorda a conversa",
+  "description": "Quando a última ação do revisor deixa nada esperando por ele, a conversa é acordada e o aviso diz que a revisão terminou, com ela parada ou logo que o agente para.",
+  "intent": "P-avisar-quando-a-revisao-termina.I-01",
+  "model": "wake_action",
+  "subject": "wake_action",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.last"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        {
+          "op": "neq",
+          "args": [
+            {
+              "var": "in.action"
+            },
+            {
+              "const": "none"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.own"
+            },
+            {
+              "const": false
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.wakes"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.finished"
+            },
+            {
+              "const": true
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Quando nada mais espera pelo revisor",
+    "(tudo respondido, aprovado, alterado, rejeitado ou comentado)",
+    "espera pelo revisor",
+    "a conversa parada volta a trabalhar sozinha, na hora",
+    "Quando nada mais espera pelo revisor"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

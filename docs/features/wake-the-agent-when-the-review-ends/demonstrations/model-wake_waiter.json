@@ -1,0 +1,10 @@
+{
+  "model": "wake_waiter",
+  "fields": {
+    "in.after": "enum[\"nothing\",\"a-writes\",\"b-writes\",\"a-ends\"]",
+    "in.draft": "bool",
+    "in.stops": "enum[\"a\",\"a-then-b\",\"b-then-a\"]",
+    "out.told": "enum[\"none\",\"a\",\"b\"]",
+    "out.waiting": "enum[\"none\",\"a\",\"b\"]"
+  }
+}

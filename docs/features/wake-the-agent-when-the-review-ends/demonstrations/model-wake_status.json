@@ -1,0 +1,9 @@
+{
+  "model": "wake_status",
+  "fields": {
+    "in.told": "bool",
+    "in.waiter": "enum[\"none\",\"alive\",\"dead\",\"other-proposal\"]",
+    "out.state": "enum[\"waiting\",\"told\",\"none\"]",
+    "out.timed": "bool"
+  }
+}

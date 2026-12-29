@@ -70,3 +70,35 @@ gravada pela linha de comando em outro terminal. Ela roda só naquele computador
 - **I-04** add `F-wake-the-agent-when-the-review-ends`, modify `F-review-the-features-a-proposal-changes`, modify `F-review-a-proposal-like-a-pull-request` (approved): No menu lateral da aba Mudanças e em Revisores, na aba Conversa, o app mostra ao vivo se uma conversa está esperando, se o agente foi avisado e a que horas, ou se nenhuma conversa está esperando, para o revisor saber quando precisa voltar à conversa.
 - **I-05** add `F-wake-the-agent-when-the-review-ends` (approved): Com a conversa fechada, depois de sete dias de espera ou no Codex, o aviso fica guardado e chega uma vez, na próxima conversa aberta ou mensagem naquela pasta. A espera vale para qualquer servidor do app e para a linha de comando, roda só no computador e não abre porta.
 - **I-06** add `F-wake-the-agent-when-the-review-ends` (approved): Um comentário, um pedido de mudanças ou uma resposta numa thread acorda a conversa na hora, mesmo no meio da revisão. O agente responde na conversa e, se for um ajuste, muda só a intent comentada e a devolve; as outras ficam com o texto e as aprovações que já têm.
+
+## Applied
+
+- add `F-wake-the-agent-when-the-review-ends`
+- modify `F-review-the-features-a-proposal-changes`
+- modify `F-review-a-proposal-like-a-pull-request`
+
+Proofs:
+
+- `P-finished-review-wakes.F-wake-the-agent-when-the-review-ends`
+- `P-rejected-review-ends-too.F-wake-the-agent-when-the-review-ends`
+- `P-no-action-no-wake.F-wake-the-agent-when-the-review-ends`
+- `P-told-once.F-wake-the-agent-when-the-review-ends`
+- `P-last-to-stop-waits.F-wake-the-agent-when-the-review-ends`
+- `P-writing-ends-the-wait.F-wake-the-agent-when-the-review-ends`
+- `P-draft-never-waits.F-wake-the-agent-when-the-review-ends`
+- `P-every-action-in-the-notice.F-wake-the-agent-when-the-review-ends`
+- `P-intents-by-name.F-wake-the-agent-when-the-review-ends`
+- `P-next-step.F-wake-the-agent-when-the-review-ends`
+- `P-notice-approves-nothing.F-wake-the-agent-when-the-review-ends`
+- `P-every-answer-wakes.F-wake-the-agent-when-the-review-ends`
+- `P-approval-needs-no-message.F-wake-the-agent-when-the-review-ends`
+- `P-only-that-intent.F-wake-the-agent-when-the-review-ends`
+- `P-batch-is-one-notice.F-wake-the-agent-when-the-review-ends`
+- `P-three-states.F-wake-the-agent-when-the-review-ends`
+- `P-dead-wait-is-none.F-wake-the-agent-when-the-review-ends`
+- `P-menu-wake-tests.F-review-the-features-a-proposal-changes`
+- `P-reviewers-wake-tests.F-review-a-proposal-like-a-pull-request`
+- `P-kept-and-delivered-once.F-wake-the-agent-when-the-review-ends`
+- `P-any-server-or-command-line.F-wake-the-agent-when-the-review-ends`
+- `P-comment-wakes.F-wake-the-agent-when-the-review-ends`
+- `P-comment-changes-only-its-intent.F-wake-the-agent-when-the-review-ends`

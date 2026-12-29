@@ -1,0 +1,73 @@
+{
+  "model": "wake_later",
+  "subject": "wake_later",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "next": "open",
+        "why": "closed"
+      },
+      "after": {
+        "woke": false,
+        "delivered": true,
+        "times": 1
+      }
+    },
+    {
+      "input": {
+        "next": "open",
+        "why": "seven-days"
+      },
+      "after": {
+        "woke": false,
+        "delivered": true,
+        "times": 1
+      }
+    },
+    {
+      "input": {
+        "next": "open",
+        "why": "codex"
+      },
+      "after": {
+        "woke": false,
+        "delivered": true,
+        "times": 1
+      }
+    },
+    {
+      "input": {
+        "next": "message",
+        "why": "closed"
+      },
+      "after": {
+        "woke": false,
+        "delivered": true,
+        "times": 1
+      }
+    },
+    {
+      "input": {
+        "next": "message",
+        "why": "seven-days"
+      },
+      "after": {
+        "woke": false,
+        "delivered": true,
+        "times": 1
+      }
+    },
+    {
+      "input": {
+        "next": "message",
+        "why": "codex"
+      },
+      "after": {
+        "woke": false,
+        "delivered": true,
+        "times": 1
+      }
+    }
+  ]
+}

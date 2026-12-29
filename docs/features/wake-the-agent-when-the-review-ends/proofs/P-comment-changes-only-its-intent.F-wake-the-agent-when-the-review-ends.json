@@ -1,0 +1,63 @@
+{
+  "id": "P-comment-changes-only-its-intent.F-wake-the-agent-when-the-review-ends",
+  "slug": "comment-changes-only-its-intent",
+  "name": "Um ajuste muda só a intent comentada",
+  "description": "O aviso de um comentário manda mudar só a intent comentada e manter as outras com o texto e as aprovações.",
+  "intent": "P-avisar-quando-a-revisao-termina.I-06",
+  "model": "wake_action",
+  "subject": "wake_action",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "in",
+          "args": [
+            {
+              "var": "in.action"
+            },
+            {
+              "const": "comment"
+            },
+            {
+              "const": "reply"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.own"
+            },
+            {
+              "const": false
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.onlyThat"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "se for um ajuste",
+    "Um comentário",
+    "muda só a intent comentada e a devolve"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

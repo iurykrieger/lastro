@@ -1,0 +1,79 @@
+{
+  "id": "P-last-to-stop-waits.F-wake-the-agent-when-the-review-ends",
+  "slug": "last-to-stop-waits",
+  "name": "Só a última conversa que parou é avisada",
+  "description": "Com duas conversas na mesma pasta, só a que parou por último espera e é avisada.",
+  "intent": "P-avisar-quando-a-revisao-termina.I-01",
+  "model": "wake_waiter",
+  "subject": "wake_waiter",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.after"
+            },
+            {
+              "const": "nothing"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.draft"
+            },
+            {
+              "const": false
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.told"
+        },
+        {
+          "op": "ite",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.stops"
+                },
+                {
+                  "const": "a-then-b"
+                }
+              ]
+            },
+            {
+              "const": "b"
+            },
+            {
+              "const": "a"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "a conversa parada",
+    "Quando nada mais espera pelo revisor",
+    "Só a conversa que parou por último naquela pasta é avisada"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

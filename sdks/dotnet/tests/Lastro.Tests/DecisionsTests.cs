@@ -12,14 +12,14 @@ namespace Lastro.Tests;
 public class DecisionsTests
 {
     [SkippableFact]
-    public void DecisionsMatchTs()
+    public async Task DecisionsMatchTs()
     {
         Require(TsBuilt, TsMissing);
         var subjects = new Uri(Path.Combine(RepoRoot, "sdks/typescript/subjects/decisions.mjs")).AbsoluteUri;
         var (code, stdout, stderr) = Run("node", ["--input-type=module", "-e", $"import {{ parityCase }} from '{subjects}'; process.stdout.write(JSON.stringify(parityCase()));"]);
         Assert.True(code == 0, stderr);
         var c = JsonNode.Parse(stdout)!;
-        static string Canon(JsonNode? n) => JsJson.Canonical(n);
+        static string Canon(JsonNode? n) => Canonical.Json(n);
         static List<string> Strings(JsonNode? n) => [.. n!.AsArray().Select(x => (string)x!)];
 
         var features = LastroJson.FromNode<List<Feature>>(c["input"]!["features"])!;
@@ -42,13 +42,13 @@ public class DecisionsTests
         Assert.Equal((string?)c["LEGACY_HASH"], Approve(Extract(c["legacyOut"])).Hash);
 
         var setup = new ProofSetup(new Dictionary<string, Model> { ["toy"] = LastroJson.FromNode<Model>(c["model"])! }, ["toy"]);
-        Assert.Equal(Strings(c["partial"]!["problems"]), Assert.Throws<ProposalException>(() => Proposals.FromDerivation(frozen, features, setup, c["partial"]!["out"]!)).Problems);
+        Assert.Equal(Strings(c["partial"]!["problems"]), (await Assert.ThrowsAsync<ProposalException>(() => Proposals.FromDerivationAsync(frozen, features, setup, c["partial"]!["out"]!))).Problems);
         var texts = c["texts"]!;
         Assert.Equal((string?)texts["markdown"], ProposalDoc.Markdown(dropped));
         Assert.Equal((string?)texts["derive"], Proposals.DeriveProofsUserPrompt(frozen, features, setup));
-        Assert.Equal((string?)texts["previous"], JsJson.Stringify(Proposals.PreviousReviewedIntents(dropped)));
+        Assert.Equal((string?)texts["previous"], LastroJson.Serialize(Proposals.PreviousReviewedIntents(dropped)));
         var targets = Demonstrations.Targets(open, Demonstrations.EmptySet(open));
         var prompt = JsonNode.Parse(Demonstrations.UserPrompt(open, targets, Demonstrations.EmptySetup()))!;
-        Assert.Equal((string?)texts["targets"], JsJson.Stringify(prompt["targets"]));
+        Assert.Equal((string?)texts["targets"], LastroJson.Serialize(prompt["targets"]));
     }
 }

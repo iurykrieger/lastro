@@ -1,0 +1,15 @@
+{
+  "model": "choose_technology",
+  "fields": {
+    "in.cvc5": "enum[\"proves\",\"refutes\",\"undecided\"]",
+    "in.defined": "bool",
+    "in.induction": "bool",
+    "in.lean": "enum[\"proves\",\"fails\"]",
+    "in.space": "enum[\"small\",\"large\",\"infinite\"]",
+    "in.strings": "bool",
+    "in.z3": "enum[\"proves\",\"refutes\",\"undecided\"]",
+    "out.by": "enum[\"enumeration\",\"z3\",\"cvc5\",\"lean\",\"samples\",\"conflict\"]",
+    "out.passes": "bool",
+    "out.saysWhy": "bool"
+  }
+}

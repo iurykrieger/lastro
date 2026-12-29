@@ -1,0 +1,31 @@
+{
+  "name": "engine_weak",
+  "inputs": {
+    "clause": {
+      "type": "enum",
+      "values": [
+        "strong",
+        "weak",
+        "vacuous"
+      ]
+    }
+  },
+  "outputs": {
+    "verdict": {
+      "type": "enum",
+      "values": [
+        "proved",
+        "weak",
+        "vacuous"
+      ]
+    },
+    "evidence": {
+      "type": "enum",
+      "values": [
+        "formal",
+        "empirical",
+        "none"
+      ]
+    }
+  }
+}

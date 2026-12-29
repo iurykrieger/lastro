@@ -1,0 +1,157 @@
+{
+  "model": "lsl_new_constructs",
+  "subject": "lsl_new_constructs",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "construct": "div"
+      },
+      "after": {
+        "evaluated": true,
+        "translated": true,
+        "renderedTheSame": true
+      }
+    },
+    {
+      "input": {
+        "construct": "mod"
+      },
+      "after": {
+        "evaluated": true,
+        "translated": true,
+        "renderedTheSame": true
+      }
+    },
+    {
+      "input": {
+        "construct": "decimal"
+      },
+      "after": {
+        "evaluated": true,
+        "translated": true,
+        "renderedTheSame": true
+      }
+    },
+    {
+      "input": {
+        "construct": "length"
+      },
+      "after": {
+        "evaluated": true,
+        "translated": true,
+        "renderedTheSame": true
+      }
+    },
+    {
+      "input": {
+        "construct": "concat"
+      },
+      "after": {
+        "evaluated": true,
+        "translated": true,
+        "renderedTheSame": true
+      }
+    },
+    {
+      "input": {
+        "construct": "substring"
+      },
+      "after": {
+        "evaluated": true,
+        "translated": true,
+        "renderedTheSame": true
+      }
+    },
+    {
+      "input": {
+        "construct": "starts-with"
+      },
+      "after": {
+        "evaluated": true,
+        "translated": true,
+        "renderedTheSame": true
+      }
+    },
+    {
+      "input": {
+        "construct": "ends-with"
+      },
+      "after": {
+        "evaluated": true,
+        "translated": true,
+        "renderedTheSame": true
+      }
+    },
+    {
+      "input": {
+        "construct": "contains"
+      },
+      "after": {
+        "evaluated": true,
+        "translated": true,
+        "renderedTheSame": true
+      }
+    },
+    {
+      "input": {
+        "construct": "list-length"
+      },
+      "after": {
+        "evaluated": true,
+        "translated": true,
+        "renderedTheSame": true
+      }
+    },
+    {
+      "input": {
+        "construct": "list-item"
+      },
+      "after": {
+        "evaluated": true,
+        "translated": true,
+        "renderedTheSame": true
+      }
+    },
+    {
+      "input": {
+        "construct": "list-in"
+      },
+      "after": {
+        "evaluated": true,
+        "translated": true,
+        "renderedTheSame": true
+      }
+    },
+    {
+      "input": {
+        "construct": "forall"
+      },
+      "after": {
+        "evaluated": true,
+        "translated": true,
+        "renderedTheSame": true
+      }
+    },
+    {
+      "input": {
+        "construct": "exists"
+      },
+      "after": {
+        "evaluated": true,
+        "translated": true,
+        "renderedTheSame": true
+      }
+    },
+    {
+      "input": {
+        "construct": "recursion"
+      },
+      "after": {
+        "evaluated": true,
+        "translated": true,
+        "renderedTheSame": true
+      }
+    }
+  ]
+}

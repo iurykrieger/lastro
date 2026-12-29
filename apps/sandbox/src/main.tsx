@@ -6,7 +6,7 @@ import { ProsePanel } from "@/components/ProsePanel";
 import { CodePanel } from "@/components/CodePanel";
 import { ContrastPanel } from "@/components/ContrastPanel";
 import { Pipeline } from "@/components/Pipeline";
-import { useLastro } from "@/state";
+import { engine, useLastro } from "@/state";
 import "./index.css";
 
 function App() {
@@ -38,12 +38,14 @@ function App() {
         </div>
         <ContrastPanel l={l} hover={hover} setHover={setHover} />
         <footer className="pb-6 text-center text-xs text-muted-foreground">
-          Every verdict comes from the Lastro SDK and the lastro-core Rust prover running in this page.
+          Every verdict comes from the Lastro engine (lastro-core, in Rust) running in this page.
         </footer>
       </div>
     </TooltipProvider>
   );
 }
+
+await engine();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

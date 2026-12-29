@@ -1,5 +1,0 @@
-{
-  "name": "crosscheck",
-  "module": "./sdks/typescript/subjects/pipeline.mjs",
-  "export": "crosscheck"
-}

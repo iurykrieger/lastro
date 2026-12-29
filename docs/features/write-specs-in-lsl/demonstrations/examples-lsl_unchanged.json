@@ -1,0 +1,23 @@
+{
+  "model": "lsl_unchanged",
+  "subject": "lsl_unchanged",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "part": "hashes"
+      },
+      "after": {
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "part": "verdicts"
+      },
+      "after": {
+        "same": true
+      }
+    }
+  ]
+}

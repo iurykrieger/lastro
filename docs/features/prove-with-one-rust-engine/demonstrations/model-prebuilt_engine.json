@@ -1,0 +1,10 @@
+{
+  "model": "prebuilt_engine",
+  "fields": {
+    "in.package": "enum[\"npm\",\"nuget\",\"go\"]",
+    "in.platform": "enum[\"windows\",\"linux\",\"macos\",\"other\"]",
+    "out.namesPlatform": "bool",
+    "out.needsRust": "bool",
+    "out.runs": "bool"
+  }
+}

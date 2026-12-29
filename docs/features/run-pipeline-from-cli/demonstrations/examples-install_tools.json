@@ -1,0 +1,277 @@
+{
+  "model": "install_tools",
+  "subject": "install_tools",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "download": "ok",
+        "have": "none",
+        "workspace": "new"
+      },
+      "after": {
+        "exit": 0,
+        "installedAll": true,
+        "downloads": 3,
+        "namesTool": false,
+        "versionedUnchanged": true,
+        "insideRepository": false
+      }
+    },
+    {
+      "input": {
+        "download": "ok",
+        "have": "none",
+        "workspace": "started"
+      },
+      "after": {
+        "exit": 0,
+        "installedAll": true,
+        "downloads": 3,
+        "namesTool": false,
+        "versionedUnchanged": true,
+        "insideRepository": false
+      }
+    },
+    {
+      "input": {
+        "download": "ok",
+        "have": "some",
+        "workspace": "new"
+      },
+      "after": {
+        "exit": 0,
+        "installedAll": true,
+        "downloads": 2,
+        "namesTool": false,
+        "versionedUnchanged": true,
+        "insideRepository": false
+      }
+    },
+    {
+      "input": {
+        "download": "ok",
+        "have": "some",
+        "workspace": "started"
+      },
+      "after": {
+        "exit": 0,
+        "installedAll": true,
+        "downloads": 2,
+        "namesTool": false,
+        "versionedUnchanged": true,
+        "insideRepository": false
+      }
+    },
+    {
+      "input": {
+        "download": "ok",
+        "have": "all",
+        "workspace": "new"
+      },
+      "after": {
+        "exit": 0,
+        "installedAll": true,
+        "downloads": 0,
+        "namesTool": false,
+        "versionedUnchanged": true,
+        "insideRepository": false
+      }
+    },
+    {
+      "input": {
+        "download": "ok",
+        "have": "all",
+        "workspace": "started"
+      },
+      "after": {
+        "exit": 0,
+        "installedAll": true,
+        "downloads": 0,
+        "namesTool": false,
+        "versionedUnchanged": true,
+        "insideRepository": false
+      }
+    },
+    {
+      "input": {
+        "download": "fails",
+        "have": "none",
+        "workspace": "new"
+      },
+      "after": {
+        "exit": 2,
+        "installedAll": false,
+        "downloads": 3,
+        "namesTool": true,
+        "versionedUnchanged": true,
+        "insideRepository": false
+      }
+    },
+    {
+      "input": {
+        "download": "fails",
+        "have": "none",
+        "workspace": "started"
+      },
+      "after": {
+        "exit": 2,
+        "installedAll": false,
+        "downloads": 3,
+        "namesTool": true,
+        "versionedUnchanged": true,
+        "insideRepository": false
+      }
+    },
+    {
+      "input": {
+        "download": "fails",
+        "have": "some",
+        "workspace": "new"
+      },
+      "after": {
+        "exit": 2,
+        "installedAll": false,
+        "downloads": 2,
+        "namesTool": true,
+        "versionedUnchanged": true,
+        "insideRepository": false
+      }
+    },
+    {
+      "input": {
+        "download": "fails",
+        "have": "some",
+        "workspace": "started"
+      },
+      "after": {
+        "exit": 2,
+        "installedAll": false,
+        "downloads": 2,
+        "namesTool": true,
+        "versionedUnchanged": true,
+        "insideRepository": false
+      }
+    },
+    {
+      "input": {
+        "download": "fails",
+        "have": "all",
+        "workspace": "new"
+      },
+      "after": {
+        "exit": 0,
+        "installedAll": true,
+        "downloads": 0,
+        "namesTool": false,
+        "versionedUnchanged": true,
+        "insideRepository": false
+      }
+    },
+    {
+      "input": {
+        "download": "fails",
+        "have": "all",
+        "workspace": "started"
+      },
+      "after": {
+        "exit": 0,
+        "installedAll": true,
+        "downloads": 0,
+        "namesTool": false,
+        "versionedUnchanged": true,
+        "insideRepository": false
+      }
+    },
+    {
+      "input": {
+        "download": "altered",
+        "have": "none",
+        "workspace": "new"
+      },
+      "after": {
+        "exit": 2,
+        "installedAll": false,
+        "downloads": 3,
+        "namesTool": true,
+        "versionedUnchanged": true,
+        "insideRepository": false
+      }
+    },
+    {
+      "input": {
+        "download": "altered",
+        "have": "none",
+        "workspace": "started"
+      },
+      "after": {
+        "exit": 2,
+        "installedAll": false,
+        "downloads": 3,
+        "namesTool": true,
+        "versionedUnchanged": true,
+        "insideRepository": false
+      }
+    },
+    {
+      "input": {
+        "download": "altered",
+        "have": "some",
+        "workspace": "new"
+      },
+      "after": {
+        "exit": 2,
+        "installedAll": false,
+        "downloads": 2,
+        "namesTool": true,
+        "versionedUnchanged": true,
+        "insideRepository": false
+      }
+    },
+    {
+      "input": {
+        "download": "altered",
+        "have": "some",
+        "workspace": "started"
+      },
+      "after": {
+        "exit": 2,
+        "installedAll": false,
+        "downloads": 2,
+        "namesTool": true,
+        "versionedUnchanged": true,
+        "insideRepository": false
+      }
+    },
+    {
+      "input": {
+        "download": "altered",
+        "have": "all",
+        "workspace": "new"
+      },
+      "after": {
+        "exit": 0,
+        "installedAll": true,
+        "downloads": 0,
+        "namesTool": false,
+        "versionedUnchanged": true,
+        "insideRepository": false
+      }
+    },
+    {
+      "input": {
+        "download": "altered",
+        "have": "all",
+        "workspace": "started"
+      },
+      "after": {
+        "exit": 0,
+        "installedAll": true,
+        "downloads": 0,
+        "namesTool": false,
+        "versionedUnchanged": true,
+        "insideRepository": false
+      }
+    }
+  ]
+}

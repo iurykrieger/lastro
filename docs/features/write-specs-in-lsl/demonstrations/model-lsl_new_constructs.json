@@ -1,0 +1,9 @@
+{
+  "model": "lsl_new_constructs",
+  "fields": {
+    "in.construct": "enum[\"div\",\"mod\",\"decimal\",\"length\",\"concat\",\"substring\",\"starts-with\",\"ends-with\",\"contains\",\"list-length\",\"list-item\",\"list-in\",\"forall\",\"exists\",\"recursion\"]",
+    "out.evaluated": "bool",
+    "out.renderedTheSame": "bool",
+    "out.translated": "bool"
+  }
+}

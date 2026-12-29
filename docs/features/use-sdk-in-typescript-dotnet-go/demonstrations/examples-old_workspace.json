@@ -1,0 +1,31 @@
+{
+  "model": "old_workspace",
+  "subject": "old_workspace",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "part": "files"
+      },
+      "after": {
+        "valid": true
+      }
+    },
+    {
+      "input": {
+        "part": "hashes"
+      },
+      "after": {
+        "valid": true
+      }
+    },
+    {
+      "input": {
+        "part": "approvals"
+      },
+      "after": {
+        "valid": true
+      }
+    }
+  ]
+}

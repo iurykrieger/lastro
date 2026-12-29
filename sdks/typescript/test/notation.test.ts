@@ -10,6 +10,7 @@ import {
   createArtifact,
   review,
   conditionCount,
+  explainRun,
   hashOf,
   proofsFromFeatures,
   quoteTargets,
@@ -23,7 +24,6 @@ import {
   type FeatureDeriveOut,
 } from "../src/index.js";
 import type { Expr } from "../src/spec/expr.js";
-import { withoutLabels } from "../src/verify/engine.js";
 import { openWorkspace } from "../src/workspace.js";
 import { main as cli } from "../src/cli.js";
 
@@ -79,7 +79,7 @@ test("operators print as words or plain signs, with parentheses only where they 
 test("labels print in place of names, and never change a hash or a verdict", () => {
   assert.equal(renderProof(clause(op("ge", v("out.fee"), c(0))), LABELED).text.split("\n")[2], '  output "shipping fee" >= 0');
   const plan = (model: Model): ProofPlan => ({ lastro: "proof-plan/v0", artifactHash: "", model, clauses: [{ id: "C1", intentIds: ["I1"], description: "", ensures: FREE }], assumptions: [], scenarios: [], beyondProof: [] });
-  assert.equal(hashOf(withoutLabels(plan(LABELED))), hashOf(plan(MODEL)));
+  assert.deepEqual(explainRun(plan(LABELED), { member: true, subtotal: 0, tier: "gold" }, { fee: 0 }), explainRun(plan(MODEL), { member: true, subtotal: 0, tier: "gold" }, { fee: 0 }));
 });
 
 test("each quote prints as a comment above its condition, and the map points at the condition line", () => {

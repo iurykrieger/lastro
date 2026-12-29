@@ -18,7 +18,7 @@ Direct inspiration: [PDD Kit (GitHub Next and Microsoft Research)](https://githu
 | **Trust card**: you accept X; if it is wrong, Y breaks; checked by tests Z | `Assumption { youAccept, ifWrong, checkedBy[] }` |
 | **Mutation check** against vibe verification | Every clause must reject at least one mutant, or it is reported as `weak` |
 | Contradictions in the spec go back to the team as a decision | The consistency check emits a `DecisionCard` |
-| **Receipt** in the PR | `renderReceipt()` in Markdown, with hashes and the Rust cross-check |
+| **Receipt** in the PR | `renderReceipt()` in Markdown, with hashes and what the engine covered |
 | Evidence labels: formal (proof) vs empirical (tests are evidence, not proof) | Every result carries `evidence: "formal" | "empirical" | "trusted" | "none"` |
 
 ## 2. Pipeline
@@ -32,9 +32,9 @@ Direct inspiration: [PDD Kit (GitHub Next and Microsoft Research)](https://githu
    only approved intents are cited, every approved intent has an obligation or a beyond-proof reason, and every
    expression uses only model variables.
 4. **Verify** (deterministic). The plan is checked against the program's **definitive output**: a function of the
-   program (`subject`) and/or recorded production traces. Two engines run it: the TypeScript engine and the
-   independent Rust prover `lastro-core`. The proofs of one model on one subject run together: the code runs once per
-   distinct input and that table serves every clause, every scenario and the Rust prover. Those pairs run at the same time,
+   program (`subject`) and/or recorded production traces. One engine gives every verdict:
+   `lastro-core`, in Rust. The proofs of one model on one subject run together: the code runs once per
+   distinct input and that table serves every clause and every scenario. Those pairs run at the same time,
    each in its own process, and one in which nothing it declares to depend on changed can be reused, marked with its date.
 5. **Receipt**. Per intent: the level of assurance and what it rests on.
 
@@ -64,7 +64,7 @@ the agent stops, a hook proves the code and returns failing proofs to it. The pl
 
 | Verdict | When | Label |
 |---|---|---|
-| `proved` | Checked for **every** input in the declared domain (exhaustive enumeration today, SMT next) | formal |
+| `proved` | Checked for **every** input in the declared domain (enumerated, or a solver's proof of the model with the code compared on every case) | formal |
 | `proved-under-assumptions` | Proved, but depends on trusted pieces (for example, that bcrypt compares correctly) | formal + trusted |
 | `evidenced` | Domain too large or infinite: deterministic sampling (fixed seed) found no failure. With *N* failure-free samples, the failure rate is at most 3/N at 95% confidence (rule of three) | empirical |
 | `violated` | A counterexample was found; it is in the receipt | formal or empirical |
@@ -72,7 +72,7 @@ the agent stops, a hook proves the code and returns failing proofs to it. The pl
 | `beyond-proof` | The intent falls in one of the categories where proof stops and needs human sign-off | none |
 | `gap` | An approved intent with no obligation | none |
 
-"Proved" in v0 means **proof by exhaustion over a finite declared domain**. It is a real proof, not a sample, but it
+"Proved" means **the code was checked on every input of a finite declared domain**. It is a real proof, not a sample, but it
 holds for the model. The bridge between the model and the world is the trusted pieces, which the receipt lists one
 by one.
 
@@ -88,22 +88,38 @@ by one.
 
 The receipt never hides these parts: they appear as trusted or beyond proof, with the reason.
 
-## 5. The Rust prover (`lastro-core`)
+## 5. The engine (`lastro-core`)
 
-`lastro-core` is a second, independent implementation of the LSL semantics. It does not trust the caller's claims:
+`lastro-core`, in Rust, is the only place a verdict is decided. The SDKs start it, run the code it asks for and show
+its report; none of them has an engine of its own, and without it they prove nothing. It does not trust the caller:
 
-- It receives the model, the clauses and a **table** of input/output rows. It enumerates the declared input space
-  itself and reports coverage (`rows`, `space`, `missing`, out-of-domain and nondeterministic rows).
-- It says `proved` only when the table covers every point of the space. A partial table yields `evidenced` and
-  `ok: false`.
+- It enumerates the declared input space itself, asks the host for the code's answer on each input and reports coverage
+  (`rows`, `space`, `missing`). It says `proved` only when it saw every point of the space.
+- Code that throws, or answers a value outside its domain, violates the clause, with that input as the counterexample.
+  When the clause's if-part reads only inputs and excludes that input, the failure is noted and the verdict stands.
+  Code that cannot run on this machine (a `SetupError`) is `not-run`, never a failure.
 - Per clause it checks violation, vacuity and mutants (boolean negation, every other constant for domains with at
   most 16 values, integer ±1), and it runs a pairwise consistency check that reports contradictory clauses.
-- It returns a SHA-256 digest of the table, so a receipt names exactly what was checked.
+- It chooses the technology for each clause. Up to 100,000 inputs it enumerates. Above that, when the model defines its
+  outputs in LSL, Z3 tries first, then cvc5 (also for clauses about texts), then Lean 4, whose kernel checks a proof the
+  derivation wrote (no `sorry`, no axioms of its own). They prove the model, and the code is compared with it: the verdict is
+  `proved` only when the comparison covers every case. Samples come last. The report says who decided and why the ones
+  before did not; two solvers that contradict each other never pass.
+- It explores state machines over every interleaving of their actors and gives the shortest path to a violation.
+- It returns a SHA-256 digest of the inputs and answers, so a receipt names exactly what was checked.
 
-It builds as a native CLI (`lastro-prove`, JSON on stdin) and as `wasm32-unknown-unknown` with a small raw ABI
-(`lastro_alloc`, `lastro_free`, `lastro_prove`). The SDK loads it with `loadRustProver()` and builds the table with
-`tabulate()`. The test suite asserts that both engines agree verdict by verdict on the reference login and on every
-planted bug.
+Hosts talk to it through one protocol of JSON messages (`session.rs`): a request opens a session, the engine answers
+with the inputs it `need`s run or the scripts it needs `solve`d, and at the end with the `report`. It builds as a
+program (`lastro engine`, one message per line, for Go and .NET) and as `wasm32-unknown-unknown` with a small raw ABI
+(`lastro_alloc`, `lastro_free`, `lastro_handle`, for Node and browsers).
+
+The same crate holds the rest of the pipeline: proposals, review, derivation, hashes, receipts, notation, configuration, the
+AI steps' instructions, the CLI and the server of the review app. An SDK is the types and functions of its language, a runner
+for its code and the call to the AI someone chose; a `call` message is all its own functions do.
+
+There is no second implementation to compare with. What guards the engine is its own tests: on planted bugs, on the
+messages every SDK sends, and against Z3, which must agree with the enumeration on hundreds of small models drawn from
+a fixed seed (`crates/lastro-core/tests/solver.rs`).
 
 ## 6. The sandbox
 
@@ -117,10 +133,10 @@ planted bug.
   did not change, and once the review is done Claude derives a new plan, which runs against the current code.
 - **Code**: the implementation, editable, with one-click planted bugs shown as a diff, and the feedback the proofs
   would hand to a coding agent.
-- **Contrast**: per-clause verdicts from both engines, mutants, counterexamples you can run, LSL and SMT-LIB2,
+- **Contrast**: per-clause verdicts, what the engine covered, mutants, counterexamples you can run, LSL and SMT-LIB2,
   the intent roll-up, trusted pieces, where proof stops, a single-login runner and the receipt.
 
-Every verdict on screen comes from the real SDK and the WASM prover running in the page. The LLM steps live in the
+Every verdict on screen comes from the real SDK and engine running in the page. The LLM steps live in the
 SDK as transport-free prompts and checks (`src/llm/llm.ts`, `AskJson`): the sandbox plugs in the page's Claude on
 claude.ai, or a dev-server endpoint over the Anthropic API locally. Claude's answers are never trusted directly:
 quotes are anchored, LSL is validated, and generated code only counts through the proofs it passes.
@@ -129,11 +145,9 @@ quotes are anchored, LSL is validated, and generated code only counts through th
 
 - Proving arbitrary TypeScript directly. v0 proves the **decision core** (a pure function over facts), as PDD Kit
   does with `decide_login`; side effects sit behind trusted pieces.
-- Unbounded string domains: empirical evidence only.
+- Unbounded texts and lists: a solver can prove the model, but the code is only compared on samples, so the verdict is `evidenced`.
 
 ## 8. Next steps
 
-1. SMT backend (Z3 via WASM) using `toSmtLib`.
-2. An MCP server over the same pipeline, for harnesses that prefer tools over a CLI.
-3. Native bindings for `lastro-core` (N-API, PyO3) so other language SDKs share the prover.
-4. A comprehension quiz generated from the clauses, to confirm the reviewer understood what they approved.
+1. An MCP server over the same pipeline, for harnesses that prefer tools over a CLI.
+2. A comprehension quiz generated from the clauses, to confirm the reviewer understood what they approved.

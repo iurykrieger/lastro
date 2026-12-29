@@ -1,0 +1,5 @@
+{
+  "name": "ui_without_node",
+  "module": "./sdks/typescript/subjects/engine.mjs",
+  "export": "uiWithoutNode"
+}

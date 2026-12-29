@@ -1,0 +1,163 @@
+{
+  "model": "engine_missing",
+  "subject": "engine_missing",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "command": "prove",
+        "engine": "present",
+        "sdk": "typescript"
+      },
+      "after": {
+        "exit": 0,
+        "proved": true,
+        "namesEngine": false,
+        "agreeField": false
+      }
+    },
+    {
+      "input": {
+        "command": "prove",
+        "engine": "present",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "exit": 0,
+        "proved": true,
+        "namesEngine": false,
+        "agreeField": false
+      }
+    },
+    {
+      "input": {
+        "command": "prove",
+        "engine": "present",
+        "sdk": "go"
+      },
+      "after": {
+        "exit": 0,
+        "proved": true,
+        "namesEngine": false,
+        "agreeField": false
+      }
+    },
+    {
+      "input": {
+        "command": "prove",
+        "engine": "missing",
+        "sdk": "typescript"
+      },
+      "after": {
+        "exit": 2,
+        "proved": false,
+        "namesEngine": true,
+        "agreeField": false
+      }
+    },
+    {
+      "input": {
+        "command": "prove",
+        "engine": "missing",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "exit": 2,
+        "proved": false,
+        "namesEngine": true,
+        "agreeField": false
+      }
+    },
+    {
+      "input": {
+        "command": "prove",
+        "engine": "missing",
+        "sdk": "go"
+      },
+      "after": {
+        "exit": 2,
+        "proved": false,
+        "namesEngine": true,
+        "agreeField": false
+      }
+    },
+    {
+      "input": {
+        "command": "regress",
+        "engine": "present",
+        "sdk": "typescript"
+      },
+      "after": {
+        "exit": 0,
+        "proved": true,
+        "namesEngine": false,
+        "agreeField": false
+      }
+    },
+    {
+      "input": {
+        "command": "regress",
+        "engine": "present",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "exit": 0,
+        "proved": true,
+        "namesEngine": false,
+        "agreeField": false
+      }
+    },
+    {
+      "input": {
+        "command": "regress",
+        "engine": "present",
+        "sdk": "go"
+      },
+      "after": {
+        "exit": 0,
+        "proved": true,
+        "namesEngine": false,
+        "agreeField": false
+      }
+    },
+    {
+      "input": {
+        "command": "regress",
+        "engine": "missing",
+        "sdk": "typescript"
+      },
+      "after": {
+        "exit": 2,
+        "proved": false,
+        "namesEngine": true,
+        "agreeField": false
+      }
+    },
+    {
+      "input": {
+        "command": "regress",
+        "engine": "missing",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "exit": 2,
+        "proved": false,
+        "namesEngine": true,
+        "agreeField": false
+      }
+    },
+    {
+      "input": {
+        "command": "regress",
+        "engine": "missing",
+        "sdk": "go"
+      },
+      "after": {
+        "exit": 2,
+        "proved": false,
+        "namesEngine": true,
+        "agreeField": false
+      }
+    }
+  ]
+}

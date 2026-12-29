@@ -114,7 +114,7 @@ func TestFeatureMapAndSnapshotsMatchTS(t *testing.T) {
 		m    lastro.Model
 		scen string
 	}{"big": {big, `{"b":1,"a":2}`}, "small": {small, `{"subtotal":2,"member":true}`}} {
-		inputs, whole, err := lastro.ExampleInputs(c.m, []json.RawMessage{json.RawMessage(c.scen)}, 42)
+		inputs, whole, err := lastro.ExampleInputs(c.m, []json.RawMessage{json.RawMessage(c.scen)})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -124,11 +124,11 @@ func TestFeatureMapAndSnapshotsMatchTS(t *testing.T) {
 		}
 		for i := range inputs {
 			// The examples file keeps the key order: compare the exact JSON text.
-			if lastro.Stringify(inputs[i]) != lastro.Stringify(want.Inputs[i]) {
+			if text(inputs[i]) != text(want.Inputs[i]) {
 				t.Fatalf("%s example %d: TS %s, Go %s", name, i, want.Inputs[i], inputs[i])
 			}
 		}
-		if g, w := lastro.Stringify(lastro.ModelContract(c.m)), lastro.Stringify(ts.Contracts[name]); g != w {
+		if g, w := text(lastro.ModelContract(c.m)), text(ts.Contracts[name]); g != w {
 			t.Errorf("%s contract:\nTS %s\nGo %s", name, w, g)
 		}
 	}

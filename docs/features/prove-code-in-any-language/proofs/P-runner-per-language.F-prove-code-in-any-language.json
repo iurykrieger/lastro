@@ -1,0 +1,80 @@
+{
+  "id": "P-runner-per-language.F-prove-code-in-any-language",
+  "slug": "runner-per-language",
+  "name": "O CLI roda o código em qualquer linguagem",
+  "description": "Com um executor de TypeScript, .NET ou Go, um processo ou uma tabela gravada, uma entrada com resposta é usada, e uma que lança um erro ou não tem linha é um erro.",
+  "intent": "P-motor-unico-em-rust.I-10",
+  "model": "code_runner",
+  "subject": "code_runner",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "iff",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.answered"
+                },
+                {
+                  "const": true
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.row"
+                },
+                {
+                  "const": "answers"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.error"
+                },
+                {
+                  "const": true
+                }
+              ]
+            },
+            {
+              "op": "neq",
+              "args": [
+                {
+                  "var": "in.row"
+                },
+                {
+                  "const": "answers"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "ele inicia um pequeno executor do SDK daquela linguagem",
+    "ele inicia um pequeno executor do SDK daquela linguagem"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

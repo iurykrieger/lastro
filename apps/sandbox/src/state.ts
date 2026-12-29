@@ -9,16 +9,13 @@ import {
   type DecisionCard,
   type Gap,
   approve,
-  loadRustProver,
+  loadEngine,
   pendingReview,
-  tabulate,
   validatePlan,
   verify,
   type Env,
   type IntentArtifact,
   type ProofPlan,
-  type RustProofReport,
-  type RustProver,
   type Trace,
   type VerificationReport,
 } from "@lastro/sdk";
@@ -53,21 +50,21 @@ export const PRODUCTION_TRACE: Trace = {
   output: { status: 200, token: true, role: "customer" },
 };
 
-let proverPromise: Promise<RustProver> | null = null;
-function rustProver(): Promise<RustProver> {
-  proverPromise ??= (async () => {
+let engineReady: Promise<void> | null = null;
+/** The engine (lastro-core, WASM) gives every verdict: it loads once, before the first proof. */
+export function engine(): Promise<void> {
+  engineReady ??= (async () => {
     const b64 = wasmDataUrl.slice(wasmDataUrl.indexOf(",") + 1);
     const bin = atob(b64);
     const bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    return loadRustProver(bytes);
+    await loadEngine(bytes);
   })();
-  return proverPromise;
+  return engineReady;
 }
 
 export interface Results {
-  ts: VerificationReport | null;
-  rust: RustProofReport | null;
+  report: VerificationReport | null;
   error: string | null;
   ms: number;
 }
@@ -87,8 +84,7 @@ export function useLastro() {
   const [bug, setBug] = useState<string | null>(null);
   const [withTrace, setWithTrace] = useState(false);
   const [debounced, setDebounced] = useState(source);
-  const [results, setResults] = useState<Results>({ ts: null, rust: null, error: null, ms: 0 });
-  const [rustStatus, setRustStatus] = useState<"loading" | "ready" | "failed">("loading");
+  const [results, setResults] = useState<Results>({ report: null, error: null, ms: 0 });
   const aiRef = useRef<Ai | null>(null);
   const [ai, setAi] = useState<AiState>({ available: null, kind: null, busy: null, error: null });
   const [aiPlans, setAiPlans] = useState<Record<string, ProofPlan>>({});
@@ -108,13 +104,6 @@ export function useLastro() {
     const t = setTimeout(() => setDebounced(source), 250);
     return () => clearTimeout(t);
   }, [source]);
-
-  useEffect(() => {
-    rustProver().then(
-      () => setRustStatus("ready"),
-      () => setRustStatus("failed"),
-    );
-  }, []);
 
   const pending = useMemo(() => pendingReview(artifact), [artifact]);
   const approved = useMemo(() => (pending.length ? null : approve(artifact)), [artifact, pending]);
@@ -170,28 +159,27 @@ export function useLastro() {
     let cancelled = false;
     (async () => {
       if (!approved || !plan || !compiled.fn) {
-        setResults({ ts: null, rust: null, error: compiled.error, ms: 0 });
+        setResults({ report: null, error: compiled.error, ms: 0 });
         return;
       }
-      const t0 = performance.now();
       try {
+        await engine();
+        const t0 = performance.now();
         validatePlan(approved, plan);
         const subject = (input: Env) => compiled.fn!(input);
-        const ts = await verify(approved, plan, { subject, traces: withTrace ? [PRODUCTION_TRACE] : [] });
-        let rust: RustProofReport | null = null;
-        if (rustStatus === "ready") rust = (await rustProver()).prove(plan, await tabulate(plan.model, subject));
-        if (!cancelled) setResults({ ts, rust, error: null, ms: performance.now() - t0 });
+        const report = await verify(approved, plan, { subject, traces: withTrace ? [PRODUCTION_TRACE] : [] });
+        if (!cancelled) setResults({ report, error: null, ms: performance.now() - t0 });
       } catch (e) {
-        if (!cancelled) setResults({ ts: null, rust: null, error: (e as Error).message, ms: 0 });
+        if (!cancelled) setResults({ report: null, error: (e as Error).message, ms: 0 });
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [approved, plan, compiled, withTrace, rustStatus]);
+  }, [approved, plan, compiled, withTrace]);
 
   const pipeline = (a: Ai) => createLastro({ model: MODEL, ask: a.ask, requiredApprovals });
-  const currentSpec = () => (approved && plan ? { artifact: approved, plan, contradictions: results.ts?.decisions ?? [], ok: !results.ts?.decisions.length } : null);
+  const currentSpec = () => (approved && plan ? { artifact: approved, plan, contradictions: results.report?.decisions ?? [], ok: !results.report?.decisions.length } : null);
 
   return {
     artifact,
@@ -263,7 +251,6 @@ export function useLastro() {
     withTrace,
     setWithTrace,
     results,
-    rustStatus,
     editing: source !== debounced,
   };
 }

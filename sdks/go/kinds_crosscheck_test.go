@@ -170,7 +170,7 @@ func TestIntentKindsMatchTS(t *testing.T) {
 	if got := lastro.RequiredDemonstrations([]string{"tests", "logic", "ui", "command"}); !reflect.DeepEqual(got, []string{"screenshot", "examples", "terminal"}) {
 		t.Fatalf("required demonstrations: %v", got)
 	}
-	if !strings.Contains(lastro.ProposeSystem, "- kinds: what the intent changes, from this fixed list") || !strings.Contains(lastro.ProposeSchema, `"kinds":{"type":"array","minItems":1`) {
+	if !strings.Contains(must(lastro.Instructions("propose")).System, "- kinds: what the intent changes, from this fixed list") || !strings.Contains(string(must(lastro.Instructions("propose")).Schema), `"kinds":{"type":"array","minItems":1`) {
 		t.Fatal("the propose prompt and schema were not generated from the TS SDK: run go generate ./...")
 	}
 }

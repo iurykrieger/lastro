@@ -1,0 +1,97 @@
+{
+  "model": "crosscheck",
+  "subject": "crosscheck",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "bug": false,
+        "table": "complete"
+      },
+      "after": {
+        "error": "replaced: Lastro has one engine"
+      }
+    },
+    {
+      "input": {
+        "bug": false,
+        "table": "missing-row"
+      },
+      "after": {
+        "error": "replaced: Lastro has one engine"
+      }
+    },
+    {
+      "input": {
+        "bug": false,
+        "table": "repeated-row"
+      },
+      "after": {
+        "error": "replaced: Lastro has one engine"
+      }
+    },
+    {
+      "input": {
+        "bug": false,
+        "table": "conflicting-row"
+      },
+      "after": {
+        "error": "replaced: Lastro has one engine"
+      }
+    },
+    {
+      "input": {
+        "bug": false,
+        "table": "out-of-domain-row"
+      },
+      "after": {
+        "error": "replaced: Lastro has one engine"
+      }
+    },
+    {
+      "input": {
+        "bug": true,
+        "table": "complete"
+      },
+      "after": {
+        "error": "replaced: Lastro has one engine"
+      }
+    },
+    {
+      "input": {
+        "bug": true,
+        "table": "missing-row"
+      },
+      "after": {
+        "error": "replaced: Lastro has one engine"
+      }
+    },
+    {
+      "input": {
+        "bug": true,
+        "table": "repeated-row"
+      },
+      "after": {
+        "error": "replaced: Lastro has one engine"
+      }
+    },
+    {
+      "input": {
+        "bug": true,
+        "table": "conflicting-row"
+      },
+      "after": {
+        "error": "replaced: Lastro has one engine"
+      }
+    },
+    {
+      "input": {
+        "bug": true,
+        "table": "out-of-domain-row"
+      },
+      "after": {
+        "error": "replaced: Lastro has one engine"
+      }
+    }
+  ]
+}

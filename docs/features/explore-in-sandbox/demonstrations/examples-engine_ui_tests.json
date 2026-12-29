@@ -1,0 +1,23 @@
+{
+  "model": "engine_ui_tests",
+  "subject": "engine_ui_tests",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "test": "one-engine-verdicts"
+      },
+      "after": {
+        "passes": true
+      }
+    },
+    {
+      "input": {
+        "test": "planted-bug-counterexample"
+      },
+      "after": {
+        "passes": true
+      }
+    }
+  ]
+}

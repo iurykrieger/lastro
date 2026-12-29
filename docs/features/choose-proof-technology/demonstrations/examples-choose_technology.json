@@ -1,0 +1,6919 @@
+{
+  "model": "choose_technology",
+  "subject": "choose_technology",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "small",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "small",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "small",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "small",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "small",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "small",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "large",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "large",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "large",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "large",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "large",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "large",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "small",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "small",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "small",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "small",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "small",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "small",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "large",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "large",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "large",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "large",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "large",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "large",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "small",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "small",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "small",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "small",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "small",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "small",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "large",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "large",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "large",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "large",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "large",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "large",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "small",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "small",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "small",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "small",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "small",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "small",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "large",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "large",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "large",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "large",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "large",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "large",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "small",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "small",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "small",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "small",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "small",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "small",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "large",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "z3",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "large",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "conflict",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "large",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "cvc5",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "large",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "cvc5",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "large",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "conflict",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "large",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "cvc5",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "z3",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "conflict",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "cvc5",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "cvc5",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "conflict",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "cvc5",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "small",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "small",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "small",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "small",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "small",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "small",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "large",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "z3",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "large",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "conflict",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "large",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "cvc5",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "large",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "cvc5",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "large",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "conflict",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "large",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "cvc5",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "z3",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "conflict",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "cvc5",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "cvc5",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "conflict",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "cvc5",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "small",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "small",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "small",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "small",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "small",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "small",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "large",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "lean",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "large",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "lean",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "large",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "lean",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "large",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "lean",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "large",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "lean",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "large",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "lean",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "lean",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "lean",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "lean",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "lean",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "lean",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "lean",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "small",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "small",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "small",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "small",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "small",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "small",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "large",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "large",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "large",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "large",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "large",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "large",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "proves",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "small",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "small",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "small",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "small",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "small",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "small",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "large",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "large",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "large",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "large",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "large",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "large",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "small",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "small",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "small",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "small",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "small",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "small",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "large",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "large",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "large",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "large",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "large",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "large",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "small",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "small",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "small",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "small",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "small",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "small",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "large",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "large",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "large",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "large",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "large",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "large",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "small",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "small",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "small",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "small",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "small",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "small",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "large",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "large",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "large",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "large",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "large",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "large",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "small",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "small",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "small",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "small",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "small",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "small",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "large",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "conflict",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "large",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "z3",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "large",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "cvc5",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "large",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "conflict",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "large",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "cvc5",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "large",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "cvc5",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "conflict",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "z3",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "cvc5",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "conflict",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "cvc5",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "cvc5",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "small",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "small",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "small",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "small",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "small",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "small",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "large",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "conflict",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "large",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "z3",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "large",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "cvc5",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "large",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "conflict",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "large",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "cvc5",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "large",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "cvc5",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "conflict",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "z3",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "cvc5",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "conflict",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "cvc5",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "cvc5",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "small",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "small",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "small",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "small",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "small",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "small",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "large",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "lean",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "large",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "lean",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "large",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "lean",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "large",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "lean",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "large",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "lean",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "large",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "lean",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "lean",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "lean",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "lean",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "lean",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "lean",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "lean",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "small",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "small",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "small",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "small",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "small",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "small",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "large",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "large",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "large",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "large",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "large",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "large",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "refutes",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "small",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "small",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "small",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "small",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "small",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "small",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "large",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "large",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "large",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "large",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "large",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "large",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": false,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "small",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "small",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "small",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "small",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "small",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "small",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "large",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "large",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "large",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "large",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "large",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "large",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": false,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "small",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "small",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "small",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "small",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "small",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "small",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "large",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "large",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "large",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "large",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "large",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "large",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": true,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "small",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "small",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "small",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "small",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "small",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "small",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "large",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "large",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "large",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "large",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "large",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "large",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": false,
+        "induction": true,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "small",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "small",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "small",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "small",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "small",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "small",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "large",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "z3",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "large",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "z3",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "large",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "lean",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "large",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "z3",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "large",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "z3",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "large",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "lean",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "z3",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "z3",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "lean",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "z3",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "z3",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": false,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "lean",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "small",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "small",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "small",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "small",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "small",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "small",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "large",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "z3",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "large",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "z3",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "large",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "large",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "z3",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "large",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "z3",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "large",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "z3",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "z3",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "z3",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "z3",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": false,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "small",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "small",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "small",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "small",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "small",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "small",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "large",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "lean",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "large",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "lean",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "large",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "lean",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "large",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "lean",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "large",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "lean",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "large",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "lean",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "lean",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "lean",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "lean",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "lean",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "lean",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": true,
+        "lean": "proves",
+        "space": "infinite",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "lean",
+        "passes": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "small",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "small",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "small",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "small",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "small",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "small",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "enumeration",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "large",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "large",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "large",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "large",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "large",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "large",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": false,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": false,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": false,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": true,
+        "z3": "proves"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": true,
+        "z3": "refutes"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cvc5": "undecided",
+        "defined": true,
+        "induction": true,
+        "lean": "fails",
+        "space": "infinite",
+        "strings": true,
+        "z3": "undecided"
+      },
+      "after": {
+        "by": "samples",
+        "passes": true,
+        "saysWhy": true
+      }
+    }
+  ]
+}

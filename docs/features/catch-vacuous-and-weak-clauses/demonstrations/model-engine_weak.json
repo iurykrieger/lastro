@@ -1,0 +1,8 @@
+{
+  "model": "engine_weak",
+  "fields": {
+    "in.clause": "enum[\"strong\",\"weak\",\"vacuous\"]",
+    "out.evidence": "enum[\"formal\",\"empirical\",\"none\"]",
+    "out.verdict": "enum[\"proved\",\"weak\",\"vacuous\"]"
+  }
+}

@@ -12,11 +12,9 @@ import {
   carryProposalReview,
   previousReviewedIntents,
   proposeUserPrompt,
-  REVIEWED_INTENTS_RULE,
   deriveProofs,
   extractProposal,
   isProposalApproved,
-  loadRustProver,
   pendingProposal,
   proposalFeedback,
   proofsFromDerivation,
@@ -187,12 +185,9 @@ test("derive, prove with counterexamples, apply: proofs join the feature", async
   ]);
   assert.throws(() => applyProposal(p, []), /has not been proved/);
 
-  const wasm = new URL("../../wasm/lastro_core.wasm", import.meta.url);
-  const rust = existsSync(wasm) ? await loadRustProver(readFileSync(wasm)) : undefined;
-  const bad = await proveProposal(p, [], { subjects: { shipping: offByOne }, models, ...(rust ? { rust } : {}) });
+  const bad = await proveProposal(p, [], { subjects: { shipping: offByOne }, models });
   assert.equal(bad.run.ok, false);
   assert.deepEqual(bad.run.outcomes.filter((x) => !x.passed).map((x) => [x.proof, x.verdict, x.counterexample?.input]), [["P-free-at-100.F-charge-shipping", "violated", { member: false, subtotal: 100 }]]);
-  if (rust) assert.equal(bad.run.enginesAgree, true);
   assert.match(proposalFeedback(bad.proposal, []), /P-free-at-100.F-charge-shipping \(P-001.I-01\).*\n.*\n  counterexample: \{"member":false,"subtotal":100\} returned \{"fee":15\}/);
   assert.throws(() => applyProposal(bad.proposal, []), /last run failed: violated: P-free-at-100.F-charge-shipping/);
 
@@ -341,7 +336,7 @@ test("a re-extraction request shows the reviewed intents and asks to repeat them
   const first = reviewProposal(await extractProposal(ask, { id: "P-001", prose: PROSE_1, submittedBy: "ana", features: [], policy }), "ana").approve("P-001.I-01").done();
   let seen = "";
   await extractProposal(async (req) => ((seen = req.user), structuredClone(EXTRACT_1)), { id: "P-001", prose: PROSE_1, submittedBy: "ana", features: [], policy, previous: first });
-  assert.ok(seen.startsWith(REVIEWED_INTENTS_RULE));
+  assert.ok(seen.startsWith("<reviewed-intents> "));
   assert.deepEqual(previousReviewedIntents(first), [{ slug: "free-over-100", status: "approved", description: "Orders of 100 or more ship free.", affects: [{ change: "add", feature: "charge-shipping" }], quote: "Orders of 100 or more ship free." }]);
   assert.ok(seen.includes(JSON.stringify(previousReviewedIntents(first), null, 2)));
   // A first extraction asks exactly what it asked before.

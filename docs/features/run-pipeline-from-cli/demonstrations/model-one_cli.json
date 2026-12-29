@@ -1,0 +1,9 @@
+{
+  "model": "one_cli",
+  "fields": {
+    "in.command": "enum[\"init\",\"propose\",\"review\",\"derive\",\"prove\",\"regress\",\"apply\",\"share\"]",
+    "in.package": "enum[\"npm\",\"nuget\",\"go\"]",
+    "out.sameOutput": "bool",
+    "out.sameProgram": "bool"
+  }
+}

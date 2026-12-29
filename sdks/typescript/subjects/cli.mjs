@@ -1,13 +1,14 @@
 // The TypeScript CLI's decision cores (F-030, F-031, F-032, F-037, F-043) as subjects Lastro can prove: each
 // export takes a model's inputs and runs the real CLI (dist/src/cli.js, in process) on a throwaway workspace, answering
 // the LLM steps by handoff. The models are in .lastro/models/.
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { main } from "../dist/src/cli.js";
-import { readProjectConfig } from "../dist/src/config.js";
+import { readProjectConfig } from "../dist/src/workspace.js";
+import { otherCli } from "./toolchain.mjs";
 
 const CLI = fileURLToPath(new URL("../dist/src/cli.js", import.meta.url));
 
@@ -156,57 +157,9 @@ export async function stream({ codeOk }) {
   });
 }
 
-// #90: without the WASM prover, prove, prove --features and regress say so in their final object (never in a --stream
-// event) and name `npm run wasm`; with it, no warning and the engines are compared. LASTRO_WASM points the CLI at the
-// real prover or at a file that does not exist.
-export async function proverWarning({ command, prover, stream }) {
-  return withRoot(async (c) => {
-    await derived(c);
-    const code = join(c.root, "echo.mjs");
-    const env = { ...process.env, LASTRO_WASM: prover ? fileURLToPath(new URL("../wasm/lastro_core.wasm", import.meta.url)) : join(c.root, "missing.wasm") };
-    const run = (...argv) => spawnSync(process.execPath, [CLI, ...argv, "--dir", c.dir, "--llm", "handoff"], { encoding: "utf8", env });
-    if (command !== "prove") {
-      // A feature with a proof, so prove --features and regress have something to cross-check.
-      run("prove", "P-echo", code);
-      const applied = await c.cli("apply", "P-echo");
-      if (applied.code !== 0) throw new Error(`apply failed: ${JSON.stringify(applied.body)}`);
-    }
-    const argv = { prove: ["prove", "P-echo", code], "prove-features": ["prove", "--features", code], regress: ["regress", code] }[command];
-    const streamed = stream && command === "prove";
-    const r = run(...argv, ...(streamed ? ["--stream"] : []));
-    const events = streamed ? r.stdout.trim().split("\n").map((l) => JSON.parse(l)) : [];
-    const body = streamed ? events.at(-1) : JSON.parse(r.stdout);
-    const warnings = Array.isArray(body.warnings) ? body.warnings : [];
-    return {
-      warned: warnings.length > 0,
-      namesFix: warnings.some((w) => w.includes("npm run wasm")),
-      streamWarns: events.slice(0, -1).some((e) => "warnings" in e),
-      crosschecked: body.enginesAgree === true || body.enginesAgree === false,
-    };
-  });
-}
-
 // P-cli-help: --help and -h print the usage (whole, or one command's) and change nothing, in the three CLIs.
 const REPO = fileURLToPath(new URL("../../..", import.meta.url));
-let goBinary;
-let dotnetBuilt = false;
-function cliExe(cli) {
-  if (cli === "ts") return [process.execPath, [CLI]];
-  if (cli === "go") {
-    if (!goBinary) {
-      goBinary = join(mkdtempSync(join(tmpdir(), "lastro-go-")), process.platform === "win32" ? "lastro-go.exe" : "lastro-go");
-      const b = spawnSync("go", ["build", "-o", goBinary, "./cmd/lastro-go"], { cwd: join(REPO, "sdks", "go"), encoding: "utf8" });
-      if (b.status !== 0) throw new Error(`go build failed: ${b.stderr}`);
-    }
-    return [goBinary, []];
-  }
-  if (!dotnetBuilt) {
-    const b = spawnSync("dotnet", ["build", join(REPO, "sdks", "dotnet", "src", "Lastro.Cli")], { encoding: "utf8" });
-    if (b.status !== 0) throw new Error(`dotnet build failed: ${b.stdout}`);
-    dotnetBuilt = true;
-  }
-  return ["dotnet", [join(REPO, "sdks", "dotnet", "src", "Lastro.Cli", "bin", "Debug", "net8.0", "Lastro.Cli.dll")]];
-}
+const cliExe = (cli) => (cli === "ts" ? [process.execPath, [CLI]] : otherCli(cli));
 
 /** Every path under root with its size and content hash: equal trees mean nothing was created or changed. */
 function tree(root, rel = "") {
@@ -277,3 +230,4 @@ export async function cliHelp({ cli, flag, command, position, workspace, json })
     rmSync(root, { recursive: true, force: true });
   }
 }
+

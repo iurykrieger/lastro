@@ -21,7 +21,8 @@ Side effects stay outside it.
    than one reviewer per intent, as a branch protection rule would, and `--submitter-cannot-approve` if whoever
    asked for a change must not approve its intents). The policy lands in `.lastro.yaml` under `review`, with the
    project's `language` and `proofs.enforcement` (`required`, `warn` or `none`: whether a change can be applied with
-   proofs failing). Change one later with `<cli> config <key> <value>`.
+   proofs failing). Change one later with `<cli> config <key> <value>`. The first `init` on a machine also downloads
+   Z3, cvc5 and Lean 4 (about 760 MB) to `~/.lastro/tools`: tell the user before you run it.
 5. **Add the `plugin` key to `.lastro.yaml`** with the user:
 
    ```yaml

@@ -1,0 +1,52 @@
+{
+  "name": "install_tools",
+  "inputs": {
+    "workspace": {
+      "type": "enum",
+      "values": [
+        "new",
+        "started"
+      ]
+    },
+    "have": {
+      "type": "enum",
+      "values": [
+        "none",
+        "some",
+        "all"
+      ]
+    },
+    "download": {
+      "type": "enum",
+      "values": [
+        "ok",
+        "fails",
+        "altered"
+      ]
+    }
+  },
+  "outputs": {
+    "exit": {
+      "type": "int",
+      "min": 0,
+      "max": 3
+    },
+    "installedAll": {
+      "type": "bool"
+    },
+    "downloads": {
+      "type": "int",
+      "min": 0,
+      "max": 3
+    },
+    "namesTool": {
+      "type": "bool"
+    },
+    "versionedUnchanged": {
+      "type": "bool"
+    },
+    "insideRepository": {
+      "type": "bool"
+    }
+  }
+}

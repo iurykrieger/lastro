@@ -5,6 +5,7 @@ import { A, H1, Lead, P, SdkProvider, useAnchorScroll } from "@/components/doc";
 import { PAGES } from "@/content/nav";
 import { PAGE_COMPONENTS } from "@/pages";
 import { useRoute } from "@/lib/router";
+import { engine } from "@/live/runtime";
 import "./index.css";
 
 function NotFound({ slug }: { slug: string }) {
@@ -36,6 +37,9 @@ function App() {
     </SdkProvider>
   );
 }
+
+// The examples show what the engine says from their first render; without it, the pages still read.
+await engine().catch(() => undefined);
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

@@ -1,5 +1,7 @@
 import { StrictMode, useEffect } from "react";
 import { createRoot } from "react-dom/client";
+import { loadEngine } from "@lastro/sdk";
+import wasmUrl from "@lastro/wasm/lastro_core.wasm?url";
 import { Layout } from "@/components/Layout";
 import { Empty } from "@/components/bits";
 import { ProposalPage } from "@/pages/Proposal";
@@ -36,6 +38,9 @@ function Pages() {
     </TranslationProvider>
   );
 }
+
+// The SDK's functions are the engine's (lastro-core, WASM), so it loads before the first page.
+await loadEngine(await (await fetch(wasmUrl)).arrayBuffer());
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

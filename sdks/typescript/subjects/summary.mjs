@@ -8,8 +8,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as Lastro from "../dist/src/index.js";
 import { main } from "../dist/src/cli.js";
-import { PROPOSE_SCHEMA, PROPOSE_SYSTEM } from "../dist/src/llm/proposal.js";
 import { openWorkspace } from "../dist/src/workspace.js";
+import { runTool } from "./toolchain.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const PROSE = "Change the checkout. Change it again. Drop the old one.";
@@ -173,7 +173,7 @@ export function problemExtracted({ answered }) {
     recorded: p.problem?.text === PROBLEM,
     valid: Lastro.isProposalApproved(p),
     hashSame: p.hash === without.hash,
-    asks: PROPOSE_SCHEMA.required.includes("problem") && /^- problem: .*Never describe the solution/m.test(PROPOSE_SYSTEM),
+    asks: Lastro.instructions("propose").schema.required.includes("problem") && /^- problem: .*Never describe the solution/m.test(Lastro.instructions("propose").system),
   };
 }
 
@@ -230,11 +230,13 @@ const sdkRuns = new Map();
 export function summarySdks({ sdk }) {
   if (!sdkRuns.has(sdk)) {
     try {
-      const o = { stdio: "ignore", env: { ...process.env, LASTRO_REQUIRE_CROSSCHECK: "1" } };
-      if (sdk === "go") execFileSync("go", ["test", "-count=1", "-run", "Summary|CorrectingTheProblem|SharedWorkspace", "./..."], { ...o, cwd: join(ROOT, "sdks", "go") });
-      else execFileSync("dotnet", ["test", join(ROOT, "sdks", "dotnet"), "--filter", "FullyQualifiedName~SummaryTests|FullyQualifiedName~BothSdksSendTheSameLlmRequests|FullyQualifiedName~OneWorkspaceShared"], o);
+      const o = { env: { ...process.env, LASTRO_REQUIRE_CROSSCHECK: "1" } };
+      if (sdk === "go") runTool("go", ["test", "-count=1", "-run", "Summary|CorrectingTheProblem|SharedWorkspace", "./..."], { ...o, cwd: join(ROOT, "sdks", "go") });
+      else runTool("dotnet", ["test", join(ROOT, "sdks", "dotnet"), "--filter", "FullyQualifiedName~SummaryTests|FullyQualifiedName~BothSdksSendTheSameLlmRequests|FullyQualifiedName~OneWorkspaceShared"], o);
       sdkRuns.set(sdk, true);
-    } catch {
+    } catch (e) {
+      if (e.name === "LastroSetupError") throw e;
+      console.error(e.message);
       sdkRuns.set(sdk, false);
     }
   }

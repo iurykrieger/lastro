@@ -9,9 +9,9 @@ import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { main } from "../dist/src/cli.js";
 import { openWorkspace } from "../dist/src/workspace.js";
-import { readProjectConfig, setYamlKey } from "../dist/src/config.js";
+import { readProjectConfig, setYamlKey } from "../dist/src/workspace.js";
 import { resolveLanguage } from "../dist/src/language.js";
-import { createReviewApi } from "../dist/src/ui/server.js";
+import { createReviewApi } from "../dist/src/workspace.js";
 import * as Lastro from "../dist/src/index.js";
 
 const REPO = fileURLToPath(new URL("../../../", import.meta.url));
@@ -240,6 +240,9 @@ export async function applyUnpassed({ level, proof: state, regressionFails, prov
     if (state !== "not-run") await c.cli("prove", "P-next");
     c.set(["proofs", "enforcement"], level);
     const applied = await c.cli("apply", "P-next");
+    // Under warn, a proposal that never ran is refused: nothing was applied, so its proof is still pending.
+    if (applied.code !== 0 && level === "warn" && state === "not-run")
+      return { status: "pending", countsProved: false, runsAsRegression: false, afterProve: "pending", regressionKept: existsSync(join(c.root, "docs", "features", "echo", "proofs", "P-y-is-x.F-echo.json")), listed: false, mdLevel: false, recordLevel: false, mdLists: false, recordLists: false };
     if (applied.code !== 0) throw new Error(`apply refused: ${JSON.stringify(applied.body)}`);
     const id = "P-y-is-x.F-next";
     const old = "P-y-is-x.F-echo";

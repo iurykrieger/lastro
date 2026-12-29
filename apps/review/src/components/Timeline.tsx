@@ -6,6 +6,7 @@ import { Button } from "@lastro/ui/components/ui/button";
 import { Empty } from "@/components/bits";
 import { Threads } from "@/components/Threads";
 import type { ProofRunRecord } from "@/lib/api-types";
+import { happened } from "@/lib/proofs";
 import { shortId } from "@/lib/review";
 import { cn } from "@/lib/utils";
 import { plural, t } from "@/lib/i18n";
@@ -159,7 +160,7 @@ function Troubleshooting({ p, id, o, pf }: { p: Proposal; id: string; o: ProofOu
           <dt className="text-muted-foreground">{t("Expected")}</dt>
           <dd className="font-mono text-xs" data-testid="expected">{pf ? formalOf(pf) : t("the proof's check")}</dd>
           <dt className="text-muted-foreground">{t("What happened")}</dt>
-          <dd className="font-mono text-xs" data-testid="happened">{JSON.stringify(o.counterexample.output)}</dd>
+          <dd className="font-mono text-xs" data-testid="happened">{happened(o.counterexample)}</dd>
         </dl>
       )}
       <p className="text-sm" data-testid="likely-cause">
@@ -212,7 +213,7 @@ function ProofDetail({ p, id, runs, at, proofs, onPick }: { p: Proposal; id: str
         <div className="grid gap-1" data-testid="counterexample">
           <span className="text-xs font-medium uppercase tracking-wide text-fail">Counterexample in run {runs[at]!.run}</span>
           <pre className="overflow-x-auto rounded-md bg-fail-soft p-3 font-mono text-xs">
-            {`input  ${JSON.stringify(o.counterexample.input)}\noutput ${JSON.stringify(o.counterexample.output)}`}
+            {`input  ${JSON.stringify(o.counterexample.input)}\noutput ${happened(o.counterexample)}`}
           </pre>
         </div>
       )}
@@ -515,7 +516,6 @@ export function Timeline({ p, runs, proofs }: { p: Proposal; runs: ProofRunRecor
               {own.filter((o) => o.passed).length}/{own.length} proposal proofs pass
             </span>
             <span>{run.regressions.length ? <span className="text-fail">{run.regressions.length} regression(s)</span> : "no regressions"}</span>
-            {run.enginesAgree !== undefined && <span>{run.enginesAgree ? t("both engines agree") : <span className="text-fail">{t("engines disagree")}</span>}</span>}
           </div>
           {prev && (
             <div className="grid gap-1 text-sm" data-testid="flips">

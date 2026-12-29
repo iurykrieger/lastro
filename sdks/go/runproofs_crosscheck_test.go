@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"os/exec"
+	"strings"
 	"testing"
 
 	lastro "github.com/iurykrieger/lastro/sdks/go"
@@ -17,15 +18,19 @@ import (
 // driven scenarios and the property go through one HTTP server both SDKs drive.
 const runProofsScript = `
 import * as L from "./dist/src/index.js";
-import { driveRunner } from "./dist/src/evidence.js";
+import { driveRunner } from "./dist/src/workspace.js";
 const proofs = JSON.parse(process.env.PROOFS);
 const counter = JSON.parse(process.env.MACHINE);
 const step = (x) =>
   x.event === "read" && x.pc === "idle" ? { t: x.n, pc: "read" } : x.event === "write" && x.pc === "read" ? { n: x.t + 1, pc: "done" } : null;
 const drivers = { api: { baseUrl: process.env.BASE } };
-const ws = { file: (p) => p, root: process.cwd() };
+const ws = { dir: process.cwd() + "/.lastro" };
 const { outcomes } = await L.runProofs(proofs.map((proof) => ({ proof, role: "proposal" })), { models: { counter }, subjects: { counter: step }, drive: driveRunner(ws, drivers) });
-process.stdout.write(JSON.stringify(outcomes));
+// As failures, with a reference and a tolerance: the brief words every kind of check. Without the
+// counterexamples: Go keeps no key order in what a surface answered.
+Object.assign(proofs[3].check, { tolerance: 0.25 }).steps[0].reference = "pay.png";
+const feedback = L.proposalFeedback({ id: "P-001", proofs, lastRun: { outcomes: outcomes.map((o) => ({ ...o, passed: false, counterexample: undefined })), unproved: [] } }, []);
+process.stdout.write(JSON.stringify({ outcomes, feedback }));
 `
 
 func TestMachineDrivenAndPropertyProofsRunAsInTheTSSDK(t *testing.T) {
@@ -88,17 +93,21 @@ func TestMachineDrivenAndPropertyProofsRunAsInTheTSSDK(t *testing.T) {
 		}
 		return nil, nil
 	}
-	drivers := &lastro.DriverConfig{API: json.RawMessage(fmt.Sprintf(`{"baseUrl":%q}`, srv.URL))}
-	outcomes, _, err := lastro.RunProofs(context.Background(), set, lastro.RunOptions{
+	drivers := json.RawMessage(fmt.Sprintf(`{"api":{"baseUrl":%q}}`, srv.URL))
+	outcomes, err := lastro.RunProofs(context.Background(), set, lastro.RunOptions{
 		Machines: map[string]lastro.MachineModel{"counter": m},
 		Subjects: map[string]lastro.Subject{"counter": step},
-		Drive:    lastro.Drivers{Config: drivers, Dir: ".", Root: "."},
+		Drive:    lastro.Drivers{Config: drivers, Dir: ".lastro"},
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	var ts []json.RawMessage
-	_ = json.Unmarshal(out, &ts)
+	var said struct {
+		Outcomes []json.RawMessage
+		Feedback string
+	}
+	_ = json.Unmarshal(out, &said)
+	ts := said.Outcomes
 	if len(ts) != len(outcomes) {
 		t.Fatalf("TS %d outcomes, Go %d:\n%s", len(ts), len(outcomes), out)
 	}
@@ -115,5 +124,15 @@ func TestMachineDrivenAndPropertyProofsRunAsInTheTSSDK(t *testing.T) {
 		if string(b) != string(all[i]["check"]) {
 			t.Errorf("check %d: written %s, read %s", i, b, all[i]["check"])
 		}
+	}
+	entries[3].Check.Tolerance = 0.25
+	entries[3].Check.Steps = json.RawMessage(strings.Replace(string(entries[3].Check.Steps), `"expect":`, `"reference":"pay.png","expect":`, 1))
+	failed := lastro.ProposalRun{}
+	for _, o := range outcomes {
+		o.Passed, o.Counterexample = false, nil
+		failed.Outcomes = append(failed.Outcomes, o)
+	}
+	if got := lastro.ProposalFeedback(lastro.Proposal{ID: "P-001", Proofs: entries, LastRun: &failed}, nil); got != said.Feedback {
+		t.Errorf("feedback:\nTS %s\nGo %s", said.Feedback, got)
 	}
 }

@@ -2,12 +2,27 @@
 // this machine throws the setup error (named LastroSetupError, P-aplicar-com-regressoes-de-ambiente), so the run reports
 // the proof as not run here; any other failure throws the command and its output, so no build error is swallowed.
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdtempSync, readFileSync, readdirSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { instructions } from "../dist/src/index.js";
 
 export const REPO = fileURLToPath(new URL("../../../", import.meta.url));
+
+/** Where Z3, cvc5 and Lean are on this machine, for the runs with another home folder: without it each `init` there downloads them again. */
+export const toolsDir = process.env.LASTRO_TOOLS || join(homedir(), ".lastro", "tools");
+
+/** What the engine tells the AI in a step: one text for every SDK. */
+export const asked = (step) => instructions(step).system;
+
+const SOURCES = { typescript: ["typescript/src", ".ts"], go: ["go", ".go"], dotnet: ["dotnet/src", ".cs"] };
+/** Whether the sources of an SDK hold this text (as it is, or as it is written in a string). */
+export function holdsText(sdk, text) {
+  const [dir, ext] = SOURCES[sdk];
+  const files = readdirSync(join(REPO, "sdks", dir), { recursive: true }).filter((f) => f.endsWith(ext) && !/[\\/](bin|obj)[\\/]/.test(f));
+  return files.some((f) => [text, JSON.stringify(text).slice(1, -1)].some((t) => readFileSync(join(REPO, "sdks", dir, f), "utf8").includes(t)));
+}
 
 /** The error a subject throws when this machine cannot run its proof. */
 export function setupError(message) {
@@ -38,9 +53,18 @@ function onPath(exe) {
   return found;
 }
 
+/** The lastro program of this checkout, built when it is missing. */
+export function engineProgram() {
+  const exe = join(REPO, "target", "release", process.platform === "win32" ? "lastro.exe" : "lastro");
+  if (!existsSync(exe)) runTool("cargo", ["build", "--release", "-p", "lastro-core", "--bin", "lastro"], { cwd: REPO });
+  return exe;
+}
+
 /** The Go or .NET CLI as [executable, leading args], built once per run. */
 let goBinary;
 export function otherCli(cli) {
+  // Run from a throwaway workspace, a CLI does not see this checkout.
+  process.env.LASTRO_PROGRAM ||= engineProgram();
   if (cli === "go") {
     if (!goBinary) {
       const bin = join(mkdtempSync(join(tmpdir(), "lastro-go-")), process.platform === "win32" ? "lastro-go.exe" : "lastro-go");

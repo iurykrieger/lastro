@@ -1,0 +1,33 @@
+{
+  "name": "prebuilt_engine",
+  "inputs": {
+    "package": {
+      "type": "enum",
+      "values": [
+        "npm",
+        "nuget",
+        "go"
+      ]
+    },
+    "platform": {
+      "type": "enum",
+      "values": [
+        "windows",
+        "linux",
+        "macos",
+        "other"
+      ]
+    }
+  },
+  "outputs": {
+    "runs": {
+      "type": "bool"
+    },
+    "needsRust": {
+      "type": "bool"
+    },
+    "namesPlatform": {
+      "type": "bool"
+    }
+  }
+}

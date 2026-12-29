@@ -1,0 +1,8 @@
+{
+  "model": "engine_table",
+  "fields": {
+    "in.rows": "enum[\"complete\",\"repeated-same\",\"missing\",\"two-answers\"]",
+    "out.digest": "bool",
+    "out.verdict": "enum[\"proved\",\"evidenced\",\"violated\",\"not-run\"]"
+  }
+}

@@ -1,13 +1,13 @@
 // P-approve-everything-at-once as subjects Lastro can prove: which intents one click approves (src/lib/review.ts, loaded
 // by Node as it is), the review API's one write for all of them or none, and the Playwright tests that keep the
 // buttons and the confirmation true. The models are in docs/models/M-aa_*.json.
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { register } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { createReviewApi } from "../../../sdks/typescript/dist/src/ui/server.js";
-import { openWorkspace, writeJson } from "../../../sdks/typescript/dist/src/workspace.js";
+import { createReviewApi } from "../../../sdks/typescript/dist/src/workspace.js";
+import { openWorkspace } from "../../../sdks/typescript/dist/src/workspace.js";
 
 // review.ts imports the SDK as "@lastro/sdk", the alias Vite and tsc resolve: Node resolves it to the built SDK.
 const SDK = new URL("../../../sdks/typescript/dist/src/index.js", import.meta.url).href;
@@ -46,7 +46,8 @@ export async function record({ size, bad }) {
       threads: [{ id: "T1", on: "prose", by: "ana", resolved: false, comments: [{ by: "ana", text: "?" }] }],
       notPromised: [], policy: { approvals: 1, submitterCanApprove: true }, proofs: [], supersedes: [],
     };
-    writeJson(ws.proposalPath(p), p);
+    mkdirSync(join(root, ".lastro", "proposals"), { recursive: true });
+    writeFileSync(ws.proposalPath(p), JSON.stringify(p));
     const api = createReviewApi(ws.dir, { reviewer: { reviewer: ME, source: "env" } });
     let accepted = true;
     try {

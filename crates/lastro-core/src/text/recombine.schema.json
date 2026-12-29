@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "after"
+  ],
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "after": {
+      "type": "string"
+    }
+  }
+}

@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Xunit;
+using static Lastro.Tests.Support;
 
 namespace Lastro.Tests;
 
@@ -27,7 +28,7 @@ public class LanguageTests
         string? seen = null;
         AskJson ask = (r, _) => { seen = r.System; return Task.FromResult<JsonNode?>(null); };
         await Languages.Ask(ask, "pt-BR")(new LlmRequest("extract", "S", "U", []));
-        Assert.Equal("S\n\n" + LlmPrompts.LanguageRule.Replace("{language}", "pt-BR", StringComparison.Ordinal), seen);
+        Assert.Equal(Languages.System("S", "pt-BR"), seen);
     }
 
     [Fact]
@@ -44,17 +45,17 @@ public class LanguageTests
     public async Task InitAndConfigWriteTheLanguageAndTheCliAnswersInIt()
     {
         var dir = Path.Combine(Path.GetTempPath(), "lastro-lang-" + Guid.NewGuid().ToString("N"), ".lastro");
-        var (code, init) = await Cli.Cli.RunAsync(["init", "--language", "pt-br", "--dir", dir]);
+        var (code, init) = await LastroCli(["init", "--language", "pt-br", "--dir", dir]);
         Assert.Equal(0, code);
         Assert.Equal("pt-BR", init["language"]?.GetValue<string>());
         Assert.Contains("language: pt-BR", File.ReadAllText(Path.Combine(Path.GetDirectoryName(dir)!, ".lastro.yaml")));
-        var (_, missing) = await Cli.Cli.RunAsync(["status", "P-404", "--dir", dir]);
+        var (_, missing) = await LastroCli(["status", "P-404", "--dir", dir]);
         Assert.Equal("a proposta P-404 não existe", missing["error"]!.GetValue<string>());
-        var (_, set) = await Cli.Cli.RunAsync(["config", "language", "en-US", "--dir", dir]);
+        var (_, set) = await LastroCli(["config", "language", "en-US", "--dir", dir]);
         Assert.Equal("""{"status":"configured","language":"en-US","texts":"en-US","shipped":["en-US","pt-BR"]}""", set.ToJsonString());
-        var (bad, _) = await Cli.Cli.RunAsync(["config", "language", "pt_BR", "--dir", dir]);
+        var (bad, _) = await LastroCli(["config", "language", "pt_BR", "--dir", dir]);
         Assert.Equal(2, bad);
-        var (_, es) = await Cli.Cli.RunAsync(["config", "language", "es-ES", "--dir", dir]);
+        var (_, es) = await LastroCli(["config", "language", "es-ES", "--dir", dir]);
         Assert.Contains("does not ship es-ES", es["warnings"]![0]!.GetValue<string>());
     }
     /// <summary>P-022: a text's language is recorded only when it is not en-US, and the language and the reads in

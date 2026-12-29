@@ -1,0 +1,14 @@
+{
+  "model": "test_cases",
+  "fields": {
+    "in.bug": "enum[\"none\",\"in-a-case\",\"elsewhere\"]",
+    "in.cases": "int[1..3]",
+    "in.fits": "bool",
+    "in.only": "bool",
+    "in.space": "enum[\"small\",\"large\"]",
+    "out.casesFirst": "bool",
+    "out.namesCase": "bool",
+    "out.saysCount": "bool",
+    "out.verdict": "enum[\"proved\",\"evidenced\",\"violated\",\"refused\"]"
+  }
+}

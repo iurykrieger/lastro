@@ -421,7 +421,6 @@ const PT_BR = {
   ", {n} not run here": ", {n} não rodaram aqui",
   "{n} not run here": "{n} não rodaram aqui",
   "{id} is replaced by this change but still passes: the behavior may not have changed": "{id} é substituída por esta mudança mas ainda passa: o comportamento pode não ter mudado",
-  "The TypeScript engine and the Rust prover disagree.": "O motor TypeScript e o provador Rust discordam.",
   "Next:": "Próximo passo:",
   "{id} beyond proof ({reason}): needs a human sign-off": "{id} além da prova ({reason}): precisa do aceite de uma pessoa",
   "no proposal to review.": "nenhuma proposta para revisar.",
@@ -687,6 +686,9 @@ export function stageLine(stage) {
   return stage.closed ? `${line} · closed` : line;
 }
 
+/** What the code did on the counterexample: its output, or the error it threw. */
+const happened = (c) => (c.error !== undefined ? `threw ${JSON.stringify(c.error)}` : JSON.stringify(c.output));
+
 /** The full board: stages, the review while it is open, and one line per proof. */
 export function renderBoard(s) {
   if (s.phase === "no-workspace") return `Lastro · ${phaseLabel(s)}\n${nextStep(s)}`;
@@ -733,7 +735,7 @@ export function renderBoard(s) {
       const verdict = r ? r.verdict : "pending";
       const id = short(s, x.id);
       out.push(...wrap(`${x.description} [${short(s, x.intent)}]`, `    ${mark} ${id} ${verdict.padEnd(9)} `, `    ${" ".repeat(mark.length + id.length + 12)}`));
-      if (r?.counterexample) out.push(`        counterexample ${JSON.stringify(r.counterexample.input)} → ${JSON.stringify(r.counterexample.output)}`);
+      if (r?.counterexample) out.push(`        counterexample ${JSON.stringify(r.counterexample.input)} → ${happened(r.counterexample)}`);
     }
     for (const i of p.intents.filter((i) => i.provability === "beyond-proof" && i.status !== "rejected"))
       out.push(`    – ${tr(s, "{id} beyond proof ({reason}): needs a human sign-off", { id: short(s, i.id), reason: i.beyondProofReason })}`);
@@ -742,12 +744,11 @@ export function renderBoard(s) {
     const regressions = s.run.outcomes.filter((o) => o.role === "regression" && !o.passed && o.verdict !== "not-run");
     if (regressions.length) {
       out.push("", `  ${tr(s, "Regressions (features' proofs this change broke)")}`);
-      for (const r of regressions) out.push(`    ✗ ${r.proof} ${r.feature}${r.counterexample ? ` counterexample ${JSON.stringify(r.counterexample.input)} → ${JSON.stringify(r.counterexample.output)}` : ""}`);
+      for (const r of regressions) out.push(`    ✗ ${r.proof} ${r.feature}${r.counterexample ? ` counterexample ${JSON.stringify(r.counterexample.input)} → ${happened(r.counterexample)}` : ""}`);
     }
     const notRun = notRunLines(s);
     if (notRun.length) out.push("", `  ${tr(s, "Not run here (not a failure of the code)")}`, ...notRun.map((l) => `    ${l}`));
     for (const id of s.run.replacedStillPass ?? []) out.push(`    ! ${tr(s, "{id} is replaced by this change but still passes: the behavior may not have changed", { id })}`);
-    if (s.run.enginesAgree === false) out.push("", `  ✗ ${tr(s, "The TypeScript engine and the Rust prover disagree.")}`);
   }
   if (s.phase !== "passed" || p) out.push("", `${tr(s, "Next:")} ${nextStep(s)}`);
   return out.join("\n");

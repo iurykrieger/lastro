@@ -1,0 +1,47 @@
+{
+  "model": "lean_proof",
+  "subject": "lean_proof",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "proof": "complete"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "proof": "sorry"
+      },
+      "after": {
+        "accepted": false
+      }
+    },
+    {
+      "input": {
+        "proof": "own-axiom"
+      },
+      "after": {
+        "accepted": false
+      }
+    },
+    {
+      "input": {
+        "proof": "wrong"
+      },
+      "after": {
+        "accepted": false
+      }
+    },
+    {
+      "input": {
+        "proof": "native-decide"
+      },
+      "after": {
+        "accepted": false
+      }
+    }
+  ]
+}

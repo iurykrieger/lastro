@@ -15,13 +15,13 @@ export function ExamplesOverview() {
     <>
       <H1>Try it in the browser</H1>
       <Lead>
-        Every example in this section runs the real TypeScript SDK and the Rust prover (compiled to WebAssembly) in your browser. Nothing is mocked or recorded:
+        Every example in this section runs the real TypeScript SDK and the engine (Rust, compiled to WebAssembly) in your browser. Nothing is mocked or recorded:
         change a control and the proof runs again.
       </Lead>
       <Callout kind="note" title="What runs, and what is replayed">
         Lastro has two AI steps, extracting intents and deriving the proofs. The examples replay those two answers (written by hand, the same way the{" "}
         <A to="quickstart">quickstart</A> does with the handoff), so they work offline and give the same result for everyone. Everything after that is live:
-        review, approval, validation, both engines, the receipt and the agent feedback.
+        review, approval, validation, the proof, the receipt and the agent feedback.
       </Callout>
 
       <H2>Two programs</H2>
@@ -71,7 +71,7 @@ export function ExampleShipping() {
       <Code lang="markdown" title="prose.md" code={SHIPPING_PROSE} />
       <P>
         The reviewed spec has three clauses over a model with <C>subtotal</C> (an integer from 0 to 200) and <C>member</C> (a boolean), so the space has 201 × 2 =
-        402 inputs. Both engines check all of them.
+        402 inputs. The engine checks all of them.
       </P>
       <ShippingPlayground />
       <H2>Things to try</H2>

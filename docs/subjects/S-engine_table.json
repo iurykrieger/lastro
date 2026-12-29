@@ -1,0 +1,5 @@
+{
+  "name": "engine_table",
+  "module": "./sdks/typescript/subjects/engine.mjs",
+  "export": "engineTable"
+}

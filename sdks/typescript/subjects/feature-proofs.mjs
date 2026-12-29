@@ -317,7 +317,7 @@ const LAYOUT_TESTS = { go: "TestSharedWorkspaceWithTheTSCLI", dotnet: "FullyQual
 const layoutRuns = new Map();
 export async function layoutReaders({ reader }) {
   if (reader === "review-app") {
-    const { createReviewApi } = await import("../dist/src/ui/server.js");
+    const { createReviewApi } = await import("../dist/src/workspace.js");
     return withWorkspace((ws, dir) => {
       ws.writeFeature(feature("F-checkout", "checkout", [proofOf("P-free.F-checkout", "F-checkout", "passed", { intent: "P-change.I-01" })]));
       const api = createReviewApi(dir).snapshot();

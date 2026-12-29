@@ -1,0 +1,10 @@
+{
+  "model": "lsl_division",
+  "fields": {
+    "in.a": "int[-7..7]",
+    "in.b": "int[-3..3]",
+    "out.error": "bool",
+    "out.quotient": "int[-7..7]",
+    "out.rest": "int[0..2]"
+  }
+}

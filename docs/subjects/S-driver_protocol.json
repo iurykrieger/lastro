@@ -1,5 +1,0 @@
-{
-  "name": "driver_protocol",
-  "module": "./sdks/typescript/subjects/runtime.mjs",
-  "export": "driverProtocol"
-}

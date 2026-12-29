@@ -42,7 +42,7 @@ export function ShippingPlayground() {
   const spec = useMemo(() => shippingSpec(), []);
   const { value: run, busy } = useAsync(JSON.stringify(impl), () => prove(spec.artifact, spec.plan, subject(impl)));
   const set = <K extends keyof Impl>(k: K, v: Impl[K]) => setImpl((s) => ({ ...s, [k]: v }));
-  const feedback = run ? agentFeedback({ failures: failuresOf(spec.plan, run.ts), specGaps: specGapsOf(run.ts) }) : "";
+  const feedback = run ? agentFeedback({ failures: failuresOf(spec.plan, run.report), specGaps: specGapsOf(run.report) }) : "";
 
   return (
     <Playground
@@ -103,7 +103,7 @@ export function ShippingPlayground() {
       <Code lang="js" title="shipping.mjs (generated from the controls)" code={source(impl)} className="my-0" />
       <Outcome run={run} />
       <Engines run={run} busy={busy} />
-      {run && <ClauseRows clauses={spec.plan.clauses} results={run.ts.clauses} rust={run.rust?.clauses} />}
+      {run && <ClauseRows clauses={spec.plan.clauses} results={run.report.clauses} />}
       {run && <Code lang="text" title="lastro feedback" code={feedback} wrap className="my-0" />}
       {run && <Code lang="markdown" title="the receipt" code={run.receipt} className="my-0" />}
     </Playground>
@@ -122,7 +122,7 @@ export function SamplingPlayground() {
   const model: Model = useMemo(() => ({ ...SHIPPING_MODEL, inputs: { ...SHIPPING_MODEL.inputs, subtotal: { type: "int", min: 0, max } } }), [max]);
   const spec = useMemo(() => shippingSpec(model), [model]);
   const space = (max + 1) * 2;
-  const { value: run, busy } = useAsync(JSON.stringify([max, buggy]), () => prove(spec.artifact, spec.plan, subject(buggy ? BUGGY : CORRECT), { rust: space <= 100_000 }));
+  const { value: run, busy } = useAsync(JSON.stringify([max, buggy]), () => prove(spec.artifact, spec.plan, subject(buggy ? BUGGY : CORRECT)));
 
   return (
     <Playground
@@ -140,10 +140,9 @@ export function SamplingPlayground() {
       {run && (
         <ClauseRows
           clauses={spec.plan.clauses}
-          results={run.ts.clauses}
-          rust={run.rust?.clauses}
+          results={run.report.clauses}
           extra={(c) => {
-            const r = run.ts.clauses.find((x) => x.clauseId === c.id);
+            const r = run.report.clauses.find((x) => x.clauseId === c.id);
             if (!r) return null;
             return (
               <p className="mt-1 font-mono text-[11px] text-muted-foreground">

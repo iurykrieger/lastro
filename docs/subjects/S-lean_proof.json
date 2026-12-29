@@ -1,0 +1,5 @@
+{
+  "name": "lean_proof",
+  "module": "./sdks/typescript/subjects/engine.mjs",
+  "export": "leanProof"
+}

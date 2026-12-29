@@ -1,8 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <PackageId>Lastro</PackageId>
-    <Description>Deterministic backing for non-deterministic plans: prose -> reviewable intents -> derived proofs -> verification receipts. .NET SDK, interoperable with the TypeScript SDK and the lastro-core Rust prover.</Description>
+    <Description>Deterministic backing for non-deterministic plans: prose -> reviewable intents -> derived proofs -> verification receipts. .NET SDK, a thin shell over the Lastro engine.</Description>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
+  <!-- The lastro program for each platform and the review app, once .github/workflows/engine.yml has put them in the TypeScript SDK's folder. -->
+  <ItemGroup>
+    <Program Include="..\..\..\typescript\engine\win32-x64\lastro.exe*" Rid="win-x64" />
+    <Program Include="..\..\..\typescript\engine\linux-x64\lastro*" Rid="linux-x64" />
+    <Program Include="..\..\..\typescript\engine\linux-arm64\lastro*" Rid="linux-arm64" />
+    <Program Include="..\..\..\typescript\engine\darwin-x64\lastro*" Rid="osx-x64" />
+    <Program Include="..\..\..\typescript\engine\darwin-arm64\lastro*" Rid="osx-arm64" />
+    <None Include="@(Program)" Pack="true" PackagePath="runtimes/%(Rid)/native" Link="runtimes/%(Rid)/native/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

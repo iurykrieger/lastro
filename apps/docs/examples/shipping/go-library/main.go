@@ -37,11 +37,7 @@ func proveShipping(ctx context.Context, ask lastro.AskJSON, subject lastro.Subje
 		return lastro.Proof{}, err
 	}
 
-	opts := lastro.Options{Model: model, Ask: ask, RequiredApprovals: 1}
-	if p := lastro.FindRustProver(); p != nil { // lastro-prove: $LASTRO_PROVE, PATH or ./target
-		opts.Rust = p
-	}
-	l := lastro.New(opts)
+	l := lastro.New(lastro.Options{Model: model, Ask: ask, RequiredApprovals: 1})
 
 	intents, err := l.Plan(ctx, string(prose), nil) // AI: extract intents
 	if err != nil {

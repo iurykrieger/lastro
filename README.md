@@ -14,8 +14,7 @@ prose ──extract──▶ intents ──review──▶ approved intents (has
                                      derive ▼
                          proof plan (LSL clauses, trusted pieces, scenarios, beyond-proof)
                                             │
-code / production traces ──────── verify ───┤──▶ TypeScript engine
-                                            └──▶ lastro-core (Rust, independent)
+code / production traces ──────── verify ───┼──▶ lastro-core (the engine, in Rust)
                                             ▼
                                         receipt
 ```
@@ -24,15 +23,15 @@ code / production traces ──────── verify ───┤──▶ T
 
 | Path | What it is |
 |---|---|
-| [`crates/lastro-core`](crates/lastro-core) | Rust prover. Enumerates the declared input space itself and only says "proved" when every point is covered. Also checks vacuity, mutants and contradictions. Ships as a CLI and as WASM. |
-| [`sdks/typescript`](sdks/typescript) | TypeScript SDK (`lastro`): intent artifacts and review, LSL spec language (compiles to SMT-LIB2), plan validation, verification engine, receipts, Claude adapters, and the bridge to the Rust prover. |
-| [`sdks/dotnet`](sdks/dotnet) | .NET SDK and CLI. Same wire format, hashes, verdicts, receipts and prompts as the TypeScript SDK, so both CLIs work on one `.lastro/` workspace. |
-| [`sdks/go`](sdks/go) | Go SDK and the `lastro-go` CLI. Same data model, hashes and `.lastro/` workspace as the TypeScript SDK; its engine is cross-checked against the TS engine and the Rust prover. |
+| [`crates/lastro-core`](crates/lastro-core) | The engine, in Rust: every verdict, and the whole pipeline (proposals, review, derivation, receipts, the CLI, the server of the review app). It enumerates the declared input space, or asks Z3, cvc5 or Lean 4 when it is too large. Ships as a program and as WASM. |
+| [`sdks/typescript`](sdks/typescript) | TypeScript SDK (`lastro`), a thin layer over the engine: types and functions, a runner for your code, Claude adapters, and `checkProof` for your own tests. |
+| [`sdks/dotnet`](sdks/dotnet) | .NET SDK and tool: the same thin layer for C#, over the same program. |
+| [`sdks/go`](sdks/go) | Go SDK and the `lastro-go` CLI: the same thin layer for Go, over the same program. |
 | [`plugins/lastro`](plugins/lastro) | Plugin for Claude Code and Codex: each implementation proposal becomes intents the user reviews like a pull request; approved intents become proofs in the repository, and the code is checked against them when the agent stops, with a progress board. Install in Claude Code with `/plugin marketplace add iurykrieger/lastro` and `/plugin install lastro@lastro`; this repository enables it for itself in `.claude/settings.json`. |
 | [`plugins/lastro-board`](plugins/lastro-board) | Claude Code mod: a pane beside the chat with each intent's approvals and each proof passing live (from `lastro prove --stream`), a band above the prompt and toasts. |
-| [`apps/sandbox`](apps/sandbox) | Interactive sandbox built with shadcn/ui: the prose and its intents, the generated code, and a contrast section that proves one against the other live, in both engines. |
+| [`apps/sandbox`](apps/sandbox) | Interactive sandbox built with shadcn/ui: the prose and its intents, the generated code, and a contrast section that proves one against the other live. |
 | [`apps/review`](apps/review) | Web app built with shadcn/ui to browse the features, their proofs and the proposals, and to review intents together like a pull request: a diff per feature, approvals per reviewer under the policy, decisions and threads. It reads and writes `.lastro/` through the TypeScript SDK. |
-| [`apps/docs`](apps/docs) | Developer docs site built with shadcn/ui: getting started, concepts, the CLI, examples for every SDK, and interactive examples that run the real SDK and the WASM prover in the browser. Its examples run in CI, so the docs stay true. Published at [iurykrieger.github.io/lastro](https://iurykrieger.github.io/lastro/). |
+| [`apps/docs`](apps/docs) | Developer docs site built with shadcn/ui: getting started, concepts, the CLI, examples for every SDK, and interactive examples that run the real SDK and engine in the browser. Its examples run in CI, so the docs stay true. Published at [iurykrieger.github.io/lastro](https://iurykrieger.github.io/lastro/). |
 
 ## Quick start
 
@@ -40,7 +39,7 @@ Requires Rust (with the `wasm32-unknown-unknown` target) and Node 20+.
 
 ```sh
 npm install
-npm test            # cargo tests, WASM build, SDK tests (including the Rust cross-check)
+npm test            # cargo tests, the engine as WASM, SDK tests
 npm run sandbox     # opens the sandbox on http://localhost:5173
 npm run docs        # opens the developer docs on http://localhost:5174
 npm run review      # opens the review app on this repository's .lastro/, on http://localhost:5175
@@ -53,7 +52,7 @@ The sandbox walks through a store login. Things to try:
   break. Fix the code by hand (or paste the "Feedback for the coding agent" into any agent) and watch them pass.
   This needs Claude: it works in the sandbox published on claude.ai, or locally with `ANTHROPIC_API_KEY` set.
 - **Review as a team**: switch between Ana and Bruno and set the policy to two approvals per intent.
-- **Plant a bug** in the code panel and watch the clause that catches it fail in both engines, with a counterexample you can run.
+- **Plant a bug** in the code panel and watch the clause that catches it fail, with a counterexample you can run.
 - **Approve the AI's wrong version of I5** in the prose panel: the plan changes, and the reference code now violates it.
 - **Turn on the production trace**: the model still proves, but the trusted piece T2 (bcrypt) is broken by a real run.
 - Open the **Receipt** tab for the Markdown that would go into a pull request.
@@ -88,7 +87,7 @@ const spec = await lastro.spec(intents);              // AI: derive clauses; the
 if (!spec.ok) intents = lastro.returnDecisions(spec); // contradictions come back as decisions;
                                                       // each answer becomes an intent to approve
 
-const proof = await lastro.prove(spec, decideLogin);  // deterministic: every input, plus the Rust prover if given
+const proof = await lastro.prove(spec, decideLogin);  // deterministic: the engine tries every input
 proof.ok;                                             // gate a merge on it
 proof.receipt;                                        // Markdown for the pull request
 agentFeedback(proof);                                 // failures with counterexamples, for the coding agent
@@ -100,7 +99,7 @@ Every command prints one JSON object and keeps state in `.lastro/`. Exit codes: 
 3 an LLM answer is needed.
 
 ```sh
-lastro init --model model.json --approvals 1
+lastro init --model model.json --approvals 1   # also installs Z3, cvc5 and Lean 4, once per machine
 lastro plan prose.md                      # extract intents (--section <heading> for one part of a document)
 lastro review --as ana approve-all        # approve | amend | reject | answer
 lastro spec                               # derive the formal spec; contradictions become decisions
@@ -118,6 +117,5 @@ See [`DESIGN.md`](DESIGN.md) for the semantics of each verdict and where proof s
 
 ## Status
 
-v0. "Proved" means exhaustive checking over a finite declared domain. An SMT backend (via `toSmtLib`) and a
-CLI/GitHub Action are the next steps. The Claude adapters are typed against the Anthropic SDK but have not
+v0. "Proved" means the code was checked on every input of a finite declared domain. A GitHub Action is the next step. The Claude adapters are typed against the Anthropic SDK but have not
 been exercised against the live API yet.

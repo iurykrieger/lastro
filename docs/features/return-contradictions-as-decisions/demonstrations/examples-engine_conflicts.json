@@ -1,0 +1,127 @@
+{
+  "model": "engine_conflicts",
+  "subject": "engine_conflicts",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "conflict": "none",
+        "sdk": "typescript"
+      },
+      "after": {
+        "cards": 0,
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "conflict": "none",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "cards": 0,
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "conflict": "none",
+        "sdk": "go"
+      },
+      "after": {
+        "cards": 0,
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "conflict": "one",
+        "sdk": "typescript"
+      },
+      "after": {
+        "cards": 1,
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "conflict": "one",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "cards": 1,
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "conflict": "one",
+        "sdk": "go"
+      },
+      "after": {
+        "cards": 1,
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "conflict": "two",
+        "sdk": "typescript"
+      },
+      "after": {
+        "cards": 2,
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "conflict": "two",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "cards": 2,
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "conflict": "two",
+        "sdk": "go"
+      },
+      "after": {
+        "cards": 2,
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "conflict": "unconditional",
+        "sdk": "typescript"
+      },
+      "after": {
+        "cards": 1,
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "conflict": "unconditional",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "cards": 1,
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "conflict": "unconditional",
+        "sdk": "go"
+      },
+      "after": {
+        "cards": 1,
+        "same": true
+      }
+    }
+  ]
+}

@@ -3,26 +3,47 @@ import assert from "node:assert/strict";
 import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
-import { findOnWindowsPath, findReviewer, ghLogin, githubAvatar } from "../src/reviewer.js";
+import { findOnWindowsPath, findReviewer } from "../src/workspace.js";
 
-const ctx = (login: string, name: string, env: Record<string, string> = {}) => ({ env, githubLogin: () => login, gitName: () => name });
+/** The reviewer on a machine with this GitHub account, git user.name and LASTRO_REVIEWER. */
+function found(login: string, name: string, reviewer?: string) {
+  const gh = fakeGh(login ? `console.log(${JSON.stringify(JSON.stringify({ hosts: { "github.com": [{ login, active: true }] } }))});` : "process.exit(1);");
+  writeFileSync(join(gh, "gitconfig"), name ? `[user]\n\tname = ${name}\n` : "");
+  return withEnv({ PATH: `${gh}${delimiter}${process.env.PATH}`, LASTRO_REVIEWER: reviewer, ...NO_GIT, GIT_CONFIG_GLOBAL: join(gh, "gitconfig") }, findReviewer);
+}
+/** Git reads no other configuration of this machine. */
+const NO_GIT = { GIT_CONFIG_NOSYSTEM: "1", GIT_DIR: join(tmpdir(), "no-repository"), GIT_CONFIG_GLOBAL: join(tmpdir(), "no-config") };
+
+function withEnv<T>(env: Record<string, string | undefined>, f: () => T): T {
+  const saved = Object.fromEntries(Object.keys(env).map((k) => [k, process.env[k]]));
+  const set = (e: Record<string, string | undefined>) => {
+    for (const [k, v] of Object.entries(e)) if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+  };
+  set(env);
+  try {
+    return f();
+  } finally {
+    set(saved);
+  }
+}
 
 test("the reviewer is the GitHub CLI's account, else git's user.name; LASTRO_REVIEWER overrides both", () => {
-  assert.deepEqual(findReviewer(ctx("iurykrieger", "Iury K")), { reviewer: "iurykrieger", avatar: "https://github.com/iurykrieger.png", source: "github" });
-  assert.deepEqual(findReviewer(ctx("", "Iury K")), { reviewer: "Iury K", avatar: "", source: "git" });
-  assert.deepEqual(findReviewer(ctx("iurykrieger", "Iury K", { LASTRO_REVIEWER: "ana" })), { reviewer: "ana", avatar: "", source: "env" });
+  assert.deepEqual(found("iurykrieger", "Iury K"), { reviewer: "iurykrieger", avatar: "https://github.com/iurykrieger.png", source: "github" });
+  assert.deepEqual(found("", "Iury K"), { reviewer: "Iury K", avatar: "", source: "git" });
+  assert.deepEqual(found("iurykrieger", "Iury K", "ana"), { reviewer: "ana", avatar: "", source: "env" });
   // Set but empty, it overrides nothing.
-  assert.deepEqual(findReviewer(ctx("iurykrieger", "Iury K", { LASTRO_REVIEWER: " " })), { reviewer: "iurykrieger", avatar: githubAvatar("iurykrieger"), source: "github" });
-  assert.deepEqual(findReviewer(ctx("", "")), { reviewer: "", avatar: "", source: "none" });
+  assert.equal(found("iurykrieger", "Iury K", " ").source, "github");
+  assert.deepEqual(found("", ""), { reviewer: "", avatar: "", source: "none" });
 });
 
 test("an email address is never the reviewer", () => {
-  assert.deepEqual(findReviewer(ctx("", "iury@example.com")), { reviewer: "", avatar: "", source: "none" });
+  assert.deepEqual(found("", "iury@example.com"), { reviewer: "", avatar: "", source: "none" });
 });
 
 test("an agent's name is found as it is: the review server refuses every action under it", () => {
-  assert.equal(findReviewer(ctx("", "claude")).reviewer, "claude");
-  assert.equal(findReviewer(ctx("bot", "Iury")).reviewer, "bot");
+  assert.equal(found("", "claude").reviewer, "claude");
+  assert.equal(found("bot", "Iury").reviewer, "bot");
 });
 
 /** A fake `gh` first on PATH that prints what a GitHub CLI prints, and records it was never asked for a token. */
@@ -38,31 +59,23 @@ function fakeGh(script: string): string {
   return dir;
 }
 
-function withPath<T>(dir: string, f: () => T): T {
-  const saved = process.env.PATH;
-  process.env.PATH = `${dir}${delimiter}${saved}`;
-  try {
-    return f();
-  } finally {
-    process.env.PATH = saved;
-  }
-}
+const ghLogin = (path: string) => withEnv({ PATH: `${path}${delimiter}${process.env.PATH}`, LASTRO_REVIEWER: undefined, ...NO_GIT }, findReviewer).reviewer;
 
-test("ghLogin reads the active github.com account from `gh auth status --json hosts`, without a token", () => {
+test("the GitHub account: reads the active github.com account from `gh auth status --json hosts`, without a token", () => {
   const json = { hosts: { "github.com": [{ login: "other", active: false, state: "success" }, { login: "iurykrieger", active: true, state: "success" }] } };
   const dir = fakeGh(`const a = process.argv.slice(2);
 if (a.includes("--show-token") || a[0] === "auth" && a[1] === "token") { console.log("ghp_SECRET"); process.exit(0); }
 if (a.includes("--json")) { console.log(${JSON.stringify(JSON.stringify(json))}); process.exit(1); }
 process.exit(1);`);
-  assert.equal(withPath(dir, ghLogin), "iurykrieger");
+  assert.equal(ghLogin(dir), "iurykrieger");
 });
 
-test("ghLogin falls back to the text of older GitHub CLIs, and gives nothing when no one is signed in", () => {
+test("the GitHub account: falls back to the text of older GitHub CLIs, and gives nothing when no one is signed in", () => {
   const old = fakeGh(`if (process.argv.includes("--json")) { console.error("unknown flag: --json"); process.exit(1); }
 console.log("github.com\\n  ✓ Logged in to github.com account iurykrieger (keyring)\\n  - Active account: true");`);
-  assert.equal(withPath(old, ghLogin), "iurykrieger");
+  assert.equal(ghLogin(old), "iurykrieger");
   const none = fakeGh(`console.error("You are not logged into any GitHub hosts. To log in, run: gh auth login"); process.exit(1);`);
-  assert.equal(withPath(none, ghLogin), "");
+  assert.equal(ghLogin(none), "");
 });
 
 /** Two folders A and B with these files (a name ending in / is a folder), and the PATH and PATHEXT that list them. */
@@ -95,14 +108,14 @@ test("findOnWindowsPath takes the first file across PATH folders in order, then 
   assert.equal(findOnWindowsPath("gh", { PATH: `${A};${B}`, PATHEXT }), "");
 });
 
-test("on Windows, ghLogin runs a gh.cmd first on PATH, not a gh.exe later on PATH", { skip: process.platform !== "win32" }, () => {
+test("on Windows, Lastro runs a gh.cmd first on PATH, not a gh.exe later on PATH", { skip: process.platform !== "win32" }, () => {
   const json = { hosts: { "github.com": [{ login: "fixture-login", active: true }] } };
   const fake = fakeGh(`const a = process.argv.slice(2);
 if (a.includes("--json")) { console.log(${JSON.stringify(JSON.stringify(json))}); process.exit(0); }
 process.exit(1);`);
   const later = mkdtempSync(join(tmpdir(), "lastro-gh-exe-"));
   copyFileSync(join(process.env.SystemRoot ?? "C:\\Windows", "System32", "whoami.exe"), join(later, "gh.exe"));
-  assert.equal(withPath(`${fake}${delimiter}${later}`, ghLogin), "fixture-login");
+  assert.equal(ghLogin(`${fake}${delimiter}${later}`), "fixture-login");
   const out = fakeGh(`console.error("You are not logged into any GitHub hosts."); process.exit(1);`);
-  assert.equal(withPath(`${out}${delimiter}${later}`, ghLogin), "");
+  assert.equal(ghLogin(`${out}${delimiter}${later}`), "");
 });

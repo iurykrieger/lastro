@@ -1,0 +1,139 @@
+{
+  "model": "engine_bad_run",
+  "subject": "engine_bad_run",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "kind": "clause",
+        "run": "fine"
+      },
+      "after": {
+        "verdict": "proved",
+        "counterexample": false,
+        "saysWhat": false
+      }
+    },
+    {
+      "input": {
+        "kind": "clause",
+        "run": "throws"
+      },
+      "after": {
+        "verdict": "violated",
+        "counterexample": true,
+        "saysWhat": true
+      }
+    },
+    {
+      "input": {
+        "kind": "clause",
+        "run": "out-of-domain"
+      },
+      "after": {
+        "verdict": "violated",
+        "counterexample": true,
+        "saysWhat": true
+      }
+    },
+    {
+      "input": {
+        "kind": "clause",
+        "run": "setup"
+      },
+      "after": {
+        "verdict": "not-run",
+        "counterexample": false,
+        "saysWhat": true
+      }
+    },
+    {
+      "input": {
+        "kind": "scenario",
+        "run": "fine"
+      },
+      "after": {
+        "verdict": "evidenced",
+        "counterexample": false,
+        "saysWhat": false
+      }
+    },
+    {
+      "input": {
+        "kind": "scenario",
+        "run": "throws"
+      },
+      "after": {
+        "verdict": "violated",
+        "counterexample": true,
+        "saysWhat": true
+      }
+    },
+    {
+      "input": {
+        "kind": "scenario",
+        "run": "out-of-domain"
+      },
+      "after": {
+        "verdict": "violated",
+        "counterexample": true,
+        "saysWhat": true
+      }
+    },
+    {
+      "input": {
+        "kind": "scenario",
+        "run": "setup"
+      },
+      "after": {
+        "verdict": "not-run",
+        "counterexample": false,
+        "saysWhat": true
+      }
+    },
+    {
+      "input": {
+        "kind": "machine",
+        "run": "fine"
+      },
+      "after": {
+        "verdict": "proved",
+        "counterexample": false,
+        "saysWhat": false
+      }
+    },
+    {
+      "input": {
+        "kind": "machine",
+        "run": "throws"
+      },
+      "after": {
+        "verdict": "violated",
+        "counterexample": true,
+        "saysWhat": true
+      }
+    },
+    {
+      "input": {
+        "kind": "machine",
+        "run": "out-of-domain"
+      },
+      "after": {
+        "verdict": "violated",
+        "counterexample": true,
+        "saysWhat": true
+      }
+    },
+    {
+      "input": {
+        "kind": "machine",
+        "run": "setup"
+      },
+      "after": {
+        "verdict": "not-run",
+        "counterexample": false,
+        "saysWhat": true
+      }
+    }
+  ]
+}

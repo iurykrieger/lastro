@@ -1,0 +1,247 @@
+{
+  "model": "thin_sdks",
+  "subject": "thin_sdks",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "piece": "proposals",
+        "sdk": "typescript"
+      },
+      "after": {
+        "fromRust": true,
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "piece": "proposals",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "fromRust": true,
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "piece": "proposals",
+        "sdk": "go"
+      },
+      "after": {
+        "fromRust": true,
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "piece": "review",
+        "sdk": "typescript"
+      },
+      "after": {
+        "fromRust": true,
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "piece": "review",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "fromRust": true,
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "piece": "review",
+        "sdk": "go"
+      },
+      "after": {
+        "fromRust": true,
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "piece": "derivation",
+        "sdk": "typescript"
+      },
+      "after": {
+        "fromRust": true,
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "piece": "derivation",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "fromRust": true,
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "piece": "derivation",
+        "sdk": "go"
+      },
+      "after": {
+        "fromRust": true,
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "piece": "hashes",
+        "sdk": "typescript"
+      },
+      "after": {
+        "fromRust": true,
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "piece": "hashes",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "fromRust": true,
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "piece": "hashes",
+        "sdk": "go"
+      },
+      "after": {
+        "fromRust": true,
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "piece": "receipts",
+        "sdk": "typescript"
+      },
+      "after": {
+        "fromRust": true,
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "piece": "receipts",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "fromRust": true,
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "piece": "receipts",
+        "sdk": "go"
+      },
+      "after": {
+        "fromRust": true,
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "piece": "config",
+        "sdk": "typescript"
+      },
+      "after": {
+        "fromRust": true,
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "piece": "config",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "fromRust": true,
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "piece": "config",
+        "sdk": "go"
+      },
+      "after": {
+        "fromRust": true,
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "piece": "notation",
+        "sdk": "typescript"
+      },
+      "after": {
+        "fromRust": true,
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "piece": "notation",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "fromRust": true,
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "piece": "notation",
+        "sdk": "go"
+      },
+      "after": {
+        "fromRust": true,
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "piece": "instructions",
+        "sdk": "typescript"
+      },
+      "after": {
+        "fromRust": true,
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "piece": "instructions",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "fromRust": true,
+        "same": true
+      }
+    },
+    {
+      "input": {
+        "piece": "instructions",
+        "sdk": "go"
+      },
+      "after": {
+        "fromRust": true,
+        "same": true
+      }
+    }
+  ]
+}

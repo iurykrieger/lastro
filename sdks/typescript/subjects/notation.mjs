@@ -188,10 +188,10 @@ export function promptNotation({ step }) {
   const toy = { name: "toy", inputs: { member: { type: "bool" } }, outputs: { fee: { type: "int", min: 0, max: 5 } } };
   const p = approvedProposal();
   const prompt =
-    step === "extract" ? Lastro.PROPOSE_SYSTEM + Lastro.proposeUserPrompt(PROSE, [uc])
-    : step === "derive" ? Lastro.DERIVE_PROOFS_SYSTEM + Lastro.deriveProofsUserPrompt({ ...p, intents: p.intents.map((i) => ({ ...i, feature: "F-001", change: "modify" })), features: [{ feature: "F-001", slug: "members-free", change: "modify", name: "Members free", before: TEXT, after: TEXT, intents: [p.intents[0].id] }] }, [uc], { toy }, ["toy"])
-    : step === "derive-features" ? Lastro.DERIVE_FEATURE_PROOFS_SYSTEM + Lastro.deriveFeatureProofsUserPrompt([uc], [uc], { toy }, ["toy"])
-    : Lastro.QUOTE_PROOFS_SYSTEM + Lastro.quoteProofsUserPrompt(Lastro.quoteTargets([uc], []), { toy });
+    step === "extract" ? Lastro.instructions("propose").system + Lastro.proposeUserPrompt(PROSE, [uc])
+    : step === "derive" ? Lastro.instructions("derive").system + Lastro.deriveProofsUserPrompt({ ...p, intents: p.intents.map((i) => ({ ...i, feature: "F-001", change: "modify" })), features: [{ feature: "F-001", slug: "members-free", change: "modify", name: "Members free", before: TEXT, after: TEXT, intents: [p.intents[0].id] }] }, [uc], { toy }, ["toy"])
+    : step === "derive-features" ? Lastro.instructions("derive-features").system + Lastro.deriveFeatureProofsUserPrompt([uc], [uc], { toy }, ["toy"])
+    : Lastro.instructions("quotes").system + Lastro.quoteProofsUserPrompt(Lastro.quoteTargets([uc], []), { toy });
   return {
     readable: /\binput\.member\b|\boutput\.fee\b|exactly when|is one of \{/.test(prompt),
     asksQuotes: /"because"|quote per condition/.test(prompt),

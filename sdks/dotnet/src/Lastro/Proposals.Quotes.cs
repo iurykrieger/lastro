@@ -17,98 +17,32 @@ public sealed class QuoteBackfill
 public static partial class Proposals
 {
     /// <summary>A proof's condition lines in the readable notation, in the order its quotes follow.</summary>
-    public static List<string> ConditionLines(ProofEntry p, Model? model)
-    {
-        var c = p.Check;
-        // A prompt, so the one-line symbol notation (Show) the other prompts use, not the readable notation.
-        if (c.Kind == "scenario")
-        {
-            var input = c.Input ?? new Env();
-            return [$"given {string.Join(", ", Notation.SortedKeys(input).Select(k => $"in.{k} = {Notation.ValueText(input[k])}"))}; expect {Lsl.Show(c.Expect!)}"];
-        }
-        if (c.Kind == "driven")
-        {
-            var steps = Notation.DrivenSteps(c);
-            return [.. steps.Select((s, i) => $"step {i + 1}: given {Notation.Fields(s["input"])}; expect {Notation.Fields(s["expect"])}")];
-        }
-        var conds = new List<Expr>();
-        if (c.Kind == "property" && c.Invariant is not null) conds.AddRange(Notation.ConditionsOf(c.Invariant));
-        if (c.Requires is not null) conds.AddRange(Notation.ConditionsOf(c.Requires));
-        if (c.Ensures is not null) conds.AddRange(Notation.ConditionsOf(c.Ensures));
-        return [.. conds.Select(Lsl.Show)];
-    }
+    public static List<string> ConditionLines(ProofEntry p, Model? model) =>
+        EngineProcess.Call<List<string>>("conditionLines", p, model);
 
     /// <summary>
     /// Every proof of the features with no quotes, with its text: the description of the intent it checks (from the
     /// proposal that derived it), or else its feature's.
     /// </summary>
-    public static List<QuoteTarget> QuoteTargets(IReadOnlyList<Feature> features, IReadOnlyList<Proposal> proposals)
-    {
-        var intents = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var p in proposals) foreach (var i in p.Intents) intents[i.Id] = i.Description;
-        return [.. features.SelectMany(u => u.Proofs.Where(x => x.Because is not { Count: > 0 })
-            .Select(x => new QuoteTarget(x, x.Intent is { } id && intents.TryGetValue(id, out var d) && d != "" ? d : u.Description)))];
-    }
+    public static List<QuoteTarget> QuoteTargets(IReadOnlyList<Feature> features, IReadOnlyList<Proposal> proposals) =>
+        EngineProcess.Call<List<QuoteTarget>>("quoteTargets", features, proposals);
 
     /// <summary>Checks the quotes and attaches them. The checks themselves never change.</summary>
-    public static QuoteBackfill FromQuotes(IReadOnlyList<Feature> features, IReadOnlyList<QuoteTarget> targets, JsonNode? answer)
-    {
-        var problems = new List<string>();
-        var byId = targets.ToDictionary(t => t.Proof.Id, StringComparer.Ordinal);
-        var got = new Dictionary<string, List<string>>(StringComparer.Ordinal);
-        var answered = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var x in A(answer?["proofs"]))
-        {
-            var id = S(x?["proof"]);
-            answered.Add(id);
-            if (!byId.TryGetValue(id, out var t))
-            {
-                problems.Add($"{id}: not one of the proofs to quote");
-                continue;
-            }
-            var because = A(x?["because"]).Select(S).ToList();
-            if (because.Count == 0)
-            {
-                problems.Add($"{id}.because: needs {Notation.ConditionCount(t.Proof.Check)} quote(s), got 0");
-                continue;
-            }
-            if (BecauseFromAnswer(id, because, t.Proof.Check, t.Text, problems) is { } b) got[id] = b;
-        }
-        foreach (var t in targets)
-            if (!answered.Contains(t.Proof.Id)) problems.Add($"{t.Proof.Id}: no quotes returned");
-        if (problems.Count > 0) throw new ProposalException(problems);
-        var changed = new List<Feature>();
-        foreach (var u in features)
-        {
-            if (!u.Proofs.Any(x => got.ContainsKey(x.Id))) continue;
-            var v = LastroJson.Clone(u);
-            foreach (var pr in v.Proofs) if (got.TryGetValue(pr.Id, out var b)) pr.Because = b;
-            changed.Add(v);
-        }
-        return new QuoteBackfill { Features = changed, Quoted = [.. targets.Where(t => got.ContainsKey(t.Proof.Id)).Select(t => t.Proof.Id)] };
-    }
+    public static QuoteBackfill FromQuotes(IReadOnlyList<Feature> features, IReadOnlyList<QuoteTarget> targets, JsonNode? answer) =>
+        EngineProcess.Call<QuoteBackfill>("quotesFromAnswer", features, targets, answer);
 
     /// <summary>The user turn of the quotes step, built like the TS SDK's.</summary>
-    public static string QuoteProofsUserPrompt(IReadOnlyList<QuoteTarget> targets, IReadOnlyDictionary<string, Model> models) =>
-        JsJson.Stringify(new JsonObject
-        {
-            ["proofs"] = new JsonArray([.. targets.Select(t => (JsonNode)new JsonObject
-            {
-                ["proof"] = t.Proof.Id,
-                ["text"] = t.Text,
-                ["conditions"] = new JsonArray([.. ConditionLines(t.Proof, models.TryGetValue(t.Proof.Model, out var m) ? m : null).Select(s => (JsonNode)JsonValue.Create(s)!)]),
-            })]),
-        }, 2);
+    public static string QuoteProofsUserPrompt(IReadOnlyList<QuoteTarget> targets) =>
+        QuoteProofsRequest(targets).User;
 
-    public static LlmRequest QuoteProofsRequest(IReadOnlyList<QuoteTarget> targets, IReadOnlyDictionary<string, Model> models) =>
-        new("derive", LlmPrompts.QuoteProofsSystem, QuoteProofsUserPrompt(targets, models), (JsonObject)JsonNode.Parse(LlmPrompts.QuoteProofsSchemaJson)!);
+    public static LlmRequest QuoteProofsRequest(IReadOnlyList<QuoteTarget> targets) =>
+        EngineProcess.Call<LlmRequest>("quoteProofsAsk", targets);
 
     /// <summary>Asks the LLM (step "derive") for the quotes of every established proof with none.</summary>
-    public static async Task<QuoteBackfill> QuoteProofsAsync(AskJson ask, IReadOnlyList<Feature> features, IReadOnlyList<Proposal> proposals, IReadOnlyDictionary<string, Model> models, CancellationToken cancellationToken = default)
+    public static async Task<QuoteBackfill> QuoteProofsAsync(AskJson ask, IReadOnlyList<Feature> features, IReadOnlyList<Proposal> proposals, CancellationToken cancellationToken = default)
     {
         var targets = QuoteTargets(features, proposals);
-        if (targets.Count == 0) return new QuoteBackfill();
-        var answer = await ask(QuoteProofsRequest(targets, models), cancellationToken).ConfigureAwait(false);
-        return FromQuotes(features, targets, answer);
+        if (targets.Count == 0) return new QuoteBackfill { Features = [.. features] };
+        return FromQuotes(features, targets, await ask(QuoteProofsRequest(targets), cancellationToken).ConfigureAwait(false));
     }
 }

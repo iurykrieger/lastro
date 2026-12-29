@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	lastro "github.com/iurykrieger/lastro/sdks/go"
@@ -20,7 +21,6 @@ import (
 const tsScript = `
 import * as L from "./dist/src/index.js";
 import { BUGS, FIXED_I5, deriveLoginPlan, extractLogin, makeLogin, MODEL } from "./dist/examples/login/login.js";
-import { sha256Hex } from "./dist/src/sha256.js";
 const approved = L.approve(L.review(extractLogin()).approveAll().answer("D1", 0).answer("D2", 0).amend("I5", FIXED_I5).done());
 const plan = deriveLoginPlan(approved);
 const reports = {};
@@ -34,16 +34,11 @@ const tinyPlan = { lastro: "proof-plan/v0", artifactHash: tiny.hash, model: { na
             { id: "C2", intentIds: ["I1"], description: "y small", requires: L.L.eq(L.L.in("s"), "a"), ensures: L.L.lt(L.L.out("y"), 1000000) }],
   assumptions: [], scenarios: [], beyondProof: [] };
 const sampled = await L.verify(tiny, tinyPlan, { subject: (i) => ({ y: 2 * i.x }), samples: 500, seed: 7 });
-const ask = (step, system, user, schema) => step + "-" + sha256Hex(JSON.stringify({ step, system, user, schema })).slice(0, 12);
 const deriveUser = L.deriveUserPrompt(approved, MODEL);
 const receipt = L.renderReceipt(reports["skip-password"], plan);
 process.stdout.write(JSON.stringify({
   approved, plan, planHash: L.hashOf(plan), reports, tiny, tinyPlan, sampled, receipt,
-  prompts: { extractSystem: L.EXTRACT_SYSTEM, deriveSystem: L.DERIVE_SYSTEM, gapSystem: L.GAP_REVIEW_SYSTEM,
-             extractSchema: JSON.stringify(L.EXTRACT_SCHEMA), deriveSchema: JSON.stringify(L.DERIVE_SCHEMA), gapSchema: JSON.stringify(L.GAP_REVIEW_SCHEMA),
-             extractUser: L.extractUserPrompt(approved.prose), deriveUser,
-             extractId: ask("extract", L.EXTRACT_SYSTEM, L.extractUserPrompt(approved.prose), L.EXTRACT_SCHEMA),
-             deriveId: ask("derive", L.DERIVE_SYSTEM, deriveUser, L.DERIVE_SCHEMA) },
+  prompts: { extractUser: L.extractUserPrompt(approved.prose), deriveUser, instructions: JSON.stringify(L.instructions("derive")) },
 }));
 `
 
@@ -86,6 +81,15 @@ func runTS(t *testing.T) tsOut {
 		t.Fatal(err)
 	}
 	return ts
+}
+
+// text is a value as compact JSON, its keys in the order it was written.
+func text(v any) string {
+	var b strings.Builder
+	e := json.NewEncoder(&b)
+	e.SetEscapeHTML(false)
+	_ = e.Encode(v)
+	return strings.TrimSpace(b.String())
 }
 
 // canon re-reads JSON (from either SDK) and prints it canonically.
@@ -153,30 +157,21 @@ func TestTypeScriptCrossCheck(t *testing.T) {
 			t.Fatal(err)
 		}
 		plan := ts.Plan
-		if got := lastro.RenderReceipt(rep, &plan, nil); got != ts.Receipt {
+		if got := lastro.RenderReceipt(rep, &plan); got != ts.Receipt {
 			t.Fatalf("receipt differs:\n%s\n---\n%s", got, ts.Receipt)
 		}
 	})
 
-	t.Run("prompts and handoff ids", func(t *testing.T) {
-		p := ts.Prompts
+	t.Run("prompts", func(t *testing.T) {
+		instructions, _ := json.Marshal(must(lastro.Instructions("derive")))
 		for name, pair := range map[string][2]string{
-			"extract system": {lastro.ExtractSystem, p["extractSystem"]}, "derive system": {lastro.DeriveSystem, p["deriveSystem"]},
-			"gap system": {lastro.GapReviewSystem, p["gapSystem"]}, "extract schema": {lastro.ExtractSchema, p["extractSchema"]},
-			"derive schema": {lastro.DeriveSchema, p["deriveSchema"]}, "gap schema": {lastro.GapReviewSchema, p["gapSchema"]},
-			"extract user": {lastro.ExtractUserPrompt(ts.Approved.Prose, ""), p["extractUser"]},
-			"derive user":  {must(lastro.DeriveUserPrompt(ts.Approved, login.Model)), p["deriveUser"]},
+			"extract user":        {lastro.ExtractUserPrompt(ts.Approved.Prose, ""), ts.Prompts["extractUser"]},
+			"derive user":         {must(lastro.DeriveUserPrompt(ts.Approved, login.Model)), ts.Prompts["deriveUser"]},
+			"derive instructions": {canon(t, json.RawMessage(instructions)), canon(t, json.RawMessage(ts.Prompts["instructions"]))},
 		} {
 			if pair[0] != pair[1] {
 				t.Errorf("%s differs:\n go %q\n ts %q", name, pair[0], pair[1])
 			}
-		}
-		user := must(lastro.DeriveUserPrompt(ts.Approved, login.Model))
-		if id := lastro.HandoffID(lastro.AskRequest{Step: "derive", System: lastro.DeriveSystem, User: user, Schema: json.RawMessage(lastro.DeriveSchema)}); id != p["deriveId"] {
-			t.Errorf("derive handoff id %s, TS %s", id, p["deriveId"])
-		}
-		if id := lastro.HandoffID(lastro.AskRequest{Step: "extract", System: lastro.ExtractSystem, User: lastro.ExtractUserPrompt(ts.Approved.Prose, ""), Schema: json.RawMessage(lastro.ExtractSchema)}); id != p["extractId"] {
-			t.Errorf("extract handoff id %s, TS %s", id, p["extractId"])
 		}
 	})
 

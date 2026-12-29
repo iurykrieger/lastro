@@ -1,0 +1,20 @@
+{
+  "name": "smt_key",
+  "inputs": {
+    "key": {
+      "type": "enum",
+      "values": [
+        "absent",
+        "smt"
+      ]
+    }
+  },
+  "outputs": {
+    "warned": {
+      "type": "bool"
+    },
+    "turnedOff": {
+      "type": "bool"
+    }
+  }
+}

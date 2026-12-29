@@ -4,7 +4,7 @@
 //
 // `.lastro/plugin/wake.json` keeps, for this machine only, `waiter` ({ session, pid, token, at, proposals }: the one
 // conversation that waits), `seen` ({ <proposal>: the keys of the actions the agent knows }) and `told` ({ <proposal>:
-// when it was told, until a conversation waits again }). The review server reads it too (wakeStates in sdks/typescript/src/ui/server.ts).
+// when it was told, until a conversation waits again }). The review server reads it too (crates/lastro-core/src/host/wake.rs).
 import { createHash, randomUUID } from "node:crypto";
 import { closeSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { uptime } from "node:os";

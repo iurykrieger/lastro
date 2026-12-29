@@ -2,18 +2,14 @@
 // prove: each export takes a model's inputs and runs the real SDK (dist/, so build it first with
 // `npm run build -w lastro`) to produce the model's outputs. The models are in .lastro/models/.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync, copyFileSync, mkdirSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, copyFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { deflateSync } from "node:zlib";
 import * as Lastro from "../dist/src/index.js";
-import { loadRustProverWasm } from "./wasm.mjs";
-import * as Drive from "../dist/src/drive.js";
-import { takeSnapshots } from "../dist/src/evidence.js";
-import { openWorkspace } from "../dist/src/workspace.js";
-import { commandSolver } from "../dist/src/solver.js";
-import { runTool, sdkTests } from "./toolchain.mjs";
+import { driveRunner, openWorkspace, takeSnapshots } from "../dist/src/workspace.js";
+import { sdkTests } from "./toolchain.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const PROSE = "Add the shipping rule. Change the checkout. Remove the coupons.";
@@ -176,107 +172,8 @@ export async function statechart({ actors, forbids, cex }) {
 }
 
 // ---------------------------------------------------------------------------
-// Formal first, and SMT for spaces too large to enumerate (I-07, I-11 .. I-14)
-// ---------------------------------------------------------------------------
-
-const z3 = commandSolver();
-/** A solver that cannot decide anything: what Lastro does when the real one gives up. */
-const undecided = async () => ({ answer: "unknown", values: {} });
-
-// I-07: exhaustive when the space is small; SMT on the model's definition when it is large; sampling, with the
-// reason, when the solver cannot decide or the model cannot express the clause.
-export async function formalFirst({ space, smt, holds }) {
-  const v = (n) => ({ var: n });
-  const k = (x) => ({ const: x });
-  const op = (o, ...args) => ({ op: o, args });
-  const max = space === "small" ? 999 : 1_000_000;
-  // The clause: from 100 on, shipping is free. A broken fee charges 15 at exactly one subtotal, which sampling misses.
-  const bad = space === "small" ? 500 : 777_777;
-  const fee = (s) => (s < 100 || (!holds && s === bad) ? 15 : 0);
-  const model = {
-    name: "fee",
-    inputs: { subtotal: { type: "int", min: 0, max } },
-    outputs: { fee: { type: "int", min: 0, max: 15 } },
-    ...(smt === "inexpressible" ? {} : { defines: { fee: op("ite", op("or", op("lt", v("in.subtotal"), k(100)), ...(holds ? [] : [op("eq", v("in.subtotal"), k(bad))])), k(15), k(0)) } }),
-  };
-  const a = { lastro: "intent-artifact/v0", prose: "", intents: [{ id: "C1", statement: "C1", kind: "behavior", provability: "formal", source: { quote: "", start: 0, end: 0 }, status: "approved" }], decisions: [], notPromised: [] };
-  const artifact = { ...a, hash: Lastro.hashOf(a) };
-  const plan = { artifactHash: artifact.hash, model, clauses: [{ id: "C1", intentIds: ["C1"], description: "free from 100", requires: op("ge", v("in.subtotal"), k(100)), ensures: op("eq", v("out.fee"), k(0)) }], scenarios: [], assumptions: [], beyondProof: [] };
-  const r = (await Lastro.verify(artifact, plan, { subject: (x) => ({ fee: fee(x.subtotal) }), smt: smt === "unknown" ? undecided : z3, mutation: false })).clauses[0];
-  const reason = /solver-unknown/.test(r.note ?? "") ? "solver-unknown" : /not-expressible/.test(r.note ?? "") ? "not-expressible" : r.method === "sampling" ? "too-large" : "none";
-  return { method: { exhaustive: "exhaustive", smt: "smt", sampling: "sampled" }[r.method] ?? "sampled", verdict: r.verdict, reason };
-}
-
-/** Two actors and a counter: atomic when the clause should hold, the lost update otherwise. */
-function counterModel(atomic) {
-  const v = (n) => ({ var: n });
-  const k = (x) => ({ const: x });
-  const op = (o, ...args) => ({ op: o, args });
-  return {
-    name: "counter", kind: "machine", actors: 2,
-    state: { n: { type: "int", min: 0, max: 9 } },
-    local: { pc: { type: "enum", values: ["idle", "read", "done"] }, t: { type: "int", min: 0, max: 9 } },
-    initial: { n: 0, pc: "idle", t: 0 },
-    events: { read: {}, write: {} },
-    transitions: atomic
-      ? { read: { when: op("eq", v("in.pc"), k("idle")), next: { n: op("add", v("in.n"), k(1)), pc: k("done") } }, write: { when: k(false), next: {} } }
-      : { read: { when: op("eq", v("in.pc"), k("idle")), next: { t: v("in.n"), pc: k("read") } }, write: { when: op("eq", v("in.pc"), k("read")), next: { n: op("add", v("in.t"), k(1)), pc: k("done") } } },
-  };
-}
-
-// I-11 .. I-14: each kind of clause, over a space visited breadth first or (large) proved by SMT, else walked.
-export async function smClauses({ clause, holds, space, smt }) {
-  const v = (n) => ({ var: n });
-  const k = (x) => ({ const: x });
-  const op = (o, ...args) => ({ op: o, args });
-  const m = counterModel(holds);
-  const step = (x) => {
-    if (x.event === "read" && x.pc === "idle") return holds ? { n: x.n + 1, pc: "done" } : { t: x.n, pc: "read" };
-    if (!holds && x.event === "write" && x.pc === "read") return { n: x.t + 1, pc: "done" };
-    return null;
-  };
-  const finished = (a) => op("ite", op("eq", v(`in.pc_${a}`), k("done")), k(1), k(0));
-  const c =
-    clause === "invariant"
-      ? { id: "C1", kind: "invariant", holds: op("eq", v("in.n"), op("add", finished(1), finished(2))) }
-      : clause === "step"
-        ? { id: "C1", kind: "step", requires: op("eq", v("in.event"), k("read")), ensures: op("eq", v("out.n"), op("add", v("in.n"), k(1))) }
-        : { id: "C1", kind: "reach", condition: op("eq", v("in.n"), k(holds ? 2 : 9)) };
-  // "large": more reachable states than the limit allows, so the exploration cannot finish.
-  const opts = space === "small" ? {} : { limit: 2, conformanceLimit: 100_000, smt: smt === "proves" ? z3 : undecided };
-  const report = await Lastro.exploreMachine(m, step, [c], opts);
-  const r = report.clauses[0];
-  // The shortest violations, found independently: the lost update needs both reads before both writes; a read that
-  // does not raise the counter breaks the step clause at once.
-  const shortest = r.path ? r.path.length === (clause === "invariant" ? 4 : 1) : false;
-  return {
-    verdict: r.verdict,
-    evidence: r.evidence === "none" ? "empirical" : r.evidence,
-    method: r.method,
-    states: Math.min(100_000, report.states),
-    shortest,
-    actorsNamed: !!r.path && r.path.length > 0 && r.path.every((e) => Number.isInteger(e.actor) && e.actor >= 1),
-  };
-}
-
-// ---------------------------------------------------------------------------
 // Drivers and driven scenarios (I-17 .. I-20, I-38)
 // ---------------------------------------------------------------------------
-
-// I-17: the protocol each surface is driven over.
-export function driverProtocol({ target, config }) {
-  const kind = { web: "screen", electron: "screen", android: "screen", ios: "screen", api: "api", command: "command" }[target];
-  const standard = {
-    web: { screen: { webdriver: "http://localhost:4444", capabilities: { browserName: "chrome" } } },
-    electron: { screen: { webdriver: "http://localhost:9515", capabilities: { "goog:chromeOptions": { binary: "/app/electron" } } } },
-    android: { screen: { appium: "http://localhost:4723", capabilities: { platformName: "Android" } } },
-    ios: { screen: { appium: "http://localhost:4723", capabilities: { platformName: "iOS" } } },
-    api: { api: { baseUrl: "http://localhost:3000" } },
-    command: { command: { process: true } },
-  }[target];
-  const drivers = config === "standard" ? standard : config === "jsonlines" ? { [kind]: { jsonlines: "node driver.mjs" } } : undefined;
-  return { protocol: Drive.protocolFor(kind, drivers) };
-}
 
 // I-18: no SDK depends on a browser or a device, and the docs show each driver setup.
 const BROWSERS = /puppeteer|playwright|selenium|webdriverio|chromedp|appium|Selenium\.WebDriver|Microsoft\.Playwright/i;
@@ -327,26 +224,40 @@ function png(width, changed) {
 const FAIL_DRIVER = "node -e \"process.exit(1)\"";
 const HANG_DRIVER = "node -e \"process.stdin.resume(); setInterval(() => {}, 1000)\"";
 
+/** Writes a JSON lines driver that answers every action on a kind of surface with `observed[kind]`, and a PNG; gives its command. */
+function lineDriver(root, observed, screenshot) {
+  writeFileSync(join(root, "driver.mjs"), `import { createInterface } from "node:readline";
+const observed = ${JSON.stringify(observed)};
+let kind;
+for await (const line of createInterface({ input: process.stdin })) {
+  const m = JSON.parse(line);
+  if (m.open) kind = m.open.kind;
+  console.log(JSON.stringify(m.act ? { observed: observed[kind] } : m.screenshot ? { screenshot: ${JSON.stringify(Buffer.from(screenshot).toString("base64"))} } : { ok: true }));
+  if (m.close) process.exit(0);
+}
+`);
+  return "node driver.mjs";
+}
+
 // I-19, I-20: a driven step passes when its output matches and its screenshot stays within tolerance; a driver that
 // fails to start or times out fails the scenario with its error.
 export async function drivenScenario({ step, matches, pixelShare, tolerance, hasReference, driver }) {
   const kind = { screen: "screen", api: "api", function: "command" }[step];
-  const scenario = {
-    id: "S1", kind, locator: "/chats", tolerance: tolerance / 10,
-    steps: [{ input: { click: "#send" }, expect: { text: "sent" }, ...(hasReference ? { reference: png(10, 0) } : {}) }],
-  };
-  if (driver !== "ok") {
-    const drivers = { [kind]: { jsonlines: driver === "timeout" ? HANG_DRIVER : FAIL_DRIVER }, timeoutMs: 300 };
-    const r = await Drive.runDrivenScenario(scenario, drivers);
-    return { passed: r.passed, driverError: !!r.driverError, evidence: r.evidence };
+  const root = mkdtempSync(join(tmpdir(), "lastro-drive-"));
+  try {
+    const dir = join(root, ".lastro");
+    mkdirSync(dir);
+    writeFileSync(join(dir, "reference.png"), png(10, 0));
+    const check = {
+      kind: "driven", surface: { kind, locator: "/chats" }, tolerance: tolerance / 10,
+      steps: [{ input: { click: "#send" }, expect: { text: "sent" }, ...(hasReference ? { reference: "reference.png" } : {}) }],
+    };
+    const line = { ok: () => lineDriver(root, { [kind]: { text: matches ? "sent" : "lost" } }, png(10, pixelShare)), timeout: () => HANG_DRIVER, "fails-to-start": () => FAIL_DRIVER }[driver]();
+    const r = await driveRunner({ dir }, { [kind]: { jsonlines: line }, ...(driver === "ok" ? {} : { timeoutMs: 300 }) }).run({ ...drivenProof(), check });
+    return { passed: r.passed, driverError: /^driver error: /.test(r.note ?? ""), evidence: r.passed ? "empirical" : "none" };
+  } finally {
+    rmSync(root, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
   }
-  const open = async () => ({
-    act: async () => ({ text: matches ? "sent" : "lost" }),
-    screenshot: async () => png(10, pixelShare),
-    close: async () => undefined,
-  });
-  const r = await Drive.runDrivenScenario(scenario, {}, open);
-  return { passed: r.passed, driverError: !!r.driverError, evidence: r.evidence };
 }
 
 const drivenProof = (reference) => ({
@@ -370,59 +281,6 @@ export function referenceScreenshot({ signedOff, hadReference }) {
   p.snapshots = [{ intent: "P-001.I-01", feature: "F-001", kind: "screen", side: "after", path: after, sha256: "x" }];
   if (signedOff) p = Lastro.reviewProposal(p, "bruno").reference(after).done();
   return { referenceIsAfter: p.proofs[0].check.steps[0].reference === after.replace("/after/", "/reference/") };
-}
-
-// ---------------------------------------------------------------------------
-// Properties over action sequences (I-21 .. I-23)
-// ---------------------------------------------------------------------------
-
-// The application is a counter that "inc" raises; the property is that it never passes 3. A faulty application
-// overshoots once it reaches 2 (always, or only the first time when it is flaky).
-function counterApp(faulty, flaky) {
-  let runs = 0;
-  return async () => {
-    runs++;
-    let n = 0;
-    const misbehaves = faulty && (!flaky || runs === 1);
-    return {
-      act: async (a) => {
-        if (a.op === "inc") n = n >= 3 ? 3 : n + 1 + (misbehaves && n === 2 ? 5 : 0);
-        if (a.op === "reset") n = 0;
-        return { n };
-      },
-      screenshot: async () => undefined,
-      close: async () => undefined,
-    };
-  };
-}
-const ACTIONS = [{ op: "inc" }, { op: "reset" }];
-
-export async function actionProperty({ hasModel, modelHolds, sequencesHold, replayFails }) {
-  const open = counterApp(!sequencesHold, !replayFails);
-  const base = { id: "PR1", kind: "screen", locator: "/counter", sequences: 20, length: 8, seed: 7 };
-  const sameSequences = JSON.stringify(Drive.actionSequences(ACTIONS, 20, 8, 7)) === JSON.stringify(Drive.actionSequences(ACTIONS, 20, 8, 7));
-  let r;
-  if (hasModel) {
-    const model = { name: "counter", kind: "machine", state: { n: { type: "int", min: 0, max: 9 } }, initial: { n: 0 }, events: { inc: {}, reset: {} } };
-    // A model that holds caps at 3; one that does not lets the counter reach 4.
-    const step = (x) => (x.event === "reset" ? { n: 0 } : { n: Math.min(modelHolds ? 3 : 4, x.n + 1) });
-    r = await Drive.checkModelledProperty(
-      { ...base, model, step, invariant: { id: "C1", kind: "invariant", holds: { op: "le", args: [{ var: "in.n" }, { const: 3 }] } }, actions: [{ action: ACTIONS[0], event: "inc" }, { action: ACTIONS[1], event: "reset" }] },
-      {},
-      open,
-    );
-  } else r = await Drive.checkProperty({ ...base, actions: ACTIONS, invariant: (o) => o.n <= 3 }, {}, open);
-  return { verdict: r.verdict, evidence: r.evidence, bound: r.failureRateUpperBound95 !== undefined, sameSequences };
-}
-
-// I-23: a sequence that first fails at action k is cut to its first k actions.
-export async function shrinkSequence({ length, failAt }) {
-  const open = async () => {
-    let k = 0;
-    return { act: async () => ({ ok: ++k < failAt }), screenshot: async () => undefined, close: async () => undefined };
-  };
-  const r = await Drive.checkProperty({ id: "PR1", kind: "screen", locator: "/x", actions: [{ op: "tap" }], invariant: (o) => o.ok, sequences: 1, length }, {}, open);
-  return { prefix: r.prefix ? r.prefix.length : 0 };
 }
 
 // ---------------------------------------------------------------------------
@@ -465,6 +323,7 @@ export async function snapshotFiles({ scope, side, file }) {
     copyFileSync(join(ROOT, ".gitignore"), join(dir, ".gitignore"));
     const ws = openWorkspace(join(dir, ".lastro"));
     mkdirSync(ws.dir, { recursive: true });
+    ws.initDocs();
     const u = feature("F-001", "chat", { surfaces: [{ kind: "screen", name: "chat", locator: "/chat" }, { kind: "api", name: "chat api", locator: "/api/chat" }] });
     u.proofs = [
       { ...drivenProof(), status: "passed", intent: undefined, feature: "F-001" },
@@ -473,9 +332,11 @@ export async function snapshotFiles({ scope, side, file }) {
     const p = {
       id: "P-001", intents: [{ id: "P-001.I-01", feature: "F-001", status: "approved" }], features: [{ feature: "F-001", change: "modify", intents: ["P-001.I-01"] }], proofs: [],
     };
-    const open = async (kind) => ({ act: async () => (kind === "api" ? { status: 200, body: { id: 1 } } : { text: "ok" }), screenshot: async () => png(4, 1), close: async () => undefined });
-    const drivers = scope === "repository" ? { data: { command: "node -e \"console.log(JSON.stringify({tables:{chats:{id:'int'}}}))\"" } } : undefined;
-    const q = await takeSnapshots(p, side, { ws, models: {}, subjects: {}, features: [u], open, ...(drivers ? { drivers } : {}) });
+    const line = lineDriver(dir, { screen: { text: "ok" }, api: { status: 200, body: { id: 1 } } }, png(4, 1));
+    writeFileSync(join(dir, "tables.mjs"), "console.log(JSON.stringify({ tables: { chats: { id: 'int' } } }))");
+    ws.writeYaml(["drivers:", ...["screen", "api"].flatMap((k) => [`  ${k}:`, `    jsonlines: ${line}`]), ...(scope === "repository" ? ["  data:", "    command: node tables.mjs"] : []), ""].join("\n"));
+    ws.writeFeature(u);
+    const q = takeSnapshots(ws, p, side);
     const ext = file === "png" ? ".png" : ".json";
     const recs = (q.snapshots ?? []).filter((s) => s.side === side && s.path.endsWith(ext) && (scope === "repository" ? s.intent === "repository" : s.intent !== "repository"));
     // The repository has no screen, so it has no PNG: nothing there can break the layout or the hashes.
@@ -590,85 +451,8 @@ export function receiptEvidence({ affected, machine, snapshots, unexpected, sign
 }
 
 // ---------------------------------------------------------------------------
-// Not implemented yet: these proofs fail until their part of P-006 lands.
+// The ports, and the plugin's review (I-36, I-37)
 // ---------------------------------------------------------------------------
-
-const pending = (what) => () => {
-  throw new Error(`not implemented yet: ${what}`);
-};
-// I-16, I-36: the Rust prover and the Go and .NET ports.
-// The other engines, built once per run: the Rust prover (WASM), the Go CLI and the .NET CLI.
-const ENGINE_DIR = mkdtempSync(join(tmpdir(), "lastro-engines-"));
-let rustEngine;
-const engines = {
-  async rust(request) {
-    rustEngine ??= await loadRustProverWasm();
-    return rustEngine.proveMachine(request);
-  },
-  go(request) {
-    const bin = join(ENGINE_DIR, "lastro-go");
-    if (!existsSync(bin)) runTool("go", ["build", "-o", bin, "./cmd/lastro-go"], { cwd: join(ROOT, "sdks", "go") });
-    return explore([bin], request);
-  },
-  dotnet(request) {
-    const dll = join(ENGINE_DIR, "dotnet", "Lastro.Cli.dll");
-    if (!existsSync(dll)) runTool("dotnet", ["build", join(ROOT, "sdks", "dotnet", "src", "Lastro.Cli"), "-c", "Release", "-o", join(ENGINE_DIR, "dotnet")]);
-    return explore(["dotnet", dll], request);
-  },
-};
-function explore([cmd, ...args], request) {
-  const file = join(ENGINE_DIR, "request.json");
-  writeFileSync(file, JSON.stringify(request));
-  const body = JSON.parse(execFileSync(cmd === "dotnet" ? "dotnet" : cmd, [...args, "explore", file], { encoding: "utf8" }));
-  return { ...body.report, mermaid: body.mermaid };
-}
-
-// The machines the engines are compared on: a correct counter, and one bug per kind of clause.
-const CROSS_STEPS = {
-  none: (x) => (x.event === "read" && x.pc === "idle" ? { n: x.n + 1, pc: "done" } : null),
-  invariant: (x) => (x.event === "read" && x.pc === "idle" ? { n: x.n + 2, pc: "done" } : null),
-  race: (x) => (x.event === "read" && x.pc === "idle" ? { t: x.n, pc: "read" } : x.event === "write" && x.pc === "read" ? { n: x.t + 1, pc: "done" } : null),
-  step: (x) => (x.event === "read" && x.pc === "idle" ? { t: x.n, pc: "read" } : x.event === "write" && x.pc === "read" ? { n: x.n + 1, pc: "idle" } : null),
-};
-function crossCase(bug) {
-  const v = (n) => ({ var: n });
-  const k = (x) => ({ const: x });
-  const op = (o, ...args) => ({ op: o, args });
-  const model = { ...counterModel(true), actors: 2 };
-  delete model.transitions;
-  const done = (a) => op("ite", op("eq", v(`in.pc_${a}`), k("done")), k(1), k(0));
-  const clauses = [
-    { id: "C1", kind: "invariant", holds: op("eq", v("in.n"), op("add", done(1), done(2))) },
-    { id: "C2", kind: "step", requires: op("eq", v("in.event"), k("write")), ensures: op("eq", v("out.pc"), k("done")) },
-    { id: "C3", kind: "reach", condition: op("eq", v("in.n"), k(2)) },
-  ];
-  return { model, clauses, step: CROSS_STEPS[bug] };
-}
-async function tsExplore(model, clauses, code) {
-  const table = [];
-  const step = (x) => {
-    const out = code(x);
-    table.push({ input: { ...x }, output: out ?? null });
-    return out;
-  };
-  const report = await Lastro.exploreMachine(model, step, clauses);
-  const path = report.clauses.find((r) => r.verdict === "violated" && r.path)?.path ?? [];
-  const chart = Lastro.mermaidStatechart(await Lastro.statechart(model, step, clauses, path));
-  return { report, request: { machine: model, clauses, table, path }, mermaid: chart };
-}
-
-// I-16: the Rust prover, the Go SDK and the .NET SDK explore state machines exactly as the TS engine does.
-export async function smCrosscheck({ bug, engine }) {
-  const { model, clauses, step } = crossCase(bug);
-  const ts = await tsExplore(model, clauses, step);
-  const other = await engines[engine](ts.request);
-  const pathOf = (r) => Lastro.canonicalJson(r?.path ?? null);
-  return {
-    sameVerdict: ts.report.clauses.every((c) => other.clauses.find((x) => x.clauseId === c.clauseId)?.verdict === c.verdict),
-    sameCounterexample: ts.report.clauses.every((c) => pathOf(c) === pathOf(other.clauses.find((x) => x.clauseId === c.clauseId))),
-    sameStates: ts.report.states === other.states && (other.missing ?? 0) === 0,
-  };
-}
 
 // I-36: the Go and .NET SDKs give byte-identical artifacts. Each is compared by the SDK's own cross-check against the
 // TS SDK (built from this checkout): the feature map and the structural diff by the map/snapshot helpers check, the

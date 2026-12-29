@@ -1,0 +1,30 @@
+{
+  "name": "lsl_division",
+  "inputs": {
+    "a": {
+      "type": "int",
+      "min": -7,
+      "max": 7
+    },
+    "b": {
+      "type": "int",
+      "min": -3,
+      "max": 3
+    }
+  },
+  "outputs": {
+    "quotient": {
+      "type": "int",
+      "min": -7,
+      "max": 7
+    },
+    "rest": {
+      "type": "int",
+      "min": 0,
+      "max": 2
+    },
+    "error": {
+      "type": "bool"
+    }
+  }
+}

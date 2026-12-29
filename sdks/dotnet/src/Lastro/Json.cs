@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -30,6 +29,8 @@ public static class LastroJson
             WriteIndented = indented,
             Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
             NumberHandling = JsonNumberHandling.Strict,
+            // An expression held as one of its kinds, whose own type does not inherit the attribute of Expr.
+            Converters = { new ExprConverter() },
         };
         o.MakeReadOnly(populateMissingResolver: true);
         return o;
@@ -50,172 +51,12 @@ public static class LastroJson
     public static T Clone<T>(T value) => Deserialize<T>(Serialize(value));
 }
 
-/// <summary>
-/// <c>JSON.stringify</c>, byte for byte: same string escaping, same number formatting,
-/// same key order. Used wherever the TypeScript SDK hashes or prints JSON, so both
-/// SDKs agree on hashes, handoff ids and messages.
-/// </summary>
-public static class JsJson
-{
-    /// <summary>Compact (or indented with <paramref name="indent"/> spaces) stringify, keeping key order.</summary>
-    public static string Stringify(JsonNode? node, int indent = 0)
-    {
-        var sb = new StringBuilder();
-        Write(sb, node, indent, 0, sortKeys: false);
-        return sb.ToString();
-    }
-
-    public static string Stringify<T>(T value, int indent = 0) => Stringify(LastroJson.ToNode(value), indent);
-
-    /// <summary>Canonical JSON: keys sorted by UTF-16 code unit, nulls dropped from objects (the TS <c>canonicalJson</c>).</summary>
-    public static string Canonical(JsonNode? node)
-    {
-        var sb = new StringBuilder();
-        Write(sb, node, 0, 0, sortKeys: true);
-        return sb.ToString();
-    }
-
-    private static void Write(StringBuilder sb, JsonNode? node, int indent, int depth, bool sortKeys)
-    {
-        switch (node)
-        {
-            case null:
-                sb.Append("null");
-                return;
-            case JsonObject obj:
-            {
-                IEnumerable<KeyValuePair<string, JsonNode?>> props = obj;
-                if (sortKeys) props = props.Where(p => p.Value is not null).OrderBy(p => p.Key, StringComparer.Ordinal);
-                var list = props.ToList();
-                if (list.Count == 0)
-                {
-                    sb.Append("{}");
-                    return;
-                }
-                sb.Append('{');
-                for (var i = 0; i < list.Count; i++)
-                {
-                    if (i > 0) sb.Append(',');
-                    NewLine(sb, indent, depth + 1);
-                    Quote(sb, list[i].Key);
-                    sb.Append(':');
-                    if (indent > 0) sb.Append(' ');
-                    Write(sb, list[i].Value, indent, depth + 1, sortKeys);
-                }
-                NewLine(sb, indent, depth);
-                sb.Append('}');
-                return;
-            }
-            case JsonArray arr:
-            {
-                if (arr.Count == 0)
-                {
-                    sb.Append("[]");
-                    return;
-                }
-                sb.Append('[');
-                for (var i = 0; i < arr.Count; i++)
-                {
-                    if (i > 0) sb.Append(',');
-                    NewLine(sb, indent, depth + 1);
-                    Write(sb, arr[i], indent, depth + 1, sortKeys);
-                }
-                NewLine(sb, indent, depth);
-                sb.Append(']');
-                return;
-            }
-            case JsonValue v:
-                switch (v.GetValueKind())
-                {
-                    case JsonValueKind.String:
-                        Quote(sb, v.GetValue<string>());
-                        return;
-                    case JsonValueKind.Number:
-                        sb.Append(Number(double.Parse(v.ToJsonString(), NumberStyles.Float, CultureInfo.InvariantCulture)));
-                        return;
-                    case JsonValueKind.True:
-                        sb.Append("true");
-                        return;
-                    case JsonValueKind.False:
-                        sb.Append("false");
-                        return;
-                    default:
-                        sb.Append("null");
-                        return;
-                }
-        }
-    }
-
-    private static void NewLine(StringBuilder sb, int indent, int depth)
-    {
-        if (indent <= 0) return;
-        sb.Append('\n').Append(' ', indent * depth);
-    }
-
-    /// <summary>A JavaScript string literal as JSON.stringify writes it.</summary>
-    public static string Quote(string s)
-    {
-        var sb = new StringBuilder(s.Length + 2);
-        Quote(sb, s);
-        return sb.ToString();
-    }
-
-    private static void Quote(StringBuilder sb, string s)
-    {
-        sb.Append('"');
-        for (var i = 0; i < s.Length; i++)
-        {
-            var c = s[i];
-            switch (c)
-            {
-                case '"': sb.Append("\\\""); break;
-                case '\\': sb.Append("\\\\"); break;
-                case '\b': sb.Append("\\b"); break;
-                case '\f': sb.Append("\\f"); break;
-                case '\n': sb.Append("\\n"); break;
-                case '\r': sb.Append("\\r"); break;
-                case '\t': sb.Append("\\t"); break;
-                default:
-                    if (c < 0x20) sb.Append("\\u").Append(((int)c).ToString("x4", CultureInfo.InvariantCulture));
-                    else if (char.IsHighSurrogate(c) && i + 1 < s.Length && char.IsLowSurrogate(s[i + 1]))
-                    {
-                        sb.Append(c).Append(s[i + 1]);
-                        i++;
-                    }
-                    else if (char.IsSurrogate(c)) sb.Append("\\u").Append(((int)c).ToString("x4", CultureInfo.InvariantCulture));
-                    else sb.Append(c);
-                    break;
-            }
-        }
-        sb.Append('"');
-    }
-
-    /// <summary>A number as JavaScript's <c>String(n)</c> writes it.</summary>
-    public static string Number(double n)
-    {
-        if (double.IsNaN(n) || double.IsInfinity(n)) return "null";
-        if (n == 0) return "0";
-        if (Math.Floor(n) == n && Math.Abs(n) < 1e21) return n.ToString("F0", CultureInfo.InvariantCulture);
-        var r = n.ToString("R", CultureInfo.InvariantCulture);
-        var e = r.IndexOf('E');
-        if (e < 0)
-        {
-            // .NET writes 1E-07 for small numbers; JS switches to exponent below 1e-6.
-            return r;
-        }
-        var mantissa = r[..e];
-        var exp = int.Parse(r[(e + 1)..], CultureInfo.InvariantCulture);
-        if (exp >= -6 && exp < 21) return n.ToString("0.#############################", CultureInfo.InvariantCulture);
-        return $"{mantissa}e{(exp > 0 ? "+" : "-")}{Math.Abs(exp)}";
-    }
-}
-
-/// <summary>Content hashes over canonical JSON (the TS <c>hashOf</c>).</summary>
+/// <summary>Content hashes over canonical JSON (the TS <c>hashOf</c>): the engine's, so every SDK agrees.</summary>
 public static class Canonical
 {
-    public static string Json<T>(T value) => JsJson.Canonical(LastroJson.ToNode(value));
+    public static string Json<T>(T value) => EngineProcess.Call<string>("canonicalJson", value);
 
-    public static string HashOf<T>(T value) => "sha256:" + Sha256Hex(Json(value));
+    public static string HashOf<T>(T value) => EngineProcess.Call<string>("hashOf", value);
 
     public static string Sha256Hex(string text) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text))).ToLowerInvariant();
 }

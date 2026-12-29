@@ -9,10 +9,10 @@
     <Description>The lastro command line on .NET: the same commands and .lastro/ workspace as the TypeScript CLI.</Description>
   </PropertyGroup>
   <ItemGroup>
-    <InternalsVisibleTo Include="Lastro.Tests" />
+    <!-- The review app `lastro ui` serves (npm run build:ui). -->
+    <None Include="..\..\..\typescript\review\**" LinkBase="review" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Lastro\Lastro.csproj" />
-    <ProjectReference Include="..\Lastro.Claude\Lastro.Claude.csproj" />
   </ItemGroup>
 </Project>

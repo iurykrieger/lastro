@@ -3,7 +3,7 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
 // The docs are a static site: hash routing, so any static host (or file://) serves every page.
-// The interactive examples run the real TypeScript SDK (from source) and the Rust prover (WASM) in the page.
+// The interactive examples run the real TypeScript SDK (from source) and the engine (WASM) in the page.
 export default defineConfig({
   base: "./",
   plugins: [react()],

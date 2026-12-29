@@ -1,0 +1,1087 @@
+{
+  "model": "test_cases",
+  "subject": "test_cases",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "bug": "none",
+        "cases": 1,
+        "fits": false,
+        "only": false,
+        "space": "small"
+      },
+      "after": {
+        "verdict": "refused",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": true
+      }
+    },
+    {
+      "input": {
+        "bug": "none",
+        "cases": 1,
+        "fits": false,
+        "only": false,
+        "space": "large"
+      },
+      "after": {
+        "verdict": "refused",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": true
+      }
+    },
+    {
+      "input": {
+        "bug": "none",
+        "cases": 1,
+        "fits": false,
+        "only": true,
+        "space": "small"
+      },
+      "after": {
+        "verdict": "refused",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": true
+      }
+    },
+    {
+      "input": {
+        "bug": "none",
+        "cases": 1,
+        "fits": false,
+        "only": true,
+        "space": "large"
+      },
+      "after": {
+        "verdict": "refused",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": true
+      }
+    },
+    {
+      "input": {
+        "bug": "none",
+        "cases": 1,
+        "fits": true,
+        "only": false,
+        "space": "small"
+      },
+      "after": {
+        "verdict": "proved",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": false
+      }
+    },
+    {
+      "input": {
+        "bug": "none",
+        "cases": 1,
+        "fits": true,
+        "only": false,
+        "space": "large"
+      },
+      "after": {
+        "verdict": "evidenced",
+        "casesFirst": true,
+        "saysCount": true,
+        "namesCase": false
+      }
+    },
+    {
+      "input": {
+        "bug": "none",
+        "cases": 1,
+        "fits": true,
+        "only": true,
+        "space": "small"
+      },
+      "after": {
+        "verdict": "evidenced",
+        "casesFirst": true,
+        "saysCount": true,
+        "namesCase": false
+      }
+    },
+    {
+      "input": {
+        "bug": "none",
+        "cases": 1,
+        "fits": true,
+        "only": true,
+        "space": "large"
+      },
+      "after": {
+        "verdict": "evidenced",
+        "casesFirst": true,
+        "saysCount": true,
+        "namesCase": false
+      }
+    },
+    {
+      "input": {
+        "bug": "none",
+        "cases": 2,
+        "fits": false,
+        "only": false,
+        "space": "small"
+      },
+      "after": {
+        "verdict": "refused",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": true
+      }
+    },
+    {
+      "input": {
+        "bug": "none",
+        "cases": 2,
+        "fits": false,
+        "only": false,
+        "space": "large"
+      },
+      "after": {
+        "verdict": "refused",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": true
+      }
+    },
+    {
+      "input": {
+        "bug": "none",
+        "cases": 2,
+        "fits": false,
+        "only": true,
+        "space": "small"
+      },
+      "after": {
+        "verdict": "refused",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": true
+      }
+    },
+    {
+      "input": {
+        "bug": "none",
+        "cases": 2,
+        "fits": false,
+        "only": true,
+        "space": "large"
+      },
+      "after": {
+        "verdict": "refused",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": true
+      }
+    },
+    {
+      "input": {
+        "bug": "none",
+        "cases": 2,
+        "fits": true,
+        "only": false,
+        "space": "small"
+      },
+      "after": {
+        "verdict": "proved",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": false
+      }
+    },
+    {
+      "input": {
+        "bug": "none",
+        "cases": 2,
+        "fits": true,
+        "only": false,
+        "space": "large"
+      },
+      "after": {
+        "verdict": "evidenced",
+        "casesFirst": true,
+        "saysCount": true,
+        "namesCase": false
+      }
+    },
+    {
+      "input": {
+        "bug": "none",
+        "cases": 2,
+        "fits": true,
+        "only": true,
+        "space": "small"
+      },
+      "after": {
+        "verdict": "evidenced",
+        "casesFirst": true,
+        "saysCount": true,
+        "namesCase": false
+      }
+    },
+    {
+      "input": {
+        "bug": "none",
+        "cases": 2,
+        "fits": true,
+        "only": true,
+        "space": "large"
+      },
+      "after": {
+        "verdict": "evidenced",
+        "casesFirst": true,
+        "saysCount": true,
+        "namesCase": false
+      }
+    },
+    {
+      "input": {
+        "bug": "none",
+        "cases": 3,
+        "fits": false,
+        "only": false,
+        "space": "small"
+      },
+      "after": {
+        "verdict": "refused",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": true
+      }
+    },
+    {
+      "input": {
+        "bug": "none",
+        "cases": 3,
+        "fits": false,
+        "only": false,
+        "space": "large"
+      },
+      "after": {
+        "verdict": "refused",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": true
+      }
+    },
+    {
+      "input": {
+        "bug": "none",
+        "cases": 3,
+        "fits": false,
+        "only": true,
+        "space": "small"
+      },
+      "after": {
+        "verdict": "refused",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": true
+      }
+    },
+    {
+      "input": {
+        "bug": "none",
+        "cases": 3,
+        "fits": false,
+        "only": true,
+        "space": "large"
+      },
+      "after": {
+        "verdict": "refused",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": true
+      }
+    },
+    {
+      "input": {
+        "bug": "none",
+        "cases": 3,
+        "fits": true,
+        "only": false,
+        "space": "small"
+      },
+      "after": {
+        "verdict": "proved",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": false
+      }
+    },
+    {
+      "input": {
+        "bug": "none",
+        "cases": 3,
+        "fits": true,
+        "only": false,
+        "space": "large"
+      },
+      "after": {
+        "verdict": "evidenced",
+        "casesFirst": true,
+        "saysCount": true,
+        "namesCase": false
+      }
+    },
+    {
+      "input": {
+        "bug": "none",
+        "cases": 3,
+        "fits": true,
+        "only": true,
+        "space": "small"
+      },
+      "after": {
+        "verdict": "evidenced",
+        "casesFirst": true,
+        "saysCount": true,
+        "namesCase": false
+      }
+    },
+    {
+      "input": {
+        "bug": "none",
+        "cases": 3,
+        "fits": true,
+        "only": true,
+        "space": "large"
+      },
+      "after": {
+        "verdict": "evidenced",
+        "casesFirst": true,
+        "saysCount": true,
+        "namesCase": false
+      }
+    },
+    {
+      "input": {
+        "bug": "in-a-case",
+        "cases": 1,
+        "fits": false,
+        "only": false,
+        "space": "small"
+      },
+      "after": {
+        "verdict": "refused",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": true
+      }
+    },
+    {
+      "input": {
+        "bug": "in-a-case",
+        "cases": 1,
+        "fits": false,
+        "only": false,
+        "space": "large"
+      },
+      "after": {
+        "verdict": "refused",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": true
+      }
+    },
+    {
+      "input": {
+        "bug": "in-a-case",
+        "cases": 1,
+        "fits": false,
+        "only": true,
+        "space": "small"
+      },
+      "after": {
+        "verdict": "refused",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": true
+      }
+    },
+    {
+      "input": {
+        "bug": "in-a-case",
+        "cases": 1,
+        "fits": false,
+        "only": true,
+        "space": "large"
+      },
+      "after": {
+        "verdict": "refused",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": true
+      }
+    },
+    {
+      "input": {
+        "bug": "in-a-case",
+        "cases": 1,
+        "fits": true,
+        "only": false,
+        "space": "small"
+      },
+      "after": {
+        "verdict": "violated",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": false
+      }
+    },
+    {
+      "input": {
+        "bug": "in-a-case",
+        "cases": 1,
+        "fits": true,
+        "only": false,
+        "space": "large"
+      },
+      "after": {
+        "verdict": "violated",
+        "casesFirst": true,
+        "saysCount": true,
+        "namesCase": false
+      }
+    },
+    {
+      "input": {
+        "bug": "in-a-case",
+        "cases": 1,
+        "fits": true,
+        "only": true,
+        "space": "small"
+      },
+      "after": {
+        "verdict": "violated",
+        "casesFirst": true,
+        "saysCount": true,
+        "namesCase": false
+      }
+    },
+    {
+      "input": {
+        "bug": "in-a-case",
+        "cases": 1,
+        "fits": true,
+        "only": true,
+        "space": "large"
+      },
+      "after": {
+        "verdict": "violated",
+        "casesFirst": true,
+        "saysCount": true,
+        "namesCase": false
+      }
+    },
+    {
+      "input": {
+        "bug": "in-a-case",
+        "cases": 2,
+        "fits": false,
+        "only": false,
+        "space": "small"
+      },
+      "after": {
+        "verdict": "refused",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": true
+      }
+    },
+    {
+      "input": {
+        "bug": "in-a-case",
+        "cases": 2,
+        "fits": false,
+        "only": false,
+        "space": "large"
+      },
+      "after": {
+        "verdict": "refused",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": true
+      }
+    },
+    {
+      "input": {
+        "bug": "in-a-case",
+        "cases": 2,
+        "fits": false,
+        "only": true,
+        "space": "small"
+      },
+      "after": {
+        "verdict": "refused",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": true
+      }
+    },
+    {
+      "input": {
+        "bug": "in-a-case",
+        "cases": 2,
+        "fits": false,
+        "only": true,
+        "space": "large"
+      },
+      "after": {
+        "verdict": "refused",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": true
+      }
+    },
+    {
+      "input": {
+        "bug": "in-a-case",
+        "cases": 2,
+        "fits": true,
+        "only": false,
+        "space": "small"
+      },
+      "after": {
+        "verdict": "violated",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": false
+      }
+    },
+    {
+      "input": {
+        "bug": "in-a-case",
+        "cases": 2,
+        "fits": true,
+        "only": false,
+        "space": "large"
+      },
+      "after": {
+        "verdict": "violated",
+        "casesFirst": true,
+        "saysCount": true,
+        "namesCase": false
+      }
+    },
+    {
+      "input": {
+        "bug": "in-a-case",
+        "cases": 2,
+        "fits": true,
+        "only": true,
+        "space": "small"
+      },
+      "after": {
+        "verdict": "violated",
+        "casesFirst": true,
+        "saysCount": true,
+        "namesCase": false
+      }
+    },
+    {
+      "input": {
+        "bug": "in-a-case",
+        "cases": 2,
+        "fits": true,
+        "only": true,
+        "space": "large"
+      },
+      "after": {
+        "verdict": "violated",
+        "casesFirst": true,
+        "saysCount": true,
+        "namesCase": false
+      }
+    },
+    {
+      "input": {
+        "bug": "in-a-case",
+        "cases": 3,
+        "fits": false,
+        "only": false,
+        "space": "small"
+      },
+      "after": {
+        "verdict": "refused",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": true
+      }
+    },
+    {
+      "input": {
+        "bug": "in-a-case",
+        "cases": 3,
+        "fits": false,
+        "only": false,
+        "space": "large"
+      },
+      "after": {
+        "verdict": "refused",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": true
+      }
+    },
+    {
+      "input": {
+        "bug": "in-a-case",
+        "cases": 3,
+        "fits": false,
+        "only": true,
+        "space": "small"
+      },
+      "after": {
+        "verdict": "refused",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": true
+      }
+    },
+    {
+      "input": {
+        "bug": "in-a-case",
+        "cases": 3,
+        "fits": false,
+        "only": true,
+        "space": "large"
+      },
+      "after": {
+        "verdict": "refused",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": true
+      }
+    },
+    {
+      "input": {
+        "bug": "in-a-case",
+        "cases": 3,
+        "fits": true,
+        "only": false,
+        "space": "small"
+      },
+      "after": {
+        "verdict": "violated",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": false
+      }
+    },
+    {
+      "input": {
+        "bug": "in-a-case",
+        "cases": 3,
+        "fits": true,
+        "only": false,
+        "space": "large"
+      },
+      "after": {
+        "verdict": "violated",
+        "casesFirst": true,
+        "saysCount": true,
+        "namesCase": false
+      }
+    },
+    {
+      "input": {
+        "bug": "in-a-case",
+        "cases": 3,
+        "fits": true,
+        "only": true,
+        "space": "small"
+      },
+      "after": {
+        "verdict": "violated",
+        "casesFirst": true,
+        "saysCount": true,
+        "namesCase": false
+      }
+    },
+    {
+      "input": {
+        "bug": "in-a-case",
+        "cases": 3,
+        "fits": true,
+        "only": true,
+        "space": "large"
+      },
+      "after": {
+        "verdict": "violated",
+        "casesFirst": true,
+        "saysCount": true,
+        "namesCase": false
+      }
+    },
+    {
+      "input": {
+        "bug": "elsewhere",
+        "cases": 1,
+        "fits": false,
+        "only": false,
+        "space": "small"
+      },
+      "after": {
+        "verdict": "refused",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": true
+      }
+    },
+    {
+      "input": {
+        "bug": "elsewhere",
+        "cases": 1,
+        "fits": false,
+        "only": false,
+        "space": "large"
+      },
+      "after": {
+        "verdict": "refused",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": true
+      }
+    },
+    {
+      "input": {
+        "bug": "elsewhere",
+        "cases": 1,
+        "fits": false,
+        "only": true,
+        "space": "small"
+      },
+      "after": {
+        "verdict": "refused",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": true
+      }
+    },
+    {
+      "input": {
+        "bug": "elsewhere",
+        "cases": 1,
+        "fits": false,
+        "only": true,
+        "space": "large"
+      },
+      "after": {
+        "verdict": "refused",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": true
+      }
+    },
+    {
+      "input": {
+        "bug": "elsewhere",
+        "cases": 1,
+        "fits": true,
+        "only": false,
+        "space": "small"
+      },
+      "after": {
+        "verdict": "violated",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": false
+      }
+    },
+    {
+      "input": {
+        "bug": "elsewhere",
+        "cases": 1,
+        "fits": true,
+        "only": false,
+        "space": "large"
+      },
+      "after": {
+        "verdict": "violated",
+        "casesFirst": true,
+        "saysCount": true,
+        "namesCase": false
+      }
+    },
+    {
+      "input": {
+        "bug": "elsewhere",
+        "cases": 1,
+        "fits": true,
+        "only": true,
+        "space": "small"
+      },
+      "after": {
+        "verdict": "evidenced",
+        "casesFirst": true,
+        "saysCount": true,
+        "namesCase": false
+      }
+    },
+    {
+      "input": {
+        "bug": "elsewhere",
+        "cases": 1,
+        "fits": true,
+        "only": true,
+        "space": "large"
+      },
+      "after": {
+        "verdict": "evidenced",
+        "casesFirst": true,
+        "saysCount": true,
+        "namesCase": false
+      }
+    },
+    {
+      "input": {
+        "bug": "elsewhere",
+        "cases": 2,
+        "fits": false,
+        "only": false,
+        "space": "small"
+      },
+      "after": {
+        "verdict": "refused",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": true
+      }
+    },
+    {
+      "input": {
+        "bug": "elsewhere",
+        "cases": 2,
+        "fits": false,
+        "only": false,
+        "space": "large"
+      },
+      "after": {
+        "verdict": "refused",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": true
+      }
+    },
+    {
+      "input": {
+        "bug": "elsewhere",
+        "cases": 2,
+        "fits": false,
+        "only": true,
+        "space": "small"
+      },
+      "after": {
+        "verdict": "refused",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": true
+      }
+    },
+    {
+      "input": {
+        "bug": "elsewhere",
+        "cases": 2,
+        "fits": false,
+        "only": true,
+        "space": "large"
+      },
+      "after": {
+        "verdict": "refused",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": true
+      }
+    },
+    {
+      "input": {
+        "bug": "elsewhere",
+        "cases": 2,
+        "fits": true,
+        "only": false,
+        "space": "small"
+      },
+      "after": {
+        "verdict": "violated",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": false
+      }
+    },
+    {
+      "input": {
+        "bug": "elsewhere",
+        "cases": 2,
+        "fits": true,
+        "only": false,
+        "space": "large"
+      },
+      "after": {
+        "verdict": "violated",
+        "casesFirst": true,
+        "saysCount": true,
+        "namesCase": false
+      }
+    },
+    {
+      "input": {
+        "bug": "elsewhere",
+        "cases": 2,
+        "fits": true,
+        "only": true,
+        "space": "small"
+      },
+      "after": {
+        "verdict": "evidenced",
+        "casesFirst": true,
+        "saysCount": true,
+        "namesCase": false
+      }
+    },
+    {
+      "input": {
+        "bug": "elsewhere",
+        "cases": 2,
+        "fits": true,
+        "only": true,
+        "space": "large"
+      },
+      "after": {
+        "verdict": "evidenced",
+        "casesFirst": true,
+        "saysCount": true,
+        "namesCase": false
+      }
+    },
+    {
+      "input": {
+        "bug": "elsewhere",
+        "cases": 3,
+        "fits": false,
+        "only": false,
+        "space": "small"
+      },
+      "after": {
+        "verdict": "refused",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": true
+      }
+    },
+    {
+      "input": {
+        "bug": "elsewhere",
+        "cases": 3,
+        "fits": false,
+        "only": false,
+        "space": "large"
+      },
+      "after": {
+        "verdict": "refused",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": true
+      }
+    },
+    {
+      "input": {
+        "bug": "elsewhere",
+        "cases": 3,
+        "fits": false,
+        "only": true,
+        "space": "small"
+      },
+      "after": {
+        "verdict": "refused",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": true
+      }
+    },
+    {
+      "input": {
+        "bug": "elsewhere",
+        "cases": 3,
+        "fits": false,
+        "only": true,
+        "space": "large"
+      },
+      "after": {
+        "verdict": "refused",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": true
+      }
+    },
+    {
+      "input": {
+        "bug": "elsewhere",
+        "cases": 3,
+        "fits": true,
+        "only": false,
+        "space": "small"
+      },
+      "after": {
+        "verdict": "violated",
+        "casesFirst": false,
+        "saysCount": false,
+        "namesCase": false
+      }
+    },
+    {
+      "input": {
+        "bug": "elsewhere",
+        "cases": 3,
+        "fits": true,
+        "only": false,
+        "space": "large"
+      },
+      "after": {
+        "verdict": "violated",
+        "casesFirst": true,
+        "saysCount": true,
+        "namesCase": false
+      }
+    },
+    {
+      "input": {
+        "bug": "elsewhere",
+        "cases": 3,
+        "fits": true,
+        "only": true,
+        "space": "small"
+      },
+      "after": {
+        "verdict": "evidenced",
+        "casesFirst": true,
+        "saysCount": true,
+        "namesCase": false
+      }
+    },
+    {
+      "input": {
+        "bug": "elsewhere",
+        "cases": 3,
+        "fits": true,
+        "only": true,
+        "space": "large"
+      },
+      "after": {
+        "verdict": "evidenced",
+        "casesFirst": true,
+        "saysCount": true,
+        "namesCase": false
+      }
+    }
+  ]
+}

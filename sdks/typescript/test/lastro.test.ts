@@ -23,8 +23,8 @@ import { sha256Hex } from "../src/sha256.js";
 import { GENERATED_MARK, proseOf } from "../src/proposal-doc.js";
 import { knownFeatureFields } from "./feature-file.js";
 import { existsSync, readFileSync } from "node:fs";
-import { readProjectConfig } from "../src/config.js";
-import { exploreMachine, loadRustProver, machinesAgree, tabulate, type Env, type Expr, type MachineClause, type MachineModel, type StepRow } from "../src/index.js";
+import { readProjectConfig } from "../src/workspace.js";
+import { exploreMachine, renderReceipt, SetupError, type Env, type Expr, type MachineClause, type MachineModel } from "../src/index.js";
 import { BUGS, FIXED_I5, LOGIN_SOURCE, MODEL, compileLogin, deriveLoginPlan, extractLogin, makeLogin, plantBug } from "../examples/login/login.js";
 
 function reviewed(opts: { d1?: number; fixI5?: boolean } = {}): IntentArtifact {
@@ -201,31 +201,34 @@ test("bug patches apply cleanly and compiled source matches the reference", () =
   assert.equal(steps.length, 5);
 });
 
-const WASM = new URL("../../wasm/lastro_core.wasm", import.meta.url);
-
-test("Rust prover (WASM) agrees with the TypeScript engine on every bug", { skip: !existsSync(WASM) && "run `npm run wasm` first" }, async () => {
-  const prover = await loadRustProver(readFileSync(WASM));
+test("the engine covers the whole space on every bug, and says what the verdicts rest on", async () => {
   const a = reviewed();
   const plan = deriveLoginPlan(a);
   for (const bug of [undefined, ...BUGS.map((b) => b.id)]) {
-    const subject = makeLogin(bug);
-    const ts = await verify(a, plan, { subject });
-    const rs = prover.prove(plan, await tabulate(plan.model, subject));
-    assert.equal(rs.coverage.complete, true);
-    assert.equal(rs.coverage.space, 72);
-    for (const c of ts.clauses) assert.equal(rs.clauses.find((x) => x.clauseId === c.clauseId)!.verdict, c.verdict, `${bug ?? "reference"} ${c.clauseId}`);
-    assert.equal(rs.ok, ts.clauses.every((c) => c.verdict === "proved"), bug ?? "reference");
+    const r = await verify(a, plan, { subject: makeLogin(bug) });
+    assert.deepEqual([r.coverage.complete, r.coverage.space, r.coverage.rows], [true, 72, 72]);
+    assert.equal(r.clauses.every((c) => c.verdict === "proved"), !bug, bug ?? "reference");
+    assert.match(r.tableDigest, /^sha256:[0-9a-f]{64}$/);
+    assert.match(renderReceipt(r, plan), /Checked by: `lastro-core .*` · coverage 72\/72 inputs/);
   }
 });
 
-test("Rust prover refuses to call a partial table a proof", { skip: !existsSync(WASM) && "run `npm run wasm` first" }, async () => {
-  const prover = await loadRustProver(readFileSync(WASM));
-  const plan = deriveLoginPlan(reviewed());
-  const table = (await tabulate(plan.model, makeLogin())).slice(0, 50);
-  const rs = prover.prove(plan, table);
-  assert.equal(rs.coverage.complete, false);
-  assert.equal(rs.coverage.missing, 22);
-  assert.ok(rs.clauses.every((c) => c.verdict !== "proved"));
+test("a run that threw is a counterexample, and one that cannot run here leaves everything not run", async () => {
+  const a = reviewed();
+  const plan = deriveLoginPlan(a);
+  const login = makeLogin();
+  let runs = 0;
+  const flaky = async (x: Env) => {
+    if (++runs === 3) throw new Error("boom");
+    return login(x);
+  };
+  const r = await verify(a, plan, { subject: flaky });
+  assert.equal(r.ok, false);
+  const bad = r.clauses.find((c) => c.verdict === "violated")!;
+  assert.deepEqual([bad.counterexample!.output, bad.counterexample!.error], [null, "boom"]);
+  const none = await verify(a, plan, { subject: () => { throw new SetupError("no toolchain"); } });
+  assert.ok(none.clauses.every((c) => c.verdict === "not-run") && none.scenarios.every((s) => s.status === "not-run"));
+  assert.equal(none.setup, "no toolchain");
 });
 
 // ---------------------------------------------------------------------------
@@ -371,14 +374,7 @@ import { mkdtempSync, readdirSync, writeFileSync as writeFile, readFileSync as r
 import { tmpdir } from "node:os";
 import { join as joinPath } from "node:path";
 import { fileURLToPath as toPath } from "node:url";
-import { main as cli, section } from "../src/cli.js";
-
-test("cli: --section reads one Markdown section, up to the next heading of the same level", () => {
-  const md = "# Features\n\nIntro.\n\n## Review gate\n\nOne rule.\n\n### Detail\n\nStill in.\n\n## Clause verdicts\n\nOther rule.\n";
-  assert.equal(section(md, "review gate").trim(), "One rule.\n\n### Detail\n\nStill in.");
-  assert.equal(section(md, "Clause verdicts").trim(), "Other rule.");
-  assert.throws(() => section(md, "Missing"));
-});
+import { main as cli } from "../src/cli.js";
 
 test("cli: --help and -h print the usage, exit 0 and change nothing (P-cli-help)", async () => {
   const root = mkdtempSync(joinPath(tmpdir(), "lastro-help-"));
@@ -473,8 +469,7 @@ test("docs/: Lastro's own features, proofs, models and proposals are well formed
   }
 });
 
-test("Rust prover explores state machines like the TypeScript engine", { skip: !existsSync(WASM) && "run `npm run wasm` first" }, async () => {
-  const prover = await loadRustProver(readFileSync(WASM));
+test("a state machine finds the race between two actors", async () => {
   const v = (n: string): Expr => ({ var: n });
   const k = (x: string | number): Expr => ({ const: x });
   const op = (o: string, ...args: Expr[]): Expr => ({ op: o, args }) as Expr;
@@ -494,19 +489,10 @@ test("Rust prover explores state machines like the TypeScript engine", { skip: !
     { id: "C3", kind: "reach", condition: op("eq", v("in.n"), k(2)) },
   ];
   for (const atomic of [true, false]) {
-    const steps: StepRow[] = [];
-    const step = (x: Env): Env | null => {
-      const out: Env | null = x.event === "read" && x.pc === "idle" ? (atomic ? { n: (x.n as number) + 1, pc: "done" } : { t: x.n!, pc: "read" }) : !atomic && x.event === "write" && x.pc === "read" ? { n: (x.t as number) + 1, pc: "done" } : null;
-      steps.push({ input: { ...x }, output: out });
-      return out;
-    };
+    const step = (x: Env): Env | null => (x.event === "read" && x.pc === "idle" ? (atomic ? { n: (x.n as number) + 1, pc: "done" } : { t: x.n!, pc: "read" }) : !atomic && x.event === "write" && x.pc === "read" ? { n: (x.t as number) + 1, pc: "done" } : null);
     const ts = await exploreMachine(model, step, clauses);
-    const rust = prover.proveMachine!({ machine: model, clauses, table: steps });
-    assert.equal(rust.states, ts.states);
-    assert.ok(machinesAgree(ts, rust), JSON.stringify({ ts: ts.clauses, rust: rust.clauses }));
+    assert.equal(ts.complete, true);
     assert.equal(ts.clauses[0]!.verdict, atomic ? "proved" : "violated");
+    if (!atomic) assert.deepEqual(ts.clauses[0]!.path!.map((x) => `${x.event}@${x.actor}`), ["read@1", "read@2", "write@1", "write@2"]);
   }
-  // A table that misses a step the exploration needs never agrees.
-  const ts = await exploreMachine(model, () => null, clauses);
-  assert.equal(machinesAgree(ts, prover.proveMachine!({ machine: model, clauses, table: [] })), false);
 });

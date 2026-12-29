@@ -59,7 +59,7 @@ public class MachineTests
           const report = await L.exploreMachine(c.m, step, c.clauses, c.limit ? { limit: c.limit } : {});
           const path = report.clauses.find((r) => r.verdict === "violated" && r.path)?.path ?? [];
           const chart = await L.statechart(c.m, step, c.clauses, path, c.limit ? { limit: c.limit } : {});
-          out.push({ name: c.name, request: { machine: c.m, clauses: c.clauses, table, limit: c.limit ?? 0, path }, report, chart, mermaid: L.mermaidStatechart(chart) });
+          out.push({ name: c.name, request: { machine: c.m, clauses: c.clauses, table, limit: c.limit ?? 100_000, path }, report, chart, mermaid: L.mermaidStatechart(chart) });
         }
         process.stdout.write(JSON.stringify(out));
         """;
@@ -82,9 +82,9 @@ public class MachineTests
             var step = Machines.TableStep(LastroJson.FromNode<List<StepRow>>(r["table"]));
             var limit = r["limit"]!.GetValue<int>();
             var report = await Machines.ExploreAsync(m, step, clauses, limit);
-            Assert.True(JsJson.Canonical(c["report"]) == JsJson.Canonical(LastroJson.ToNode(report)), $"{name} report:\nTS {JsJson.Canonical(c["report"])}\n.NET {JsJson.Canonical(LastroJson.ToNode(report))}");
-            var chart = await Machines.StatechartAsync(m, step, clauses, LastroJson.FromNode<List<MachineEvent>>(r["path"]), limit);
-            Assert.True(JsJson.Canonical(c["chart"]) == JsJson.Canonical(LastroJson.ToNode(chart)), $"{name} statechart:\nTS {JsJson.Canonical(c["chart"])}\n.NET {JsJson.Canonical(LastroJson.ToNode(chart))}");
+            Assert.True(Canonical.Json(c["report"]) == Canonical.Json(LastroJson.ToNode(report)), $"{name} report:\nTS {Canonical.Json(c["report"])}\n.NET {Canonical.Json(LastroJson.ToNode(report))}");
+            var chart = await Machines.StatechartAsync(m, step, clauses, LastroJson.FromNode<List<MachineEvent>>(r["path"]));
+            Assert.True(Canonical.Json(c["chart"]) == Canonical.Json(LastroJson.ToNode(chart)), $"{name} statechart:\nTS {Canonical.Json(c["chart"])}\n.NET {Canonical.Json(LastroJson.ToNode(chart))}");
             Assert.Equal(c["mermaid"]!.GetValue<string>(), Machines.Mermaid(chart));
         }
     }

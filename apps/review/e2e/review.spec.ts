@@ -3,8 +3,7 @@ import { join } from "node:path";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { MACHINE_PORTS, REVIEWER_PORTS, WORK_DIR, handoffs, resetWorkspace } from "./fixture";
 import { reviewProposal } from "../../../sdks/typescript/src/index.ts";
-import { openWorkspace } from "../../../sdks/typescript/src/workspace.ts";
-import { readProjectConfig, setYamlKey } from "../../../sdks/typescript/src/config.ts";
+import { openWorkspace, readProjectConfig, setYamlKey } from "../../../sdks/typescript/src/workspace.ts";
 
 /** The fixture project's .lastro.yaml, next to its .lastro/. */
 const YAML = join(WORK_DIR, "..", ".lastro.yaml");

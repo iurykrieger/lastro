@@ -1,0 +1,5 @@
+{
+  "name": "lsl_division",
+  "module": "./sdks/typescript/subjects/engine.mjs",
+  "export": "lslDivision"
+}

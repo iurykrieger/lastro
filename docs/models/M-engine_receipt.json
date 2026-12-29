@@ -1,0 +1,32 @@
+{
+  "name": "engine_receipt",
+  "inputs": {
+    "decidedBy": {
+      "type": "enum",
+      "values": [
+        "enumeration",
+        "z3",
+        "cvc5",
+        "lean",
+        "samples"
+      ]
+    }
+  },
+  "outputs": {
+    "coverage": {
+      "type": "bool"
+    },
+    "digest": {
+      "type": "bool"
+    },
+    "agreeLine": {
+      "type": "bool"
+    },
+    "namesTechnology": {
+      "type": "bool"
+    },
+    "saysWhyNotEarlier": {
+      "type": "bool"
+    }
+  }
+}

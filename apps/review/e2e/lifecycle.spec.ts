@@ -93,6 +93,7 @@ test("new-in-revision: the intents the latest revision added or changed are mark
 });
 
 test("pull-requests: the linked pull requests in stack order with their states, and whether the proposal is mutable or sealed", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("#/proposals/raise-free-shipping-threshold/conversation");
   const stack = page.getByTestId("pr-stack");
   const prs = stack.getByTestId("pr");

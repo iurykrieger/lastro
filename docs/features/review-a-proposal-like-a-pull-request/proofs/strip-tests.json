@@ -1,0 +1,46 @@
+{
+  "id": "PRF884",
+  "slug": "strip-tests",
+  "name": "A faixa em todas as abas tem seus testes",
+  "description": "Os testes Playwright que checam a faixa de uma linha, à vista ao rolar e no lugar da barra em cada aba abaixo de 1280 px, e o que ela diz, existem.",
+  "intent": "proposta-sempre-a-vista.I2",
+  "model": "as_ui_tests",
+  "subject": "as_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "strip-on-every-tab"
+        },
+        {
+          "const": "strip-content"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "todas as abas da proposta mostram uma faixa de uma linha que continua à vista ao rolar",
+    "com o estágio atual e a sua posição, os revisores com a situação da revisão, os kinds, as features e os pull requests"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

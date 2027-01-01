@@ -52,7 +52,7 @@ const TESTS = {
   "feature-page": ["a feature's name in the Features tab opens its page, which leads back to the feed", [/affected-feature-link/, /feature-view/, /back-to-feed/]],
   "sticky-header": ["the header of an intent stays on top while its card scrolls, with its place, status, name and actions", [/scrollBy/, /"Intent 1 of 3"/, /intent-status/, /"Threshold at 150"/, /"Request changes"/, /"Approve"/, /toBeInViewport/]],
   "more-menu": ["Amend and Reject are in the menu beside the actions, and the card has no footer", [/\["Amend", "Reject"\]/, /intent-footer"\)\)\.toHaveCount\(0\)/]],
-  "notices-and-approve": ["the notices come right below the header, and approving leaves the page where it is", [/replaces/, /previous/, /You approved/, /scrollY\(page\)/]],
+  "notices-and-approve": ["the notices come right below the header, and approving leaves the page where it is", [/replaces/, /previous/, /You approved/, /\(await reading\(\)\) - before/]],
   "three-tabs": ["each intent has three tabs, Demonstrations first, and changing one leaves the others as they are", [/\["Demonstrations", "Features2", "Comments"\]/, /"I2"\), "demonstrations"\)\)\.toHaveAttribute\("aria-selected", "true"\)/]],
   "features-tab": ["the Features tab lists every feature the intent changes, each with only the part that changes and its words marked", [/toHaveCount\(2\)/, /\bdel'/, /\bins'/, /not\.toContainText/]],
   "features-switch": ["one switch shows the differences, only the before or only the after of every feature", [/sentence-switch"\)\)\.toHaveCount\(1\)/, /toEqual\(\[mode, mode\]\)/]],

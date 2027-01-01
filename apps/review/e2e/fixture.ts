@@ -815,7 +815,7 @@ const opened = new WeakMap<Page, string>();
 
 /** Opens an intent's address (#/proposals/<P>/features/<F>/<I>) in the Changes feed, and returns its card. */
 export async function openCard(page: Page, hash: string) {
-  const [, p, i] = /proposals\/([^/]+)\/features\/(?:F-\d+\/)?(?:P-\d+\.)?(I-\d+)$/.exec(hash)!;
+  const [, p, i] = /proposals\/([^/]+)\/features\/(?:[a-z-]+\/)?(?:[a-z-]+\.)?(I\d+)$/.exec(hash)!;
   opened.set(page, `${p}.${i}`);
   await page.goto(hash);
   return card(page);

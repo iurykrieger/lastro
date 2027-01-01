@@ -143,7 +143,7 @@ test("a feature shows its text as a line diff whose changed lines open their int
   await expect(uc1).toContainText("Orders whose total is over 100 ship for free");
   await uc1.getByRole("radio", { name: "Diff" }).click();
   await uc1.getByTestId("diff-line").first().click();
-  await expect(page).toHaveURL(/#\/proposals\/raise-free-shipping-threshold\/features\/free-shipping\/I-0\d$/);
+  await expect(page).toHaveURL(/#\/proposals\/raise-free-shipping-threshold\/features\/free-shipping\/I\d$/);
   await expect(page.getByTestId("intent-view").first()).toBeVisible();
   const i1 = await openIntent(page, "I1");
   await expect(i1.getByTestId("replaces")).toContainText("Approving I1 replaces 1 existing proof");
@@ -795,6 +795,7 @@ test.describe("translate earlier texts (P-022)", () => {
     await intent(page, "I1").getByRole("button", { name: "Approve" }).click();
     await expect(intent(page, "I1").getByTestId("approvals")).toContainText("carla");
     // The note is in the review card, the Conversation's sidebar.
+    await page.setViewportSize({ width: 1280, height: 900 }); // below it the card is behind the strip
     await page.getByRole("tab", { name: /^Conversation/ }).click();
     await expect(page.getByTestId("read-in-translation")).toContainText("carla reviewed it in a machine translation from pt-BR into en-US");
 
@@ -826,6 +827,7 @@ test.describe("stages (P-017)", () => {
   const states = async (page: Page) => page.getByTestId("stage-steps").getByTestId("stage-node").evaluateAll((ns) => ns.map((n) => `${n.getAttribute("data-stage")}:${n.getAttribute("data-state")}`));
 
   test("the review card lists the stages vertically, joined by a line: passed green, running yellow, not started gray", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
     const errors = watchErrors(page);
     const want: [string, string, string[]][] = [
       ["free-shipping", "done", ["proposed:done", "in-review:done", "implementing:done", "testing:done", "done:current"]],
@@ -867,6 +869,7 @@ test.describe("stages (P-017)", () => {
   });
 
   test("selecting a stage opens the review, the proofs or the summary", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("#/proposals/discount-codes/conversation");
     await node(page, "in-review").getByRole("button").first().click();
     await expect(page).toHaveURL(/#\/proposals\/discount-codes\/features$/);

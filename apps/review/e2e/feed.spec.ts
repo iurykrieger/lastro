@@ -140,10 +140,12 @@ test("the notices come right below the header, and approving leaves the page whe
   await expect(c.getByTestId("demo-tab").first()).toBeVisible();
   await page.keyboard.press("Shift");
   await page.evaluate(() => window.scrollBy({ top: 120, behavior: "instant" }));
-  const before = await scrollY(page);
+  // What is read stays in place, even when the strip above the feed loses a line.
+  const reading = async () => (await box(c.getByTestId("demonstrations"))).y;
+  const before = await reading();
   await c.getByRole("button", { name: "Approve" }).click();
   await expect(c.getByText("You approved")).toBeVisible();
-  expect(Math.abs((await scrollY(page)) - before)).toBeLessThanOrEqual(2);
+  expect(Math.abs((await reading()) - before)).toBeLessThanOrEqual(2);
 });
 
 test("each intent has three tabs, Demonstrations first, and changing one leaves the others as they are", async ({ page }) => {

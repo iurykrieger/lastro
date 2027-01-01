@@ -9,15 +9,22 @@
 //! PUT  /api/language               {language} -> writes it to .lastro.yaml
 //! ```
 //!
-//! With `--hub`, one server on a fixed port serves every git worktree of the repository that has a workspace, each at
-//! `/w/<folder>/`, and `/` lists them with their open proposals.
+//! With `--hub`, one server on a fixed port serves every git worktree of the repository that has a workspace or keeps
+//! proposals, each at `/w/<folder>/`; `/` is the same app over the proposals of all of them:
+//!
+//! ```text
+//! GET /api/proposals               every proposal of the repository, one row each, in short (everywhere.rs)
+//! GET /api/document?proposal=...   a proposal's document, as the main branch has it
+//! GET /api/events                  a "change" event when a proposal, a worktree or the main branch changes
+//! ```
 //!
 //! Every action is applied to the latest file, one at a time, and recorded as the reviewer this machine has: the page
 //! does not say who it is.
 
 use super::ai::{self, Stop};
 use super::numbers::settle;
-use super::workspace::{is_open, Workspace};
+use super::everywhere::{labels, Everywhere};
+use super::workspace::Workspace;
 use super::{drive, env, git, names, now, program, read, read_json, resolve, review, reviewer, share::component, text, wake, write_json};
 use crate::js::{hash_of, json, trim, Get, Set, J};
 use crate::pipeline::catalog::io_models;
@@ -38,7 +45,7 @@ pub const PORTS: u16 = 50;
 /// The server stops by itself after this long without a request.
 pub const IDLE: u64 = 30 * 60_000;
 /// How often an open page's stream looks for changes.
-const LOOK: Duration = Duration::from_millis(150);
+pub const LOOK: Duration = Duration::from_millis(150);
 /// No request of the app is near this size.
 const MOST: usize = 32 << 20;
 
@@ -396,26 +403,31 @@ impl Site {
     }
 
     fn events(&self, r: &mut Request, stopped: &dyn Fn() -> bool) {
-        let mut say = |t: &str| r.stream.write_all(t.as_bytes()).and_then(|()| r.stream.flush()).is_ok();
-        let mut last = self.look();
-        let mut quiet = Instant::now();
-        let mut on = say("HTTP/1.1 200 OK\r\ncontent-type: text/event-stream\r\ncache-control: no-store\r\nconnection: close\r\n\r\n: connected\n\n");
-        while on && !stopped() {
-            std::thread::sleep(LOOK);
-            let now = self.look();
-            if now != last {
-                last = now;
-                on = say("event: change\ndata: {}\n\n");
-            } else if quiet.elapsed() > Duration::from_secs(10) {
-                // Finds out that the page is gone.
-                on = say(": here\n\n");
-                quiet = Instant::now();
-            }
+        tell(r, &|| self.look(), stopped);
+    }
+}
+
+/// Keeps the connection, and says each time `look` gives something else.
+fn tell(r: &mut Request, look: &dyn Fn() -> String, stopped: &dyn Fn() -> bool) {
+    let mut say = |t: &str| r.stream.write_all(t.as_bytes()).and_then(|()| r.stream.flush()).is_ok();
+    let mut last = look();
+    let mut quiet = Instant::now();
+    let mut on = say("HTTP/1.1 200 OK\r\ncontent-type: text/event-stream\r\ncache-control: no-store\r\nconnection: close\r\n\r\n: connected\n\n");
+    while on && !stopped() {
+        std::thread::sleep(LOOK);
+        let now = look();
+        if now != last {
+            last = now;
+            on = say("event: change\ndata: {}\n\n");
+        } else if quiet.elapsed() > Duration::from_secs(10) {
+            // Finds out that the page is gone.
+            on = say(": here\n\n");
+            quiet = Instant::now();
         }
     }
 }
 
-fn language_of(choice: J) -> J {
+pub fn language_of(choice: J) -> J {
     choice.with("shipped", language::SHIPPED.iter().map(|(tag, name)| json!({ "tag": tag, "name": name })).collect::<J>())
 }
 
@@ -604,39 +616,14 @@ fn folder(p: &Path) -> String {
     p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()
 }
 
-/// The repository's worktrees that have a workspace, the main checkout first.
-fn worktrees(root: &Path) -> Vec<PathBuf> {
-    super::worktree::all(root).into_iter().map(|t| t.0).filter(|p| p.join(super::config::FILE).exists()).collect()
+/// The app at the persistent server's own address: the mark tells it to show every worktree's proposals.
+fn home(app: &Path) -> Answer {
+    let html = super::read_text(&app.join("index.html")).unwrap_or_default();
+    let (mark, head) = ("<meta name=\"lastro-hub\">", html.find("<head>").map_or(0, |i| i + 6));
+    // After the doctype, also in a page without a head.
+    let head = if head == 0 { html.find('>').map_or(0, |i| i + 1) } else { head };
+    answer(200, "text/html; charset=utf-8", "no-store", format!("{}{mark}{}", &html[..head], &html[head..]).into_bytes())
 }
-
-fn escaped(s: &str) -> String {
-    s.chars().map(|c| if "&<>\"'".contains(c) { format!("&#{};", c as u32) } else { c.to_string() }).collect()
-}
-
-/// The worktrees and their open proposals, the ones written last first.
-fn home(root: &Path, trees: &[PathBuf]) -> String {
-    let lang = Workspace::open(&root.join(".lastro")).language().s("texts").to_string();
-    let (title, none, empty) = if lang == "pt-BR" {
-        ("Revisão Lastro", "Nenhuma proposta aberta.", "Nenhuma worktree com workspace Lastro.")
-    } else {
-        ("Lastro review", "No open proposals.", "No worktree with a Lastro workspace.")
-    };
-    let section = |t: &PathBuf| {
-        let (name, ws) = (folder(t), Workspace::open(&t.join(".lastro")));
-        let at = format!("w/{}/", component(&name));
-        let mut open: Vec<J> = ws.proposals().unwrap_or_default().into_iter().filter(is_open).collect();
-        open.sort_by_key(|p| std::cmp::Reverse(std::fs::metadata(ws.record(p, ".json")).and_then(|m| m.modified()).ok()));
-        let items: String = open.iter().map(|p| format!("<li><a href=\"{}\">{}</a> {}</li>", page(&at, Some(p.s("slug"))), escaped(p.s("slug")), escaped(p.s("name")))).collect();
-        let items = if items.is_empty() { format!("<li class=\"none\">{none}</li>") } else { items };
-        let name = escaped(&name);
-        format!("<section data-worktree=\"{name}\"><h2><a href=\"{at}\">{name}</a></h2><ul>{items}</ul></section>")
-    };
-    let sections: String = trees.iter().map(section).collect();
-    let sections = if sections.is_empty() { format!("<p>{empty}</p>") } else { sections };
-    format!("<!doctype html><html lang=\"{lang}\"><meta charset=\"utf-8\"><meta http-equiv=\"refresh\" content=\"30\"><title>{title}</title>\n<style>{STYLE}</style>\n<h1>{title}</h1>{sections}</html>")
-}
-
-const STYLE: &str = "body{font:15px/1.5 system-ui,sans-serif;max-width:860px;margin:2rem auto;padding:0 1rem;color:#111}h1{font-size:1.4rem}h2{font-size:1rem;margin:1.5rem 0 .25rem}a{color:#2563eb}ul{margin:0;padding-left:1.2rem}.none{color:#666;list-style:none;margin-left:-1.2rem}@media(prefers-color-scheme:dark){body{background:#0a0a0a;color:#eee}.none{color:#999}a{color:#60a5fa}}";
 
 /// `lastro ui --hub`: serves every worktree's review UI on one fixed port, until the process is stopped.
 pub fn hub(root: &Path, port: Option<u16>) -> Fail<()> {
@@ -648,16 +635,28 @@ pub fn hub(root: &Path, port: Option<u16>) -> Fail<()> {
     let server = listen(std::iter::once(port)).ok_or_else(|| fail(format!("port {port} is taken")))?;
     let port = server.port;
     eprintln!("{}", json!({ "status": "hub", "url": format!("http://127.0.0.1:{port}/"), "port": port, "pid": std::process::id() }));
-    let (root, sites) = (root.to_path_buf(), Mutex::new(HashMap::<PathBuf, Arc<Site>>::new()));
+    let (every, sites) = (Everywhere::new(root, &repo), Mutex::new(HashMap::<PathBuf, Arc<Site>>::new()));
+    let own = root.join(".lastro");
     server.run(
         Duration::ZERO,
         Arc::new(move |r| {
-            // Read again for every request: a new worktree shows up and a removed one is gone.
-            let trees = worktrees(&root);
+            // Seen again for every request: a new worktree shows up and a removed one is gone.
+            let trees = every.trees();
             locked(&sites).retain(|t, _| trees.contains(t));
-            match r.path.as_str() {
-                "/api/hub" => return reply(r, sent(200, &json!({ "hub": true, "repo": text(&repo), "pid": std::process::id() }))),
-                "/" | "/index.html" => return reply(r, answer(200, "text/html; charset=utf-8", "no-store", home(&root, &trees).into_bytes())),
+            let site = |tree: &Path| locked(&sites).entry(tree.into()).or_insert_with(|| Arc::new(Site::new(&tree.join(".lastro"), &app))).clone();
+            match (r.method.as_str(), r.path.as_str()) {
+                (_, "/api/hub") => return reply(r, sent(200, &json!({ "hub": true, "repo": text(&repo), "pid": std::process::id() }))),
+                (_, "/" | "/index.html") => return reply(r, home(&app)),
+                ("GET", "/api/proposals") => return reply(r, sent(200, &every.list())),
+                ("GET", "/api/document") => {
+                    let slug = parameter(&r.query, "proposal");
+                    let found = every.document(&slug);
+                    return reply(r, found.map_or_else(|| sent(404, &json!({ "error": format!("no proposal {slug} on the main branch") })), |d| sent(200, &d)));
+                }
+                ("GET", "/api/events") => return tell(r, &|| every.look(), &|| false),
+                // The project's language, of the checkout the server was started from.
+                ("PUT", "/api/language") if own.exists() => return site(own.parent().unwrap_or(&own)).handle(r, &|| false),
+                (_, p) if !p.starts_with("/api/") && !p.starts_with("/w/") && app.join(p.trim_start_matches('/')).is_file() => return reply(r, app_file(&app, &r.path)),
                 _ => {}
             }
             let (name, rest) = match r.path.strip_prefix("/w/") {
@@ -665,7 +664,10 @@ pub fn hub(root: &Path, port: Option<u16>) -> Fail<()> {
                 None => ("", ""),
             };
             let (name, rest) = (name.to_string(), rest.to_string());
-            let Some(tree) = trees.iter().find(|t| !name.is_empty() && folder(t) == decoded(&name)) else {
+            let named = decoded(&name);
+            // A name that several folders have opens the first; each of them has its longer one.
+            let long = || labels(&trees).iter().position(|l| *l == named).map(|i| &trees[i]);
+            let Some(tree) = trees.iter().find(|t| !name.is_empty() && folder(t) == named).or_else(long) else {
                 let what = if name.is_empty() { r.path.clone() } else { decoded(&name) };
                 return reply(r, sent(404, &json!({ "error": format!("no worktree {what}") })));
             };
@@ -674,10 +676,9 @@ pub fn hub(root: &Path, port: Option<u16>) -> Fail<()> {
                 let query = if r.query.is_empty() { String::new() } else { format!("?{}", r.query) };
                 return reply(r, Answer { status: 301, headers: vec![("location", format!("/w/{name}/{query}"))], body: vec![] });
             }
-            let site = locked(&sites).entry(tree.clone()).or_insert_with(|| Arc::new(Site::new(&tree.join(".lastro"), &app))).clone();
             r.path = rest;
             let gone = tree.clone();
-            site.handle(r, &move || !gone.exists());
+            site(tree).handle(r, &move || !gone.exists());
         }),
     );
     Ok(())

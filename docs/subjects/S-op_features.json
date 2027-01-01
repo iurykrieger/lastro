@@ -1,0 +1,5 @@
+{
+  "name": "op_features",
+  "module": "./apps/review/subjects/all.mjs",
+  "export": "opFeatures"
+}

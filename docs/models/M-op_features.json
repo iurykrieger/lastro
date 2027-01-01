@@ -1,0 +1,33 @@
+{
+  "name": "op_features",
+  "inputs": {
+    "a": {
+      "type": "int",
+      "min": 0,
+      "max": 3
+    },
+    "b": {
+      "type": "int",
+      "min": 0,
+      "max": 3
+    }
+  },
+  "outputs": {
+    "aGroup": {
+      "type": "enum",
+      "values": [
+        "several",
+        "one",
+        "none"
+      ]
+    },
+    "aFirst": {
+      "type": "bool"
+    },
+    "proposals": {
+      "type": "int",
+      "min": 0,
+      "max": 3
+    }
+  }
+}

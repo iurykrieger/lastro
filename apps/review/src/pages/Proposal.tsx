@@ -3,6 +3,7 @@ import { Activity, CircleHelp, FileCheck2, FileDiff, FlaskConical, GitBranch, Hi
 import type { Proposal } from "@lastro/sdk";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@lastro/ui/components/ui/tabs";
 import { Empty, ProposalStatusBadge } from "@/components/bits";
+import { WorktreePill } from "@/components/WorktreePill";
 import { IdPill, Slug } from "@/components/Menu";
 import { opened, type Opened } from "@/lib/names";
 import { ChangesTab } from "@/components/ChangesTab";
@@ -18,7 +19,7 @@ import { Revisions } from "@/components/Revisions";
 import { tabBadge } from "@/lib/pending";
 import { tabOf, tabsOf, type Tab } from "@/lib/tabs";
 import { proofIndex, reviewOpen, waitsFor } from "@/lib/review";
-import { href, type Route } from "@/lib/router";
+import { href, listHref, type Route } from "@/lib/router";
 import { useWorkspace } from "@/lib/workspace";
 import type { ProofRunRecord } from "@/lib/api-types";
 
@@ -40,7 +41,7 @@ export function ProposalPage({ route }: { route: Route }) {
   if (!p)
     return (
       <Empty>
-        {t("No proposal {id}.", { id })} <a className="underline" href={href("proposals")}>{t("See every proposal")}</a>.
+        {t("No proposal {id}.", { id })} <a className="underline" href={listHref("proposals")}>{t("See every proposal")}</a>.
       </Empty>
     );
   return (
@@ -48,6 +49,12 @@ export function ProposalPage({ route }: { route: Route }) {
       {p.status === "draft" ? <DraftView p={p} /> : <ProposalView p={p} route={route} at={at} tab={tab} runs={runs} proofs={proofs} reviewer={reviewer} />}
     </TranslationScope>
   );
+}
+
+/** On the persistent server, the worktrees of a proposal that is not on main. */
+function Worktrees({ p }: { p: Proposal }) {
+  const { hub } = useWorkspace();
+  return <WorktreePill slug={p.slug} worktrees={hub?.proposals.find((r) => r.slug === p.slug)?.worktrees ?? []} />;
 }
 
 /** What names the proposal: its slug, its id, and its branch when that has another name. */
@@ -70,14 +77,14 @@ function DraftView({ p }: { p: Proposal }) {
     <div className="grid gap-4" data-testid="draft-page">
       <header className="grid content-start gap-2">
         <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-          <a href={href("proposals")} className="hover:underline">
+          <a href={listHref("proposals")} className="hover:underline">
             {t("Proposals")}
           </a>
           <span aria-hidden>/</span>
           <span className="type-id">{p.slug}</span>
         </div>
         <h1 className="type-title flex flex-wrap items-center gap-3">
-          {p.name} <ProposalStatusBadge status={p.status} />
+          {p.name} <Worktrees p={p} /> <ProposalStatusBadge status={p.status} />
         </h1>
         <Names p={p} />
         <p className="measure rounded-lg border border-dashed px-3 py-2 type-body text-muted-foreground" data-testid="draft-note">
@@ -128,14 +135,14 @@ function ProposalView({ p, route, at, tab, runs, proofs, reviewer }: { p: Propos
       <div className="grid gap-4" data-testid="proposal-header">
         <header className="grid content-start gap-2" data-testid="proposal-heading">
           <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-            <a href={href("proposals")} className="hover:underline">
+            <a href={listHref("proposals")} className="hover:underline">
               {t("Proposals")}
             </a>
             <span aria-hidden>/</span>
             <span className="type-id">{p.slug}</span>
           </div>
           <h1 className="type-title flex flex-wrap items-center gap-3">
-            {tx(p.name)} <ProposalStatusBadge status={p.status} />
+            {tx(p.name)} <Worktrees p={p} /> <ProposalStatusBadge status={p.status} />
             {!!p.revisions?.length && (
               <span className="type-meta" data-testid="proposal-revision">
                 {t("Revision {n}", { n: p.revisions.at(-1)!.n })}

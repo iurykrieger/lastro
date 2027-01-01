@@ -250,7 +250,7 @@ $ LASTRO_DIR=../shop/.lastro npm run review   # any other workspace`} />
           ],
           [
             "Conversation",
-            "Like a pull request's conversation: one timeline of what happened, each item saying who and when. The proposal's opening (its prose up to the end of the first section, with Read more, and what it does not promise), each AI step as a short event (a new extraction says how many intents are new, changed and unchanged; the request and answer open in a side panel), each stage the proposal entered as a dated milestone, the review actions grouped by person, each decision with its answer or a link to give it, the comments, the proof runs, and a box to comment. Beside it, a sticky sidebar holds the reviewers, the stage list, the kinds, the features and the stack of pull requests.",
+            "Like a pull request's conversation: one timeline of what happened, each item saying who and when. The proposal's opening (its prose up to the end of the first section, with Read more, and what it does not promise), each AI step as a short event (a new extraction says how many intents are new, changed and unchanged; the request and answer open in a side panel), each stage the proposal entered as a dated milestone, the review actions grouped by person, each decision with its answer or a link to give it, the comments, the proof runs, and a box to comment. Beside it, and beside the Summary and the Decisions, a sticky sidebar holds the reviewers, the stage list, the kinds, the features and the stack of pull requests. On a window narrower than 1280 px, every tab shows them instead as a one-line strip that stays in sight and opens the same sections downwards.",
           ],
           [
             "Decisions",
@@ -299,7 +299,7 @@ $ LASTRO_DIR=../shop/.lastro npm run review   # any other workspace`} />
       </P>
       <P>
         Reviews sent from a translated page are recorded for the original text as always. The proposal also notes, under <C>readInTranslation</C>, who reviewed
-        it in translation and from which language into which, outside the hash, so approving never depends on a translation. The Conversation's sidebar shows that note under Reviewers.
+        it in translation and from which language into which, outside the hash, so approving never depends on a translation. The proposal's sidebar shows that note under Reviewers.
       </P>
 
       <H2>Evidence for each intent</H2>

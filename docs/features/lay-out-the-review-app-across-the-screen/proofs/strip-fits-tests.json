@@ -1,0 +1,46 @@
+{
+  "id": "PRF882",
+  "slug": "strip-fits-tests",
+  "name": "A faixa que cabe na tela tem seus testes",
+  "description": "Os testes Playwright que checam a faixa no lugar da barra abaixo de 1280 px, as contagens no que não cabe e a página que não fica mais larga por causa dela existem.",
+  "intent": "proposta-sempre-a-vista.I2",
+  "model": "as_ui_tests",
+  "subject": "as_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "strip-on-every-tab"
+        },
+        {
+          "const": "strip-never-scrolls-sideways"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Abaixo de 1280 px, no lugar da barra",
+    "O que não cabe vira contagem, com o estágio sempre primeiro, e a faixa nunca faz a página rolar para o lado"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

@@ -1,0 +1,43 @@
+{
+  "id": "PRF877",
+  "slug": "column-place-tests",
+  "name": "A barra no mesmo lugar tem seu teste",
+  "description": "O teste Playwright que compara a posição e a largura da barra no Resumo e na Conversa, a 1280 e a 1440 px, e a encontra à vista depois de rolar, existe.",
+  "intent": "proposta-sempre-a-vista.I1",
+  "model": "as_ui_tests",
+  "subject": "as_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "column-on-general-tabs"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A partir de 1280 px, as abas gerais da proposta (Resumo, Conversa e, quando existir, Decisões)",
+    "mostram a mesma barra à direita, com Revisores, Estágio, Kinds, Features e Implementação, no mesmo lugar e fixa ao rolar"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

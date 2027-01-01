@@ -203,6 +203,7 @@ test("phone: at 390 px nothing scrolls sideways but the demonstrations' thumbnai
 });
 
 test("stage-done: the stages open the review, the proofs or the summary", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
   const node = (id: string) => page.getByTestId("stage-steps").locator(`[data-testid="stage-node"][data-stage="${id}"]`);
   for (const [proposal, stage, tab] of [
     ["discount-codes", "in-review", "features"],

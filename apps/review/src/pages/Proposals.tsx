@@ -8,7 +8,7 @@ import { PROPOSAL_FILTERS, STAGES, STAGE_HINT, STAGE_LABEL, listed, choiceCounts
 import { counts, waitingFor, waitsFor } from "@/lib/review";
 import { href, type Route } from "@/lib/router";
 import { useWorkspace } from "@/lib/workspace";
-import { plural, t } from "@/lib/i18n";
+import { plural, t, words } from "@/lib/i18n";
 import { proposalsListTexts } from "@/lib/texts";
 import { TranslationScope, useTx, type SourceText } from "@/lib/translation";
 import { TranslateBar } from "@/components/Translate";
@@ -139,7 +139,7 @@ function ProposalsView({ route }: { route: Route }) {
                       {p.status === "draft" ? (
                         <span data-testid="draft-label">{t("Draft, iterating")}</span>
                       ) : (
-                        <StageStepsCompact steps={stages.steps} closed={stages.stage.closed} label={stages.label} className="flex-wrap gap-y-0.5" />
+                        <StageStepsCompact words={words} steps={stages.steps} closed={stages.stage.closed} label={stages.label} className="flex-wrap gap-y-0.5" />
                       )}
                     </span>
                     <Cell label={t("intents settled")} data-testid="cell-intents">

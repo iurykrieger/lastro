@@ -39,7 +39,11 @@ export function stepLook(steps: StageStep[], i: number, closed: boolean): StepLo
   return lookOf(steps[i]!.state, i === steps.length - 1, closed);
 }
 
-const LOOK_WORD: Record<StepLook, string> = { passed: "passed", running: "in progress", waiting: "not started", stopped: "closed here" };
+const LOOK_WORD: Record<StepLook, [en: string, pt: string]> = { passed: ["passed", "passou"], running: ["in progress", "em andamento"], waiting: ["not started", "não iniciada"], stopped: ["closed here", "encerrada aqui"] };
+
+/** Picks a word's language; English when the app gives none. */
+type Words = (en: string, pt: string) => string;
+const english: Words = (en) => en;
 
 const MARKER: Record<StepLook, string> = {
   passed: "border-proved bg-proved text-background",
@@ -65,6 +69,7 @@ export function StageSteps({
   label,
   onSelect,
   className,
+  words = english,
 }: {
   steps: StageStep[];
   back?: StepBack;
@@ -72,6 +77,7 @@ export function StageSteps({
   label: string;
   onSelect?: (id: string) => void;
   className?: string;
+  words?: Words;
 }) {
   return (
     <ol className={cn("grid", className)} data-testid="stage-steps" data-closed={closed} aria-label={label}>
@@ -94,7 +100,7 @@ export function StageSteps({
               >
                 <span className={cn(look === "waiting" && "text-muted-foreground")}>{s.label}</span>
                 <span className="text-[10px] font-normal uppercase tracking-wide text-muted-foreground">
-                  {LOOK_WORD[look]}
+                  {words(...LOOK_WORD[look])}
                   {s.when ? ` · ${s.when}` : ""}
                 </span>
               </button>
@@ -133,18 +139,18 @@ const DOT: Record<StepLook, string> = {
 };
 
 /** The same steps as a small line of dots, for a row in a list. */
-export function StageStepsCompact({ steps, closed = false, label, className }: { steps: StageStep[]; closed?: boolean; label: string; className?: string }) {
+export function StageStepsCompact({ steps, closed = false, label, className, words = english }: { steps: StageStep[]; closed?: boolean; label: string; className?: string; words?: Words }) {
   return (
     <ol className={cn("flex items-center gap-1", className)} data-testid="stage-steps-compact" data-closed={closed} aria-label={label}>
       {steps.map((s, i) => {
         const look = stepLook(steps, i, closed);
         return (
-          <li key={s.id} className="flex items-center gap-1" data-stage={s.id} data-state={s.state} data-look={look} title={`${s.label}: ${LOOK_WORD[look]}`}>
+          <li key={s.id} className="flex items-center gap-1" data-stage={s.id} data-state={s.state} data-look={look} title={`${s.label}: ${words(...LOOK_WORD[look])}`}>
             {i > 0 && <span aria-hidden className={cn("h-px w-3", s.state === "todo" ? "bg-border" : "bg-proved")} />}
             <span aria-hidden className={cn("inline-block size-2.5 rounded-full border", DOT[look])} />
             {s.state === "current" && <span className="text-xs font-medium">{s.label}</span>}
             <span className="sr-only">
-              {s.label} {LOOK_WORD[look]}
+              {s.label} {words(...LOOK_WORD[look])}
             </span>
           </li>
         );

@@ -61,8 +61,8 @@ test("an intent's view holds its sentence, demonstrations and review; its proofs
 });
 
 // conversation (I1, I9): the review card left the top; it is the Conversation's sidebar, right of the timeline
-// on a wide screen and above it below 1024 px.
-test("the review card is the Conversation's sidebar: beside the timeline when wide, above it when narrow", async ({ page }) => {
+// from 1280 px; below that, the strip under the tabs takes its place (proposta-sempre-a-vista, e2e/aside.spec.ts).
+test("the review card is the Conversation's sidebar: beside the timeline when wide, in the strip above it when narrow", async ({ page }) => {
   for (const width of [1280, 1920]) {
     await at(page, width, "#/proposals/raise-free-shipping-threshold/conversation");
     const card = (await page.getByTestId("conversation-sidebar").boundingBox())!;
@@ -71,7 +71,8 @@ test("the review card is the Conversation's sidebar: beside the timeline when wi
     await expect(page.getByTestId("proposal-header").getByTestId("review-box")).toHaveCount(0);
   }
   await at(page, 390, "#/proposals/raise-free-shipping-threshold/conversation");
-  const card = (await page.getByTestId("conversation-sidebar").boundingBox())!;
+  await expect(page.getByTestId("conversation-sidebar")).toBeHidden();
+  const card = (await page.getByTestId("proposal-strip").boundingBox())!;
   const timeline = (await page.getByTestId("timeline").boundingBox())!;
   expect(card.y + card.height).toBeLessThanOrEqual(timeline.y + 1);
 });

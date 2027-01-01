@@ -74,6 +74,7 @@ test("no-decisions: a proposal without decisions has no Decisions tab", async ({
 });
 
 test("stage-link: the decisions to answer in the sidebar's stage lead to the Decisions tab", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 }); // the sidebar's own width; below it the strip has the same link
   await page.goto("#/proposals/raise-free-shipping-threshold/conversation");
   await page.getByTestId("review-box").getByRole("link", { name: "1 decision to answer" }).click();
   await expect(page).toHaveURL(/#\/proposals\/raise-free-shipping-threshold\/decisions\/D1$/);
@@ -81,12 +82,13 @@ test("stage-link: the decisions to answer in the sidebar's stage lead to the Dec
   await expect(page.locator('[data-testid="decision"][data-decision="D1"]')).toBeInViewport();
 });
 
-test("decisions-column: from 1280 px up the Decisions tab shows the Conversation's column on the right, and below that only the cards", async ({ page }) => {
+test("decisions-column: from 1280 px up the Decisions tab shows the Conversation's column on the right, and below that the strip on top and the cards at full width", async ({ page }) => {
   await page.setViewportSize({ width: 1279, height: 900 });
   await page.goto("#/proposals/raise-free-shipping-threshold/decisions");
   await expect(page.getByTestId("decision")).toBeVisible();
   const column = page.getByTestId("conversation-sidebar");
   await expect(column).toBeHidden();
+  await expect(page.getByTestId("proposal-strip")).toBeVisible();
   await page.setViewportSize({ width: 1280, height: 900 });
   await expect(column).toBeVisible();
   for (const name of ["Reviewers", "Stage", "Kinds", "Features", "Implementation"]) await expect(column.getByRole("heading", { name, exact: true })).toBeVisible();

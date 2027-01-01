@@ -13,6 +13,7 @@ import { ProofsTab } from "@/components/ProofsTab";
 import { Timeline } from "@/components/Timeline";
 import { Conversation } from "@/components/Conversation";
 import { Summary } from "@/components/Summary";
+import { ProposalStrip } from "@/components/ProposalAside";
 import { Revisions } from "@/components/Revisions";
 import { tabBadge } from "@/lib/pending";
 import { tabOf, tabsOf, type Tab } from "@/lib/tabs";
@@ -150,7 +151,7 @@ function ProposalView({ p, at, tab, runs, proofs, reviewer }: { p: Proposal; at:
           </p>
         </header>
       </div>
-      <Tabs value={tab} onValueChange={(v) => (location.hash = href(`proposals/${p.slug}/${v}`))} className="min-w-0">
+      <Tabs value={tab} onValueChange={(v) => (location.hash = href(`proposals/${p.slug}/${v}`))} className="min-w-0 [--proposal-strip:0px] max-xl:[--proposal-strip:2.75rem]">
         <TabsList className="h-auto flex-wrap">
           {tabsOf({ decisions: p.decisions.length, revisions: p.revisions?.length ?? 0 }).map((v) => {
             const { icon: Icon, label, count } = tabs[v];
@@ -161,6 +162,8 @@ function ProposalView({ p, at, tab, runs, proofs, reviewer }: { p: Proposal; at:
             );
           })}
         </TabsList>
+        {/* Below xl only. Its height is --proposal-strip (0 from xl up), for the sticky offsets of the tabs under it. */}
+        <ProposalStrip p={p} />
         <TabsContent value="summary">
           <Summary p={p} />
         </TabsContent>

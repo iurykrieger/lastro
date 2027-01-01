@@ -2,8 +2,8 @@
 // Conversation keeps one line per decision that leads here, so there is a single place to answer.
 import { CircleCheck, CircleHelp } from "lucide-react";
 import type { Proposal } from "@lastro/sdk";
-import { ProposalAside } from "@/components/Conversation";
 import { DecisionView } from "@/components/Decision";
+import { WithAside } from "@/components/ProposalAside";
 import { reviewOpen } from "@/lib/review";
 import { cn } from "@/lib/utils";
 import { plural, t } from "@/lib/i18n";
@@ -15,7 +15,7 @@ export function DecisionsTab({ p, at }: { p: Proposal; at?: string }) {
   const Icon = waits ? CircleHelp : CircleCheck;
   if (!total) return <p className="text-sm text-muted-foreground">{t("This proposal has no decision for you.")}</p>;
   return (
-    <div className="mx-auto grid w-full max-w-[80rem] gap-6 xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start">
+    <WithAside p={p}>
       <div className="grid w-full min-w-0 gap-4" data-testid="decisions">
         <header className="flex items-start gap-3" data-testid="decisions-header">
           <Icon className={cn("mt-1 size-5 shrink-0", waits ? "text-evidence" : "text-proved")} aria-hidden />
@@ -33,7 +33,6 @@ export function DecisionsTab({ p, at }: { p: Proposal; at?: string }) {
           <DecisionView key={d.id} p={p} d={d} at={at === d.id} />
         ))}
       </div>
-      <ProposalAside p={p} className="hidden xl:sticky xl:top-[4.5rem] xl:grid xl:max-h-[calc(100vh-5.5rem)] xl:overflow-y-auto" />
-    </div>
+    </WithAside>
   );
 }

@@ -1,0 +1,96 @@
+{
+  "id": "PRF914",
+  "slug": "agent-only-replies",
+  "name": "O agente só responde",
+  "description": "Nenhuma ação com o nome de um agente aprova nem resolve, e qualquer uma que não seja responder é recusada.",
+  "intent": "mudancas-em-feed.I7",
+  "model": "cf_agent",
+  "subject": "cf_agent",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "or",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.by"
+            },
+            {
+              "const": "claude"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.by"
+            },
+            {
+              "const": "codex"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.approvals"
+            },
+            {
+              "const": 0
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.resolved"
+            },
+            {
+              "const": false
+            }
+          ]
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.accepted"
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.action"
+                },
+                {
+                  "const": "reply"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "O agente",
+    "A resposta não aprova nada",
+    "não resolve a conversa",
+    "A resposta não aprova nada e não resolve a conversa"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

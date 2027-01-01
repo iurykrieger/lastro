@@ -1,0 +1,46 @@
+{
+  "id": "PRF897",
+  "slug": "kinds-in-full-text-test",
+  "name": "Os kinds ficam em Texto completo do intent",
+  "description": "O teste Playwright que encontra os kinds dentro de Texto completo do intent, e não debaixo do nome, existe.",
+  "intent": "mudancas-em-feed.I3",
+  "model": "cf_ui_tests",
+  "subject": "cf_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "full-text"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "os kinds dele ficam em Texto completo do intent",
+    "os kinds dele ficam em Texto completo do intent"
+  ],
+  "replaces": [
+    "kind-chips-test"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

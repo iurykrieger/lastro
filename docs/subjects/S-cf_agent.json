@@ -1,0 +1,5 @@
+{
+  "name": "cf_agent",
+  "module": "./sdks/typescript/subjects/feed.mjs",
+  "export": "agent"
+}

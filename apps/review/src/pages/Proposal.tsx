@@ -45,7 +45,7 @@ export function ProposalPage({ route }: { route: Route }) {
     );
   return (
     <TranslationScope id={`proposal:${p.slug}`} proposal={p.slug} items={proposalTexts(p, data?.features)}>
-      {p.status === "draft" ? <DraftView p={p} /> : <ProposalView p={p} at={at} tab={tab} runs={runs} proofs={proofs} reviewer={reviewer} />}
+      {p.status === "draft" ? <DraftView p={p} /> : <ProposalView p={p} route={route} at={at} tab={tab} runs={runs} proofs={proofs} reviewer={reviewer} />}
     </TranslationScope>
   );
 }
@@ -102,7 +102,7 @@ function TabCount({ waiting = 0, total, title }: { waiting?: number; total: numb
   );
 }
 
-function ProposalView({ p, at, tab, runs, proofs, reviewer }: { p: Proposal; at: Opened; tab: Tab; runs: ProofRunRecord[]; proofs: ReturnType<typeof proofIndex>; reviewer: string }) {
+function ProposalView({ p, route, at, tab, runs, proofs, reviewer }: { p: Proposal; route: Route; at: Opened; tab: Tab; runs: ProofRunRecord[]; proofs: ReturnType<typeof proofIndex>; reviewer: string }) {
   const tx = useTx();
   const mine = p.intents.filter((i) => waitsFor(p, i, reviewer)).length;
   const open = reviewOpen(p);
@@ -175,7 +175,7 @@ function ProposalView({ p, at, tab, runs, proofs, reviewer }: { p: Proposal; at:
         </TabsContent>
         <TabsContent value="features">
           <Pending p={p} />
-          <ChangesTab p={p} uc={at.change} intent={at.intent?.id} proofs={proofs} />
+          <ChangesTab p={p} route={route} uc={at.change} intent={at.intent?.id} proofs={proofs} />
         </TabsContent>
         <TabsContent value="proofs">
           <ProofsTab p={p} intent={at.intent?.id} proof={at.proof?.slug} runs={runs} />

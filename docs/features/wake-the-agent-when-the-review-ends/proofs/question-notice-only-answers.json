@@ -1,0 +1,78 @@
+{
+  "id": "PRF919",
+  "slug": "question-notice-only-answers",
+  "name": "Numa pergunta, só responder",
+  "description": "O aviso de uma pergunta do revisor diz que é pergunta, manda só responder, na conversa do app, e não manda mudar nenhum intent.",
+  "intent": "mudancas-em-feed.I7",
+  "model": "cf_notice",
+  "subject": "cf_notice",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.by"
+            },
+            {
+              "const": "reviewer"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.type"
+            },
+            {
+              "const": "question"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.woke"
+        },
+        {
+          "var": "out.saysQuestion"
+        },
+        {
+          "var": "out.onlyAnswer"
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.changesOnlyThat"
+            }
+          ]
+        },
+        {
+          "var": "out.answersInThread"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "O aviso que acorda o agente",
+    "uma pergunta",
+    "O aviso que acorda o agente",
+    "diz se o comentário é uma pergunta ou um pedido de mudança",
+    "O agente responde na própria conversa do app",
+    "diz se o comentário é uma pergunta ou um pedido de mudança",
+    "O agente responde na própria conversa do app"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

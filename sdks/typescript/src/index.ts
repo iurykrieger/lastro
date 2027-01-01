@@ -154,7 +154,7 @@ export { intentEvidence, comparisonView } from "./review-evidence.js";
 export type { IntentEvidence } from "./review-evidence.js";
 export { proposalFromSurfaces, featuresWithoutSurfaces, surfacesUserPrompt } from "./surfaces.js";
 export type { SurfacesOut, SurfacesInput } from "./surfaces.js";
-export { formalOf, machineClauseOf } from "./proposal.js";
+export { formalOf, isAgentName, machineClauseOf } from "./proposal.js";
 export { DEMONSTRATION_KINDS, demonstrate, demonstrateTargets, demonstrateUserPrompt, checkDemonstrations, mergeDemonstrations, skipDemonstrations, demonstrationFolder, demonstrationGuides, type DemonstrationGuide, type Demonstration, type DemonstrationKind, type DemonstrationSet, type DemonstrationSetup, type DemonstrationStep, type DemonstrationTool, type DemonstrateOut, type DemonstrateTarget, type ExampleRow as DemonstrationExampleRow } from "./demonstrate.js";
 export { INTENT_KINDS, KIND_REQUIRES, DEFAULT_GUIDES_FOLDER, isIntentKind, requiredDemonstrations, type IntentKind } from "./kinds.js";
 export type { DrivenStep, DriveRunner, DrivenOutcome } from "./proposal.js";

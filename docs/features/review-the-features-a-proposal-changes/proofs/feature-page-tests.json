@@ -1,0 +1,43 @@
+{
+  "id": "PRF887",
+  "slug": "feature-page-tests",
+  "name": "A página da feature continua",
+  "description": "O teste Playwright que abre a página de uma feature pelo nome dela existe.",
+  "intent": "mudancas-em-feed.I1",
+  "model": "cf_ui_tests",
+  "subject": "cf_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "feature-page"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A página de cada feature continua existindo, aberta pelo nome dela",
+    "A página de cada feature continua existindo, aberta pelo nome dela"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

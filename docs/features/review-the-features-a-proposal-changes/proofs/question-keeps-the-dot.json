@@ -1,0 +1,43 @@
+{
+  "id": "PRF895",
+  "slug": "question-keeps-the-dot",
+  "name": "Uma pergunta não muda a cor",
+  "description": "Com uma pergunta aberta, o intent tem a mesma cor que teria sem ela.",
+  "intent": "mudancas-em-feed.I6",
+  "model": "cf_dot",
+  "subject": "cf_dot",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.thread"
+        },
+        {
+          "const": "question"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.tone"
+        },
+        {
+          "var": "out.without"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Perguntar, que não muda nada",
+    "uma pergunta aberta não deixa o intent vermelho"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

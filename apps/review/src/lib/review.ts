@@ -1,4 +1,4 @@
-import { affectOf, countedApprovals, reviewProposal, type Proposal, type ProposalIntent, type ProofEntry, type Feature } from "@lastro/sdk";
+import { affectOf, countedApprovals, isAgentName, reviewProposal, type Proposal, type ProposalIntent, type ProofEntry, type Feature, type Thread } from "@lastro/sdk";
 
 export const need = (p: Proposal) => Math.max(1, p.policy.approvals);
 
@@ -36,8 +36,14 @@ export function proofIndex(features: Feature[], proposals: Proposal[] = []): Map
 /** The short id of an intent inside its proposal: "review-from-the-chat.I7" → "I7". */
 export const shortId = (id: string) => id.replace(/^[^.]+\./, "");
 
-/** Changes were requested on an intent: a thread on it is open (D4: a thread that blocks). */
-export const changesRequested = (p: Proposal, it: ProposalIntent) => p.threads.some((t) => t.on === it.id && !t.resolved);
+/** An open thread that asks for a change; one without a type, as the older ones, does too. A question changes nothing. */
+export const asksChange = (t: Thread) => !t.resolved && t.type !== "question";
+
+/** Changes were requested on an intent (D4: a thread that blocks). */
+export const changesRequested = (p: Proposal, it: ProposalIntent) => p.threads.some((t) => t.on === it.id && asksChange(t));
+
+/** The open threads on an intent whose last word is the agent's: they wait for the reviewer. */
+export const agentAnswered = (p: Proposal, it: ProposalIntent) => p.threads.filter((t) => t.on === it.id && !t.resolved && isAgentName(t.comments.at(-1)?.by ?? "")).length;
 
 /**
  * An intent's dot in the side menu (P24): red when changes are requested or it is rejected, else green when
@@ -55,7 +61,7 @@ export function actedOn(p: Proposal, it: ProposalIntent, reviewer: string): bool
   if (!reviewer) return false;
   if (it.approvals.includes(reviewer)) return true;
   if (it.status === "rejected" && it.approvals.length === 0) return true;
-  return p.threads.some((t) => t.on === it.id && (t.by === reviewer || t.comments.some((c) => c.by === reviewer)));
+  return p.threads.some((t) => t.on === it.id && t.type !== "question" && (t.by === reviewer || t.comments.some((c) => c.by === reviewer)));
 }
 
 export type LeftOutWhy = "amended" | "thread" | "stale";
@@ -73,10 +79,10 @@ export interface ApprovalBatch {
  */
 export function approvalBatch(p: Proposal, reviewer: string, feature?: string): ApprovalBatch {
   const batch: ApprovalBatch = { approve: [], leftOut: [] };
-  if (!reviewOpen(p)) return batch;
+  if (!reviewOpen(p) || isAgentName(reviewer)) return batch;
   for (const it of p.intents) {
     if ((feature && !affectOf(it, feature)) || !waitsFor(p, it, reviewer)) continue;
-    const why = it.status === "amended" ? "amended" : changesRequested(p, it) ? "thread" : p.features.some((c) => affectOf(it, c.feature) && c.stale) ? "stale" : undefined;
+    const why = it.status === "amended" ? "amended" : p.threads.some((t) => t.on === it.id && !t.resolved) ? "thread" : p.features.some((c) => affectOf(it, c.feature) && c.stale) ? "stale" : undefined;
     if (why) batch.leftOut.push({ intent: it, why });
     else batch.approve.push(it);
   }

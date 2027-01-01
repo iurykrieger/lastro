@@ -864,7 +864,7 @@ impl Command<'_> {
             "amend" => json!({ "intent": first, "description": said }).with_if(a.on("kinds"), "kinds", listed(a.flag("kinds").unwrap_or(""))).with_if(a.on("drop"), "drop", listed(a.flag("drop").unwrap_or(""))),
             "reject" | "request-changes" => json!({ "intent": first, "note": said }),
             "answer" => json!({ "decision": first, "option": others.first().and_then(|n| n.parse::<i64>().ok()) }),
-            "comment" => json!({ "on": first, "text": said }),
+            "comment" => json!({ "on": first, "text": said }).with_if(a.on("kind"), "kind", a.flag("kind").unwrap_or("")),
             "reply" => json!({ "thread": first, "text": said }),
             "resolve" => json!({ "thread": first }),
             "problem" => json!({ "text": xs.join(" ") }),

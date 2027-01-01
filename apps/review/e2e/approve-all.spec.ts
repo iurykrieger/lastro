@@ -85,7 +85,7 @@ test("the proposal's button is the only primary action, and nothing in the side 
   for (const path of ["free-shipping", "free-shipping/I1"]) {
     await page.goto(`#/proposals/raise-free-shipping-threshold/features/${path}`);
     await expect(page.getByTestId("approve-proposal")).toBeVisible();
-    await expect(page.getByTestId(path.includes("/") ? "intent-view" : "feature-view")).toBeVisible();
+    await expect(page.getByTestId(path.includes("/") ? "intent-view" : "feature-view").first()).toBeVisible();
     // The kit's primary buttons carry a shadow; a selected toggle (Side by side, Slider) has the color but is no action.
     await expect(page.getByRole("main").locator("button.bg-primary.shadow, a.bg-primary.shadow")).toHaveCount(1);
     const cut = await page.getByTestId("side-menu").evaluate((nav) => {

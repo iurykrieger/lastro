@@ -17,6 +17,7 @@
           "kind",
           "title",
           "status",
+          "captions",
           "before",
           "after",
           "rows",
@@ -54,6 +55,22 @@
               "failed",
               "skipped"
             ]
+          },
+          "captions": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "before",
+              "after"
+            ],
+            "properties": {
+              "before": {
+                "type": "string"
+              },
+              "after": {
+                "type": "string"
+              }
+            }
           },
           "before": {
             "type": "array",

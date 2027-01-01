@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { MouseEventHandler, ReactNode } from "react";
 import { SlugChip } from "@lastro/ui/components/ui/slug-chip";
 import { t } from "@/lib/i18n";
 import { ResizableColumns, useColumnCount } from "@lastro/ui/components/ui/resizable-columns";
@@ -33,10 +33,11 @@ export function Dot({ tone, label }: { tone: Tone; label: string }) {
 }
 
 /** One row of a side menu: a link, highlighted when it is the selected item. */
-export function MenuLink({ href, selected, nested, className, children, testId }: { href: string; selected: boolean; nested?: boolean; className?: string; children: ReactNode; testId?: string }) {
+export function MenuLink({ href, selected, nested, className, children, testId, onClick }: { href: string; selected: boolean; nested?: boolean; className?: string; children: ReactNode; testId?: string; onClick?: MouseEventHandler<HTMLAnchorElement> }) {
   return (
     <a
       href={href}
+      onClick={onClick}
       aria-current={selected ? "page" : undefined}
       data-testid={testId}
       className={cn(
@@ -76,7 +77,7 @@ export function MenuAndContent({ storageKey, label, menu, content }: { storageKe
       <ResizableColumns
         storageKey={storageKey}
         columns={[
-          { id: "menu", label: "the side menu", weight: 1, children: <div className="sticky top-[calc(4.5rem+var(--proposal-strip,0px))] max-h-[calc(100vh-5.5rem-var(--proposal-strip,0px))] overflow-y-auto pb-4">{nav}</div> },
+          { id: "menu", label: "the side menu", weight: 1, children: <div data-menu-scroll className="sticky top-[calc(var(--app-header,3.5rem)+var(--proposal-strip,0px)+0.75rem)] max-h-[calc(100vh-var(--app-header,3.5rem)-var(--proposal-strip,0px)-2rem)] overflow-y-auto pb-4">{nav}</div> },
           {
             id: "content",
             label: "the selected item",

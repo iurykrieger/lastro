@@ -1,5 +1,5 @@
 import { CommandPalette } from "@/components/CommandPalette";
-import { useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { AlertCircle, CheckCircle2, ChevronDown, Info, Languages, UserRound, X } from "lucide-react";
 import { Button } from "@lastro/ui/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@lastro/ui/components/ui/dropdown-menu";
@@ -122,9 +122,17 @@ export function Layout({ section, children }: { section: "proposals" | "features
   );
   // The whole window's width with a fixed side margin (P-015): the sidebar on the left from 1024 px, the main
   // navigation in the header below that.
+  const header = useRef<HTMLElement>(null);
+  // Its height, for what sticks under it: on a phone the header takes two rows.
+  useLayoutEffect(() => {
+    const el = header.current!;
+    const seen = new ResizeObserver(() => document.documentElement.style.setProperty("--app-header", `${el.offsetHeight}px`));
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, []);
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur">
+      <header ref={header} className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur">
         <div className="flex min-h-14 flex-wrap items-center gap-x-2 gap-y-2 px-4 py-2 sm:h-14 sm:flex-nowrap sm:gap-x-3 sm:py-0 lg:px-6">
           <a href={href("proposals")} className="flex items-center gap-2 font-semibold">
             <span className="flex size-6 items-center justify-center rounded bg-brass text-[11px] font-bold text-white" aria-hidden>

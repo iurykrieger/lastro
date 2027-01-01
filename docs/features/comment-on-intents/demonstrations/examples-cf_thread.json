@@ -1,0 +1,73 @@
+{
+  "model": "cf_thread",
+  "subject": "cf_thread",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "resolved": false,
+        "type": "question"
+      },
+      "after": {
+        "counts": "question",
+        "named": true,
+        "ready": false
+      }
+    },
+    {
+      "input": {
+        "resolved": false,
+        "type": "change"
+      },
+      "after": {
+        "counts": "change",
+        "named": true,
+        "ready": false
+      }
+    },
+    {
+      "input": {
+        "resolved": false,
+        "type": "none"
+      },
+      "after": {
+        "counts": "change",
+        "named": true,
+        "ready": false
+      }
+    },
+    {
+      "input": {
+        "resolved": true,
+        "type": "question"
+      },
+      "after": {
+        "counts": "question",
+        "named": true,
+        "ready": true
+      }
+    },
+    {
+      "input": {
+        "resolved": true,
+        "type": "change"
+      },
+      "after": {
+        "counts": "change",
+        "named": true,
+        "ready": true
+      }
+    },
+    {
+      "input": {
+        "resolved": true,
+        "type": "none"
+      },
+      "after": {
+        "counts": "change",
+        "named": true,
+        "ready": true
+      }
+    }
+  ]
+}

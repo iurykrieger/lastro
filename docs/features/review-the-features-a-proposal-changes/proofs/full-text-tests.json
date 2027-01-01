@@ -1,0 +1,46 @@
+{
+  "id": "PRF893",
+  "slug": "full-text-tests",
+  "name": "A descrição inteira abre fechada",
+  "description": "O teste Playwright que encontra Texto completo do intent fechado, e a descrição dentro dele ao abrir, existe.",
+  "intent": "mudancas-em-feed.I3",
+  "model": "cf_ui_tests",
+  "subject": "cf_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "full-text"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "ficam em Texto completo do intent, que abre fechado",
+    "ficam em Texto completo do intent, que abre fechado"
+  ],
+  "replaces": [
+    "no-repeated-text"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

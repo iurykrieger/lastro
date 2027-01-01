@@ -150,7 +150,7 @@ export function ProposalStrip({ p }: { p: Proposal }) {
     };
   }, [open]);
   return (
-    <div ref={strip} className="sticky top-14 z-30 -mx-4 mt-3 h-[var(--proposal-strip)] border-y bg-background lg:-mx-6 xl:hidden" data-testid="proposal-strip">
+    <div ref={strip} className="sticky top-[var(--app-header,3.5rem)] z-30 -mx-4 mt-3 h-[var(--proposal-strip)] border-y bg-background lg:-mx-6 xl:hidden" data-testid="proposal-strip">
       <button
         ref={button}
         type="button"

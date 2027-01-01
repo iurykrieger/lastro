@@ -586,7 +586,7 @@ test("each review action wakes the conversation that stopped, once, with what wa
   lastro(dir, "review", "shipping-fee", "--as", "ana", "comment", "I2", "And for members?");
   let { code, text } = await w.done;
   assert.equal(code, 2);
-  assert.match(text, /Commented on I2 ".+" \(T1\): And for members\?/);
+  assert.match(text, /Commented on I2 ".+" \(T1, a change request\): And for members\?/);
   assert.match(text, /Still waiting for ana: D1 /);
   assert.match(text, /change only the intents cited there/);
   assert.equal(wakeOf(dir).waiter, undefined);

@@ -1,0 +1,14 @@
+{
+  "model": "cf_notice",
+  "fields": {
+    "in.by": "enum[\"reviewer\",\"agent\"]",
+    "in.reply": "bool",
+    "in.type": "enum[\"question\",\"change\",\"none\"]",
+    "out.answersInThread": "bool",
+    "out.changesOnlyThat": "bool",
+    "out.onlyAnswer": "bool",
+    "out.saysChange": "bool",
+    "out.saysQuestion": "bool",
+    "out.woke": "bool"
+  }
+}

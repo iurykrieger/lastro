@@ -2,7 +2,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
-import { REVIEWER_PORTS, WORK_DIR, resetWorkspace, projectLanguage } from "./fixture";
+import { REVIEWER_PORTS, WORK_DIR, resetWorkspace, projectLanguage, tab } from "./fixture";
 
 test.beforeEach(() => resetWorkspace());
 
@@ -31,6 +31,7 @@ test("five tabs, the summary first, each at its own address, and a header that s
 });
 
 test("the side menu lists the features with their intents and dots, and counts what this reviewer reviewed", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 }); // the side menu; a phone has the bar of numbers
   await page.goto(`http://localhost:${REVIEWER_PORTS.bruno}/#/proposals/raise-free-shipping-threshold/features`);
   await expect(page.getByTestId("reviewer")).toHaveText("bruno");
   // One row for each feature an intent affects, inside the intent.
@@ -43,8 +44,8 @@ test("the side menu lists the features with their intents and dots, and counts w
   // Request changes: a thread on the intent that blocks approval; the dot turns red.
   const view = page.locator('[data-testid="intent-view"][data-intent="raise-free-shipping-threshold.I1"]');
   await view.getByRole("button", { name: "Request changes" }).click();
-  await view.getByLabel(/What should change\?/).fill("Say whether 150 is before or after discounts.");
-  await view.getByRole("button", { name: "Request changes" }).click();
+  await view.getByLabel("Comment on this intent").fill("Say whether 150 is before or after discounts.");
+  await view.getByRole("button", { name: "Request a change" }).click();
   await expect(entry.getByRole("img")).toHaveAttribute("data-tone", "red");
   await expect(page.getByTestId("reviewed-count")).toContainText("You reviewed 1 of 3 intents");
   expect(onDisk().threads.some((t: { on: string }) => t.on === "raise-free-shipping-threshold.I1")).toBe(true);
@@ -61,11 +62,13 @@ test("an intent shows only the feature's sentences it changes, and the feature v
   const target = await lines.first().getAttribute("href");
   await lines.first().click();
   await expect(page).toHaveURL(new RegExp(`${target!.replace(/[.?]/g, "\\$&")}$`));
-  const view = page.getByTestId("intent-view");
-  const id = await view.getAttribute("data-intent");
-  // Every changed line in the intent's own view belongs to it.
-  const own = view.locator('[data-testid="line-diff"] li');
-  for (const li of await own.all()) await expect(li).toHaveAttribute("data-intent", id!);
+  const id = `raise-free-shipping-threshold.${target!.split("/").at(-1)}`;
+  const view = page.locator(`[data-testid="intent-view"][data-intent="${id}"]`);
+  // The feature's other lines, which no intent of this card changes, are not in it.
+  await tab(view, "features").click();
+  await expect(view.getByTestId("word-lines").first()).toBeVisible();
+  await expect(view).toHaveAttribute("data-intent", id!);
+  await expect(view.getByTestId("line-diff")).toHaveCount(0);
   // The card shows the sentence, not the prose words the intent came from (compose-demonstrations-by-kind, D1).
   await expect(view.getByTestId("from-prose")).toHaveCount(0);
 });
@@ -138,12 +141,14 @@ test("the project's language shows the app's own words in Portuguese, keeps the 
 
 test("an intent's lines follow the sentence extraction recorded for it, not the words it shares (D5)", async ({ page }) => {
   await page.goto("#/proposals/express-fee/features/free-shipping/I2");
-  const own = page.locator('[data-testid="intent-view"][data-intent="express-fee.I2"] [data-testid="line-diff"] li');
+  await tab(page.locator('[data-testid="intent-view"][data-intent="express-fee.I2"]'), "features").click();
+  const own = page.locator('[data-testid="intent-view"][data-intent="express-fee.I2"] [data-testid="word-lines"] p');
   await expect(own).toHaveCount(1);
   await expect(own).toHaveAttribute("data-kind", "added");
   await expect(own).toContainText("every express order, pays 9.90");
   await page.goto("#/proposals/express-fee/features/free-shipping/I1");
-  const first = page.locator('[data-testid="intent-view"][data-intent="express-fee.I1"] [data-testid="line-diff"] li');
+  await tab(page.locator('[data-testid="intent-view"][data-intent="express-fee.I1"]'), "features").click();
+  const first = page.locator('[data-testid="intent-view"][data-intent="express-fee.I1"] [data-testid="word-lines"] p');
   await expect(first).toHaveCount(1);
   await expect(first).toHaveAttribute("data-kind", "removed");
 });
@@ -185,6 +190,7 @@ test("the Runs tab lists the runs newest first, marks when each proof first pass
 });
 
 test("no page says use case, in English or Portuguese, and ids are small pills beside names", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 }); // the side menu; a phone has the bar of numbers
   const pages = ["#/proposals", "#/features", "#/features/free-shipping", "#/proposals/raise-free-shipping-threshold/conversation", "#/proposals/raise-free-shipping-threshold/features", "#/proposals/raise-free-shipping-threshold/features/free-shipping", "#/proposals/raise-free-shipping-threshold/features/free-shipping/I1", "#/proposals/raise-free-shipping-threshold/proofs", "#/proposals/discount-codes/runs"];
   for (const lang of ["en-US", "pt-BR"]) {
     await page.goto(pages[0]!);
@@ -207,15 +213,8 @@ test("no page says use case, in English or Portuguese, and ids are small pills b
   const row = page.getByTestId("menu-feature").first();
   await expect(row).toHaveText("Free shipping over a threshold");
   await expect(page.locator('[data-testid="menu-intent"][data-intent="raise-free-shipping-threshold.I1"]').getByTestId("id-pill")).toHaveText("I1");
-  const view = page.getByTestId("intent-view");
+  const view = page.getByTestId("intent-view").first();
   await expect(view.getByTestId("id-pill").first()).toHaveText("I1");
   await expect(view.getByTestId("id-pill").first()).toHaveClass(/type-id/);
   for (const h of await page.getByRole("heading").all()) await expect(h).not.toContainText(/\b(P|F|PRF|I)-?\d+\b/);
-});
-
-test("Next intent crosses from a feature's last intent to the next feature's first", async ({ page }) => {
-  await page.goto("#/proposals/raise-free-shipping-threshold/features/free-shipping/I2");
-  await page.getByTestId("intent-view").getByTestId("next-intent").click();
-  await expect(page).toHaveURL(/#\/proposals\/raise-free-shipping-threshold\/features\/shipping-estimate\/I3$/);
-  await expect(page.getByTestId("intent-view")).toHaveAttribute("data-intent", "raise-free-shipping-threshold.I3");
 });

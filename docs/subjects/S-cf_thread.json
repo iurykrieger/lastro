@@ -1,0 +1,5 @@
+{
+  "name": "cf_thread",
+  "module": "./sdks/typescript/subjects/feed.mjs",
+  "export": "thread"
+}

@@ -234,13 +234,22 @@ export interface ProposalDecision {
 export interface ThreadComment {
   by: string;
   text: string;
+  /** An agent's reply: the pieces of the intent's text it changed since the thread started, or since its last reply. */
+  change?: { before: string; after: string }[];
 }
+
+/** What a thread asks for: an answer, which changes nothing, or a change. */
+export type ThreadType = "question" | "change";
 
 export interface Thread {
   id: string; // "T1"
   /** An intent's id, a proof's slug, or "prose". */
   on: string;
   by: string;
+  /** Missing in threads started before types: they count as change requests. */
+  type?: ThreadType;
+  /** What the intent said when the thread started: its description, then its sentence in each feature. */
+  wording?: string[];
   comments: ThreadComment[];
   resolved: boolean;
   resolvedBy?: string;
@@ -628,11 +637,12 @@ export class ProposalReview {
     return this.act({ type: "answer", decision: decisionId, option });
   }
 
-  /** Start a thread on an intent, a proof, a feature or the prose. */
-  comment(on: string, text: string): this {
-    return this.act({ type: "comment", on, text });
+  /** Start a thread on an intent, a proof, a feature or the prose: a question, which changes nothing, or a change request. */
+  comment(on: string, text: string, kind?: ThreadType): this {
+    return this.act({ type: "comment", on, text, ...(kind ? { kind } : {}) });
   }
 
+  /** The one action an agent may take under its own name. */
   reply(threadId: string, text: string): this {
     return this.act({ type: "reply", thread: threadId, text });
   }

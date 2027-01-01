@@ -39,4 +39,12 @@ public class RoundTripTests
         Assert.False(Lsl.Holds(e, new EvalContext(new Env { ["xs"] = new Value[] { 0, 2 } }, new Env(), null)));
         Assert.Equal(Value.Of([1, "a"]), Lsl.Evaluate(L.Concat(L.C(new Value[] { 1 }), L.C(new Value[] { "a" })), new EvalContext(new Env(), new Env(), null)));
     }
+
+    /// <summary>A comment's type, the wording it was made on and what the agent's answer changed survive the types.</summary>
+    [Fact]
+    public void ThreadsKeepTheirTypeAndChanges()
+    {
+        const string thread = """{"id":"T1","on":"P-x.I-01","by":"ana","comments":[{"by":"ana","text":"?"},{"by":"claude","text":"Done.","change":[{"before":"over 100","after":"over 150"}]}],"resolved":false,"type":"change","wording":["Orders over 100 ship free."]}""";
+        Assert.Equal(thread, LastroJson.Serialize(LastroJson.Deserialize<ReviewThread>(thread)));
+    }
 }

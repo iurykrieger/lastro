@@ -1,0 +1,839 @@
+{
+  "model": "cf_captions",
+  "subject": "cf_captions",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "hasAfter": false,
+        "hasBefore": false,
+        "kind": "screenshot",
+        "saysAfter": false,
+        "saysBefore": false,
+        "status": "built"
+      },
+      "after": {
+        "accepted": false
+      }
+    },
+    {
+      "input": {
+        "hasAfter": false,
+        "hasBefore": false,
+        "kind": "screenshot",
+        "saysAfter": false,
+        "saysBefore": false,
+        "status": "failed"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "hasAfter": false,
+        "hasBefore": false,
+        "kind": "screenshot",
+        "saysAfter": false,
+        "saysBefore": true,
+        "status": "built"
+      },
+      "after": {
+        "accepted": false
+      }
+    },
+    {
+      "input": {
+        "hasAfter": false,
+        "hasBefore": false,
+        "kind": "screenshot",
+        "saysAfter": false,
+        "saysBefore": true,
+        "status": "failed"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "hasAfter": false,
+        "hasBefore": false,
+        "kind": "screenshot",
+        "saysAfter": true,
+        "saysBefore": false,
+        "status": "built"
+      },
+      "after": {
+        "accepted": false
+      }
+    },
+    {
+      "input": {
+        "hasAfter": false,
+        "hasBefore": false,
+        "kind": "screenshot",
+        "saysAfter": true,
+        "saysBefore": false,
+        "status": "failed"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "hasAfter": false,
+        "hasBefore": false,
+        "kind": "screenshot",
+        "saysAfter": true,
+        "saysBefore": true,
+        "status": "built"
+      },
+      "after": {
+        "accepted": false
+      }
+    },
+    {
+      "input": {
+        "hasAfter": false,
+        "hasBefore": false,
+        "kind": "screenshot",
+        "saysAfter": true,
+        "saysBefore": true,
+        "status": "failed"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "hasAfter": false,
+        "hasBefore": false,
+        "kind": "examples",
+        "saysAfter": false,
+        "saysBefore": false,
+        "status": "built"
+      },
+      "after": {
+        "accepted": false
+      }
+    },
+    {
+      "input": {
+        "hasAfter": false,
+        "hasBefore": false,
+        "kind": "examples",
+        "saysAfter": false,
+        "saysBefore": false,
+        "status": "failed"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "hasAfter": false,
+        "hasBefore": false,
+        "kind": "examples",
+        "saysAfter": false,
+        "saysBefore": true,
+        "status": "built"
+      },
+      "after": {
+        "accepted": false
+      }
+    },
+    {
+      "input": {
+        "hasAfter": false,
+        "hasBefore": false,
+        "kind": "examples",
+        "saysAfter": false,
+        "saysBefore": true,
+        "status": "failed"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "hasAfter": false,
+        "hasBefore": false,
+        "kind": "examples",
+        "saysAfter": true,
+        "saysBefore": false,
+        "status": "built"
+      },
+      "after": {
+        "accepted": false
+      }
+    },
+    {
+      "input": {
+        "hasAfter": false,
+        "hasBefore": false,
+        "kind": "examples",
+        "saysAfter": true,
+        "saysBefore": false,
+        "status": "failed"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "hasAfter": false,
+        "hasBefore": false,
+        "kind": "examples",
+        "saysAfter": true,
+        "saysBefore": true,
+        "status": "built"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "hasAfter": false,
+        "hasBefore": false,
+        "kind": "examples",
+        "saysAfter": true,
+        "saysBefore": true,
+        "status": "failed"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "hasAfter": false,
+        "hasBefore": true,
+        "kind": "screenshot",
+        "saysAfter": false,
+        "saysBefore": false,
+        "status": "built"
+      },
+      "after": {
+        "accepted": false
+      }
+    },
+    {
+      "input": {
+        "hasAfter": false,
+        "hasBefore": true,
+        "kind": "screenshot",
+        "saysAfter": false,
+        "saysBefore": false,
+        "status": "failed"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "hasAfter": false,
+        "hasBefore": true,
+        "kind": "screenshot",
+        "saysAfter": false,
+        "saysBefore": true,
+        "status": "built"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "hasAfter": false,
+        "hasBefore": true,
+        "kind": "screenshot",
+        "saysAfter": false,
+        "saysBefore": true,
+        "status": "failed"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "hasAfter": false,
+        "hasBefore": true,
+        "kind": "screenshot",
+        "saysAfter": true,
+        "saysBefore": false,
+        "status": "built"
+      },
+      "after": {
+        "accepted": false
+      }
+    },
+    {
+      "input": {
+        "hasAfter": false,
+        "hasBefore": true,
+        "kind": "screenshot",
+        "saysAfter": true,
+        "saysBefore": false,
+        "status": "failed"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "hasAfter": false,
+        "hasBefore": true,
+        "kind": "screenshot",
+        "saysAfter": true,
+        "saysBefore": true,
+        "status": "built"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "hasAfter": false,
+        "hasBefore": true,
+        "kind": "screenshot",
+        "saysAfter": true,
+        "saysBefore": true,
+        "status": "failed"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "hasAfter": false,
+        "hasBefore": true,
+        "kind": "examples",
+        "saysAfter": false,
+        "saysBefore": false,
+        "status": "built"
+      },
+      "after": {
+        "accepted": false
+      }
+    },
+    {
+      "input": {
+        "hasAfter": false,
+        "hasBefore": true,
+        "kind": "examples",
+        "saysAfter": false,
+        "saysBefore": false,
+        "status": "failed"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "hasAfter": false,
+        "hasBefore": true,
+        "kind": "examples",
+        "saysAfter": false,
+        "saysBefore": true,
+        "status": "built"
+      },
+      "after": {
+        "accepted": false
+      }
+    },
+    {
+      "input": {
+        "hasAfter": false,
+        "hasBefore": true,
+        "kind": "examples",
+        "saysAfter": false,
+        "saysBefore": true,
+        "status": "failed"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "hasAfter": false,
+        "hasBefore": true,
+        "kind": "examples",
+        "saysAfter": true,
+        "saysBefore": false,
+        "status": "built"
+      },
+      "after": {
+        "accepted": false
+      }
+    },
+    {
+      "input": {
+        "hasAfter": false,
+        "hasBefore": true,
+        "kind": "examples",
+        "saysAfter": true,
+        "saysBefore": false,
+        "status": "failed"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "hasAfter": false,
+        "hasBefore": true,
+        "kind": "examples",
+        "saysAfter": true,
+        "saysBefore": true,
+        "status": "built"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "hasAfter": false,
+        "hasBefore": true,
+        "kind": "examples",
+        "saysAfter": true,
+        "saysBefore": true,
+        "status": "failed"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "hasAfter": true,
+        "hasBefore": false,
+        "kind": "screenshot",
+        "saysAfter": false,
+        "saysBefore": false,
+        "status": "built"
+      },
+      "after": {
+        "accepted": false
+      }
+    },
+    {
+      "input": {
+        "hasAfter": true,
+        "hasBefore": false,
+        "kind": "screenshot",
+        "saysAfter": false,
+        "saysBefore": false,
+        "status": "failed"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "hasAfter": true,
+        "hasBefore": false,
+        "kind": "screenshot",
+        "saysAfter": false,
+        "saysBefore": true,
+        "status": "built"
+      },
+      "after": {
+        "accepted": false
+      }
+    },
+    {
+      "input": {
+        "hasAfter": true,
+        "hasBefore": false,
+        "kind": "screenshot",
+        "saysAfter": false,
+        "saysBefore": true,
+        "status": "failed"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "hasAfter": true,
+        "hasBefore": false,
+        "kind": "screenshot",
+        "saysAfter": true,
+        "saysBefore": false,
+        "status": "built"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "hasAfter": true,
+        "hasBefore": false,
+        "kind": "screenshot",
+        "saysAfter": true,
+        "saysBefore": false,
+        "status": "failed"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "hasAfter": true,
+        "hasBefore": false,
+        "kind": "screenshot",
+        "saysAfter": true,
+        "saysBefore": true,
+        "status": "built"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "hasAfter": true,
+        "hasBefore": false,
+        "kind": "screenshot",
+        "saysAfter": true,
+        "saysBefore": true,
+        "status": "failed"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "hasAfter": true,
+        "hasBefore": false,
+        "kind": "examples",
+        "saysAfter": false,
+        "saysBefore": false,
+        "status": "built"
+      },
+      "after": {
+        "accepted": false
+      }
+    },
+    {
+      "input": {
+        "hasAfter": true,
+        "hasBefore": false,
+        "kind": "examples",
+        "saysAfter": false,
+        "saysBefore": false,
+        "status": "failed"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "hasAfter": true,
+        "hasBefore": false,
+        "kind": "examples",
+        "saysAfter": false,
+        "saysBefore": true,
+        "status": "built"
+      },
+      "after": {
+        "accepted": false
+      }
+    },
+    {
+      "input": {
+        "hasAfter": true,
+        "hasBefore": false,
+        "kind": "examples",
+        "saysAfter": false,
+        "saysBefore": true,
+        "status": "failed"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "hasAfter": true,
+        "hasBefore": false,
+        "kind": "examples",
+        "saysAfter": true,
+        "saysBefore": false,
+        "status": "built"
+      },
+      "after": {
+        "accepted": false
+      }
+    },
+    {
+      "input": {
+        "hasAfter": true,
+        "hasBefore": false,
+        "kind": "examples",
+        "saysAfter": true,
+        "saysBefore": false,
+        "status": "failed"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "hasAfter": true,
+        "hasBefore": false,
+        "kind": "examples",
+        "saysAfter": true,
+        "saysBefore": true,
+        "status": "built"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "hasAfter": true,
+        "hasBefore": false,
+        "kind": "examples",
+        "saysAfter": true,
+        "saysBefore": true,
+        "status": "failed"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "hasAfter": true,
+        "hasBefore": true,
+        "kind": "screenshot",
+        "saysAfter": false,
+        "saysBefore": false,
+        "status": "built"
+      },
+      "after": {
+        "accepted": false
+      }
+    },
+    {
+      "input": {
+        "hasAfter": true,
+        "hasBefore": true,
+        "kind": "screenshot",
+        "saysAfter": false,
+        "saysBefore": false,
+        "status": "failed"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "hasAfter": true,
+        "hasBefore": true,
+        "kind": "screenshot",
+        "saysAfter": false,
+        "saysBefore": true,
+        "status": "built"
+      },
+      "after": {
+        "accepted": false
+      }
+    },
+    {
+      "input": {
+        "hasAfter": true,
+        "hasBefore": true,
+        "kind": "screenshot",
+        "saysAfter": false,
+        "saysBefore": true,
+        "status": "failed"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "hasAfter": true,
+        "hasBefore": true,
+        "kind": "screenshot",
+        "saysAfter": true,
+        "saysBefore": false,
+        "status": "built"
+      },
+      "after": {
+        "accepted": false
+      }
+    },
+    {
+      "input": {
+        "hasAfter": true,
+        "hasBefore": true,
+        "kind": "screenshot",
+        "saysAfter": true,
+        "saysBefore": false,
+        "status": "failed"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "hasAfter": true,
+        "hasBefore": true,
+        "kind": "screenshot",
+        "saysAfter": true,
+        "saysBefore": true,
+        "status": "built"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "hasAfter": true,
+        "hasBefore": true,
+        "kind": "screenshot",
+        "saysAfter": true,
+        "saysBefore": true,
+        "status": "failed"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "hasAfter": true,
+        "hasBefore": true,
+        "kind": "examples",
+        "saysAfter": false,
+        "saysBefore": false,
+        "status": "built"
+      },
+      "after": {
+        "accepted": false
+      }
+    },
+    {
+      "input": {
+        "hasAfter": true,
+        "hasBefore": true,
+        "kind": "examples",
+        "saysAfter": false,
+        "saysBefore": false,
+        "status": "failed"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "hasAfter": true,
+        "hasBefore": true,
+        "kind": "examples",
+        "saysAfter": false,
+        "saysBefore": true,
+        "status": "built"
+      },
+      "after": {
+        "accepted": false
+      }
+    },
+    {
+      "input": {
+        "hasAfter": true,
+        "hasBefore": true,
+        "kind": "examples",
+        "saysAfter": false,
+        "saysBefore": true,
+        "status": "failed"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "hasAfter": true,
+        "hasBefore": true,
+        "kind": "examples",
+        "saysAfter": true,
+        "saysBefore": false,
+        "status": "built"
+      },
+      "after": {
+        "accepted": false
+      }
+    },
+    {
+      "input": {
+        "hasAfter": true,
+        "hasBefore": true,
+        "kind": "examples",
+        "saysAfter": true,
+        "saysBefore": false,
+        "status": "failed"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "hasAfter": true,
+        "hasBefore": true,
+        "kind": "examples",
+        "saysAfter": true,
+        "saysBefore": true,
+        "status": "built"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "hasAfter": true,
+        "hasBefore": true,
+        "kind": "examples",
+        "saysAfter": true,
+        "saysBefore": true,
+        "status": "failed"
+      },
+      "after": {
+        "accepted": true
+      }
+    }
+  ]
+}

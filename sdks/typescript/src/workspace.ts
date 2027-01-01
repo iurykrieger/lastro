@@ -365,7 +365,7 @@ export type ReviewAction =
   | { type: "amend"; intent: string; description: string; note?: string; kinds?: string[]; drop?: string[] }
   | { type: "reject"; intent: string; note: string }
   | { type: "answer"; decision: string; option: number }
-  | { type: "comment"; on: string; text: string }
+  | { type: "comment"; on: string; text: string; kind?: "question" | "change" }
   | { type: "reply"; thread: string; text: string }
   | { type: "resolve"; thread: string }
   /** Correct the problem the proposal solves: at any stage, and no approval is lost. */

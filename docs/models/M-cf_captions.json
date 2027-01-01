@@ -1,0 +1,36 @@
+{
+  "name": "cf_captions",
+  "inputs": {
+    "kind": {
+      "type": "enum",
+      "values": [
+        "screenshot",
+        "examples"
+      ]
+    },
+    "status": {
+      "type": "enum",
+      "values": [
+        "built",
+        "failed"
+      ]
+    },
+    "hasBefore": {
+      "type": "bool"
+    },
+    "hasAfter": {
+      "type": "bool"
+    },
+    "saysBefore": {
+      "type": "bool"
+    },
+    "saysAfter": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "accepted": {
+      "type": "bool"
+    }
+  }
+}

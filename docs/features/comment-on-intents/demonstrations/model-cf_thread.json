@@ -1,0 +1,10 @@
+{
+  "model": "cf_thread",
+  "fields": {
+    "in.resolved": "bool",
+    "in.type": "enum[\"question\",\"change\",\"none\"]",
+    "out.counts": "enum[\"question\",\"change\"]",
+    "out.named": "bool",
+    "out.ready": "bool"
+  }
+}

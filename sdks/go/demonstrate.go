@@ -39,17 +39,25 @@ type DemonstrationExampleRow struct {
 
 // Demonstration shows one intent (or, with Intent "", a feature's global demonstration).
 type Demonstration struct {
-	Intent  string                    `json:"intent"`
-	Feature string                    `json:"feature"`
-	Kind    string                    `json:"kind"`
-	Title   string                    `json:"title"`
-	Status  string                    `json:"status"`
-	Before  []string                  `json:"before"`
-	After   []string                  `json:"after"`
-	Rows    []DemonstrationExampleRow `json:"rows"`
-	Tools   []string                  `json:"tools"`
-	Steps   []DemonstrationStep       `json:"steps"`
-	Stale   bool                      `json:"stale,omitempty"`
+	Intent  string `json:"intent"`
+	Feature string `json:"feature"`
+	Kind    string `json:"kind"`
+	Title   string `json:"title"`
+	Status  string `json:"status"`
+	// Captions say what happens on each side; nil in demonstrations built before the sentences.
+	Captions *DemonstrationCaptions    `json:"captions,omitempty"`
+	Before   []string                  `json:"before"`
+	After    []string                  `json:"after"`
+	Rows     []DemonstrationExampleRow `json:"rows"`
+	Tools    []string                  `json:"tools"`
+	Steps    []DemonstrationStep       `json:"steps"`
+	Stale    bool                      `json:"stale,omitempty"`
+}
+
+// DemonstrationCaptions is one short sentence for each side of a demonstration.
+type DemonstrationCaptions struct {
+	Before string `json:"before"`
+	After  string `json:"after"`
 }
 
 // DemonstrationTool is one of the repository's demonstration tools.

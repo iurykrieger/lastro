@@ -1,7 +1,7 @@
 import { appendFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { MACHINE_PORTS, REVIEWER_PORTS, WORK_DIR, handoffs, resetWorkspace } from "./fixture";
+import { MACHINE_PORTS, REVIEWER_PORTS, WORK_DIR, handoffs, more, resetWorkspace } from "./fixture";
 import { reviewProposal } from "../../../sdks/typescript/src/index.ts";
 import { openWorkspace, readProjectConfig, setYamlKey } from "../../../sdks/typescript/src/workspace.ts";
 
@@ -26,7 +26,7 @@ async function reviewAs(page: Page, name: string) {
   await expect(page.getByTestId("reviewer")).toHaveText(name);
 }
 
-/** The open intent (P-024): one at a time, at #/proposals/<P>/features/<I>. */
+/** An intent's card in the Changes feed; #/proposals/<P>/features/<I> opens the feed on it. */
 const intent = (page: Page, id: string, p = "raise-free-shipping-threshold") => page.locator(`[data-testid="intent-view"][data-intent="${p}.${id}"]`);
 const feature = (page: Page, uc: string) => page.locator(`[data-testid="feature-view"][data-feature="${uc}"]`);
 
@@ -50,14 +50,15 @@ async function openFeature(page: Page, uc: string, p = "raise-free-shipping-thre
 }
 
 async function expectOpenIntent(page: Page, id: string) {
-  await expect(page.getByTestId("intent-view")).toHaveAttribute("data-intent", id);
+  const at = page.locator(`[data-testid="intent-view"][data-intent="${id}"]`);
+  await expect(at.getByRole("heading", { level: 2 })).toBeInViewport();
 }
 const proposalOnDisk = () => JSON.parse(readFileSync(join(WORK_DIR, "proposals", "raise-free-shipping-threshold.json"), "utf8"));
 
 async function openChanges(page: Page, name: string) {
   await page.goto(`http://localhost:${REVIEWER_PORTS[name]}/#/proposals/raise-free-shipping-threshold/features`);
   await expect(page.getByTestId("reviewer")).toHaveText(name);
-  await expect(page.getByTestId("feature-view")).toBeVisible();
+  await expect(page.getByTestId("feed")).toBeVisible();
 }
 
 async function newReviewer(browser: Browser, name: string) {
@@ -143,7 +144,7 @@ test("a feature shows its text as a line diff whose changed lines open their int
   await uc1.getByRole("radio", { name: "Diff" }).click();
   await uc1.getByTestId("diff-line").first().click();
   await expect(page).toHaveURL(/#\/proposals\/raise-free-shipping-threshold\/features\/free-shipping\/I\d$/);
-  await expect(page.getByTestId("intent-view")).toBeVisible();
+  await expect(page.getByTestId("intent-view").first()).toBeVisible();
   const i1 = await openIntent(page, "I1");
   await expect(i1.getByTestId("replaces")).toContainText("Approving I1 replaces 1 existing proof");
   await expect(i1.getByTestId("replaces")).toContainText("Free over 100");
@@ -183,7 +184,7 @@ test("rejecting an intent makes the feature's after stale until a reviewer rewri
   await (await openIntent(page, "I1")).getByRole("button", { name: "Approve" }).click();
   await expect(intent(page, "I1").getByTestId("approvals")).toContainText("1 of 2");
 
-  await (await openIntent(page, "I2")).getByRole("button", { name: "Reject", exact: true }).click();
+  await more(await openIntent(page, "I2"), "Reject");
   await intent(page, "I2").getByLabel("Why should this not be built?").fill("Express pricing is out of scope.");
   await intent(page, "I2").getByRole("button", { name: "Reject intent" }).click();
   await expect(intent(page, "I2").getByTestId("intent-status")).toHaveText("Rejected");
@@ -214,7 +215,7 @@ test("an intent that came back after an approval shows the approved wording and 
 
 test("amending an intent keeps the extracted wording and counts as the amender's approval", async ({ page }) => {
   await openChanges(page, "carla");
-  await (await openIntent(page, "I3")).getByRole("button", { name: "Amend" }).click();
+  await more(await openIntent(page, "I3"), "Amend");
   await intent(page, "I3").getByLabel(/New wording/).fill("Before payment, the checkout shows the exact shipping fee the order will pay.");
   await intent(page, "I3").getByRole("button", { name: "Save amendment" }).click();
   await expect(intent(page, "I3").getByTestId("intent-status")).toHaveText("Amended");
@@ -273,7 +274,7 @@ test("once every intent, decision and thread is settled, the proposal is approve
   expect(proposalOnDisk()).toMatchObject({ status: "approved", supersedes: ["free-over-100"] });
   expect(proposalOnDisk().hash).toMatch(/^sha256:/);
   // An approved proposal is read-only here.
-  await expect((await openIntent(page, "I1")).getByRole("button", { name: "Amend" })).toHaveCount(0);
+  await expect((await openIntent(page, "I1")).getByTestId("intent-actions")).toHaveCount(0);
   await carla.ctx.close();
 });
 
@@ -532,11 +533,12 @@ test.describe("navigation", () => {
     expect(errors).toEqual([]);
   });
 
-  test("below 1024 px the side menu sits above the content; an intent opens from it, review works there, and Next intent goes on", async ({ page }) => {
+  test("below 1024 px the menu sits above the feed; an intent opens from its bar of numbers, review works there, and the bar goes on", async ({ page }) => {
     await page.setViewportSize({ width: Math.min(page.viewportSize()!.width, 900), height: 900 });
     await openChanges(page, "carol");
     await expect(page.getByTestId("menu-layout")).toHaveAttribute("data-columns", "1");
-    await page.getByTestId("menu-intent").filter({ hasText: "Threshold at 150" }).getByRole("link").click();
+    const bar = page.getByTestId("intent-bar").getByRole("link");
+    await bar.nth(0).click();
     await expect(page).toHaveURL(/#\/proposals\/raise-free-shipping-threshold\/features\/free-shipping\/I1$/);
     const view = intent(page, "I1");
     await expect(view.getByRole("heading", { name: /Threshold at 150/ }).first()).toBeVisible();
@@ -545,8 +547,8 @@ test.describe("navigation", () => {
     await expect(view.getByTestId("approvals")).toContainText("1 of 2 approvals");
     expect(proposalOnDisk().intents[0].approvals).toEqual(["carol"]);
     await expect(page.getByTestId("reviewed-count")).toContainText("You reviewed 1 of 3 intents");
-    await expect(page.locator('[data-testid="menu-intent"][data-intent="raise-free-shipping-threshold.I1"] [role="img"]')).toHaveAttribute("data-tone", /green|gray/);
-    await view.getByTestId("next-intent").click();
+    await expect(bar.nth(0).getByRole("img")).toHaveAttribute("data-tone", /green|gray/);
+    await bar.nth(1).click();
     await expect(page).toHaveURL(/#\/proposals\/raise-free-shipping-threshold\/features\/free-shipping\/I2$/);
   });
 });
@@ -793,6 +795,7 @@ test.describe("translate earlier texts (P-022)", () => {
     await intent(page, "I1").getByRole("button", { name: "Approve" }).click();
     await expect(intent(page, "I1").getByTestId("approvals")).toContainText("carla");
     // The note is in the review card, the Conversation's sidebar.
+    await page.setViewportSize({ width: 1280, height: 900 }); // below it the card is behind the strip
     await page.getByRole("tab", { name: /^Conversation/ }).click();
     await expect(page.getByTestId("read-in-translation")).toContainText("carla reviewed it in a machine translation from pt-BR into en-US");
 

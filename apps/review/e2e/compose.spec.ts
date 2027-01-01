@@ -2,22 +2,22 @@
 // compared by path, CSV as a table, the API header, the terminal, examples in all rows), and the selected intent as one
 // card. The fixture's discount-codes holds one demonstration of each composition. No test writes a screenshot.
 import { expect, test, type Page } from "@playwright/test";
-import { resetWorkspace, projectLanguage } from "./fixture";
+import { card, openCard, projectLanguage, resetWorkspace, tab as intentTab } from "./fixture";
 
 test.beforeEach(() => resetWorkspace());
 
 /** discount-codes's tabs by name: I1 has record, codes, api and cli; I2 flow, sequence, states and broken. */
-const tab = (page: Page, title: string) => page.getByTestId("demo-tab").nth(TITLES.indexOf(title) % 4);
-const view = (page: Page, m: string) => page.getByTestId("demo-modes").locator(`[data-mode="${m}"]`);
-const panel = (page: Page) => page.getByTestId("demo-panel");
+const tab = (page: Page, title: string) => card(page).getByTestId("demo-tab").nth(TITLES.indexOf(title) % 4);
+const view = (page: Page, m: string) => card(page).getByTestId("demo-modes").locator(`[data-mode="${m}"]`);
+const panel = (page: Page) => card(page).getByTestId("demo-panel");
 const TITLES = ["record", "codes", "api", "cli", "flow", "sequence", "states", "broken"];
 const I01 = "#/proposals/discount-codes/features/discount-codes/I1";
 const I02 = "#/proposals/discount-codes/features/discount-codes/I2";
 
 test("a flowchart, a sequence and a state machine are drawn with their nodes", async ({ page }) => {
-  await page.goto(I02);
-  await expect(page.getByTestId("demo-tab")).toHaveText(["Flowchart", "Sequence", "State machine", "Flowchart"]);
-  await expect(page.getByTestId("demo-modes").getByRole("radio")).toHaveText(["Side by side", "Unified", "After only", "Code"]);
+  await openCard(page, I02);
+  await expect(card(page).getByTestId("demo-tab")).toHaveText(["Flowchart", "Sequence", "State machine", "Flowchart"]);
+  await expect(card(page).getByTestId("demo-modes").getByRole("radio")).toHaveText(["Side by side", "Unified", "Before only", "After only", "Code"]);
   // Side by side: both drawings, each a Mermaid SVG with its nodes.
   const panes = panel(page).getByTestId("diagram-pane");
   await expect(panes).toHaveCount(2);
@@ -25,7 +25,8 @@ test("a flowchart, a sequence and a state machine are drawn with their nodes", a
   await expect(panes.nth(1).locator("svg")).toContainText("Report expired");
   await expect(panes.nth(0).locator("svg")).toContainText("Refuse");
   await tab(page, "sequence").click();
-  await expect(panel(page).getByTestId("diagram-pane").nth(1).locator("svg")).toContainText("clock");
+  // A sequence opens unified: side by side its text is too small to read.
+  await expect(panel(page).getByTestId("diagram-unified").locator("svg")).toContainText("clock");
   await tab(page, "states").click();
   await expect(panel(page).getByTestId("diagram-pane").nth(1).locator("svg")).toContainText("applied");
   // A diagram with one side says the other does not exist.
@@ -36,7 +37,7 @@ test("a flowchart, a sequence and a state machine are drawn with their nodes", a
 });
 
 test("the unified diagram marks the node that entered and the one that left", async ({ page }) => {
-  await page.goto(I02);
+  await openCard(page, I02);
   await view(page, "unified").click();
   const unified = panel(page).getByTestId("diagram-unified");
   await expect(unified.getByTestId("diagram")).toHaveAttribute("data-state", "drawing");
@@ -55,7 +56,7 @@ test("the unified diagram marks the node that entered and the one that left", as
 });
 
 test("a Mermaid file that cannot be drawn shows its error and its text", async ({ page }) => {
-  await page.goto(I02);
+  await openCard(page, I02);
   await tab(page, "broken").click();
   const pane = panel(page).getByTestId("diagram-pane").nth(1);
   await expect(pane.getByTestId("diagram")).toHaveAttribute("data-state", "error");
@@ -64,8 +65,8 @@ test("a Mermaid file that cannot be drawn shows its error and its text", async (
 });
 
 test("Data in JSON marks a field that entered, one that left and one that changed, folding the rest", async ({ page }) => {
-  await page.goto(I01);
-  await expect(page.getByTestId("demo-modes").getByRole("radio")).toHaveText(["Differences", "Side by side", "Text"]);
+  await openCard(page, I01);
+  await expect(card(page).getByTestId("demo-modes").getByRole("radio")).toHaveText(["Differences", "Side by side", "Text"]);
   const diff = panel(page).getByTestId("json-diff");
   await expect(diff.locator('[data-path="$.appliedTo"]')).toHaveAttribute("data-mark", "added");
   await expect(diff.locator('[data-path="$.reason"]')).toHaveAttribute("data-mark", "removed");
@@ -83,7 +84,7 @@ test("Data in JSON marks a field that entered, one that left and one that change
 });
 
 test("a CSV data file is a table with its changed rows and cells marked", async ({ page }) => {
-  await page.goto(I01);
+  await openCard(page, I01);
   await tab(page, "codes").click();
   const rows = panel(page).getByTestId("csv-table").locator("tbody tr");
   await expect(panel(page).getByTestId("csv-table").locator("thead th")).toHaveText(["code", "discount", "state"]);
@@ -96,7 +97,7 @@ test("a CSV data file is a table with its changed rows and cells marked", async 
 });
 
 test("an API contract shows its method, path and status, marking what changed", async ({ page }) => {
-  await page.goto(I01);
+  await openCard(page, I01);
   await tab(page, "api").click();
   const header = panel(page).getByTestId("api-header");
   await expect(header.locator('[data-part="method"]')).toHaveAttribute("data-marked", "true");
@@ -112,9 +113,9 @@ test("an API contract shows its method, path and status, marking what changed", 
 });
 
 test("a terminal sets the command line apart and marks the lines that changed", async ({ page }) => {
-  await page.goto(I01);
+  await openCard(page, I01);
   await tab(page, "cli").click();
-  await expect(page.getByTestId("demo-modes").getByRole("radio")).toHaveText(["Side by side", "Unified"]);
+  await expect(card(page).getByTestId("demo-modes").getByRole("radio")).toHaveText(["Side by side", "Unified", "Before only", "After only"]);
   await expect(panel(page).getByTestId("terminal")).toHaveCount(2);
   await view(page, "unified").click();
   const term = panel(page).getByTestId("terminal");
@@ -129,67 +130,45 @@ test("a terminal sets the command line apart and marks the lines that changed", 
 });
 
 test("examples open on the table, and All rows shows the whole table with the changes marked", async ({ page }) => {
-  await page.goto("#/proposals/raise-free-shipping-threshold/features/free-shipping/I1");
-  await page.getByTestId("demo-tab").filter({ hasText: "Examples" }).click();
-  await expect(page.getByTestId("demo-modes").getByRole("radio")).toHaveText(["Changed rows", "All rows"]);
-  const rows = page.getByTestId("compare-rows").locator("tbody tr");
+  await openCard(page, "#/proposals/raise-free-shipping-threshold/features/free-shipping/I1");
+  await card(page).getByTestId("demo-tab").filter({ hasText: "Examples" }).click();
+  await expect(card(page).getByTestId("demo-modes").getByRole("radio")).toHaveText(["Changed rows", "All rows"]);
+  const rows = card(page).getByTestId("compare-rows").locator("tbody tr");
   await expect(rows).toHaveCount(2);
   await view(page, "all").click();
   await expect(rows).toHaveCount(5);
   await expect(rows.and(page.locator('[data-marked="true"]'))).toHaveCount(2);
-  await expect(page.getByTestId("demo-panel")).not.toContainText("Nothing on this side");
+  await expect(card(page).getByTestId("demo-panel")).not.toContainText("Nothing on this side");
 });
 
-// The selected intent as one card (I13 to I17).
-const card = (page: Page) => page.getByTestId("intent-view");
-
-test("the selected intent is one card with its name, kinds, id, sentence, demonstrations and review actions, and nothing below it", async ({ page }) => {
-  await page.goto("#/proposals/raise-free-shipping-threshold/features/free-shipping/I1");
-  const c = card(page);
-  await expect(c).toHaveCount(1);
-  await expect(c.getByRole("heading", { level: 2 })).toHaveText("Threshold at 150");
-  await expect(c.getByTestId("intent-kinds")).toBeVisible();
-  await expect(c.locator("header").getByTestId("id-pill")).toHaveText("I1");
-  await expect(c.getByTestId("intent-sentence")).toBeVisible();
-  await expect(c.getByTestId("demonstrations").getByTestId("demo-tabs")).toBeVisible();
-  // The footer holds the approvals and every action, Next intent included.
-  const footer = c.getByTestId("intent-footer");
-  await expect(footer.getByTestId("approvals")).toBeVisible();
-  for (const name of ["Comment", "Amend", "Request changes", "Approve", "Reject"]) await expect(footer.getByRole("button", { name, exact: true })).toBeVisible();
-  await expect(footer.getByTestId("next-intent")).toBeVisible();
-  // The card's sections are separated by dividers, with one inner spacing.
-  const sections = await c.locator("[data-card-section]").evaluateAll((els) => els.map((e) => [getComputedStyle(e).paddingLeft, getComputedStyle(e).paddingTop, getComputedStyle(e).borderTopWidth]));
-  expect(sections).toHaveLength(4);
-  expect(new Set(sections.map(([l, t]) => `${l} ${t}`)).size).toBe(1);
-  expect(sections.slice(1).every(([, , border]) => border === "1px")).toBe(true);
-  // Nothing after the card in its column.
-  expect(await c.evaluate((el) => el.nextElementSibling === null && el.parentElement!.children.length === 1)).toBe(true);
-});
+// The selected intent as one card (I-13 to I-17).
 
 test("the sentence switch opens on Differences and shows the sentence before or after", async ({ page }) => {
-  await page.goto("#/proposals/raise-free-shipping-threshold/features/free-shipping/I1");
+  await openCard(page, "#/proposals/raise-free-shipping-threshold/features/free-shipping/I1");
+  await intentTab(card(page), "features").click();
   const section = card(page).getByTestId("intent-sentence");
   const sw = section.getByTestId("sentence-switch");
-  await expect(sw.getByRole("radio")).toHaveText(["Differences", "Before", "After"]);
+  await expect(sw.getByRole("radio")).toHaveText(["Differences", "Before only", "After only"]);
   await expect(sw.getByRole("radio", { name: "Differences" })).toHaveAttribute("aria-checked", "true");
-  await expect(section.getByTestId("line-diff").locator('[data-kind="removed"]')).toContainText("100");
-  await sw.getByRole("radio", { name: "Before" }).click();
-  await expect(section.getByTestId("sentence-text")).toContainText("100");
-  await expect(section.getByTestId("line-diff")).toHaveCount(0);
-  await sw.getByRole("radio", { name: "After" }).click();
-  await expect(section.getByTestId("sentence-text")).toContainText("150");
-  await expect(section.getByTestId("sentence-text")).not.toContainText("over 100");
+  await expect(section.getByTestId("word-lines").first().locator('[data-kind="removed"]')).toContainText("100");
+  await sw.getByRole("radio", { name: "Before only" }).click();
+  await expect(section.getByTestId("sentence-text").first()).toContainText("100");
+  await expect(section.getByTestId("word-lines")).toHaveCount(0);
+  await sw.getByRole("radio", { name: "After only" }).click();
+  await expect(section.getByTestId("sentence-text").first()).toContainText("150");
+  await expect(section.getByTestId("sentence-text").first()).not.toContainText("over 100");
   await projectLanguage(page, "pt-BR");
-  await expect(sw.getByRole("radio")).toHaveText(["Diferenças", "Antes", "Depois"]);
+  await intentTab(card(page), "features").click();
+  await expect(sw.getByRole("radio")).toHaveText(["Diferenças", "Só o antes", "Só o depois"]);
   await projectLanguage(page, "en-US");
 });
 
-test("the card shows no prose quote, intent description or behavior panel", async ({ page }) => {
-  await page.goto("#/proposals/raise-free-shipping-threshold/features/free-shipping/I1");
+test("the card shows no prose quote and no behavior panel, and of a feature only the sentences the intent changes", async ({ page }) => {
+  await openCard(page, "#/proposals/raise-free-shipping-threshold/features/free-shipping/I1");
   const c = card(page);
+  await intentTab(c, "features").click();
   await expect(c.getByTestId("intent-sentence")).toBeVisible();
   await expect(page.getByTestId("from-prose")).toHaveCount(0);
-  await expect(page.getByTestId("intent-text")).toHaveCount(0);
   await expect(page.getByTestId("behavior")).toHaveCount(0);
   await expect(page.getByTestId("behavior-pending")).toHaveCount(0);
   // Not the feature's whole description: only the sentence this intent changes.

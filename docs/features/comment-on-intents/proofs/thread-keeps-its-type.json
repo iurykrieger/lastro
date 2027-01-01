@@ -1,0 +1,65 @@
+{
+  "id": "PRF910",
+  "slug": "thread-keeps-its-type",
+  "name": "O tipo fica gravado",
+  "description": "Uma conversa aberta como pergunta ou pedido de mudança guarda esse tipo e o nome de quem comentou.",
+  "intent": "mudancas-em-feed.I6",
+  "model": "cf_thread",
+  "subject": "cf_thread",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "not",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.type"
+            },
+            {
+              "const": "none"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.counts"
+            },
+            {
+              "var": "in.type"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.named"
+            },
+            {
+              "const": true
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "escolhe entre Perguntar, que não muda nada, e Pedir mudança",
+    "O tipo fica gravado",
+    "o revisor conversa com o agente"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

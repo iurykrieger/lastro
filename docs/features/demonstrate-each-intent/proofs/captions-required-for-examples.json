@@ -1,0 +1,68 @@
+{
+  "id": "PRF907",
+  "slug": "captions-required-for-examples",
+  "name": "Exemplos pedem as duas frases",
+  "description": "Uma tabela de exemplos construída é aceita se e só se tem as duas frases.",
+  "intent": "mudancas-em-feed.I5",
+  "model": "cf_captions",
+  "subject": "cf_captions",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.kind"
+            },
+            {
+              "const": "examples"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.status"
+            },
+            {
+              "const": "built"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.accepted"
+        },
+        {
+          "op": "and",
+          "args": [
+            {
+              "var": "in.saysBefore"
+            },
+            {
+              "var": "in.saysAfter"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Cada demonstração",
+    "ao montar a demonstração",
+    "o Lastro recusa uma nova sem elas"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

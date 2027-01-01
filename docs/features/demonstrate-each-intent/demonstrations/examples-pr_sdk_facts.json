@@ -48,7 +48,7 @@
         "fact": "demonstrate-go"
       },
       "after": {
-        "holds": true
+        "holds": false
       }
     },
     {

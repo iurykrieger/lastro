@@ -1,0 +1,2087 @@
+{
+  "model": "cf_dot",
+  "subject": "cf_dot",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "others": 0,
+        "status": "proposed",
+        "thread": "none"
+      },
+      "after": {
+        "tone": "amber",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "others": 0,
+        "status": "proposed",
+        "thread": "change"
+      },
+      "after": {
+        "tone": "red",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "others": 0,
+        "status": "proposed",
+        "thread": "question"
+      },
+      "after": {
+        "tone": "amber",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "others": 0,
+        "status": "proposed",
+        "thread": "untyped"
+      },
+      "after": {
+        "tone": "red",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "others": 0,
+        "status": "proposed",
+        "thread": "resolved"
+      },
+      "after": {
+        "tone": "amber",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "others": 0,
+        "status": "approved",
+        "thread": "none"
+      },
+      "after": {
+        "tone": "amber",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "others": 0,
+        "status": "approved",
+        "thread": "change"
+      },
+      "after": {
+        "tone": "red",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "others": 0,
+        "status": "approved",
+        "thread": "question"
+      },
+      "after": {
+        "tone": "amber",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "others": 0,
+        "status": "approved",
+        "thread": "untyped"
+      },
+      "after": {
+        "tone": "red",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "others": 0,
+        "status": "approved",
+        "thread": "resolved"
+      },
+      "after": {
+        "tone": "amber",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "others": 0,
+        "status": "amended",
+        "thread": "none"
+      },
+      "after": {
+        "tone": "amber",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "others": 0,
+        "status": "amended",
+        "thread": "change"
+      },
+      "after": {
+        "tone": "red",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "others": 0,
+        "status": "amended",
+        "thread": "question"
+      },
+      "after": {
+        "tone": "amber",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "others": 0,
+        "status": "amended",
+        "thread": "untyped"
+      },
+      "after": {
+        "tone": "red",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "others": 0,
+        "status": "amended",
+        "thread": "resolved"
+      },
+      "after": {
+        "tone": "amber",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "others": 0,
+        "status": "rejected",
+        "thread": "none"
+      },
+      "after": {
+        "tone": "red",
+        "without": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "others": 0,
+        "status": "rejected",
+        "thread": "change"
+      },
+      "after": {
+        "tone": "red",
+        "without": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "others": 0,
+        "status": "rejected",
+        "thread": "question"
+      },
+      "after": {
+        "tone": "red",
+        "without": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "others": 0,
+        "status": "rejected",
+        "thread": "untyped"
+      },
+      "after": {
+        "tone": "red",
+        "without": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "others": 0,
+        "status": "rejected",
+        "thread": "resolved"
+      },
+      "after": {
+        "tone": "red",
+        "without": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "others": 1,
+        "status": "proposed",
+        "thread": "none"
+      },
+      "after": {
+        "tone": "amber",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "others": 1,
+        "status": "proposed",
+        "thread": "change"
+      },
+      "after": {
+        "tone": "red",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "others": 1,
+        "status": "proposed",
+        "thread": "question"
+      },
+      "after": {
+        "tone": "amber",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "others": 1,
+        "status": "proposed",
+        "thread": "untyped"
+      },
+      "after": {
+        "tone": "red",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "others": 1,
+        "status": "proposed",
+        "thread": "resolved"
+      },
+      "after": {
+        "tone": "amber",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "others": 1,
+        "status": "approved",
+        "thread": "none"
+      },
+      "after": {
+        "tone": "green",
+        "without": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "others": 1,
+        "status": "approved",
+        "thread": "change"
+      },
+      "after": {
+        "tone": "red",
+        "without": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "others": 1,
+        "status": "approved",
+        "thread": "question"
+      },
+      "after": {
+        "tone": "green",
+        "without": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "others": 1,
+        "status": "approved",
+        "thread": "untyped"
+      },
+      "after": {
+        "tone": "red",
+        "without": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "others": 1,
+        "status": "approved",
+        "thread": "resolved"
+      },
+      "after": {
+        "tone": "green",
+        "without": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "others": 1,
+        "status": "amended",
+        "thread": "none"
+      },
+      "after": {
+        "tone": "green",
+        "without": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "others": 1,
+        "status": "amended",
+        "thread": "change"
+      },
+      "after": {
+        "tone": "red",
+        "without": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "others": 1,
+        "status": "amended",
+        "thread": "question"
+      },
+      "after": {
+        "tone": "green",
+        "without": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "others": 1,
+        "status": "amended",
+        "thread": "untyped"
+      },
+      "after": {
+        "tone": "red",
+        "without": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "others": 1,
+        "status": "amended",
+        "thread": "resolved"
+      },
+      "after": {
+        "tone": "green",
+        "without": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "others": 1,
+        "status": "rejected",
+        "thread": "none"
+      },
+      "after": {
+        "tone": "red",
+        "without": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "others": 1,
+        "status": "rejected",
+        "thread": "change"
+      },
+      "after": {
+        "tone": "red",
+        "without": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "others": 1,
+        "status": "rejected",
+        "thread": "question"
+      },
+      "after": {
+        "tone": "red",
+        "without": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "others": 1,
+        "status": "rejected",
+        "thread": "untyped"
+      },
+      "after": {
+        "tone": "red",
+        "without": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 1,
+        "others": 1,
+        "status": "rejected",
+        "thread": "resolved"
+      },
+      "after": {
+        "tone": "red",
+        "without": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "others": 0,
+        "status": "proposed",
+        "thread": "none"
+      },
+      "after": {
+        "tone": "amber",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "others": 0,
+        "status": "proposed",
+        "thread": "change"
+      },
+      "after": {
+        "tone": "red",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "others": 0,
+        "status": "proposed",
+        "thread": "question"
+      },
+      "after": {
+        "tone": "amber",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "others": 0,
+        "status": "proposed",
+        "thread": "untyped"
+      },
+      "after": {
+        "tone": "red",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "others": 0,
+        "status": "proposed",
+        "thread": "resolved"
+      },
+      "after": {
+        "tone": "amber",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "others": 0,
+        "status": "approved",
+        "thread": "none"
+      },
+      "after": {
+        "tone": "amber",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "others": 0,
+        "status": "approved",
+        "thread": "change"
+      },
+      "after": {
+        "tone": "red",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "others": 0,
+        "status": "approved",
+        "thread": "question"
+      },
+      "after": {
+        "tone": "amber",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "others": 0,
+        "status": "approved",
+        "thread": "untyped"
+      },
+      "after": {
+        "tone": "red",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "others": 0,
+        "status": "approved",
+        "thread": "resolved"
+      },
+      "after": {
+        "tone": "amber",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "others": 0,
+        "status": "amended",
+        "thread": "none"
+      },
+      "after": {
+        "tone": "amber",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "others": 0,
+        "status": "amended",
+        "thread": "change"
+      },
+      "after": {
+        "tone": "red",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "others": 0,
+        "status": "amended",
+        "thread": "question"
+      },
+      "after": {
+        "tone": "amber",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "others": 0,
+        "status": "amended",
+        "thread": "untyped"
+      },
+      "after": {
+        "tone": "red",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "others": 0,
+        "status": "amended",
+        "thread": "resolved"
+      },
+      "after": {
+        "tone": "amber",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "others": 0,
+        "status": "rejected",
+        "thread": "none"
+      },
+      "after": {
+        "tone": "red",
+        "without": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "others": 0,
+        "status": "rejected",
+        "thread": "change"
+      },
+      "after": {
+        "tone": "red",
+        "without": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "others": 0,
+        "status": "rejected",
+        "thread": "question"
+      },
+      "after": {
+        "tone": "red",
+        "without": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "others": 0,
+        "status": "rejected",
+        "thread": "untyped"
+      },
+      "after": {
+        "tone": "red",
+        "without": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "others": 0,
+        "status": "rejected",
+        "thread": "resolved"
+      },
+      "after": {
+        "tone": "red",
+        "without": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "others": 1,
+        "status": "proposed",
+        "thread": "none"
+      },
+      "after": {
+        "tone": "amber",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "others": 1,
+        "status": "proposed",
+        "thread": "change"
+      },
+      "after": {
+        "tone": "red",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "others": 1,
+        "status": "proposed",
+        "thread": "question"
+      },
+      "after": {
+        "tone": "amber",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "others": 1,
+        "status": "proposed",
+        "thread": "untyped"
+      },
+      "after": {
+        "tone": "red",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "others": 1,
+        "status": "proposed",
+        "thread": "resolved"
+      },
+      "after": {
+        "tone": "amber",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "others": 1,
+        "status": "approved",
+        "thread": "none"
+      },
+      "after": {
+        "tone": "amber",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "others": 1,
+        "status": "approved",
+        "thread": "change"
+      },
+      "after": {
+        "tone": "red",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "others": 1,
+        "status": "approved",
+        "thread": "question"
+      },
+      "after": {
+        "tone": "amber",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "others": 1,
+        "status": "approved",
+        "thread": "untyped"
+      },
+      "after": {
+        "tone": "red",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "others": 1,
+        "status": "approved",
+        "thread": "resolved"
+      },
+      "after": {
+        "tone": "amber",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "others": 1,
+        "status": "amended",
+        "thread": "none"
+      },
+      "after": {
+        "tone": "amber",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "others": 1,
+        "status": "amended",
+        "thread": "change"
+      },
+      "after": {
+        "tone": "red",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "others": 1,
+        "status": "amended",
+        "thread": "question"
+      },
+      "after": {
+        "tone": "amber",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "others": 1,
+        "status": "amended",
+        "thread": "untyped"
+      },
+      "after": {
+        "tone": "red",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "others": 1,
+        "status": "amended",
+        "thread": "resolved"
+      },
+      "after": {
+        "tone": "amber",
+        "without": "amber"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "others": 1,
+        "status": "rejected",
+        "thread": "none"
+      },
+      "after": {
+        "tone": "red",
+        "without": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "others": 1,
+        "status": "rejected",
+        "thread": "change"
+      },
+      "after": {
+        "tone": "red",
+        "without": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "others": 1,
+        "status": "rejected",
+        "thread": "question"
+      },
+      "after": {
+        "tone": "red",
+        "without": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "others": 1,
+        "status": "rejected",
+        "thread": "untyped"
+      },
+      "after": {
+        "tone": "red",
+        "without": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": false,
+        "need": 2,
+        "others": 1,
+        "status": "rejected",
+        "thread": "resolved"
+      },
+      "after": {
+        "tone": "red",
+        "without": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "others": 0,
+        "status": "proposed",
+        "thread": "none"
+      },
+      "after": {
+        "tone": "gray",
+        "without": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "others": 0,
+        "status": "proposed",
+        "thread": "change"
+      },
+      "after": {
+        "tone": "red",
+        "without": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "others": 0,
+        "status": "proposed",
+        "thread": "question"
+      },
+      "after": {
+        "tone": "gray",
+        "without": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "others": 0,
+        "status": "proposed",
+        "thread": "untyped"
+      },
+      "after": {
+        "tone": "red",
+        "without": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "others": 0,
+        "status": "proposed",
+        "thread": "resolved"
+      },
+      "after": {
+        "tone": "gray",
+        "without": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "others": 0,
+        "status": "approved",
+        "thread": "none"
+      },
+      "after": {
+        "tone": "green",
+        "without": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "others": 0,
+        "status": "approved",
+        "thread": "change"
+      },
+      "after": {
+        "tone": "red",
+        "without": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "others": 0,
+        "status": "approved",
+        "thread": "question"
+      },
+      "after": {
+        "tone": "green",
+        "without": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "others": 0,
+        "status": "approved",
+        "thread": "untyped"
+      },
+      "after": {
+        "tone": "red",
+        "without": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "others": 0,
+        "status": "approved",
+        "thread": "resolved"
+      },
+      "after": {
+        "tone": "green",
+        "without": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "others": 0,
+        "status": "amended",
+        "thread": "none"
+      },
+      "after": {
+        "tone": "green",
+        "without": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "others": 0,
+        "status": "amended",
+        "thread": "change"
+      },
+      "after": {
+        "tone": "red",
+        "without": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "others": 0,
+        "status": "amended",
+        "thread": "question"
+      },
+      "after": {
+        "tone": "green",
+        "without": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "others": 0,
+        "status": "amended",
+        "thread": "untyped"
+      },
+      "after": {
+        "tone": "red",
+        "without": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "others": 0,
+        "status": "amended",
+        "thread": "resolved"
+      },
+      "after": {
+        "tone": "green",
+        "without": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "others": 0,
+        "status": "rejected",
+        "thread": "none"
+      },
+      "after": {
+        "tone": "red",
+        "without": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "others": 0,
+        "status": "rejected",
+        "thread": "change"
+      },
+      "after": {
+        "tone": "red",
+        "without": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "others": 0,
+        "status": "rejected",
+        "thread": "question"
+      },
+      "after": {
+        "tone": "red",
+        "without": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "others": 0,
+        "status": "rejected",
+        "thread": "untyped"
+      },
+      "after": {
+        "tone": "red",
+        "without": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "others": 0,
+        "status": "rejected",
+        "thread": "resolved"
+      },
+      "after": {
+        "tone": "red",
+        "without": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "others": 1,
+        "status": "proposed",
+        "thread": "none"
+      },
+      "after": {
+        "tone": "gray",
+        "without": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "others": 1,
+        "status": "proposed",
+        "thread": "change"
+      },
+      "after": {
+        "tone": "red",
+        "without": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "others": 1,
+        "status": "proposed",
+        "thread": "question"
+      },
+      "after": {
+        "tone": "gray",
+        "without": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "others": 1,
+        "status": "proposed",
+        "thread": "untyped"
+      },
+      "after": {
+        "tone": "red",
+        "without": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "others": 1,
+        "status": "proposed",
+        "thread": "resolved"
+      },
+      "after": {
+        "tone": "gray",
+        "without": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "others": 1,
+        "status": "approved",
+        "thread": "none"
+      },
+      "after": {
+        "tone": "green",
+        "without": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "others": 1,
+        "status": "approved",
+        "thread": "change"
+      },
+      "after": {
+        "tone": "red",
+        "without": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "others": 1,
+        "status": "approved",
+        "thread": "question"
+      },
+      "after": {
+        "tone": "green",
+        "without": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "others": 1,
+        "status": "approved",
+        "thread": "untyped"
+      },
+      "after": {
+        "tone": "red",
+        "without": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "others": 1,
+        "status": "approved",
+        "thread": "resolved"
+      },
+      "after": {
+        "tone": "green",
+        "without": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "others": 1,
+        "status": "amended",
+        "thread": "none"
+      },
+      "after": {
+        "tone": "green",
+        "without": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "others": 1,
+        "status": "amended",
+        "thread": "change"
+      },
+      "after": {
+        "tone": "red",
+        "without": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "others": 1,
+        "status": "amended",
+        "thread": "question"
+      },
+      "after": {
+        "tone": "green",
+        "without": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "others": 1,
+        "status": "amended",
+        "thread": "untyped"
+      },
+      "after": {
+        "tone": "red",
+        "without": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "others": 1,
+        "status": "amended",
+        "thread": "resolved"
+      },
+      "after": {
+        "tone": "green",
+        "without": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "others": 1,
+        "status": "rejected",
+        "thread": "none"
+      },
+      "after": {
+        "tone": "red",
+        "without": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "others": 1,
+        "status": "rejected",
+        "thread": "change"
+      },
+      "after": {
+        "tone": "red",
+        "without": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "others": 1,
+        "status": "rejected",
+        "thread": "question"
+      },
+      "after": {
+        "tone": "red",
+        "without": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "others": 1,
+        "status": "rejected",
+        "thread": "untyped"
+      },
+      "after": {
+        "tone": "red",
+        "without": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 1,
+        "others": 1,
+        "status": "rejected",
+        "thread": "resolved"
+      },
+      "after": {
+        "tone": "red",
+        "without": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "others": 0,
+        "status": "proposed",
+        "thread": "none"
+      },
+      "after": {
+        "tone": "gray",
+        "without": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "others": 0,
+        "status": "proposed",
+        "thread": "change"
+      },
+      "after": {
+        "tone": "red",
+        "without": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "others": 0,
+        "status": "proposed",
+        "thread": "question"
+      },
+      "after": {
+        "tone": "gray",
+        "without": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "others": 0,
+        "status": "proposed",
+        "thread": "untyped"
+      },
+      "after": {
+        "tone": "red",
+        "without": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "others": 0,
+        "status": "proposed",
+        "thread": "resolved"
+      },
+      "after": {
+        "tone": "gray",
+        "without": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "others": 0,
+        "status": "approved",
+        "thread": "none"
+      },
+      "after": {
+        "tone": "gray",
+        "without": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "others": 0,
+        "status": "approved",
+        "thread": "change"
+      },
+      "after": {
+        "tone": "red",
+        "without": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "others": 0,
+        "status": "approved",
+        "thread": "question"
+      },
+      "after": {
+        "tone": "gray",
+        "without": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "others": 0,
+        "status": "approved",
+        "thread": "untyped"
+      },
+      "after": {
+        "tone": "red",
+        "without": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "others": 0,
+        "status": "approved",
+        "thread": "resolved"
+      },
+      "after": {
+        "tone": "gray",
+        "without": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "others": 0,
+        "status": "amended",
+        "thread": "none"
+      },
+      "after": {
+        "tone": "gray",
+        "without": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "others": 0,
+        "status": "amended",
+        "thread": "change"
+      },
+      "after": {
+        "tone": "red",
+        "without": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "others": 0,
+        "status": "amended",
+        "thread": "question"
+      },
+      "after": {
+        "tone": "gray",
+        "without": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "others": 0,
+        "status": "amended",
+        "thread": "untyped"
+      },
+      "after": {
+        "tone": "red",
+        "without": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "others": 0,
+        "status": "amended",
+        "thread": "resolved"
+      },
+      "after": {
+        "tone": "gray",
+        "without": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "others": 0,
+        "status": "rejected",
+        "thread": "none"
+      },
+      "after": {
+        "tone": "red",
+        "without": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "others": 0,
+        "status": "rejected",
+        "thread": "change"
+      },
+      "after": {
+        "tone": "red",
+        "without": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "others": 0,
+        "status": "rejected",
+        "thread": "question"
+      },
+      "after": {
+        "tone": "red",
+        "without": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "others": 0,
+        "status": "rejected",
+        "thread": "untyped"
+      },
+      "after": {
+        "tone": "red",
+        "without": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "others": 0,
+        "status": "rejected",
+        "thread": "resolved"
+      },
+      "after": {
+        "tone": "red",
+        "without": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "others": 1,
+        "status": "proposed",
+        "thread": "none"
+      },
+      "after": {
+        "tone": "gray",
+        "without": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "others": 1,
+        "status": "proposed",
+        "thread": "change"
+      },
+      "after": {
+        "tone": "red",
+        "without": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "others": 1,
+        "status": "proposed",
+        "thread": "question"
+      },
+      "after": {
+        "tone": "gray",
+        "without": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "others": 1,
+        "status": "proposed",
+        "thread": "untyped"
+      },
+      "after": {
+        "tone": "red",
+        "without": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "others": 1,
+        "status": "proposed",
+        "thread": "resolved"
+      },
+      "after": {
+        "tone": "gray",
+        "without": "gray"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "others": 1,
+        "status": "approved",
+        "thread": "none"
+      },
+      "after": {
+        "tone": "green",
+        "without": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "others": 1,
+        "status": "approved",
+        "thread": "change"
+      },
+      "after": {
+        "tone": "red",
+        "without": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "others": 1,
+        "status": "approved",
+        "thread": "question"
+      },
+      "after": {
+        "tone": "green",
+        "without": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "others": 1,
+        "status": "approved",
+        "thread": "untyped"
+      },
+      "after": {
+        "tone": "red",
+        "without": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "others": 1,
+        "status": "approved",
+        "thread": "resolved"
+      },
+      "after": {
+        "tone": "green",
+        "without": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "others": 1,
+        "status": "amended",
+        "thread": "none"
+      },
+      "after": {
+        "tone": "green",
+        "without": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "others": 1,
+        "status": "amended",
+        "thread": "change"
+      },
+      "after": {
+        "tone": "red",
+        "without": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "others": 1,
+        "status": "amended",
+        "thread": "question"
+      },
+      "after": {
+        "tone": "green",
+        "without": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "others": 1,
+        "status": "amended",
+        "thread": "untyped"
+      },
+      "after": {
+        "tone": "red",
+        "without": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "others": 1,
+        "status": "amended",
+        "thread": "resolved"
+      },
+      "after": {
+        "tone": "green",
+        "without": "green"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "others": 1,
+        "status": "rejected",
+        "thread": "none"
+      },
+      "after": {
+        "tone": "red",
+        "without": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "others": 1,
+        "status": "rejected",
+        "thread": "change"
+      },
+      "after": {
+        "tone": "red",
+        "without": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "others": 1,
+        "status": "rejected",
+        "thread": "question"
+      },
+      "after": {
+        "tone": "red",
+        "without": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "others": 1,
+        "status": "rejected",
+        "thread": "untyped"
+      },
+      "after": {
+        "tone": "red",
+        "without": "red"
+      }
+    },
+    {
+      "input": {
+        "mine": true,
+        "need": 2,
+        "others": 1,
+        "status": "rejected",
+        "thread": "resolved"
+      },
+      "after": {
+        "tone": "red",
+        "without": "red"
+      }
+    }
+  ]
+}

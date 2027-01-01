@@ -1,0 +1,7 @@
+{
+  "model": "cf_requested",
+  "fields": {
+    "in.thread": "enum[\"none\",\"change\",\"question\",\"untyped\",\"resolved\"]",
+    "out.requested": "bool"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "model": "cf_ui_tests",
+  "fields": {
+    "in.test": "enum[\"feed-scroll\",\"menu-follows\",\"menu-jumps\",\"feature-page\",\"sticky-header\",\"more-menu\",\"notices-and-approve\",\"three-tabs\",\"features-tab\",\"features-switch\",\"full-text\",\"toolbar\",\"pan-together\",\"full-screen\",\"summary-toolbar\",\"sentences\",\"old-without-sentences\",\"comments-tab\",\"ask\",\"request-change\",\"agent-reply\"]",
+    "out.present": "bool"
+  }
+}

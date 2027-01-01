@@ -1,0 +1,5 @@
+{
+  "name": "cf_change",
+  "module": "./sdks/typescript/subjects/feed.mjs",
+  "export": "change"
+}

@@ -19,7 +19,7 @@ const noteBy = (note?: string) => note?.match(/\(([^()]+)\)\s*$/)?.[1];
 /**
  * The review actions grouped by person, in the order people first appear. An amended intent counts as amended for
  * its first approver (the amendment is their approval) and as approved for anyone who approved it after; a
- * rejection counts for the reviewer its note names; an open thread on an intent counts as asking for changes.
+ * rejection counts for the reviewer its note names; an open thread on an intent counts as asking for changes, unless it is a question.
  */
 export function reviewActions(p: Proposal): PersonActions[] {
   const people = new Map<string, PersonActions>();
@@ -39,7 +39,7 @@ export function reviewActions(p: Proposal): PersonActions[] {
     }
   }
   const intents = new Set(p.intents.map((i) => i.id));
-  for (const th of p.threads) if (!th.resolved && intents.has(th.on) && !of(th.by).requested.includes(th.on)) of(th.by).requested.push(th.on);
+  for (const th of p.threads) if (!th.resolved && th.type !== "question" && intents.has(th.on) && !of(th.by).requested.includes(th.on)) of(th.by).requested.push(th.on);
   return [...people.values()].filter((a) => a.approved.length + a.amended.length + a.rejected.length + a.requested.length > 0);
 }
 

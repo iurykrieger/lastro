@@ -3,18 +3,18 @@
 // so the components draw them and Lastro's subjects run them as written (Node's type stripping).
 
 export type DemoKind = "screenshot" | "recording" | "flowchart" | "sequence" | "statechart" | "data" | "api" | "terminal" | "examples";
-export type DemoView = "side" | "slider" | "onion" | "after" | "unified" | "code" | "diff" | "text" | "rows" | "all";
+export type DemoView = "side" | "slider" | "onion" | "before" | "after" | "unified" | "code" | "diff" | "text" | "rows" | "all";
 
 /** The views each kind offers, the first one opened by default. */
 export const VIEWS: Record<DemoKind, DemoView[]> = {
-  screenshot: ["side", "slider", "onion", "after"],
-  recording: ["side", "after"],
-  flowchart: ["side", "unified", "after", "code"],
-  sequence: ["side", "unified", "after", "code"],
-  statechart: ["side", "unified", "after", "code"],
+  screenshot: ["side", "slider", "onion", "before", "after"],
+  recording: ["side", "before", "after"],
+  flowchart: ["side", "unified", "before", "after", "code"],
+  sequence: ["unified", "side", "before", "after", "code"],
+  statechart: ["side", "unified", "before", "after", "code"],
   data: ["diff", "side", "text"],
   api: ["diff", "side", "text"],
-  terminal: ["side", "unified"],
+  terminal: ["side", "unified", "before", "after"],
   examples: ["rows", "all"],
 };
 
@@ -22,6 +22,7 @@ export const VIEW_LABELS: Record<DemoView, [string, string]> = {
   side: ["Side by side", "Lado a lado"],
   slider: ["Slider", "Deslizar"],
   onion: ["Onion skin", "Sobreposição"],
+  before: ["Before only", "Só o antes"],
   after: ["After only", "Só o depois"],
   unified: ["Unified", "Unificado"],
   code: ["Code", "Código"],
@@ -37,6 +38,9 @@ export type Mark = "added" | "removed" | "changed" | "same";
 // Diagrams
 
 export const DIAGRAM_KINDS: DemoKind[] = ["flowchart", "sequence", "statechart"];
+
+/** The kinds drawn as pictures, which the toolbar zooms. */
+export const zooms = (kind: DemoKind) => kind === "screenshot" || DIAGRAM_KINDS.includes(kind);
 
 export interface DiagramElements {
   nodes: string[];

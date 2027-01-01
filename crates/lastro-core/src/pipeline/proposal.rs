@@ -725,6 +725,12 @@ pub struct Patch {
     pub drop: Vec<String>,
 }
 
+/// What an intent says: its description, then its sentence in each feature. Empty for anything else.
+fn wording(p: &J, id: &str) -> Vec<String> {
+    let Some(it) = p.list("intents").iter().find(|i| i.s("id") == id) else { return vec![] };
+    std::iter::once(it.s("description").to_string()).chain(affects_of(it).iter().map(|a| a.at("sentence").s("after").to_string())).collect()
+}
+
 /// One person's review of a proposal. Nothing is kept until [`Review::done`].
 pub struct Review {
     pub p: J,
@@ -896,15 +902,21 @@ impl Review {
         Ok(())
     }
 
-    /// Start a thread on an intent, a proof, a feature or the prose.
-    pub fn comment(&mut self, on: &str, text: &str) -> Fail<()> {
+    /// Start a thread on an intent, a proof, a feature or the prose. Its type is a "question", which changes nothing, or
+    /// a "change" request; a thread without one, as the earlier ones, counts as a change request.
+    pub fn comment(&mut self, on: &str, text: &str, kind: &str) -> Fail<()> {
+        if !["", "question", "change"].contains(&kind) {
+            return Err(format!("unknown comment type {kind} (types: question, change)"));
+        }
         let id = self.id();
         let named = |list: &str, kind: &str| ids::find(self.p.list(list), kind, on).map(|x| x.s("slug").to_string());
         let intent = || ids::intent(&self.p, on).map(|x| x.s("id").to_string());
         let target = if on == "prose" { Some(on.to_string()) } else { intent().or_else(|| named("proofs", "proof")).or_else(|| named("features", "feature")) }.ok_or(format!("Nothing called {on} in {id}"))?;
         let by = self.by.clone();
+        let wording = wording(&self.p, &target);
         let threads = self.p.list_mut("threads");
-        threads.push(json!({ "id": format!("T{}", threads.len() + 1), "on": target, "by": by, "comments": [{ "by": by, "text": text }], "resolved": false }));
+        let thread = json!({ "id": format!("T{}", threads.len() + 1), "on": target, "by": by, "comments": [{ "by": by, "text": text }], "resolved": false });
+        threads.push(thread.with_if(!kind.is_empty(), "type", kind).with_if(!wording.is_empty(), "wording", wording));
         Ok(())
     }
 
@@ -912,9 +924,21 @@ impl Review {
         list_as(&mut self.p, "threads").find(|x| x.s("id") == id).ok_or(format!("Unknown thread {id}"))
     }
 
+    /// An agent's reply shows what it changed in the intent's text since the thread started, or since its last reply.
     pub fn reply(&mut self, thread: &str, text: &str) -> Fail<()> {
         let by = self.by.clone();
-        self.thread(thread)?.list_mut("comments").push(json!({ "by": by, "text": text }));
+        let mut comment = json!({ "by": by, "text": text });
+        if is_agent(&by) {
+            let on = self.thread(thread)?.s("on").to_string();
+            let now = wording(&self.p, &on);
+            let t = self.thread(thread)?;
+            let changed: Vec<J> = t.strs("wording").iter().zip(&now).filter(|(a, b)| a != b).map(|(a, b)| json!({ "before": a, "after": b })).collect();
+            if !changed.is_empty() {
+                comment.put("change", changed);
+                t.put("wording", now);
+            }
+        }
+        self.thread(thread)?.list_mut("comments").push(comment);
         Ok(())
     }
 

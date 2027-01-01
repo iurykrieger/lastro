@@ -1,0 +1,40 @@
+{
+  "name": "cf_agent",
+  "inputs": {
+    "by": {
+      "type": "enum",
+      "values": [
+        "claude",
+        "codex",
+        "ana"
+      ]
+    },
+    "action": {
+      "type": "enum",
+      "values": [
+        "reply",
+        "comment",
+        "approve",
+        "amend",
+        "reject",
+        "resolve"
+      ]
+    }
+  },
+  "outputs": {
+    "accepted": {
+      "type": "bool"
+    },
+    "named": {
+      "type": "bool"
+    },
+    "approvals": {
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    "resolved": {
+      "type": "bool"
+    }
+  }
+}

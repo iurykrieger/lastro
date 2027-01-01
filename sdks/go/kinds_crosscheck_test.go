@@ -19,7 +19,7 @@ const kindsScript = `
 import * as L from "./dist/src/index.js";
 const [out, prose, cases] = process.argv.slice(1).map((x, i) => (i === 1 ? x : JSON.parse(x)));
 const guides = { "docs/demonstrations/screenshot.md": "Start the app." };
-const demo = (intent, kind, status) => ({ intent, feature: "f-001", kind, title: "t", status, before: [], after: status === "built" ? [".lastro/demonstrations/shipping-fee/a.png"] : [], rows: [], tools: [], steps: status === "failed" ? [{ step: "start", ok: false, missing: "a browser" }] : [] });
+const demo = (intent, kind, status) => ({ intent, feature: "f-001", kind, title: "t", status, captions: { before: "b", after: "a" }, before: [], after: status === "built" ? [".lastro/demonstrations/shipping-fee/a.png"] : [], rows: [], tools: [], steps: status === "failed" ? [{ step: "start", ok: false, missing: "a browser" }] : [] });
 const results = cases.map((kinds) => {
   const answer = structuredClone(out);
   answer.decisions = [];
@@ -84,7 +84,7 @@ func TestIntentKindsMatchTS(t *testing.T) {
 	}
 	guides := map[string]string{"docs/demonstrations/screenshot.md": "Start the app."}
 	demo := func(intent, kind, status string) lastro.Demonstration {
-		d := lastro.Demonstration{Intent: intent, Feature: "f-001", Kind: kind, Title: "t", Status: status, Before: []string{}, After: []string{}, Rows: []lastro.DemonstrationExampleRow{}, Tools: []string{}, Steps: []lastro.DemonstrationStep{}}
+		d := lastro.Demonstration{Intent: intent, Feature: "f-001", Kind: kind, Title: "t", Status: status, Captions: &lastro.DemonstrationCaptions{Before: "b", After: "a"}, Before: []string{}, After: []string{}, Rows: []lastro.DemonstrationExampleRow{}, Tools: []string{}, Steps: []lastro.DemonstrationStep{}}
 		if status == "built" {
 			d.After = []string{".lastro/demonstrations/shipping-fee/a.png"}
 		}

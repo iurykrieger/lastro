@@ -8,8 +8,7 @@ import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import * as Lastro from "../dist/src/index.js";
 import { openWorkspace } from "../dist/src/workspace.js";
-import { dotnetCode } from "./engine.mjs";
-import { engineProgram, otherCli, REPO, runTool, setupError } from "./toolchain.mjs";
+import { dotnetTests, engineProgram, otherCli, REPO, runTool, setupError } from "./toolchain.mjs";
 
 const op = (o, ...args) => ({ op: o, args });
 const v = (name) => ({ var: name });
@@ -176,7 +175,7 @@ func main() { lastro.Serve(map[string]lastro.Subject{"Print": print}) }
 `);
     return { module: "./gocode", export: "Print" };
   },
-  dotnet: () => ({ module: dotnetCode(), export: "Lastro.Tests.PrintExample.Print" }),
+  dotnet: () => ({ module: dotnetTests(), export: "Lastro.Tests.PrintExample.Print" }),
 };
 const printed = memo((language) => {
   if (language === "dotnet") process.env.LASTRO_DOTNET = otherCli("dotnet")[1][0]; // the .NET package's runner

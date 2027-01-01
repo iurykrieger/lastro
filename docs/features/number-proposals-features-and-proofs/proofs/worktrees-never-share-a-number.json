@@ -1,0 +1,23 @@
+{
+  "id": "PRF952",
+  "slug": "worktrees-never-share-a-number",
+  "name": "Worktrees nunca pegam o mesmo número",
+  "description": "De 2 a 8 worktrees reservando ao mesmo tempo no mesmo computador, cada uma recebe um número diferente.",
+  "intent": "identificadores-curtos-e-slugs.I4",
+  "model": "id_reserve",
+  "subject": "id_reserve",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "var": "out.distinct"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "As worktrees de um computador reservam os números uma de cada vez e nunca pegam o mesmo"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

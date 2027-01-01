@@ -1,0 +1,9 @@
+{
+  "model": "id_address",
+  "fields": {
+    "in.form": "enum[\"id\",\"slug\",\"old-prefixed\"]",
+    "in.page": "enum[\"proposal\",\"feature\",\"intent\",\"proof\"]",
+    "out.linkUsesSlug": "bool",
+    "out.samePage": "bool"
+  }
+}

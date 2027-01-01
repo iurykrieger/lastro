@@ -1,0 +1,127 @@
+{
+  "model": "id_address",
+  "subject": "id_address",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "form": "id",
+        "page": "proposal"
+      },
+      "after": {
+        "samePage": true,
+        "linkUsesSlug": true
+      }
+    },
+    {
+      "input": {
+        "form": "id",
+        "page": "feature"
+      },
+      "after": {
+        "samePage": true,
+        "linkUsesSlug": true
+      }
+    },
+    {
+      "input": {
+        "form": "id",
+        "page": "intent"
+      },
+      "after": {
+        "samePage": true,
+        "linkUsesSlug": true
+      }
+    },
+    {
+      "input": {
+        "form": "id",
+        "page": "proof"
+      },
+      "after": {
+        "samePage": true,
+        "linkUsesSlug": true
+      }
+    },
+    {
+      "input": {
+        "form": "slug",
+        "page": "proposal"
+      },
+      "after": {
+        "samePage": true,
+        "linkUsesSlug": true
+      }
+    },
+    {
+      "input": {
+        "form": "slug",
+        "page": "feature"
+      },
+      "after": {
+        "samePage": true,
+        "linkUsesSlug": true
+      }
+    },
+    {
+      "input": {
+        "form": "slug",
+        "page": "intent"
+      },
+      "after": {
+        "samePage": true,
+        "linkUsesSlug": true
+      }
+    },
+    {
+      "input": {
+        "form": "slug",
+        "page": "proof"
+      },
+      "after": {
+        "samePage": true,
+        "linkUsesSlug": true
+      }
+    },
+    {
+      "input": {
+        "form": "old-prefixed",
+        "page": "proposal"
+      },
+      "after": {
+        "samePage": true,
+        "linkUsesSlug": true
+      }
+    },
+    {
+      "input": {
+        "form": "old-prefixed",
+        "page": "feature"
+      },
+      "after": {
+        "samePage": true,
+        "linkUsesSlug": true
+      }
+    },
+    {
+      "input": {
+        "form": "old-prefixed",
+        "page": "intent"
+      },
+      "after": {
+        "samePage": true,
+        "linkUsesSlug": true
+      }
+    },
+    {
+      "input": {
+        "form": "old-prefixed",
+        "page": "proof"
+      },
+      "after": {
+        "samePage": true,
+        "linkUsesSlug": true
+      }
+    }
+  ]
+}

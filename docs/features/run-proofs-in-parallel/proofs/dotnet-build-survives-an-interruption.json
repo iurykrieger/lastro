@@ -1,0 +1,60 @@
+{
+  "id": "PRF985",
+  "slug": "dotnet-build-survives-an-interruption",
+  "name": "Outro processo assume a compilação interrompida",
+  "description": "Quando o processo que compilava foi interrompido, outro compila e ninguém fica esperando.",
+  "intent": "compilar-o-dotnet-uma-vez.I1",
+  "model": "once_per_run",
+  "subject": "once_per_run",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.start"
+        },
+        {
+          "const": "interrupted"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.builds"
+            },
+            {
+              "const": 1
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.served"
+            },
+            {
+              "var": "in.processes"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "se o processo que compila for interrompido, outro assume",
+    "se o processo que compila for interrompido, outro assume",
+    "os outros esperam e usam o resultado"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

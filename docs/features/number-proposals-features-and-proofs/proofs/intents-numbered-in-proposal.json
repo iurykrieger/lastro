@@ -1,0 +1,103 @@
+{
+  "id": "PRF947",
+  "slug": "intents-numbered-in-proposal",
+  "name": "Intents e decisões são numerados na proposta",
+  "description": "O intent é I e a decisão é D, com a sua posição, e um intent leva o número da proposta exatamente quando é citado fora dela.",
+  "intent": "identificadores-curtos-e-slugs.I2",
+  "model": "id_in_proposal",
+  "subject": "id_in_proposal",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.letter"
+            },
+            {
+              "op": "ite",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.what"
+                    },
+                    {
+                      "const": "intent"
+                    }
+                  ]
+                },
+                {
+                  "const": "I"
+                },
+                {
+                  "const": "D"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.number"
+            },
+            {
+              "var": "in.position"
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.what"
+                },
+                {
+                  "const": "intent"
+                }
+              ]
+            },
+            {
+              "op": "iff",
+              "args": [
+                {
+                  "var": "out.citesProposal"
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.place"
+                    },
+                    {
+                      "const": "outside"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Intents e decisões são numerados dentro da proposta (`I1`, `D1`)",
+    "Intents e decisões são numerados dentro da proposta (`I1`, `D1`)",
+    "um intent é citado fora dela como `P12.I1`"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

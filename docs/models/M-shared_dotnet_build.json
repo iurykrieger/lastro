@@ -1,0 +1,22 @@
+{
+  "name": "shared_dotnet_build",
+  "inputs": {
+    "command": {
+      "type": "enum",
+      "values": [
+        "build",
+        "test",
+        "run"
+      ],
+      "label": "comando do dotnet"
+    }
+  },
+  "outputs": {
+    "alone": {
+      "type": "int",
+      "min": 0,
+      "max": 9,
+      "label": "sujeitos que compilam por conta própria"
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "id": "PRF960",
+  "slug": "existing-worktree-is-shown",
+  "name": "O que já existe só é mostrado",
+  "description": "Quando a branch da proposta já existe, o comando diz onde ela está e não muda nada.",
+  "intent": "identificadores-curtos-e-slugs.I6",
+  "model": "id_worktree",
+  "subject": "id_worktree",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.branch"
+        },
+        {
+          "const": "own"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.action"
+            },
+            {
+              "const": "exists"
+            }
+          ]
+        },
+        {
+          "var": "out.saysWhere"
+        },
+        {
+          "var": "out.untouched"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Se já existem",
+    "Se já existem",
+    "diz onde estão",
+    "nunca sobrescreve uma branch"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

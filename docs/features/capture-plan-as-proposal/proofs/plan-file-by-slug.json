@@ -1,0 +1,67 @@
+{
+  "id": "PRF933",
+  "slug": "plan-file-by-slug",
+  "name": "O plano é salvo num arquivo com o slug",
+  "description": "O plano aprovado vira um rascunho cujo arquivo se chama só pelo slug, em docs/.",
+  "intent": "identificadores-curtos-e-slugs.I1",
+  "model": "id_file_names",
+  "subject": "id_file_names",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.file"
+        },
+        {
+          "const": "plan"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.name"
+            },
+            {
+              "const": "slug"
+            }
+          ]
+        },
+        {
+          "var": "out.refsBySlug"
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.place"
+            },
+            {
+              "const": "docs"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "também nos nomes de pastas e arquivos",
+    "sem `P-` nem `F-`",
+    "tudo o que um arquivo aponta aponta por ele, nunca pelo número",
+    "também nos nomes de pastas e arquivos"
+  ],
+  "replaces": [
+    "plan-saved-by-slug"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

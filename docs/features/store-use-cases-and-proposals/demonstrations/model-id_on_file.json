@@ -1,0 +1,7 @@
+{
+  "model": "id_on_file",
+  "fields": {
+    "in.kind": "enum[\"proposal\",\"feature\",\"proof\"]",
+    "out.hasId": "bool"
+  }
+}

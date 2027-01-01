@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { REPO, runTool } from "./toolchain.mjs";
+import { otherCli, REPO, runTool } from "./toolchain.mjs";
 import { spawnSync } from "node:child_process";
 import * as Lastro from "../dist/src/index.js";
 
@@ -216,10 +216,11 @@ export function sdkParity({ cli }) {
   const check = { kind: "clause", requires: op("and", op("in", v("in.tier"), c("gold")), op("or", v("in.member"), op("ge", v("in.subtotal"), c(100.5)))), ensures: op("eq", v("out.fee"), op("ite", v("in.member"), c(0), op("sub", c(25), op("sub", c(2), c(1))))), assumptions: [] };
   writeFileSync(join(folder, "proofs", `${id}.json`), JSON.stringify({ id: "PRF1", slug: id, name: "Free", description: "Free.", model: "shipping", subject: "shipping", check, because: ["Gold", "members", "never pay"], status: "passed" }));
   const ts = spawnSync(process.execPath, [join(root, "sdks/typescript/dist/src/cli.js"), "show", id, "--dir", dir], { encoding: "utf8" });
+  const [exe, pre] = cli === "go" ? [] : otherCli(cli);
   const other =
     cli === "go"
       ? runTool("go", ["run", "./cmd/lastro-go", "show", id, "--dir", dir], { cwd: join(root, "sdks", "go") })
-      : runTool("dotnet", ["run", "--project", join(root, "sdks", "dotnet", "src", "Lastro.Cli"), "--", "show", id, "--dir", dir]);
+      : runTool(exe, [...pre, "show", id, "--dir", dir]);
   return { same: ts.status === 0 && ts.stdout.length > 0 && other === ts.stdout };
 }
 

@@ -1,0 +1,8 @@
+{
+  "model": "id_default_order",
+  "fields": {
+    "in.list": "enum[\"proposals\",\"features\"]",
+    "out.column": "enum[\"id\",\"slug\",\"name\",\"status\",\"stage\",\"proofs\"]",
+    "out.dir": "enum[\"asc\",\"desc\"]"
+  }
+}

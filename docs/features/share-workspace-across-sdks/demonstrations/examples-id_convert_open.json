@@ -1,0 +1,205 @@
+{
+  "model": "id_convert_open",
+  "subject": "id_convert_open",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "approval": "valid",
+        "command": "writes",
+        "sdk": "typescript"
+      },
+      "after": {
+        "converted": true,
+        "approvalValid": true
+      }
+    },
+    {
+      "input": {
+        "approval": "valid",
+        "command": "writes",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "converted": true,
+        "approvalValid": true
+      }
+    },
+    {
+      "input": {
+        "approval": "valid",
+        "command": "writes",
+        "sdk": "go"
+      },
+      "after": {
+        "converted": true,
+        "approvalValid": true
+      }
+    },
+    {
+      "input": {
+        "approval": "valid",
+        "command": "reads",
+        "sdk": "typescript"
+      },
+      "after": {
+        "converted": false,
+        "approvalValid": true
+      }
+    },
+    {
+      "input": {
+        "approval": "valid",
+        "command": "reads",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "converted": false,
+        "approvalValid": true
+      }
+    },
+    {
+      "input": {
+        "approval": "valid",
+        "command": "reads",
+        "sdk": "go"
+      },
+      "after": {
+        "converted": false,
+        "approvalValid": true
+      }
+    },
+    {
+      "input": {
+        "approval": "stale",
+        "command": "writes",
+        "sdk": "typescript"
+      },
+      "after": {
+        "converted": true,
+        "approvalValid": false
+      }
+    },
+    {
+      "input": {
+        "approval": "stale",
+        "command": "writes",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "converted": true,
+        "approvalValid": false
+      }
+    },
+    {
+      "input": {
+        "approval": "stale",
+        "command": "writes",
+        "sdk": "go"
+      },
+      "after": {
+        "converted": true,
+        "approvalValid": false
+      }
+    },
+    {
+      "input": {
+        "approval": "stale",
+        "command": "reads",
+        "sdk": "typescript"
+      },
+      "after": {
+        "converted": false,
+        "approvalValid": false
+      }
+    },
+    {
+      "input": {
+        "approval": "stale",
+        "command": "reads",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "converted": false,
+        "approvalValid": false
+      }
+    },
+    {
+      "input": {
+        "approval": "stale",
+        "command": "reads",
+        "sdk": "go"
+      },
+      "after": {
+        "converted": false,
+        "approvalValid": false
+      }
+    },
+    {
+      "input": {
+        "approval": "none",
+        "command": "writes",
+        "sdk": "typescript"
+      },
+      "after": {
+        "converted": true,
+        "approvalValid": false
+      }
+    },
+    {
+      "input": {
+        "approval": "none",
+        "command": "writes",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "converted": true,
+        "approvalValid": false
+      }
+    },
+    {
+      "input": {
+        "approval": "none",
+        "command": "writes",
+        "sdk": "go"
+      },
+      "after": {
+        "converted": true,
+        "approvalValid": false
+      }
+    },
+    {
+      "input": {
+        "approval": "none",
+        "command": "reads",
+        "sdk": "typescript"
+      },
+      "after": {
+        "converted": false,
+        "approvalValid": false
+      }
+    },
+    {
+      "input": {
+        "approval": "none",
+        "command": "reads",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "converted": false,
+        "approvalValid": false
+      }
+    },
+    {
+      "input": {
+        "approval": "none",
+        "command": "reads",
+        "sdk": "go"
+      },
+      "after": {
+        "converted": false,
+        "approvalValid": false
+      }
+    }
+  ]
+}

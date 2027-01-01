@@ -1,0 +1,46 @@
+{
+  "model": "id_worktree",
+  "subject": "id_worktree",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "branch": "none"
+      },
+      "after": {
+        "action": "created",
+        "branchIsSlug": true,
+        "folderIsSlug": true,
+        "fromMain": true,
+        "saysWhere": true,
+        "untouched": false
+      }
+    },
+    {
+      "input": {
+        "branch": "own"
+      },
+      "after": {
+        "action": "exists",
+        "branchIsSlug": true,
+        "folderIsSlug": true,
+        "fromMain": true,
+        "saysWhere": true,
+        "untouched": true
+      }
+    },
+    {
+      "input": {
+        "branch": "foreign"
+      },
+      "after": {
+        "action": "refused",
+        "branchIsSlug": false,
+        "folderIsSlug": false,
+        "fromMain": false,
+        "saysWhere": false,
+        "untouched": true
+      }
+    }
+  ]
+}

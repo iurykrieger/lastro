@@ -1,0 +1,8 @@
+{
+  "model": "id_import",
+  "fields": {
+    "in.taken": "bool",
+    "out.approvalValid": "bool",
+    "out.renumbered": "bool"
+  }
+}

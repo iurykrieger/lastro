@@ -1,0 +1,97 @@
+{
+  "model": "id_when",
+  "subject": "id_when",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "moment": "proposal-draft"
+      },
+      "after": {
+        "numbered": true,
+        "markedNew": false,
+        "spent": 0
+      }
+    },
+    {
+      "input": {
+        "moment": "proposal-created"
+      },
+      "after": {
+        "numbered": true,
+        "markedNew": false,
+        "spent": 0
+      }
+    },
+    {
+      "input": {
+        "moment": "plan-draft"
+      },
+      "after": {
+        "numbered": true,
+        "markedNew": false,
+        "spent": 0
+      }
+    },
+    {
+      "input": {
+        "moment": "feature-in-review"
+      },
+      "after": {
+        "numbered": false,
+        "markedNew": true,
+        "spent": 0
+      }
+    },
+    {
+      "input": {
+        "moment": "proof-in-review"
+      },
+      "after": {
+        "numbered": false,
+        "markedNew": true,
+        "spent": 0
+      }
+    },
+    {
+      "input": {
+        "moment": "intent-rejected"
+      },
+      "after": {
+        "numbered": false,
+        "markedNew": false,
+        "spent": 0
+      }
+    },
+    {
+      "input": {
+        "moment": "feature-applied"
+      },
+      "after": {
+        "numbered": true,
+        "markedNew": false,
+        "spent": 0
+      }
+    },
+    {
+      "input": {
+        "moment": "proof-applied"
+      },
+      "after": {
+        "numbered": true,
+        "markedNew": false,
+        "spent": 0
+      }
+    },
+    {
+      "input": {
+        "moment": "derived-proof-written"
+      },
+      "after": {
+        "numbered": true,
+        "markedNew": false,
+        "spent": 0
+      }
+    }
+  ]
+}

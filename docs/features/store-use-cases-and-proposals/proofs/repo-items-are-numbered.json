@@ -1,0 +1,41 @@
+{
+  "id": "PRF928",
+  "slug": "repo-items-are-numbered",
+  "name": "Todo item deste repositório tem um número só seu",
+  "description": "Em docs/ deste repositório toda proposta, feature e prova tem identificador, e nenhum se repete.",
+  "intent": "identificadores-curtos-e-slugs.I2",
+  "model": "id_repo",
+  "subject": "id_repo",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.check"
+        },
+        {
+          "const": "every-item-numbered"
+        },
+        {
+          "const": "numbers-unique"
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.holds"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Cada proposta, feature e prova tem um identificador curto",
+    "A numeração é uma só por tipo"
+  ],
+  "replaces": [
+    "repo-ids-have-no-numbers"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

@@ -1,0 +1,9 @@
+{
+  "model": "id_session_branch",
+  "fields": {
+    "in.branch": "enum[\"tool-name\",\"another-name\"]",
+    "out.recorded": "bool",
+    "out.renamed": "bool",
+    "out.shown": "bool"
+  }
+}

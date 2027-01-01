@@ -1,0 +1,9 @@
+{
+  "model": "id_search",
+  "fields": {
+    "in.list": "enum[\"proposals\",\"features\"]",
+    "in.query": "enum[\"full-id\",\"full-id-lower\",\"slug\",\"part-of-slug\"]",
+    "out.first": "bool",
+    "out.found": "bool"
+  }
+}

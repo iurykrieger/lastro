@@ -1,0 +1,151 @@
+{
+  "model": "id_not_signed",
+  "subject": "id_not_signed",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "renumbered": "proposal",
+        "sdk": "typescript"
+      },
+      "after": {
+        "approvalValid": true,
+        "sameBaseline": true,
+        "proofsKept": true,
+        "refsKept": true
+      }
+    },
+    {
+      "input": {
+        "renumbered": "proposal",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "approvalValid": true,
+        "sameBaseline": true,
+        "proofsKept": true,
+        "refsKept": true
+      }
+    },
+    {
+      "input": {
+        "renumbered": "proposal",
+        "sdk": "go"
+      },
+      "after": {
+        "approvalValid": true,
+        "sameBaseline": true,
+        "proofsKept": true,
+        "refsKept": true
+      }
+    },
+    {
+      "input": {
+        "renumbered": "feature",
+        "sdk": "typescript"
+      },
+      "after": {
+        "approvalValid": true,
+        "sameBaseline": true,
+        "proofsKept": true,
+        "refsKept": true
+      }
+    },
+    {
+      "input": {
+        "renumbered": "feature",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "approvalValid": true,
+        "sameBaseline": true,
+        "proofsKept": true,
+        "refsKept": true
+      }
+    },
+    {
+      "input": {
+        "renumbered": "feature",
+        "sdk": "go"
+      },
+      "after": {
+        "approvalValid": true,
+        "sameBaseline": true,
+        "proofsKept": true,
+        "refsKept": true
+      }
+    },
+    {
+      "input": {
+        "renumbered": "proof",
+        "sdk": "typescript"
+      },
+      "after": {
+        "approvalValid": true,
+        "sameBaseline": true,
+        "proofsKept": true,
+        "refsKept": true
+      }
+    },
+    {
+      "input": {
+        "renumbered": "proof",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "approvalValid": true,
+        "sameBaseline": true,
+        "proofsKept": true,
+        "refsKept": true
+      }
+    },
+    {
+      "input": {
+        "renumbered": "proof",
+        "sdk": "go"
+      },
+      "after": {
+        "approvalValid": true,
+        "sameBaseline": true,
+        "proofsKept": true,
+        "refsKept": true
+      }
+    },
+    {
+      "input": {
+        "renumbered": "all",
+        "sdk": "typescript"
+      },
+      "after": {
+        "approvalValid": true,
+        "sameBaseline": true,
+        "proofsKept": true,
+        "refsKept": true
+      }
+    },
+    {
+      "input": {
+        "renumbered": "all",
+        "sdk": "dotnet"
+      },
+      "after": {
+        "approvalValid": true,
+        "sameBaseline": true,
+        "proofsKept": true,
+        "refsKept": true
+      }
+    },
+    {
+      "input": {
+        "renumbered": "all",
+        "sdk": "go"
+      },
+      "after": {
+        "approvalValid": true,
+        "sameBaseline": true,
+        "proofsKept": true,
+        "refsKept": true
+      }
+    }
+  ]
+}

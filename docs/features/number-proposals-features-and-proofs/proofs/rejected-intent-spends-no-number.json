@@ -1,0 +1,43 @@
+{
+  "id": "PRF950",
+  "slug": "rejected-intent-spends-no-number",
+  "name": "Um intent rejeitado não gasta número",
+  "description": "Rejeitar um intent que criava uma feature não gasta nenhum número.",
+  "intent": "identificadores-curtos-e-slugs.I3",
+  "model": "id_when",
+  "subject": "id_when",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.moment"
+        },
+        {
+          "const": "intent-rejected"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.spent"
+        },
+        {
+          "const": 0
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "um intent rejeitado",
+    "não gaste número"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

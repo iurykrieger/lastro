@@ -1,0 +1,44 @@
+{
+  "id": "PRF925",
+  "slug": "slug-unique-in-repository",
+  "name": "Um slug repetido no mesmo tipo é recusado",
+  "description": "Um slug novo é aceito exatamente quando nenhum item do mesmo tipo já o usa no repositório, também para uma prova de outra feature.",
+  "intent": "identificadores-curtos-e-slugs.I1",
+  "model": "id_slug_unique",
+  "subject": "id_slug_unique",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.accepted"
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.taken"
+                },
+                {
+                  "const": "same-kind"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "O slug é único no seu tipo no repositório inteiro, inclusive o de uma prova"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

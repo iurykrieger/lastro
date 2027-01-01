@@ -1,0 +1,9 @@
+{
+  "model": "id_lookup",
+  "fields": {
+    "in.form": "enum[\"id\",\"id-lower\",\"slug\",\"old-prefixed\",\"unknown\"]",
+    "in.kind": "enum[\"proposal\",\"feature\",\"proof\"]",
+    "in.sdk": "enum[\"typescript\",\"dotnet\",\"go\"]",
+    "out.found": "bool"
+  }
+}

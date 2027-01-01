@@ -1,0 +1,103 @@
+{
+  "model": "id_format",
+  "subject": "id_format",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "text": "P12"
+      },
+      "after": {
+        "isId": true
+      }
+    },
+    {
+      "input": {
+        "text": "F81"
+      },
+      "after": {
+        "isId": true
+      }
+    },
+    {
+      "input": {
+        "text": "PRF412"
+      },
+      "after": {
+        "isId": true
+      }
+    },
+    {
+      "input": {
+        "text": "P1"
+      },
+      "after": {
+        "isId": true
+      }
+    },
+    {
+      "input": {
+        "text": "P-12"
+      },
+      "after": {
+        "isId": false
+      }
+    },
+    {
+      "input": {
+        "text": "P012"
+      },
+      "after": {
+        "isId": false
+      }
+    },
+    {
+      "input": {
+        "text": "P0"
+      },
+      "after": {
+        "isId": false
+      }
+    },
+    {
+      "input": {
+        "text": "PRFX1"
+      },
+      "after": {
+        "isId": false
+      }
+    },
+    {
+      "input": {
+        "text": "12"
+      },
+      "after": {
+        "isId": false
+      }
+    },
+    {
+      "input": {
+        "text": "P"
+      },
+      "after": {
+        "isId": false
+      }
+    },
+    {
+      "input": {
+        "text": "P12.I1"
+      },
+      "after": {
+        "isId": false
+      }
+    },
+    {
+      "input": {
+        "text": "review-from-the-chat"
+      },
+      "after": {
+        "isId": false
+      }
+    }
+  ]
+}

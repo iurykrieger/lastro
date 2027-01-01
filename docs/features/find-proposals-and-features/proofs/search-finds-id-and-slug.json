@@ -1,0 +1,23 @@
+{
+  "id": "PRF967",
+  "slug": "search-finds-id-and-slug",
+  "name": "A busca acha pelo identificador e pelo slug",
+  "description": "O item é achado pelo identificador inteiro, em maiúsculas ou minúsculas, pelo slug ou por parte dele.",
+  "intent": "identificadores-curtos-e-slugs.I8",
+  "model": "id_search",
+  "subject": "id_search",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "var": "out.found"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A busca acha também pelo slug"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

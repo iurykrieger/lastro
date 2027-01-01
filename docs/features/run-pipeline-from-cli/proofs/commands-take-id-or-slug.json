@@ -1,0 +1,44 @@
+{
+  "id": "PRF956",
+  "slug": "commands-take-id-or-slug",
+  "name": "Todo comando aceita o identificador ou o slug",
+  "description": "Nos três CLIs, o identificador em maiúsculas ou minúsculas, o slug e a forma antiga acham o item, e um texto desconhecido não acha nenhum.",
+  "intent": "identificadores-curtos-e-slugs.I5",
+  "model": "id_lookup",
+  "subject": "id_lookup",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.found"
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.form"
+                },
+                {
+                  "const": "unknown"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Todo comando que recebe uma proposta, feature ou prova aceita o identificador, em maiúsculas ou minúsculas, ou o slug"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

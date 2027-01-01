@@ -1,0 +1,39 @@
+{
+  "id": "PRF930",
+  "slug": "open-proposal-converted-on-write",
+  "name": "A proposta aberta é convertida ao ser gravada",
+  "description": "Uma proposta aberta no formato antigo é convertida exatamente quando um comando a grava.",
+  "intent": "identificadores-curtos-e-slugs.I9",
+  "model": "id_convert_open",
+  "subject": "id_convert_open",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.converted"
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.command"
+            },
+            {
+              "const": "writes"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Uma proposta aberta numa worktree é convertida no primeiro comando que a grava"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

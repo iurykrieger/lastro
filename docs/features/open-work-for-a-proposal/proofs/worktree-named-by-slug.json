@@ -1,0 +1,60 @@
+{
+  "id": "PRF959",
+  "slug": "worktree-named-by-slug",
+  "name": "A branch e a worktree nascem com o slug",
+  "description": "Sem branch com o slug, o comando cria a branch com o nome exato do slug, a partir da branch principal, e a worktree numa pasta com o mesmo nome.",
+  "intent": "identificadores-curtos-e-slugs.I6",
+  "model": "id_worktree",
+  "subject": "id_worktree",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.branch"
+        },
+        {
+          "const": "none"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.action"
+            },
+            {
+              "const": "created"
+            }
+          ]
+        },
+        {
+          "var": "out.branchIsSlug"
+        },
+        {
+          "var": "out.folderIsSlug"
+        },
+        {
+          "var": "out.fromMain"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Um comando abre o trabalho de uma proposta",
+    "cria",
+    "a branch com o nome exato do slug",
+    "uma worktree numa pasta com o mesmo nome",
+    "a partir da branch principal"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

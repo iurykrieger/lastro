@@ -1,0 +1,48 @@
+{
+  "id": "PRF944",
+  "slug": "id-is-letters-and-number",
+  "name": "Só letra e número é identificador",
+  "description": "É identificador exatamente o texto com o acrônimo de um tipo seguido de um número sem traço nem zeros à esquerda.",
+  "intent": "identificadores-curtos-e-slugs.I2",
+  "model": "id_format",
+  "subject": "id_format",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.isId"
+        },
+        {
+          "op": "in",
+          "args": [
+            {
+              "var": "in.text"
+            },
+            {
+              "const": "P12"
+            },
+            {
+              "const": "F81"
+            },
+            {
+              "const": "PRF412"
+            },
+            {
+              "const": "P1"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "um acrônimo de até três letras e um número, sem traço nem zeros à esquerda (`P12`, `F81`, `PRF412`)"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

@@ -1,0 +1,52 @@
+{
+  "id": "PRF954",
+  "slug": "new-number-is-the-next-free",
+  "name": "O número novo é o próximo livre",
+  "description": "Numa colisão resolvida, o número recebido é o próximo livre.",
+  "intent": "identificadores-curtos-e-slugs.I4",
+  "model": "id_clash",
+  "subject": "id_clash",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.main"
+            },
+            {
+              "const": "other-item"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.command"
+            },
+            {
+              "const": "writes"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.nextFree"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Se dois computadores pegarem o mesmo",
+    "no comando seguinte que grava",
+    "recebe o próximo número livre"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

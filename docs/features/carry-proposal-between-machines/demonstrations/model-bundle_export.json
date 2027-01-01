@@ -4,7 +4,6 @@
     "in.snapshot": "enum[\"ok\",\"missing\",\"altered\"]",
     "in.stray": "enum[\"none\",\"llm\",\"config\",\"docs\"]",
     "out.deterministic": "bool",
-    "out.hasReceipt": "bool",
     "out.hasRecord": "bool",
     "out.hasRuns": "bool",
     "out.hasSnapshots": "bool",

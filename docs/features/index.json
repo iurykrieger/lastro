@@ -401,6 +401,30 @@
       "dependsOn": []
     },
     {
+      "id": "F87",
+      "slug": "number-proposals-features-and-proofs",
+      "name": "Numerar propostas, features e provas",
+      "surfaces": [],
+      "dependsOn": [
+        "apply-proposal"
+      ]
+    },
+    {
+      "id": "F88",
+      "slug": "open-work-for-a-proposal",
+      "name": "Abrir a branch e a worktree de uma proposta",
+      "surfaces": [
+        {
+          "kind": "command",
+          "name": "Abrir o trabalho de uma proposta",
+          "locator": "lastro worktree <proposal>"
+        }
+      ],
+      "dependsOn": [
+        "draft-a-proposal"
+      ]
+    },
+    {
       "id": "F19",
       "slug": "plug-any-llm",
       "name": "Plug in any LLM transport",

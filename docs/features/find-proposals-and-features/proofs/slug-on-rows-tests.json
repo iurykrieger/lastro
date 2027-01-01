@@ -1,0 +1,41 @@
+{
+  "id": "PRF963",
+  "slug": "slug-on-rows-tests",
+  "name": "O slug nas listas tem testes de tela",
+  "description": "Existem os testes Playwright do slug em cada linha das duas listas, sem prefixo.",
+  "intent": "identificadores-curtos-e-slugs.I7",
+  "model": "id_ui_tests",
+  "subject": "id_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "slug-on-proposal-rows"
+        },
+        {
+          "const": "slug-on-feature-rows"
+        },
+        {
+          "const": "no-prefix-in-lists"
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.present"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Nas listas",
+    "O slug nunca aparece com prefixo"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

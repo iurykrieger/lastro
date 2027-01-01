@@ -1,0 +1,79 @@
+{
+  "model": "id_clash",
+  "subject": "id_clash",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "command": "writes",
+        "main": "free"
+      },
+      "after": {
+        "renumbered": false,
+        "nextFree": false,
+        "told": false,
+        "mainKept": true
+      }
+    },
+    {
+      "input": {
+        "command": "writes",
+        "main": "same-item"
+      },
+      "after": {
+        "renumbered": false,
+        "nextFree": false,
+        "told": false,
+        "mainKept": true
+      }
+    },
+    {
+      "input": {
+        "command": "writes",
+        "main": "other-item"
+      },
+      "after": {
+        "renumbered": true,
+        "nextFree": true,
+        "told": true,
+        "mainKept": true
+      }
+    },
+    {
+      "input": {
+        "command": "reads",
+        "main": "free"
+      },
+      "after": {
+        "renumbered": false,
+        "nextFree": false,
+        "told": false,
+        "mainKept": true
+      }
+    },
+    {
+      "input": {
+        "command": "reads",
+        "main": "same-item"
+      },
+      "after": {
+        "renumbered": false,
+        "nextFree": false,
+        "told": false,
+        "mainKept": true
+      }
+    },
+    {
+      "input": {
+        "command": "reads",
+        "main": "other-item"
+      },
+      "after": {
+        "renumbered": false,
+        "nextFree": false,
+        "told": false,
+        "mainKept": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "model": "id_repo",
+  "fields": {
+    "in.check": "enum[\"no-prefix\",\"slugs-unique\",\"only-markdown\",\"every-item-numbered\",\"numbers-unique\",\"refs-by-slug\"]",
+    "out.holds": "bool"
+  }
+}

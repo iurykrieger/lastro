@@ -1,8 +1,8 @@
 // Running the Go and .NET toolchains from subjects (parity-proofs-say-why-they-did-not-run). A toolchain missing on
 // this machine throws the setup error (named LastroSetupError, aplicar-com-regressoes-de-ambiente), so the run reports
 // the proof as not run here; any other failure throws the command and its output, so no build error is swallowed.
-import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, readdirSync } from "node:fs";
+import { spawn, spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -60,6 +60,68 @@ export function engineProgram() {
   return exe;
 }
 
+const alive = (pid) => {
+  try {
+    return process.kill(pid, 0);
+  } catch (e) {
+    return e.code !== "ESRCH";
+  }
+};
+
+/**
+ * Does `work` once per run of the proofs, in the first process that asks; the others wait for its end, and get its
+ * error when it failed. The processes of a run share their parent, the engine, so its pid names the run in the folder
+ * `at`. When the process at work is interrupted, the next claim takes its place: no process ever removes a claim of its run.
+ * ponytail: a run whose engine got the pid of the run before it would reuse its work; a run id from the engine would end that.
+ */
+export function oncePerRun(at, work) {
+  const run = join(at, String(process.ppid));
+  const done = join(run, "done");
+  mkdirSync(run, { recursive: true });
+  for (const old of readdirSync(at)) if (!alive(Number(old))) rmSync(join(at, old), { recursive: true, force: true, maxRetries: 3 });
+  for (let claim = join(run, "claim"); !existsSync(done); ) {
+    try {
+      writeFileSync(claim, String(process.pid), { flag: "wx" });
+    } catch (e) {
+      if (e.code !== "EEXIST") throw e;
+      const owner = Number(readFileSync(claim, "utf8")); // 0 while the owner is still writing it
+      if (owner && !alive(owner)) claim += "-next";
+      else Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100);
+      continue;
+    }
+    let error = "";
+    try {
+      work();
+    } catch (e) {
+      error = e.message;
+    }
+    writeFileSync(`${done}.part`, error);
+    renameSync(`${done}.part`, done);
+  }
+  const error = readFileSync(done, "utf8");
+  if (error) throw new Error(error);
+}
+
+const DOTNET = join(REPO, "sdks", "dotnet");
+/**
+ * The dotnet executable, once the .NET SDK, its CLI and its tests are built for this run. Two builds at the same time
+ * break each other, so a subject never builds on its own: it runs what is built (otherCli, dotnetTests) or passes --no-build.
+ */
+export function builtDotnet() {
+  const dotnet = onPath("dotnet");
+  oncePerRun(join(REPO, "target", "dotnet-built"), () => runTool(dotnet, ["build", DOTNET]));
+  return dotnet;
+}
+
+/** The .NET test assembly, which has the example subjects. */
+export function dotnetTests() {
+  builtDotnet();
+  return join(DOTNET, "tests", "Lastro.Tests", "bin", "Debug", "net8.0", "Lastro.Tests.dll");
+}
+
+/** Runs the .NET tests that match filter. */
+export const dotnetTest = (filter, opts) => runTool(builtDotnet(), ["test", DOTNET, "--no-build", "--filter", filter], opts);
+
 /** The Go or .NET CLI as [executable, leading args], built once per run. */
 let goBinary;
 export function otherCli(cli) {
@@ -73,10 +135,7 @@ export function otherCli(cli) {
     }
     return [goBinary, []];
   }
-  const dotnet = onPath("dotnet");
-  const dll = join(REPO, "sdks", "dotnet", "src", "Lastro.Cli", "bin", "Debug", "net8.0", "Lastro.Cli.dll");
-  if (!existsSync(dll)) runTool(dotnet, ["build", join(REPO, "sdks", "dotnet", "src", "Lastro.Cli")]);
-  return [dotnet, [dll]];
+  return [builtDotnet(), [join(DOTNET, "src", "Lastro.Cli", "bin", "Debug", "net8.0", "Lastro.Cli.dll")]];
 }
 
 // I1, I2: a tool that is not on PATH, and one that starts and exits with an error.
@@ -97,9 +156,57 @@ export function toolErrors({ failure }) {
 export function sdkTests(sdk, filter) {
   try {
     if (sdk === "go") runTool("go", ["test", "-count=1", "-run", filter, "./..."], { cwd: join(REPO, "sdks", "go") });
-    else runTool("dotnet", ["test", join(REPO, "sdks", "dotnet"), "--filter", filter], { env: { ...process.env, LASTRO_REQUIRE_CROSSCHECK: "1" } });
+    else dotnetTest(filter, { env: { ...process.env, LASTRO_REQUIRE_CROSSCHECK: "1" } });
     return {};
   } catch (error) {
     return { error };
   }
+}
+
+// compilar-o-dotnet-uma-vez I1: real processes that need the same work at the same time, as the proofs of a run do.
+const WORKER = `const [toolchain, root, kind] = process.argv.slice(1);
+const { appendFileSync, existsSync, writeFileSync } = await import("node:fs");
+const { oncePerRun } = await import(toolchain);
+let said = "";
+try {
+  oncePerRun(root + "/runs", () => {
+    appendFileSync(root + "/builds", "x");
+    if (kind === "interrupted") process.exit();
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 300);
+    if (kind === "fails") throw new Error("compiler error");
+    writeFileSync(root + "/result", "");
+  });
+  said = existsSync(root + "/result") ? "served" : "early";
+} catch (e) {
+  said = e.message === "compiler error" ? "error" : String(e);
+}
+appendFileSync(root + "/said", said + " ");`;
+const ended = (child) => new Promise((done) => child.on("exit", done));
+export async function oncePerRunAmong({ processes, start }) {
+  const root = mkdtempSync(join(tmpdir(), "lastro-once-"));
+  const args = (kind) => ["--input-type=module", "-e", WORKER, import.meta.url, root, kind];
+  const worker = (kind) => ended(spawn(process.execPath, args(kind), { stdio: ["ignore", "ignore", "inherit"] }));
+  try {
+    // Another run has another parent; an interrupted process is one of this run.
+    if (start === "built-before") await ended(spawn(process.execPath, ["-e", `require("node:child_process").spawnSync(process.execPath, ${JSON.stringify(args("clean"))})`], { stdio: "ignore" }));
+    if (start === "interrupted") await worker("interrupted");
+    for (const f of ["builds", "said", "result"]) {
+      if (start === "built-before" && !existsSync(join(root, f))) throw new Error("the run before did not build");
+      rmSync(join(root, f), { force: true });
+    }
+    await Promise.all(Array.from({ length: processes }, () => worker(start === "fails" ? "fails" : "clean")));
+    const said = readFileSync(join(root, "said"), "utf8").trim().split(" ");
+    const count = (what) => said.filter((s) => s === what).length;
+    return { builds: readFileSync(join(root, "builds"), "utf8").length, early: count("early"), served: count("served"), errors: count("error") };
+  } finally {
+    rmSync(root, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
+  }
+}
+
+/** The places in this repository's subjects that run a dotnet command that builds, outside the shared build. */
+export function sharedDotnetBuild({ command }) {
+  const alone = new RegExp(`\\bdotnet["']?,\\s*\\[\\s*["']${command}["']`);
+  const lines = ["sdks/typescript/subjects", "plugins/lastro/subjects", "apps/review/subjects"].flatMap((dir) =>
+    readdirSync(join(REPO, dir)).filter((f) => f.endsWith(".mjs")).flatMap((f) => readFileSync(join(REPO, dir, f), "utf8").split("\n")));
+  return { alone: lines.filter((l) => alone.test(l) && !l.includes("oncePerRun(")).length };
 }

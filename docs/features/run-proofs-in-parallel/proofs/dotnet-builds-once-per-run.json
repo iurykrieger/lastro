@@ -1,0 +1,31 @@
+{
+  "id": "PRF982",
+  "slug": "dotnet-builds-once-per-run",
+  "name": "O .NET é compilado uma vez por execução",
+  "description": "Com qualquer número de processos, uma execução compila o .NET exatamente uma vez.",
+  "intent": "compilar-o-dotnet-uma-vez.I1",
+  "model": "once_per_run",
+  "subject": "once_per_run",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.builds"
+        },
+        {
+          "const": 1
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "o primeiro processo que precisar do .NET compila o SDK, a CLI e os testes"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

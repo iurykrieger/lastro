@@ -1,0 +1,199 @@
+{
+  "model": "once_per_run",
+  "subject": "once_per_run",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "processes": 1,
+        "start": "clean"
+      },
+      "after": {
+        "builds": 1,
+        "early": 0,
+        "served": 1,
+        "errors": 0
+      }
+    },
+    {
+      "input": {
+        "processes": 1,
+        "start": "built-before"
+      },
+      "after": {
+        "builds": 1,
+        "early": 0,
+        "served": 1,
+        "errors": 0
+      }
+    },
+    {
+      "input": {
+        "processes": 1,
+        "start": "interrupted"
+      },
+      "after": {
+        "builds": 1,
+        "early": 0,
+        "served": 1,
+        "errors": 0
+      }
+    },
+    {
+      "input": {
+        "processes": 1,
+        "start": "fails"
+      },
+      "after": {
+        "builds": 1,
+        "early": 0,
+        "served": 0,
+        "errors": 1
+      }
+    },
+    {
+      "input": {
+        "processes": 2,
+        "start": "clean"
+      },
+      "after": {
+        "builds": 1,
+        "early": 0,
+        "served": 2,
+        "errors": 0
+      }
+    },
+    {
+      "input": {
+        "processes": 2,
+        "start": "built-before"
+      },
+      "after": {
+        "builds": 1,
+        "early": 0,
+        "served": 2,
+        "errors": 0
+      }
+    },
+    {
+      "input": {
+        "processes": 2,
+        "start": "interrupted"
+      },
+      "after": {
+        "builds": 1,
+        "early": 0,
+        "served": 2,
+        "errors": 0
+      }
+    },
+    {
+      "input": {
+        "processes": 2,
+        "start": "fails"
+      },
+      "after": {
+        "builds": 1,
+        "early": 0,
+        "served": 0,
+        "errors": 2
+      }
+    },
+    {
+      "input": {
+        "processes": 3,
+        "start": "clean"
+      },
+      "after": {
+        "builds": 1,
+        "early": 0,
+        "served": 3,
+        "errors": 0
+      }
+    },
+    {
+      "input": {
+        "processes": 3,
+        "start": "built-before"
+      },
+      "after": {
+        "builds": 1,
+        "early": 0,
+        "served": 3,
+        "errors": 0
+      }
+    },
+    {
+      "input": {
+        "processes": 3,
+        "start": "interrupted"
+      },
+      "after": {
+        "builds": 1,
+        "early": 0,
+        "served": 3,
+        "errors": 0
+      }
+    },
+    {
+      "input": {
+        "processes": 3,
+        "start": "fails"
+      },
+      "after": {
+        "builds": 1,
+        "early": 0,
+        "served": 0,
+        "errors": 3
+      }
+    },
+    {
+      "input": {
+        "processes": 4,
+        "start": "clean"
+      },
+      "after": {
+        "builds": 1,
+        "early": 0,
+        "served": 4,
+        "errors": 0
+      }
+    },
+    {
+      "input": {
+        "processes": 4,
+        "start": "built-before"
+      },
+      "after": {
+        "builds": 1,
+        "early": 0,
+        "served": 4,
+        "errors": 0
+      }
+    },
+    {
+      "input": {
+        "processes": 4,
+        "start": "interrupted"
+      },
+      "after": {
+        "builds": 1,
+        "early": 0,
+        "served": 4,
+        "errors": 0
+      }
+    },
+    {
+      "input": {
+        "processes": 4,
+        "start": "fails"
+      },
+      "after": {
+        "builds": 1,
+        "early": 0,
+        "served": 0,
+        "errors": 4
+      }
+    }
+  ]
+}

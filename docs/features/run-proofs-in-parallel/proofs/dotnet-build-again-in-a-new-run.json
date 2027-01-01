@@ -1,0 +1,43 @@
+{
+  "id": "PRF984",
+  "slug": "dotnet-build-again-in-a-new-run",
+  "name": "Uma nova execução compila de novo",
+  "description": "O que uma execução anterior compilou não dispensa a compilação da nova.",
+  "intent": "compilar-o-dotnet-uma-vez.I1",
+  "model": "once_per_run",
+  "subject": "once_per_run",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.start"
+        },
+        {
+          "const": "built-before"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.builds"
+        },
+        {
+          "const": 1
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Cada nova execução compila de novo",
+    "Cada nova execução compila de novo"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

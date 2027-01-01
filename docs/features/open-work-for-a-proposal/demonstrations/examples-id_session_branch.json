@@ -1,0 +1,27 @@
+{
+  "model": "id_session_branch",
+  "subject": "id_session_branch",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "branch": "tool-name"
+      },
+      "after": {
+        "renamed": false,
+        "recorded": true,
+        "shown": true
+      }
+    },
+    {
+      "input": {
+        "branch": "another-name"
+      },
+      "after": {
+        "renamed": false,
+        "recorded": true,
+        "shown": true
+      }
+    }
+  ]
+}

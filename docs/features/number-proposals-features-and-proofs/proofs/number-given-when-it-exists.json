@@ -1,0 +1,50 @@
+{
+  "id": "PRF948",
+  "slug": "number-given-when-it-exists",
+  "name": "O número vem quando o item passa a existir",
+  "description": "Um item tem número exatamente fora da revisão: a proposta desde a criação, a feature e a prova depois do apply.",
+  "intent": "identificadores-curtos-e-slugs.I3",
+  "model": "id_when",
+  "subject": "id_when",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.numbered"
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "op": "in",
+              "args": [
+                {
+                  "var": "in.moment"
+                },
+                {
+                  "const": "feature-in-review"
+                },
+                {
+                  "const": "proof-in-review"
+                },
+                {
+                  "const": "intent-rejected"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Uma feature e uma prova novas recebem o seu só no apply"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

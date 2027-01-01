@@ -1,0 +1,223 @@
+{
+  "model": "id_convert",
+  "subject": "id_convert",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "entered": "before",
+        "kind": "proposal",
+        "slugFirst": false
+      },
+      "after": {
+        "lowerNumber": true,
+        "prefixGone": true,
+        "proseKept": true
+      }
+    },
+    {
+      "input": {
+        "entered": "before",
+        "kind": "proposal",
+        "slugFirst": true
+      },
+      "after": {
+        "lowerNumber": true,
+        "prefixGone": true,
+        "proseKept": true
+      }
+    },
+    {
+      "input": {
+        "entered": "before",
+        "kind": "feature",
+        "slugFirst": false
+      },
+      "after": {
+        "lowerNumber": true,
+        "prefixGone": true,
+        "proseKept": true
+      }
+    },
+    {
+      "input": {
+        "entered": "before",
+        "kind": "feature",
+        "slugFirst": true
+      },
+      "after": {
+        "lowerNumber": true,
+        "prefixGone": true,
+        "proseKept": true
+      }
+    },
+    {
+      "input": {
+        "entered": "before",
+        "kind": "proof",
+        "slugFirst": false
+      },
+      "after": {
+        "lowerNumber": true,
+        "prefixGone": true,
+        "proseKept": true
+      }
+    },
+    {
+      "input": {
+        "entered": "before",
+        "kind": "proof",
+        "slugFirst": true
+      },
+      "after": {
+        "lowerNumber": true,
+        "prefixGone": true,
+        "proseKept": true
+      }
+    },
+    {
+      "input": {
+        "entered": "same-commit",
+        "kind": "proposal",
+        "slugFirst": false
+      },
+      "after": {
+        "lowerNumber": false,
+        "prefixGone": true,
+        "proseKept": true
+      }
+    },
+    {
+      "input": {
+        "entered": "same-commit",
+        "kind": "proposal",
+        "slugFirst": true
+      },
+      "after": {
+        "lowerNumber": true,
+        "prefixGone": true,
+        "proseKept": true
+      }
+    },
+    {
+      "input": {
+        "entered": "same-commit",
+        "kind": "feature",
+        "slugFirst": false
+      },
+      "after": {
+        "lowerNumber": false,
+        "prefixGone": true,
+        "proseKept": true
+      }
+    },
+    {
+      "input": {
+        "entered": "same-commit",
+        "kind": "feature",
+        "slugFirst": true
+      },
+      "after": {
+        "lowerNumber": true,
+        "prefixGone": true,
+        "proseKept": true
+      }
+    },
+    {
+      "input": {
+        "entered": "same-commit",
+        "kind": "proof",
+        "slugFirst": false
+      },
+      "after": {
+        "lowerNumber": false,
+        "prefixGone": true,
+        "proseKept": true
+      }
+    },
+    {
+      "input": {
+        "entered": "same-commit",
+        "kind": "proof",
+        "slugFirst": true
+      },
+      "after": {
+        "lowerNumber": true,
+        "prefixGone": true,
+        "proseKept": true
+      }
+    },
+    {
+      "input": {
+        "entered": "after",
+        "kind": "proposal",
+        "slugFirst": false
+      },
+      "after": {
+        "lowerNumber": false,
+        "prefixGone": true,
+        "proseKept": true
+      }
+    },
+    {
+      "input": {
+        "entered": "after",
+        "kind": "proposal",
+        "slugFirst": true
+      },
+      "after": {
+        "lowerNumber": false,
+        "prefixGone": true,
+        "proseKept": true
+      }
+    },
+    {
+      "input": {
+        "entered": "after",
+        "kind": "feature",
+        "slugFirst": false
+      },
+      "after": {
+        "lowerNumber": false,
+        "prefixGone": true,
+        "proseKept": true
+      }
+    },
+    {
+      "input": {
+        "entered": "after",
+        "kind": "feature",
+        "slugFirst": true
+      },
+      "after": {
+        "lowerNumber": false,
+        "prefixGone": true,
+        "proseKept": true
+      }
+    },
+    {
+      "input": {
+        "entered": "after",
+        "kind": "proof",
+        "slugFirst": false
+      },
+      "after": {
+        "lowerNumber": false,
+        "prefixGone": true,
+        "proseKept": true
+      }
+    },
+    {
+      "input": {
+        "entered": "after",
+        "kind": "proof",
+        "slugFirst": true
+      },
+      "after": {
+        "lowerNumber": false,
+        "prefixGone": true,
+        "proseKept": true
+      }
+    }
+  ]
+}

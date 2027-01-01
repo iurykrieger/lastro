@@ -1,0 +1,9 @@
+{
+  "model": "id_render",
+  "fields": {
+    "in.kind": "enum[\"proposal\",\"feature\",\"proof\"]",
+    "in.number": "int[1..120]",
+    "out.acronym": "enum[\"P\",\"F\",\"PRF\",\"other\"]",
+    "out.number": "int[0..120]"
+  }
+}

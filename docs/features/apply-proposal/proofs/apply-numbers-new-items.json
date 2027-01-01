@@ -1,0 +1,38 @@
+{
+  "id": "PRF932",
+  "slug": "apply-numbers-new-items",
+  "name": "O apply numera a feature e a prova novas",
+  "description": "Depois do apply, a feature e a prova novas têm número.",
+  "intent": "identificadores-curtos-e-slugs.I3",
+  "model": "id_when",
+  "subject": "id_when",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.moment"
+        },
+        {
+          "const": "feature-applied"
+        },
+        {
+          "const": "proof-applied"
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.numbered"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Uma feature e uma prova novas recebem o seu só no apply",
+    "Uma feature e uma prova novas recebem o seu só no apply"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

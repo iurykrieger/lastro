@@ -1,0 +1,26 @@
+{
+  "id": "PRF927",
+  "slug": "id-kept-in-the-file",
+  "name": "O arquivo guarda o identificador",
+  "description": "O arquivo de uma proposta, feature ou prova gravada tem o identificador curto do seu tipo.",
+  "intent": "identificadores-curtos-e-slugs.I2",
+  "model": "id_on_file",
+  "subject": "id_on_file",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "var": "out.hasId"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Cada proposta, feature e prova tem um identificador curto"
+  ],
+  "replaces": [
+    "new-feature-has-no-number"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

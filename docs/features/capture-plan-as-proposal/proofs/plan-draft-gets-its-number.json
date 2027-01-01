@@ -1,0 +1,38 @@
+{
+  "id": "PRF935",
+  "slug": "plan-draft-gets-its-number",
+  "name": "O plano salvo recebe o número",
+  "description": "O rascunho criado de um plano recebe o número da proposta ao ser salvo.",
+  "intent": "identificadores-curtos-e-slugs.I3",
+  "model": "id_when",
+  "subject": "id_when",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.moment"
+        },
+        {
+          "const": "plan-draft"
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.numbered"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "já no rascunho",
+    "Uma proposta recebe o número na criação"
+  ],
+  "replaces": [
+    "plan-saved-without-number"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

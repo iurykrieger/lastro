@@ -171,7 +171,16 @@
         "regressionFails": false
       },
       "after": {
-        "error": "apply refused: {\"status\":\"refused\",\"problems\":[\"P-next has not been proved: run prove first\"]}"
+        "status": "pending",
+        "countsProved": false,
+        "runsAsRegression": false,
+        "afterProve": "pending",
+        "regressionKept": true,
+        "listed": false,
+        "mdLevel": false,
+        "recordLevel": false,
+        "mdLists": false,
+        "recordLists": false
       }
     },
     {
@@ -182,7 +191,16 @@
         "regressionFails": true
       },
       "after": {
-        "error": "apply refused: {\"status\":\"refused\",\"problems\":[\"P-next has not been proved: run prove first\"]}"
+        "status": "pending",
+        "countsProved": false,
+        "runsAsRegression": false,
+        "afterProve": "pending",
+        "regressionKept": true,
+        "listed": false,
+        "mdLevel": false,
+        "recordLevel": false,
+        "mdLists": false,
+        "recordLists": false
       }
     },
     {
@@ -193,7 +211,16 @@
         "regressionFails": false
       },
       "after": {
-        "error": "apply refused: {\"status\":\"refused\",\"problems\":[\"P-next has not been proved: run prove first\"]}"
+        "status": "pending",
+        "countsProved": false,
+        "runsAsRegression": false,
+        "afterProve": "pending",
+        "regressionKept": true,
+        "listed": false,
+        "mdLevel": false,
+        "recordLevel": false,
+        "mdLists": false,
+        "recordLists": false
       }
     },
     {
@@ -204,7 +231,16 @@
         "regressionFails": true
       },
       "after": {
-        "error": "apply refused: {\"status\":\"refused\",\"problems\":[\"P-next has not been proved: run prove first\"]}"
+        "status": "pending",
+        "countsProved": false,
+        "runsAsRegression": false,
+        "afterProve": "pending",
+        "regressionKept": true,
+        "listed": false,
+        "mdLevel": false,
+        "recordLevel": false,
+        "mdLists": false,
+        "recordLists": false
       }
     },
     {

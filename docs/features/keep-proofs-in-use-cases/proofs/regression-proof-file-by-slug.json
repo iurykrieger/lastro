@@ -1,0 +1,55 @@
+{
+  "id": "PRF940",
+  "slug": "regression-proof-file-by-slug",
+  "name": "A prova de regressão leva o slug no nome",
+  "description": "A prova que passou fica em proofs/ da sua feature, num arquivo com o slug da prova.",
+  "intent": "identificadores-curtos-e-slugs.I1",
+  "model": "id_file_names",
+  "subject": "id_file_names",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.file"
+        },
+        {
+          "const": "applied-proof"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.name"
+            },
+            {
+              "const": "slug"
+            }
+          ]
+        },
+        {
+          "var": "out.refsBySlug"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "também nos nomes de pastas e arquivos",
+    "sem `P-` nem `F-`",
+    "tudo o que um arquivo aponta aponta por ele, nunca pelo número"
+  ],
+  "replaces": [
+    "proof-file-named-by-slug"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

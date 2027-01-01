@@ -1,0 +1,11 @@
+{
+  "model": "id_next",
+  "fields": {
+    "in.kind": "enum[\"proposal\",\"feature\",\"proof\"]",
+    "in.main": "int[0..4]",
+    "in.others": "int[0..4]",
+    "in.removed": "bool",
+    "in.reserved": "int[0..4]",
+    "out.next": "int[0..6]"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "model": "id_file_names",
+  "fields": {
+    "in.file": "enum[\"feature\",\"proof\",\"proposal\",\"applied-feature\",\"applied-proof\",\"applied-proposal\",\"record\",\"plan\",\"bundle\",\"derived-proof\",\"summary\",\"amended-proposal\",\"gate-message\"]",
+    "out.name": "enum[\"slug\",\"prefixed\",\"numbered\"]",
+    "out.place": "enum[\"docs\",\"lastro\",\"other\"]",
+    "out.refsBySlug": "bool"
+  }
+}

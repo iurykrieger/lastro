@@ -1,0 +1,76 @@
+{
+  "id": "PRF929",
+  "slug": "conversion-follows-entry-order",
+  "name": "A conversão numera pela ordem de entrada",
+  "description": "Quem entrou antes recebe o número menor, com o slug decidindo os empates; os arquivos perdem o prefixo e os textos não mudam.",
+  "intent": "identificadores-curtos-e-slugs.I9",
+  "model": "id_convert",
+  "subject": "id_convert",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.lowerNumber"
+            },
+            {
+              "op": "or",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.entered"
+                    },
+                    {
+                      "const": "before"
+                    }
+                  ]
+                },
+                {
+                  "op": "and",
+                  "args": [
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "var": "in.entered"
+                        },
+                        {
+                          "const": "same-commit"
+                        }
+                      ]
+                    },
+                    {
+                      "var": "in.slugFirst"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "var": "out.prefixGone"
+        },
+        {
+          "var": "out.proseKept"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "cada item recebe um número pela ordem em que entrou no repositório",
+    "os arquivos perdem o prefixo",
+    "Os textos escritos por pessoas não mudam"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

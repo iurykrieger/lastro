@@ -1,0 +1,88 @@
+{
+  "model": "id_slug_unique",
+  "subject": "id_slug_unique",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "kind": "proposal",
+        "taken": "free"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "kind": "proposal",
+        "taken": "same-kind"
+      },
+      "after": {
+        "accepted": false
+      }
+    },
+    {
+      "input": {
+        "kind": "proposal",
+        "taken": "other-kind"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "kind": "feature",
+        "taken": "free"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "kind": "feature",
+        "taken": "same-kind"
+      },
+      "after": {
+        "accepted": false
+      }
+    },
+    {
+      "input": {
+        "kind": "feature",
+        "taken": "other-kind"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "kind": "proof",
+        "taken": "free"
+      },
+      "after": {
+        "accepted": true
+      }
+    },
+    {
+      "input": {
+        "kind": "proof",
+        "taken": "same-kind"
+      },
+      "after": {
+        "accepted": false
+      }
+    },
+    {
+      "input": {
+        "kind": "proof",
+        "taken": "other-kind"
+      },
+      "after": {
+        "accepted": true
+      }
+    }
+  ]
+}

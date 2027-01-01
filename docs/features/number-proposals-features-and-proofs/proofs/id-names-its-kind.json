@@ -1,0 +1,86 @@
+{
+  "id": "PRF945",
+  "slug": "id-names-its-kind",
+  "name": "O identificador diz o tipo e o número",
+  "description": "Para cada tipo e número, o identificador é P, F ou PRF com aquele número.",
+  "intent": "identificadores-curtos-e-slugs.I2",
+  "model": "id_render",
+  "subject": "id_render",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.acronym"
+            },
+            {
+              "op": "ite",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.kind"
+                    },
+                    {
+                      "const": "proposal"
+                    }
+                  ]
+                },
+                {
+                  "const": "P"
+                },
+                {
+                  "op": "ite",
+                  "args": [
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "var": "in.kind"
+                        },
+                        {
+                          "const": "feature"
+                        }
+                      ]
+                    },
+                    {
+                      "const": "F"
+                    },
+                    {
+                      "const": "PRF"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.number"
+            },
+            {
+              "var": "in.number"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "um acrônimo de até três letras e um número, sem traço nem zeros à esquerda (`P12`, `F81`, `PRF412`)",
+    "um acrônimo de até três letras e um número, sem traço nem zeros à esquerda (`P12`, `F81`, `PRF412`)"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

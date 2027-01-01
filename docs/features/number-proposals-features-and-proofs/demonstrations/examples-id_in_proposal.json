@@ -1,0 +1,583 @@
+{
+  "model": "id_in_proposal",
+  "subject": "id_in_proposal",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "place": "inside",
+        "position": 1,
+        "what": "intent"
+      },
+      "after": {
+        "letter": "I",
+        "number": 1,
+        "citesProposal": false
+      }
+    },
+    {
+      "input": {
+        "place": "inside",
+        "position": 1,
+        "what": "decision"
+      },
+      "after": {
+        "letter": "D",
+        "number": 1,
+        "citesProposal": false
+      }
+    },
+    {
+      "input": {
+        "place": "inside",
+        "position": 2,
+        "what": "intent"
+      },
+      "after": {
+        "letter": "I",
+        "number": 2,
+        "citesProposal": false
+      }
+    },
+    {
+      "input": {
+        "place": "inside",
+        "position": 2,
+        "what": "decision"
+      },
+      "after": {
+        "letter": "D",
+        "number": 2,
+        "citesProposal": false
+      }
+    },
+    {
+      "input": {
+        "place": "inside",
+        "position": 3,
+        "what": "intent"
+      },
+      "after": {
+        "letter": "I",
+        "number": 3,
+        "citesProposal": false
+      }
+    },
+    {
+      "input": {
+        "place": "inside",
+        "position": 3,
+        "what": "decision"
+      },
+      "after": {
+        "letter": "D",
+        "number": 3,
+        "citesProposal": false
+      }
+    },
+    {
+      "input": {
+        "place": "inside",
+        "position": 4,
+        "what": "intent"
+      },
+      "after": {
+        "letter": "I",
+        "number": 4,
+        "citesProposal": false
+      }
+    },
+    {
+      "input": {
+        "place": "inside",
+        "position": 4,
+        "what": "decision"
+      },
+      "after": {
+        "letter": "D",
+        "number": 4,
+        "citesProposal": false
+      }
+    },
+    {
+      "input": {
+        "place": "inside",
+        "position": 5,
+        "what": "intent"
+      },
+      "after": {
+        "letter": "I",
+        "number": 5,
+        "citesProposal": false
+      }
+    },
+    {
+      "input": {
+        "place": "inside",
+        "position": 5,
+        "what": "decision"
+      },
+      "after": {
+        "letter": "D",
+        "number": 5,
+        "citesProposal": false
+      }
+    },
+    {
+      "input": {
+        "place": "inside",
+        "position": 6,
+        "what": "intent"
+      },
+      "after": {
+        "letter": "I",
+        "number": 6,
+        "citesProposal": false
+      }
+    },
+    {
+      "input": {
+        "place": "inside",
+        "position": 6,
+        "what": "decision"
+      },
+      "after": {
+        "letter": "D",
+        "number": 6,
+        "citesProposal": false
+      }
+    },
+    {
+      "input": {
+        "place": "inside",
+        "position": 7,
+        "what": "intent"
+      },
+      "after": {
+        "letter": "I",
+        "number": 7,
+        "citesProposal": false
+      }
+    },
+    {
+      "input": {
+        "place": "inside",
+        "position": 7,
+        "what": "decision"
+      },
+      "after": {
+        "letter": "D",
+        "number": 7,
+        "citesProposal": false
+      }
+    },
+    {
+      "input": {
+        "place": "inside",
+        "position": 8,
+        "what": "intent"
+      },
+      "after": {
+        "letter": "I",
+        "number": 8,
+        "citesProposal": false
+      }
+    },
+    {
+      "input": {
+        "place": "inside",
+        "position": 8,
+        "what": "decision"
+      },
+      "after": {
+        "letter": "D",
+        "number": 8,
+        "citesProposal": false
+      }
+    },
+    {
+      "input": {
+        "place": "inside",
+        "position": 9,
+        "what": "intent"
+      },
+      "after": {
+        "letter": "I",
+        "number": 9,
+        "citesProposal": false
+      }
+    },
+    {
+      "input": {
+        "place": "inside",
+        "position": 9,
+        "what": "decision"
+      },
+      "after": {
+        "letter": "D",
+        "number": 9,
+        "citesProposal": false
+      }
+    },
+    {
+      "input": {
+        "place": "inside",
+        "position": 10,
+        "what": "intent"
+      },
+      "after": {
+        "letter": "I",
+        "number": 10,
+        "citesProposal": false
+      }
+    },
+    {
+      "input": {
+        "place": "inside",
+        "position": 10,
+        "what": "decision"
+      },
+      "after": {
+        "letter": "D",
+        "number": 10,
+        "citesProposal": false
+      }
+    },
+    {
+      "input": {
+        "place": "inside",
+        "position": 11,
+        "what": "intent"
+      },
+      "after": {
+        "letter": "I",
+        "number": 11,
+        "citesProposal": false
+      }
+    },
+    {
+      "input": {
+        "place": "inside",
+        "position": 11,
+        "what": "decision"
+      },
+      "after": {
+        "letter": "D",
+        "number": 11,
+        "citesProposal": false
+      }
+    },
+    {
+      "input": {
+        "place": "inside",
+        "position": 12,
+        "what": "intent"
+      },
+      "after": {
+        "letter": "I",
+        "number": 12,
+        "citesProposal": false
+      }
+    },
+    {
+      "input": {
+        "place": "inside",
+        "position": 12,
+        "what": "decision"
+      },
+      "after": {
+        "letter": "D",
+        "number": 12,
+        "citesProposal": false
+      }
+    },
+    {
+      "input": {
+        "place": "outside",
+        "position": 1,
+        "what": "intent"
+      },
+      "after": {
+        "letter": "I",
+        "number": 1,
+        "citesProposal": true
+      }
+    },
+    {
+      "input": {
+        "place": "outside",
+        "position": 1,
+        "what": "decision"
+      },
+      "after": {
+        "letter": "D",
+        "number": 1,
+        "citesProposal": false
+      }
+    },
+    {
+      "input": {
+        "place": "outside",
+        "position": 2,
+        "what": "intent"
+      },
+      "after": {
+        "letter": "I",
+        "number": 2,
+        "citesProposal": true
+      }
+    },
+    {
+      "input": {
+        "place": "outside",
+        "position": 2,
+        "what": "decision"
+      },
+      "after": {
+        "letter": "D",
+        "number": 2,
+        "citesProposal": false
+      }
+    },
+    {
+      "input": {
+        "place": "outside",
+        "position": 3,
+        "what": "intent"
+      },
+      "after": {
+        "letter": "I",
+        "number": 3,
+        "citesProposal": true
+      }
+    },
+    {
+      "input": {
+        "place": "outside",
+        "position": 3,
+        "what": "decision"
+      },
+      "after": {
+        "letter": "D",
+        "number": 3,
+        "citesProposal": false
+      }
+    },
+    {
+      "input": {
+        "place": "outside",
+        "position": 4,
+        "what": "intent"
+      },
+      "after": {
+        "letter": "I",
+        "number": 4,
+        "citesProposal": true
+      }
+    },
+    {
+      "input": {
+        "place": "outside",
+        "position": 4,
+        "what": "decision"
+      },
+      "after": {
+        "letter": "D",
+        "number": 4,
+        "citesProposal": false
+      }
+    },
+    {
+      "input": {
+        "place": "outside",
+        "position": 5,
+        "what": "intent"
+      },
+      "after": {
+        "letter": "I",
+        "number": 5,
+        "citesProposal": true
+      }
+    },
+    {
+      "input": {
+        "place": "outside",
+        "position": 5,
+        "what": "decision"
+      },
+      "after": {
+        "letter": "D",
+        "number": 5,
+        "citesProposal": false
+      }
+    },
+    {
+      "input": {
+        "place": "outside",
+        "position": 6,
+        "what": "intent"
+      },
+      "after": {
+        "letter": "I",
+        "number": 6,
+        "citesProposal": true
+      }
+    },
+    {
+      "input": {
+        "place": "outside",
+        "position": 6,
+        "what": "decision"
+      },
+      "after": {
+        "letter": "D",
+        "number": 6,
+        "citesProposal": false
+      }
+    },
+    {
+      "input": {
+        "place": "outside",
+        "position": 7,
+        "what": "intent"
+      },
+      "after": {
+        "letter": "I",
+        "number": 7,
+        "citesProposal": true
+      }
+    },
+    {
+      "input": {
+        "place": "outside",
+        "position": 7,
+        "what": "decision"
+      },
+      "after": {
+        "letter": "D",
+        "number": 7,
+        "citesProposal": false
+      }
+    },
+    {
+      "input": {
+        "place": "outside",
+        "position": 8,
+        "what": "intent"
+      },
+      "after": {
+        "letter": "I",
+        "number": 8,
+        "citesProposal": true
+      }
+    },
+    {
+      "input": {
+        "place": "outside",
+        "position": 8,
+        "what": "decision"
+      },
+      "after": {
+        "letter": "D",
+        "number": 8,
+        "citesProposal": false
+      }
+    },
+    {
+      "input": {
+        "place": "outside",
+        "position": 9,
+        "what": "intent"
+      },
+      "after": {
+        "letter": "I",
+        "number": 9,
+        "citesProposal": true
+      }
+    },
+    {
+      "input": {
+        "place": "outside",
+        "position": 9,
+        "what": "decision"
+      },
+      "after": {
+        "letter": "D",
+        "number": 9,
+        "citesProposal": false
+      }
+    },
+    {
+      "input": {
+        "place": "outside",
+        "position": 10,
+        "what": "intent"
+      },
+      "after": {
+        "letter": "I",
+        "number": 10,
+        "citesProposal": true
+      }
+    },
+    {
+      "input": {
+        "place": "outside",
+        "position": 10,
+        "what": "decision"
+      },
+      "after": {
+        "letter": "D",
+        "number": 10,
+        "citesProposal": false
+      }
+    },
+    {
+      "input": {
+        "place": "outside",
+        "position": 11,
+        "what": "intent"
+      },
+      "after": {
+        "letter": "I",
+        "number": 11,
+        "citesProposal": true
+      }
+    },
+    {
+      "input": {
+        "place": "outside",
+        "position": 11,
+        "what": "decision"
+      },
+      "after": {
+        "letter": "D",
+        "number": 11,
+        "citesProposal": false
+      }
+    },
+    {
+      "input": {
+        "place": "outside",
+        "position": 12,
+        "what": "intent"
+      },
+      "after": {
+        "letter": "I",
+        "number": 12,
+        "citesProposal": true
+      }
+    },
+    {
+      "input": {
+        "place": "outside",
+        "position": 12,
+        "what": "decision"
+      },
+      "after": {
+        "letter": "D",
+        "number": 12,
+        "citesProposal": false
+      }
+    }
+  ]
+}

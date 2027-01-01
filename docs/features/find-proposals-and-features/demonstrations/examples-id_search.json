@@ -1,0 +1,87 @@
+{
+  "model": "id_search",
+  "subject": "id_search",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "list": "proposals",
+        "query": "full-id"
+      },
+      "after": {
+        "found": true,
+        "first": true
+      }
+    },
+    {
+      "input": {
+        "list": "proposals",
+        "query": "full-id-lower"
+      },
+      "after": {
+        "found": true,
+        "first": true
+      }
+    },
+    {
+      "input": {
+        "list": "proposals",
+        "query": "slug"
+      },
+      "after": {
+        "found": true,
+        "first": true
+      }
+    },
+    {
+      "input": {
+        "list": "proposals",
+        "query": "part-of-slug"
+      },
+      "after": {
+        "found": true,
+        "first": true
+      }
+    },
+    {
+      "input": {
+        "list": "features",
+        "query": "full-id"
+      },
+      "after": {
+        "found": true,
+        "first": true
+      }
+    },
+    {
+      "input": {
+        "list": "features",
+        "query": "full-id-lower"
+      },
+      "after": {
+        "found": true,
+        "first": true
+      }
+    },
+    {
+      "input": {
+        "list": "features",
+        "query": "slug"
+      },
+      "after": {
+        "found": true,
+        "first": true
+      }
+    },
+    {
+      "input": {
+        "list": "features",
+        "query": "part-of-slug"
+      },
+      "after": {
+        "found": true,
+        "first": true
+      }
+    }
+  ]
+}

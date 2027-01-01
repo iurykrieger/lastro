@@ -1,0 +1,9 @@
+{
+  "model": "id_when",
+  "fields": {
+    "in.moment": "enum[\"proposal-draft\",\"proposal-created\",\"plan-draft\",\"feature-in-review\",\"proof-in-review\",\"intent-rejected\",\"feature-applied\",\"proof-applied\",\"derived-proof-written\"]",
+    "out.markedNew": "bool",
+    "out.numbered": "bool",
+    "out.spent": "int[0..1]"
+  }
+}

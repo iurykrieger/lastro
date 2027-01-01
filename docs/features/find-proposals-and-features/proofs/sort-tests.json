@@ -1,0 +1,35 @@
+{
+  "id": "PRF969",
+  "slug": "sort-tests",
+  "name": "A ordenação tem teste de tela",
+  "description": "Existe o teste Playwright que escolhe a ordem, inverte e recarrega a página.",
+  "intent": "identificadores-curtos-e-slugs.I8",
+  "model": "id_ui_tests",
+  "subject": "id_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "sort-and-address"
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.present"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A lista de propostas mostra e ordena",
+    "A ordem fica no endereço da página"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

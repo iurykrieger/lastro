@@ -1,0 +1,19 @@
+{
+  "name": "cf_change",
+  "inputs": {
+    "rewritten": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "shown": {
+      "type": "bool"
+    },
+    "oldText": {
+      "type": "bool"
+    },
+    "newText": {
+      "type": "bool"
+    }
+  }
+}

@@ -2,9 +2,10 @@
 // command line (the one that starts with $) set apart from the output, and in Unified the lines that entered and left.
 import { cn } from "../../lib/utils";
 import { terminalLines, terminalUnified, type TerminalLine } from "../../lib/compose";
+import { SideCaption } from "./stage";
 
 type Words = (en: string, pt: string) => string;
-export type TerminalView = "side" | "unified";
+export type TerminalView = "side" | "unified" | "before" | "after";
 
 /** One terminal window of lines. */
 export function TerminalPane({ lines, label }: { lines: TerminalLine[]; label?: string }) {
@@ -32,23 +33,29 @@ export function TerminalPane({ lines, label }: { lines: TerminalLine[]; label?: 
   );
 }
 
-/** A Terminal demonstration: the two terminals side by side, or one terminal with the lines that changed marked. */
+/** A Terminal demonstration: the two terminals side by side, one side alone, or one terminal with the lines that changed marked. */
 export function TerminalCompare({ view, before, after, words = (en) => en }: { view: TerminalView; before?: string; after?: string; words?: Words }) {
   const none = <p className="rounded-md border border-dashed p-3 text-xs text-muted-foreground">{words("Nothing on this side.", "Nada deste lado.")}</p>;
-  const side = (label: string, text?: string) => (
-    <figure className="grid min-w-0 content-start gap-1" data-testid="compare-side" data-side={label}>
-      <figcaption className="type-label uppercase tracking-wide">{label}</figcaption>
-      {text === undefined ? none : <TerminalPane lines={terminalLines(text)} label={label} />}
-    </figure>
-  );
+  const side = (of: "before" | "after") => {
+    const text = of === "after" ? after : before;
+    const label = of === "after" ? words("After", "Depois") : words("Before", "Antes");
+    return (
+      <figure className="row-span-2 grid min-w-0 grid-rows-subgrid content-start gap-1" data-testid="compare-side" data-side={label}>
+        <SideCaption side={of} words={words} />
+        {text === undefined ? none : <TerminalPane lines={terminalLines(text)} label={label} />}
+      </figure>
+    );
+  };
   return (
     <div className="min-w-0" data-testid="compare" data-mode={view}>
       {view === "unified" ? (
         <TerminalPane lines={terminalUnified(before, after)} label={words("Unified", "Unificado")} />
+      ) : view === "before" || view === "after" ? (
+        side(view)
       ) : (
         <div className="grid gap-3 md:grid-cols-2">
-          {side(words("Before", "Antes"), before)}
-          {side(words("After", "Depois"), after)}
+          {side("before")}
+          {side("after")}
         </div>
       )}
     </div>

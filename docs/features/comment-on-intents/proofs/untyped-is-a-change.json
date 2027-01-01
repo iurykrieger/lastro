@@ -1,0 +1,43 @@
+{
+  "id": "PRF911",
+  "slug": "untyped-is-a-change",
+  "name": "Sem tipo conta como pedido de mudança",
+  "description": "Uma conversa sem tipo, como as antigas, conta como pedido de mudança.",
+  "intent": "mudancas-em-feed.I6",
+  "model": "cf_thread",
+  "subject": "cf_thread",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.type"
+        },
+        {
+          "const": "none"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.counts"
+        },
+        {
+          "const": "change"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "O tipo fica gravado",
+    "O tipo fica gravado"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

@@ -6,6 +6,7 @@ import { cn } from "../../lib/utils";
 import { jsonDiff, struck, type JsonNode } from "../../lib/compose";
 import { Compare } from "./compare";
 import { CsvTable } from "./csv-table";
+import { SideCaption } from "./stage";
 
 type Words = (en: string, pt: string) => string;
 
@@ -149,8 +150,6 @@ export type DataView = "diff" | "side" | "text";
  * side (both trees or tables) and Text (the line diff of the files). A file that is not JSON shows as text.
  */
 export function DataCompare({ view, before, after, csv = false, words = (en) => en }: { view: DataView; before?: string; after?: string; csv?: boolean; words?: Words }) {
-  const B = words("Before", "Antes");
-  const A = words("After", "Depois");
   const parse = (t?: string) => {
     if (t === undefined) return { ok: true as const, value: undefined };
     try {
@@ -166,9 +165,9 @@ export function DataCompare({ view, before, after, csv = false, words = (en) => 
   if (view === "text" || (!csv && !json)) body = <Compare mode="unified" before={before === undefined ? undefined : { type: "text", text: before }} after={after === undefined ? undefined : { type: "text", text: after }} words={words} />;
   else if (view === "diff") body = csv ? <CsvTable before={before} after={after} words={words} /> : <JsonDiff before={jb.ok ? jb.value : undefined} after={ja.ok ? ja.value : undefined} words={words} />;
   else {
-    const side = (label: string, text?: string, v?: unknown) => (
-      <figure className="grid min-w-0 content-start gap-1" data-testid="compare-side" data-side={label}>
-        <figcaption className="type-label uppercase tracking-wide">{label}</figcaption>
+    const side = (of: "before" | "after", text?: string, v?: unknown) => (
+      <figure className="row-span-2 grid min-w-0 grid-rows-subgrid content-start gap-1" data-testid="compare-side" data-side={of === "after" ? words("After", "Depois") : words("Before", "Antes")}>
+        <SideCaption side={of} words={words} />
         {text === undefined ? (
           <p className="rounded-md border border-dashed p-3 text-xs text-muted-foreground">{words("Nothing on this side.", "Nada deste lado.")}</p>
         ) : csv ? (
@@ -180,8 +179,8 @@ export function DataCompare({ view, before, after, csv = false, words = (en) => 
     );
     body = (
       <div className="grid gap-3 md:grid-cols-2">
-        {side(B, before, jb.ok ? jb.value : undefined)}
-        {side(A, after, ja.ok ? ja.value : undefined)}
+        {side("before", before, jb.ok ? jb.value : undefined)}
+        {side("after", after, ja.ok ? ja.value : undefined)}
       </div>
     );
   }

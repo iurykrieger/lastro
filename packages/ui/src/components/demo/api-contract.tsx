@@ -4,6 +4,7 @@ import { cn } from "../../lib/utils";
 import { apiDiff, type ApiCall } from "../../lib/compose";
 import { Compare } from "./compare";
 import { JsonDiff, JsonTree } from "./json-diff";
+import { SideCaption } from "./stage";
 
 type Words = (en: string, pt: string) => string;
 export type ApiView = "diff" | "side" | "text";
@@ -48,7 +49,7 @@ export function ApiCompare({ view, before, after, words = (en) => en }: { view: 
   let body;
   if (view === "text") body = <Compare mode="unified" before={textSide(before)} after={textSide(after)} words={words} />;
   else if (view === "side") {
-    const side = (label: string, call?: ApiCall) => {
+    const side = (of: "before" | "after", call?: ApiCall) => {
       let v: unknown;
       let json = false;
       try {
@@ -58,8 +59,8 @@ export function ApiCompare({ view, before, after, words = (en) => en }: { view: 
         json = false;
       }
       return (
-        <figure className="grid min-w-0 content-start gap-2" data-testid="compare-side" data-side={label}>
-          <figcaption className="type-label uppercase tracking-wide">{label}</figcaption>
+        <figure className="grid min-w-0 content-start gap-2" data-testid="compare-side" data-side={of === "after" ? words("After", "Depois") : words("Before", "Antes")}>
+          <SideCaption side={of} words={words} />
           {call ? (
             <>
               <Header a={call} />
@@ -73,8 +74,8 @@ export function ApiCompare({ view, before, after, words = (en) => en }: { view: 
     };
     body = (
       <div className="grid gap-3 md:grid-cols-2">
-        {side(words("Before", "Antes"), d.before)}
-        {side(words("After", "Depois"), d.after)}
+        {side("before", d.before)}
+        {side("after", d.after)}
       </div>
     );
   } else

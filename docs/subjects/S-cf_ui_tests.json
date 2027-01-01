@@ -1,0 +1,5 @@
+{
+  "name": "cf_ui_tests",
+  "module": "./apps/review/subjects/feed.mjs",
+  "export": "uiTests"
+}

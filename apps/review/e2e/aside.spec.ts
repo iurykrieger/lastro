@@ -31,7 +31,7 @@ test.beforeEach(() => {
 async function open(page: Page, width: number, tab: string) {
   await page.setViewportSize({ width, height: 800 });
   await page.goto(`#/proposals/discount-codes/${tab}`);
-  await expect(page.locator("[role=tabpanel][data-state=active]")).toBeVisible();
+  await expect(page.locator("[role=tabpanel][data-state=active]").first()).toBeVisible();
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.addStyleTag({ content: "[role=tabpanel][data-state=active] > div { min-height: 2000px }" });
 }

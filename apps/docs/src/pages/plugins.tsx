@@ -258,7 +258,7 @@ $ LASTRO_DIR=../shop/.lastro npm run review   # any other workspace`} />
           ],
           [
             "Changes",
-            "Its tab shows a yellow badge with how many intents wait for your review. On top, a strip says what the implementation still waits for (intents, decisions, threads and stale texts), green when done and yellow with a link when missing. Like a pull request's files: a side menu of the intents, each once with a dot for where its review stands and, inside it, the features it affects. A feature shows its description before and after as a line diff, one sentence per line, and one demonstration of the whole feature once every intent has its own. An intent shows each feature it affects with the sentence it changes there, before and after, linked to the feature's page, then its demonstrations and the actions Comment, Amend, Request changes and Approve. When you agree with all of it, the side menu approves every intent that waits for you, and a feature's page approves only its own, after one confirmation: rejected intents, intents another reviewer amended, those with an open thread and those of a feature whose text is stale stay out, and decisions and threads are left as they are.",
+            "Its tab shows a yellow badge with how many intents wait for your review. On top, a strip says what the implementation still waits for (intents, decisions, threads and stale texts), green when done and yellow with a link when missing. Like a pull request's files: a side menu of the intents, each once with a dot for where its review stands and, inside it, the features it affects. Beside it, every intent in one feed: scroll from one to the next, and the menu marks the intent and the feature on screen (on a phone it is a bar of numbers). Each intent's header stays on top while you read it, with its status, Request changes and Approve, and Amend and Reject in a menu. Its tabs hold its demonstrations, the features it changes (only the part that changes in each, as differences, only the before or only the after) and the comments. A feature's name opens its page, with its description before and after as a line diff, one sentence per line, and one demonstration of the whole feature once every intent has its own. When you agree with all of it, the side menu approves every intent that waits for you, and a feature's page approves only its own, after one confirmation: rejected intents, intents another reviewer amended, those with an open thread and those of a feature whose text is stale stay out, and decisions and threads are left as they are.",
           ],
           [
             "Proofs",
@@ -277,7 +277,7 @@ $ LASTRO_DIR=../shop/.lastro npm run review   # any other workspace`} />
 
       <H2>Reviewing</H2>
       <P>
-        Approve, amend or reject each intent, answer each decision, and comment in threads. Rejecting or amending an intent, which can also take a feature off it, makes the after of the features it affects stale: write
+        Approve, amend or reject each intent, answer each decision, and comment in threads. In an intent's Comments tab you talk to the agent about that intent: Ask changes nothing and leaves the intent as it is; Request a change makes the agent change that intent and send it back to you. The agent answers there under its own name, with the part it changed before and after; its answer approves nothing and resolves nothing. Every open thread, a question too, waits to be resolved before the proposal is approved. Rejecting or amending an intent, which can also take a feature off it, makes the after of the features it affects stale: write
         it by hand (<C>Edit after</C>) or ask the LLM to recombine it from the remaining intents; either way those intents need review again. When nothing blocks,
         the app approves the proposal under its policy, as the CLI does, and the approved intents become the brief for whoever writes the code.
       </P>
@@ -314,20 +314,21 @@ $ LASTRO_DIR=../shop/.lastro npm run review   # any other workspace`} />
       <H2>Demonstrations</H2>
       <P>
         <C>lastro demonstrate</C> asks the calling agent to build each intent's demonstrations, and the app shows them on the intent in tabs named by their kind
-        (Screenshot, Recording, Flowchart, Sequence, State machine, Data, Examples, Terminal, API contract). A switch on the right offers the views that fit
-        the kind. A screenshot: side by side, a slider that uncovers the after over the before, onion skin and after only; a recording: side by side and
-        after only. A flowchart, sequence or state machine is drawn by Mermaid, bundled with the app and loaded only when a diagram opens: side by side,
-        unified (one drawing that marks the nodes and edges that entered in green and the ones that left in red, struck), after only and code; a file
+        (Screenshot, Recording, Flowchart, Sequence, State machine, Data, Examples, Terminal, API contract). A bar on top offers the views that fit
+        the kind. A screenshot: side by side, a slider that uncovers the after over the before, onion skin, before only and after only; a recording: side by side,
+        before only and after only. A flowchart, sequence or state machine is drawn by Mermaid, bundled with the app and loaded only when a diagram opens: side by side,
+        unified (one drawing that marks the nodes and edges that entered in green and the ones that left in red, struck; a sequence opens on it), before only, after only and code; a file
         Mermaid cannot draw shows its error and its text. Data and an API contract: differences (a JSON tree compared by the path of each value, marking
         what entered, left or changed and folding the rest; a CSV file is a table with its changed rows and cells marked; an API contract heads it with
-        its method, path and status), side by side and text. A terminal looks like one, the command line set apart: side by side and unified. Examples:
-        the changed rows (a toggle adds the rows around each change) and all rows, with the changes marked. A screenshot or a diagram opens in a viewer like a design canvas: drag to pan, zoom with the buttons or
-        Ctrl and the wheel, double-click to fit, maximize to the whole window and Esc to close it. A demonstration that could not be built shows the steps the
+        its method, path and status), side by side and text. A terminal looks like one, the command line set apart: side by side, unified, before only and after only. Examples:
+        the changed rows (a toggle adds the rows around each change) and all rows, with the changes marked. On a screenshot or a diagram the bar also zooms and fits (Ctrl and the wheel zoom
+        too), and dragging moves the picture, both sides together. Full screen opens any demonstration over the whole window, and Esc closes it. Above each side,
+        a short sentence the agent wrote says what happens there; demonstrations built before those sentences open without them. A demonstration that could not be built shows the steps the
         agent tried, whether each worked and what is missing, with Set up this demonstration (the repository's tools and their status, from{" "}
         <C>.lastro/demonstrations/setup.json</C>), Try again and Skip; the side menu counts them. The buttons give the command to run in the agent's session.
       </P>
       <P>
-        An intent's <A to="cli/overview~intent-kinds">kinds</A> show as chips under its name. Each demonstration its kinds require that was never generated is
+        An intent's <A to="cli/overview~intent-kinds">kinds</A> show as chips in its full text, at the end of its demonstrations. Each demonstration its kinds require that was never generated is
         one more tab, with a red X: it says the demonstration was not generated, names the repository's guide for it, and Ask the agent to generate it gives{" "}
         <C>lastro demonstrate &lt;P&gt; --intents &lt;I&gt; --setup</C>. Such an intent has a red mark in the Changes menu. Amend edits the kinds too.
       </P>

@@ -1,0 +1,43 @@
+{
+  "name": "cf_notice",
+  "inputs": {
+    "by": {
+      "type": "enum",
+      "values": [
+        "reviewer",
+        "agent"
+      ]
+    },
+    "type": {
+      "type": "enum",
+      "values": [
+        "question",
+        "change",
+        "none"
+      ]
+    },
+    "reply": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "woke": {
+      "type": "bool"
+    },
+    "saysQuestion": {
+      "type": "bool"
+    },
+    "saysChange": {
+      "type": "bool"
+    },
+    "onlyAnswer": {
+      "type": "bool"
+    },
+    "changesOnlyThat": {
+      "type": "bool"
+    },
+    "answersInThread": {
+      "type": "bool"
+    }
+  }
+}

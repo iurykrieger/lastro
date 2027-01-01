@@ -60,7 +60,8 @@ export function CliOverview() {
                                                 file)
   status [<P>]                                  proposals with their status and stage, or one proposal's intents and pending items
   review <P> --as <name> <action> ...           approve <I..> | approve-all | amend <I> <text> | reject <I> <note>
-                                                answer <D> <option> | comment <I|PF|F|prose> <text> | reply <T> <text>
+                                                answer <D> <option> | comment <I|PF|F|prose> <text> [--kind question|change] | reply <T> <text>
+                                                (an agent only replies: --as claude reply <T> <text>; it approves nothing)
                                                 resolve <T> | rewrite <F> <after> | recombine <F> [instructions]
                                                 problem <text>: correct the problem it solves; no approval is lost
                                                 after the proof run: signoff <I> [<screenshot>..] | request-changes <I> <note>

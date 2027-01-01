@@ -1,0 +1,57 @@
+{
+  "name": "cf_dot",
+  "inputs": {
+    "status": {
+      "type": "enum",
+      "values": [
+        "proposed",
+        "approved",
+        "amended",
+        "rejected"
+      ]
+    },
+    "thread": {
+      "type": "enum",
+      "values": [
+        "none",
+        "change",
+        "question",
+        "untyped",
+        "resolved"
+      ]
+    },
+    "others": {
+      "type": "int",
+      "min": 0,
+      "max": 1
+    },
+    "mine": {
+      "type": "bool"
+    },
+    "need": {
+      "type": "int",
+      "min": 1,
+      "max": 2
+    }
+  },
+  "outputs": {
+    "tone": {
+      "type": "enum",
+      "values": [
+        "red",
+        "green",
+        "amber",
+        "gray"
+      ]
+    },
+    "without": {
+      "type": "enum",
+      "values": [
+        "red",
+        "green",
+        "amber",
+        "gray"
+      ]
+    }
+  }
+}

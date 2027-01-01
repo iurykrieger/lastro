@@ -235,6 +235,15 @@ public sealed class ThreadComment
 {
     public string By { get; set; } = "";
     public string Text { get; set; } = "";
+    /// <summary>In an agent's reply, the pieces of the intent's text it changed since the thread started.</summary>
+    public List<WordingChange>? Change { get; set; }
+}
+
+/// <summary>One piece of an intent's text before and after an agent changed it.</summary>
+public sealed class WordingChange
+{
+    public string Before { get; set; } = "";
+    public string After { get; set; } = "";
 }
 
 /// <summary>A review conversation on an intent, a proof, a feature or the prose.</summary>
@@ -246,6 +255,10 @@ public sealed class ReviewThread
     public List<ThreadComment> Comments { get; set; } = [];
     public bool Resolved { get; set; }
     public string? ResolvedBy { get; set; }
+    /// <summary><c>question</c>, which changes nothing, or <c>change</c>; null in threads started before types, which count as change requests.</summary>
+    public string? Type { get; set; }
+    /// <summary>What the intent said when the thread started: its description, then its sentence in each feature.</summary>
+    public List<string>? Wording { get; set; }
 }
 
 /// <summary>The input that breaks a proof and what the code returned.</summary>
@@ -528,10 +541,11 @@ public sealed class ProposalReview
     public ProposalReview Answer(string decisionId, int option) =>
         Act(new { type = "answer", decision = decisionId, option });
 
-    /// <summary>Starts a thread on an intent, a proof, a feature or the prose.</summary>
-    public ProposalReview Comment(string on, string text) =>
-        Act(new { type = "comment", on, text });
+    /// <summary>Starts a thread on an intent, a proof, a feature or the prose: a <c>question</c>, which changes nothing, or a <c>change</c> request.</summary>
+    public ProposalReview Comment(string on, string text, string? kind = null) =>
+        Act(new { type = "comment", on, text, kind });
 
+    /// <summary>The one action an agent may take under its own name.</summary>
     public ProposalReview Reply(string threadId, string text) =>
         Act(new { type = "reply", thread = threadId, text });
 

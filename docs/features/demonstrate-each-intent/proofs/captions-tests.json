@@ -1,0 +1,59 @@
+{
+  "id": "PRF909",
+  "slug": "captions-tests",
+  "name": "As frases acima de cada lado, e as antigas sem elas",
+  "description": "Os testes Playwright que leem a frase de cada lado e abrem uma demonstração antiga sem frases existem.",
+  "intent": "mudancas-em-feed.I5",
+  "model": "cf_ui_tests",
+  "subject": "cf_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "or",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.test"
+            },
+            {
+              "const": "sentences"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.test"
+            },
+            {
+              "const": "old-without-sentences"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "As antigas continuam abrindo sem frases",
+    "As antigas continuam abrindo sem frases"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

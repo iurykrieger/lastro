@@ -1,0 +1,27 @@
+{
+  "model": "cf_change",
+  "subject": "cf_change",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "rewritten": false
+      },
+      "after": {
+        "shown": false,
+        "oldText": false,
+        "newText": false
+      }
+    },
+    {
+      "input": {
+        "rewritten": true
+      },
+      "after": {
+        "shown": true,
+        "oldText": true,
+        "newText": true
+      }
+    }
+  ]
+}

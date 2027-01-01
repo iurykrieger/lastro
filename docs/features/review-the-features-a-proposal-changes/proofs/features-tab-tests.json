@@ -1,0 +1,63 @@
+{
+  "id": "PRF892",
+  "slug": "features-tab-tests",
+  "name": "A aba Features mostra só o que muda",
+  "description": "Os testes Playwright que leem todas as features do intent, cada uma com o trecho que muda e as palavras marcadas, e usam o seletor único existem.",
+  "intent": "mudancas-em-feed.I3",
+  "model": "cf_ui_tests",
+  "subject": "cf_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "or",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.test"
+            },
+            {
+              "const": "features-tab"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.test"
+            },
+            {
+              "const": "features-switch"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A aba Features reúne todas as features que o intent muda, cada uma só com o trecho que muda e as palavras alteradas marcadas",
+    "A aba Features reúne todas as features que o intent muda, cada uma só com o trecho que muda e as palavras alteradas marcadas"
+  ],
+  "replaces": [
+    "card-tests",
+    "decision-card-tests"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

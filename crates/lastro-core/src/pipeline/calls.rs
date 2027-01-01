@@ -78,6 +78,10 @@ fn warned(make: impl FnOnce(&mut Vec<String>) -> Fail<J>) -> Fail<J> {
 /// until `reviewed`.
 pub fn review(p: &J, by: &str, a: &J) -> Fail<J> {
     let mut r = proposal::Review::new(p, by)?;
+    // The agent is the intents' author: it answers a thread under its own name, and nothing else.
+    if proposal::is_agent(by) && !["", "reply"].contains(&a.s("type")) {
+        return Err(format!("{by} is an agent's name: an agent only replies to a comment; intents are reviewed by people"));
+    }
     match a.s("type") {
         "" => {}
         "approve" => r.approve(&a.strs("intents"))?,
@@ -94,7 +98,7 @@ pub fn review(p: &J, by: &str, a: &J) -> Fail<J> {
         }
         "reject" => r.reject(a.s("intent"), a.s("note"))?,
         "answer" => r.answer(a.s("decision"), a.at("option").as_i64().unwrap_or(-1))?,
-        "comment" => r.comment(a.s("on"), a.s("text"))?,
+        "comment" => r.comment(a.s("on"), a.s("text"), a.s("kind"))?,
         "reply" => r.reply(a.s("thread"), a.s("text"))?,
         "resolve" => r.resolve(a.s("thread"))?,
         "rewrite" => r.rewrite_after(a.s("feature"), a.s("after"), a.at("name").as_str())?,

@@ -1,0 +1,12 @@
+{
+  "model": "cf_dot",
+  "fields": {
+    "in.mine": "bool",
+    "in.need": "int[1..2]",
+    "in.others": "int[0..1]",
+    "in.status": "enum[\"proposed\",\"approved\",\"amended\",\"rejected\"]",
+    "in.thread": "enum[\"none\",\"change\",\"question\",\"untyped\",\"resolved\"]",
+    "out.tone": "enum[\"red\",\"green\",\"amber\",\"gray\"]",
+    "out.without": "enum[\"red\",\"green\",\"amber\",\"gray\"]"
+  }
+}

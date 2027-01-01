@@ -1,0 +1,223 @@
+{
+  "model": "cf_agent",
+  "subject": "cf_agent",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "action": "reply",
+        "by": "claude"
+      },
+      "after": {
+        "accepted": true,
+        "named": true,
+        "approvals": 0,
+        "resolved": false
+      }
+    },
+    {
+      "input": {
+        "action": "reply",
+        "by": "codex"
+      },
+      "after": {
+        "accepted": true,
+        "named": true,
+        "approvals": 0,
+        "resolved": false
+      }
+    },
+    {
+      "input": {
+        "action": "reply",
+        "by": "ana"
+      },
+      "after": {
+        "accepted": true,
+        "named": true,
+        "approvals": 0,
+        "resolved": false
+      }
+    },
+    {
+      "input": {
+        "action": "comment",
+        "by": "claude"
+      },
+      "after": {
+        "accepted": false,
+        "named": false,
+        "approvals": 0,
+        "resolved": false
+      }
+    },
+    {
+      "input": {
+        "action": "comment",
+        "by": "codex"
+      },
+      "after": {
+        "accepted": false,
+        "named": false,
+        "approvals": 0,
+        "resolved": false
+      }
+    },
+    {
+      "input": {
+        "action": "comment",
+        "by": "ana"
+      },
+      "after": {
+        "accepted": true,
+        "named": true,
+        "approvals": 0,
+        "resolved": false
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "by": "claude"
+      },
+      "after": {
+        "accepted": false,
+        "named": false,
+        "approvals": 0,
+        "resolved": false
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "by": "codex"
+      },
+      "after": {
+        "accepted": false,
+        "named": false,
+        "approvals": 0,
+        "resolved": false
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "by": "ana"
+      },
+      "after": {
+        "accepted": true,
+        "named": false,
+        "approvals": 1,
+        "resolved": false
+      }
+    },
+    {
+      "input": {
+        "action": "amend",
+        "by": "claude"
+      },
+      "after": {
+        "accepted": false,
+        "named": false,
+        "approvals": 0,
+        "resolved": false
+      }
+    },
+    {
+      "input": {
+        "action": "amend",
+        "by": "codex"
+      },
+      "after": {
+        "accepted": false,
+        "named": false,
+        "approvals": 0,
+        "resolved": false
+      }
+    },
+    {
+      "input": {
+        "action": "amend",
+        "by": "ana"
+      },
+      "after": {
+        "accepted": true,
+        "named": false,
+        "approvals": 1,
+        "resolved": false
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "by": "claude"
+      },
+      "after": {
+        "accepted": false,
+        "named": false,
+        "approvals": 0,
+        "resolved": false
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "by": "codex"
+      },
+      "after": {
+        "accepted": false,
+        "named": false,
+        "approvals": 0,
+        "resolved": false
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "by": "ana"
+      },
+      "after": {
+        "accepted": true,
+        "named": false,
+        "approvals": 0,
+        "resolved": false
+      }
+    },
+    {
+      "input": {
+        "action": "resolve",
+        "by": "claude"
+      },
+      "after": {
+        "accepted": false,
+        "named": false,
+        "approvals": 0,
+        "resolved": false
+      }
+    },
+    {
+      "input": {
+        "action": "resolve",
+        "by": "codex"
+      },
+      "after": {
+        "accepted": false,
+        "named": false,
+        "approvals": 0,
+        "resolved": false
+      }
+    },
+    {
+      "input": {
+        "action": "resolve",
+        "by": "ana"
+      },
+      "after": {
+        "accepted": true,
+        "named": false,
+        "approvals": 0,
+        "resolved": true
+      }
+    }
+  ]
+}

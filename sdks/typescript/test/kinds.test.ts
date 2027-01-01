@@ -83,7 +83,7 @@ test("kinds: Amend also edits an intent's kinds (D1)", () => {
 });
 
 const proposal = () => reviewProposal(propose([["ui", "logic"], undefined]), "ana").approveAll().done();
-const demo = (intent: string, kind: string, status: string) => ({ intent, feature: "charge-shipping", kind, title: "t", status, before: [], after: status === "built" ? [".lastro/demonstrations/p-001/a.png"] : [], rows: [], tools: [], steps: status === "failed" ? [{ step: "start the app", ok: false, missing: "a browser" }] : [] });
+const demo = (intent: string, kind: string, status: string) => ({ intent, feature: "charge-shipping", kind, title: "t", status, captions: { before: "b", after: "a" }, before: [], after: status === "built" ? [".lastro/demonstrations/p-001/a.png"] : [], rows: [], tools: [], steps: status === "failed" ? [{ step: "start the app", ok: false, missing: "a browser" }] : [] });
 
 test("kinds: demonstrate hands each intent's kinds, required demonstrations and the repository's guides to the agent", () => {
   const p = proposal();

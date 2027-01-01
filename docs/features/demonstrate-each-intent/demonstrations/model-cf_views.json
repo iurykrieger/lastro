@@ -1,0 +1,10 @@
+{
+  "model": "cf_views",
+  "fields": {
+    "in.kind": "enum[\"screenshot\",\"recording\",\"flowchart\",\"statechart\",\"sequence\",\"terminal\",\"data\",\"api\",\"examples\"]",
+    "in.view": "enum[\"side\",\"slider\",\"onion\",\"unified\",\"before\",\"after\",\"code\",\"diff\",\"text\",\"rows\",\"all\"]",
+    "out.first": "bool",
+    "out.offered": "bool",
+    "out.zoom": "bool"
+  }
+}

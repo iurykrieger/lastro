@@ -1,0 +1,73 @@
+{
+  "id": "PRF904",
+  "slug": "toolbar-tests",
+  "name": "A barra, o arrastar junto e a tela cheia",
+  "description": "Os testes Playwright da barra em cima da demonstração, dos dois lados movendo juntos e da tela cheia existem.",
+  "intent": "mudancas-em-feed.I4",
+  "model": "cf_ui_tests",
+  "subject": "cf_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "or",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.test"
+            },
+            {
+              "const": "toolbar"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.test"
+            },
+            {
+              "const": "pan-together"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.test"
+            },
+            {
+              "const": "full-screen"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "No Lado a lado, arrastar move o antes e o depois juntos",
+    "No Lado a lado, arrastar move o antes e o depois juntos"
+  ],
+  "replaces": [
+    "viewer-tests"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

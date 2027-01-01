@@ -113,13 +113,11 @@ const TESTS = {
   "line-opens-intent": [REVIEW, "a feature shows its text as a line diff whose changed lines open their intent, and an intent the proofs it replaces", [/data-kind="removed"/, /data-kind="added"/, /diff-line/]],
   "intent-alone": [PR, "an intent shows only the feature's sentences it changes, and the feature view waits for every demonstration", [/from-prose"\)\)\.toHaveCount\(0\)/, /data-intent", id!/]],
   "intent-view-holds": [LAYOUT, "an intent's view holds its sentence, demonstrations and review; its proofs and evidence are in the Proofs tab", [/intent-proofs"\)\)\.toHaveCount\(0\)/, /Comment/]],
-  "next-intent-across": [PR, "Next intent crosses from a feature's last intent to the next feature's first", [/next-intent/, /shipping-estimate\\\/I3/]],
-  "next-intent": [REVIEW, "below 1024 px the side menu sits above the content; an intent opens from it, review works there, and Next intent goes on", [/next-intent/]],
   "global-demonstration": [DEMOS, "a feature's global demonstration waits for its intents, then shows the whole feature", [/global-waits/, /global-demonstration/]],
-  "demonstration-tabs": [DEMOS, "an intent shows one tab per demonstration, named by its kind, and each kind offers its own views", [/"Terminal", "Flowchart", "Sequence", "State machine", "Data", "API contract"/, /"Side by side", "Unified", "After only"/]],
-  "screenshot-views": [DEMOS, "a screenshot compares side by side, with a slider, as onion skin or after only", [/"Screenshot", "Examples"/, /"Side by side", "Slider", "Onion skin", "After only"/]],
+  "demonstration-tabs": [DEMOS, "an intent shows one tab per demonstration, named by its kind, and each kind offers its own views", [/"Terminal", "Flowchart", "Sequence", "State machine", "Data", "API contract"/, /"Side by side", "Unified", "Before only", "After only"/]],
+  viewer: [["apps", "review", "e2e", "feed.spec.ts"], "full screen opens the demonstration over the whole window with the same view and zoom, and closes by the button or Esc", [/zoom-in/, /vp\.width/, /"Escape"/]],
+  "screenshot-views": [DEMOS, "a screenshot compares side by side, with a slider, as onion skin, or shows one side only", [/"Screenshot", "Examples"/, /"Side by side", "Slider", "Onion skin", "Before only", "After only"/]],
   "examples-rows": [DEMOS, "the examples table shows only the inputs whose value changes, and a toggle adds their edges", [/toHaveCount\(2\)/, /rows-edges/, /toHaveCount\(4\)/]],
-  viewer: [DEMOS, "the viewer pans, zooms, fits, maximizes and closes with Esc, its dots following the zoom", [/viewer-zoom-in/, /viewer-fit/, /dblclick/, /viewer-maximize/, /Escape/, /background-size/]],
   "could-not-build": [DEMOS, "a demonstration that could not be built shows its steps, what is missing, and the setup panel", [/demos-need-setup/, /Could not be built/, /demo-missing/, /Try again/, /Skip/, /Set up this demonstration/, /setup-users/]],
   "proofs-tab": [PR, "the Proofs tab lists intents with their proofs, and a proof shows its kind, result and what it was checked with", [/menu-proof-intent/, /proof-counts/, /generated-tests/, /proof-kind/, /proof-result/, /data-ok="false"/, /proof-rule-fold/, /proofs-table/, /no-proofs/]],
   "proofs-out-of-changes": [LAYOUT, "an intent's view holds its sentence, demonstrations and review; its proofs and evidence are in the Proofs tab", [/intent-proofs"\)\)\.toHaveCount\(0\)/, /proofs-table/]],
@@ -135,6 +133,7 @@ export function prTests({ test }) {
     const dir = join(REPO, "apps", "review", "e2e");
     return { present: readdirSync(dir).filter((f) => f.endsWith(".ts")).every((f) => !/\.screenshot\(|toHaveScreenshot|toMatchSnapshot/.test(read("apps", "review", "e2e", f))) };
   }
+  if (!TESTS[test]) return { present: false }; // a test of something the app no longer has
   const [file, title, fragments] = TESTS[test];
   const text = read(...file);
   const at = text.search(new RegExp(`test\\("${escape(title)}"`));

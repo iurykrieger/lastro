@@ -1,0 +1,144 @@
+{
+  "id": "PRF900",
+  "slug": "diagram-views-with-before",
+  "name": "Fluxograma e máquina de estados ganham Só o antes",
+  "description": "Uma demonstração desse tipo oferece exatamente side, unified, before, after, code, e abre em side.",
+  "intent": "mudancas-em-feed.I4",
+  "model": "cf_views",
+  "subject": "cf_views",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "or",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.kind"
+            },
+            {
+              "const": "flowchart"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.kind"
+            },
+            {
+              "const": "statechart"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.offered"
+            },
+            {
+              "op": "or",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.view"
+                    },
+                    {
+                      "const": "side"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.view"
+                    },
+                    {
+                      "const": "unified"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.view"
+                    },
+                    {
+                      "const": "before"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.view"
+                    },
+                    {
+                      "const": "after"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.view"
+                    },
+                    {
+                      "const": "code"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.first"
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.view"
+                },
+                {
+                  "const": "side"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "as visualizações do tipo dela",
+    "incluindo Só o antes",
+    "as visualizações do tipo dela"
+  ],
+  "replaces": [
+    "diagram-views"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

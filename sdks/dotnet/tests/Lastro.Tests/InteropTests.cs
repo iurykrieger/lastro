@@ -502,7 +502,7 @@ public class InteropTests
         var built = status == "built";
         return LastroJson.Serialize(new JsonObject
         {
-            ["intent"] = intent, ["feature"] = "charge-shipping", ["kind"] = "examples", ["title"] = "Fee by subtotal", ["status"] = status, ["before"] = new JsonArray(),
+            ["intent"] = intent, ["feature"] = "charge-shipping", ["kind"] = "examples", ["title"] = "Fee by subtotal", ["status"] = status, ["captions"] = new JsonObject { ["before"] = "A subtotal of 100 pays 15.", ["after"] = "A subtotal of 100 pays nothing." }, ["before"] = new JsonArray(),
             ["after"] = new JsonArray([.. files.Select(f => (JsonNode)f)]),
             ["rows"] = built ? new JsonArray(new JsonObject { ["input"] = "subtotal 100", ["before"] = "15", ["after"] = "0", ["changed"] = true }) : new JsonArray(),
             ["tools"] = new JsonArray("code"),

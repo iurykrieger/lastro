@@ -23,8 +23,8 @@ export default defineConfig({
     trace: "off",
   },
   projects: [
-    // One column (below 1024 px), where every intent is a full card in the list; e2e/layout.spec.ts sets its own widths for the two columns.
-    { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1000, height: 900 } } },
+    // Two columns; e2e/layout.spec.ts sets its own widths, and the mobile project covers one column.
+    { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 900 } } },
     { name: "mobile", use: { ...devices["Pixel 7"] } },
   ],
   // The review app records every action as the reviewer its server found, and the page cannot change it (P-014). So

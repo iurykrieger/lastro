@@ -1,0 +1,77 @@
+{
+  "id": "PRF903",
+  "slug": "zoom-for-pictures",
+  "name": "Zoom só em diagramas e capturas de tela",
+  "description": "A barra tem o zoom se e só se a demonstração é um diagrama ou uma captura de tela.",
+  "intent": "mudancas-em-feed.I4",
+  "model": "cf_views",
+  "subject": "cf_views",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.zoom"
+        },
+        {
+          "op": "or",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.kind"
+                },
+                {
+                  "const": "screenshot"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.kind"
+                },
+                {
+                  "const": "flowchart"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.kind"
+                },
+                {
+                  "const": "statechart"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.kind"
+                },
+                {
+                  "const": "sequence"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "o zoom para diagramas e capturas de tela"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

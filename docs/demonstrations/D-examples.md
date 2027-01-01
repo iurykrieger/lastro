@@ -1,6 +1,6 @@
 # Examples
 
-**Use it** for an intent whose output depends on its inputs: which tab an address opens, where Next intent goes, a
+**Use it** for an intent whose output depends on its inputs: which tab an address opens, where a click on the menu goes, a
 verdict for a run, a count, a decision of the model.
 
 **Files:** none. Examples are answered in the demonstration's `rows`: `{ input, before, after, changed }`, one per

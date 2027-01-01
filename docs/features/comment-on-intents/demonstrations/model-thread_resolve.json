@@ -1,0 +1,7 @@
+{
+  "model": "thread_resolve",
+  "fields": {
+    "in.by": "enum[\"commenter\",\"submitter\",\"other\"]",
+    "out.resolved": "bool"
+  }
+}

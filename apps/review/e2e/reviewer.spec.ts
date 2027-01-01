@@ -47,7 +47,7 @@ test("a review action is recorded as the server's reviewer, whatever the page se
 test("with no reviewer on the machine, the header says how to sign in and actions are refused", async ({ page }) => {
   await page.goto(at("none", "#/proposals/raise-free-shipping-threshold/features/I2"));
   await expect(page.getByTestId("no-reviewer")).toContainText("gh auth login");
-  await expect(page.getByTestId("intent-view").getByRole("button", { name: "Approve" })).toBeDisabled();
+  await expect(page.getByTestId("intent-view").first().getByRole("button", { name: "Approve" })).toBeDisabled();
   const r = await page.request.post(at("none", "api/proposals/raise-free-shipping-threshold/review"), { data: { action: { type: "approve", intent: "raise-free-shipping-threshold.I2" } } });
   expect(r.status()).toBe(400);
   expect((await r.json()).error).toContain("gh auth login");

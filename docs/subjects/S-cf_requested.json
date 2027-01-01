@@ -1,0 +1,5 @@
+{
+  "name": "cf_requested",
+  "module": "./apps/review/subjects/feed.mjs",
+  "export": "requested"
+}

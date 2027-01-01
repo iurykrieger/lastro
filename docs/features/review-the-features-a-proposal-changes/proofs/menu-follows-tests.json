@@ -1,0 +1,63 @@
+{
+  "id": "PRF886",
+  "slug": "menu-follows-tests",
+  "name": "O menu acompanha a rolagem e leva ao item",
+  "description": "Os testes Playwright que rolam a página e veem o intent e a feature destacados no menu, e que clicam neles e chegam ao lugar, existem.",
+  "intent": "mudancas-em-feed.I1",
+  "model": "cf_ui_tests",
+  "subject": "cf_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "or",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.test"
+            },
+            {
+              "const": "menu-follows"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.test"
+            },
+            {
+              "const": "menu-jumps"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "O menu lateral destaca o intent e a feature que estão na tela, e clicar em um deles leva até lá",
+    "O menu lateral destaca o intent e a feature que estão na tela, e clicar em um deles leva até lá"
+  ],
+  "replaces": [
+    "changes-tab-tests",
+    "feature-marked-tests"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

@@ -1,0 +1,28 @@
+{
+  "name": "cf_gate",
+  "inputs": {
+    "by": {
+      "type": "enum",
+      "values": [
+        "claude",
+        "codex"
+      ]
+    },
+    "action": {
+      "type": "enum",
+      "values": [
+        "reply",
+        "comment",
+        "approve",
+        "amend",
+        "reject",
+        "resolve"
+      ]
+    }
+  },
+  "outputs": {
+    "denied": {
+      "type": "bool"
+    }
+  }
+}

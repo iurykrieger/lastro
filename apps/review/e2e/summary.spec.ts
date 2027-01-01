@@ -178,7 +178,7 @@ test("view-modes: the ways to look at a demonstration are named in the project's
   await projectLanguage(page, "pt-BR");
   const gallery = page.getByTestId("summary-demonstrations");
   await gallery.getByTestId("carousel-thumb").nth(1).click();
-  await expect(gallery.getByTestId("demo-modes").getByRole("radio")).toHaveText(["Lado a lado", "Deslizar", "Sobreposição", "Só o depois"]);
+  await expect(gallery.getByTestId("demo-modes").getByRole("radio")).toHaveText(["Lado a lado", "Deslizar", "Sobreposição", "Só o antes", "Só o depois"]);
   await expect(status(page)).toHaveText("Não provado");
 });
 

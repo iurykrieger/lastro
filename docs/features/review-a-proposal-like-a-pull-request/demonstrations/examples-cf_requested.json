@@ -1,0 +1,47 @@
+{
+  "model": "cf_requested",
+  "subject": "cf_requested",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "thread": "none"
+      },
+      "after": {
+        "requested": false
+      }
+    },
+    {
+      "input": {
+        "thread": "change"
+      },
+      "after": {
+        "requested": true
+      }
+    },
+    {
+      "input": {
+        "thread": "question"
+      },
+      "after": {
+        "requested": false
+      }
+    },
+    {
+      "input": {
+        "thread": "untyped"
+      },
+      "after": {
+        "requested": true
+      }
+    },
+    {
+      "input": {
+        "thread": "resolved"
+      },
+      "after": {
+        "requested": false
+      }
+    }
+  ]
+}

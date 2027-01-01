@@ -1,0 +1,117 @@
+{
+  "id": "PRF902",
+  "slug": "terminal-views-with-sides",
+  "name": "Terminal ganha Só o antes e Só o depois",
+  "description": "Uma demonstração desse tipo oferece exatamente side, unified, before, after, e abre em side.",
+  "intent": "mudancas-em-feed.I4",
+  "model": "cf_views",
+  "subject": "cf_views",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.kind"
+        },
+        {
+          "const": "terminal"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.offered"
+            },
+            {
+              "op": "or",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.view"
+                    },
+                    {
+                      "const": "side"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.view"
+                    },
+                    {
+                      "const": "unified"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.view"
+                    },
+                    {
+                      "const": "before"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.view"
+                    },
+                    {
+                      "const": "after"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.first"
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.view"
+                },
+                {
+                  "const": "side"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "as visualizações do tipo dela",
+    "incluindo Só o antes",
+    "as visualizações do tipo dela"
+  ],
+  "replaces": [
+    "terminal-views"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

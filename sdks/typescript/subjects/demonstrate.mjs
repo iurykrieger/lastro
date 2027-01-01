@@ -23,7 +23,7 @@ function proposal(n) {
   const intents = Array.from({ length: n }, (_, i) => ({ id: `p-001.I${i + 1}`, feature: "charge-shipping", status: "approved", change: "modify" }));
   return { slug: "p-001", intents, features: [{ feature: "charge-shipping", change: "modify", intents: intents.map((i) => i.id) }, { feature: "f-002", change: "modify", intents: [] }] };
 }
-const demo = (intent, status, extra = {}) => ({ intent, feature: "charge-shipping", kind: "examples", title: "t", status, before: [], after: [], rows: [], tools: [], steps: [], ...extra });
+const demo = (intent, status, extra = {}) => ({ intent, feature: "charge-shipping", kind: "examples", title: "t", status, captions: { before: "b", after: "a" }, before: [], after: [], rows: [], tools: [], steps: [], ...extra });
 
 // I13: a feature's global demonstration is asked for only once each of its n intents has a built demonstration, and
 // while the global one is missing or stale.

@@ -11,9 +11,9 @@ import * as Lastro from "../dist/src/index.js";
 import { PLATFORMS } from "../dist/src/tools.js";
 import { openWorkspace } from "../dist/src/workspace.js";
 import { cliFlow, COMMANDS, filesOf, writeFiles } from "./cli-flow.mjs";
-import { BY_INDUCTION, clause, dotnetCode, holds, k, one, op, proof, realTool, session, steps, STEPS, TOOLS, v, verifyOne, withWorkspace } from "./engine.mjs";
+import { BY_INDUCTION, clause, holds, k, one, op, proof, realTool, session, steps, STEPS, TOOLS, v, verifyOne, withWorkspace } from "./engine.mjs";
 import { timeless } from "./pieces.mjs";
-import { engineProgram, otherCli, REPO, runTool, toolsDir } from "./toolchain.mjs";
+import { dotnetTest, dotnetTests, engineProgram, otherCli, REPO, runTool, toolsDir } from "./toolchain.mjs";
 
 const SDK = join(REPO, "sdks", "typescript");
 const EXE = process.platform === "win32" ? ".exe" : "";
@@ -44,7 +44,7 @@ function observed(sdk, tests, env = {}) {
   try {
     if (sdk === "typescript") runTool(process.execPath, tests.typescript, opts);
     else if (sdk === "go") runTool("go", ["test", "-count=1", "-run", `^${tests.go}$`, "."], { cwd: join(REPO, "sdks", "go"), ...opts });
-    else runTool("dotnet", ["test", join(REPO, "sdks", "dotnet"), "--filter", `FullyQualifiedName~${tests.dotnet}`], opts);
+    else dotnetTest(`FullyQualifiedName~${tests.dotnet}`, opts);
     return JSON.parse(readFileSync(to, "utf8"));
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -236,7 +236,7 @@ const RUNNER_CODE = {
     writeFileSync(join(root, "three.mjs"), 'export function answer({ x }) {\n  if (x === 1) throw new Error("boom");\n  if (x !== 2) return { y: true, z: true };\n}\n');
     return { module: "./three.mjs", export: "answer" };
   },
-  dotnet: () => ({ module: dotnetCode(), export: "Lastro.Tests.EngineExample.Answer" }),
+  dotnet: () => ({ module: dotnetTests(), export: "Lastro.Tests.EngineExample.Answer" }),
   go: (root) => {
     const sdk = join(REPO, "sdks", "go");
     const dir = join(root, "gocode");
@@ -404,7 +404,7 @@ const elsewhere = memo((name) =>
     }
     // Their own tests say they are on another platform: a failure throws here.
     if (name === "go") runTool("go", ["test", "-count=1", "-run", "^TestReleasedProgram$", "."], { cwd: join(REPO, "sdks", "go") });
-    else runTool("dotnet", ["test", join(REPO, "sdks", "dotnet"), "--filter", "FullyQualifiedName~APlatformWithoutEngineIsNamed"]);
+    else dotnetTest("FullyQualifiedName~APlatformWithoutEngineIsNamed");
     return "Lastro has no engine for plan9-x64";
   }),
 );

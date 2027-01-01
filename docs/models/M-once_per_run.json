@@ -1,0 +1,47 @@
+{
+  "name": "once_per_run",
+  "inputs": {
+    "processes": {
+      "type": "int",
+      "min": 1,
+      "max": 4,
+      "label": "processos que precisam do .NET"
+    },
+    "start": {
+      "type": "enum",
+      "values": [
+        "clean",
+        "built-before",
+        "interrupted",
+        "fails"
+      ],
+      "label": "como a execução começa"
+    }
+  },
+  "outputs": {
+    "builds": {
+      "type": "int",
+      "min": 0,
+      "max": 4,
+      "label": "compilações"
+    },
+    "early": {
+      "type": "int",
+      "min": 0,
+      "max": 4,
+      "label": "processos que seguiram antes do fim da compilação"
+    },
+    "served": {
+      "type": "int",
+      "min": 0,
+      "max": 4,
+      "label": "processos que usaram o resultado"
+    },
+    "errors": {
+      "type": "int",
+      "min": 0,
+      "max": 4,
+      "label": "processos que mostraram o erro da compilação"
+    }
+  }
+}

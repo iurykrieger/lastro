@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import * as Lastro from "../dist/src/index.js";
 import { main } from "../dist/src/cli.js";
 import { openWorkspace } from "../dist/src/workspace.js";
-import { runTool } from "./toolchain.mjs";
+import { dotnetTest, runTool } from "./toolchain.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const PROSE = "Change the checkout. Change it again. Drop the old one.";
@@ -233,7 +233,7 @@ export function summarySdks({ sdk }) {
     try {
       const o = { env: { ...process.env, LASTRO_REQUIRE_CROSSCHECK: "1" } };
       if (sdk === "go") runTool("go", ["test", "-count=1", "-run", "Summary|CorrectingTheProblem|SharedWorkspace", "./..."], { ...o, cwd: join(ROOT, "sdks", "go") });
-      else runTool("dotnet", ["test", join(ROOT, "sdks", "dotnet"), "--filter", "FullyQualifiedName~SummaryTests|FullyQualifiedName~BothSdksSendTheSameLlmRequests|FullyQualifiedName~OneWorkspaceShared"], o);
+      else dotnetTest("FullyQualifiedName~SummaryTests|FullyQualifiedName~BothSdksSendTheSameLlmRequests|FullyQualifiedName~OneWorkspaceShared", o);
       sdkRuns.set(sdk, true);
     } catch (e) {
       if (e.name === "LastroSetupError") throw e;

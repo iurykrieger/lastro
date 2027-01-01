@@ -1,0 +1,31 @@
+{
+  "id": "PRF987",
+  "slug": "no-subject-builds-dotnet-alone",
+  "name": "Nenhuma prova compila o .NET por conta própria",
+  "description": "Nenhum sujeito deste repositório roda um comando do dotnet que compila fora da compilação compartilhada.",
+  "intent": "compilar-o-dotnet-uma-vez.I1",
+  "model": "shared_dotnet_build",
+  "subject": "shared_dotnet_build",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.alone"
+        },
+        {
+          "const": 0
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "os outros esperam e usam o resultado"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

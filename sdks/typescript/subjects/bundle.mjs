@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import * as Lastro from "../dist/src/index.js";
 import { main } from "../dist/src/cli.js";
 import { sha256Hex } from "../dist/src/sha256.js";
-import { otherCli, runTool } from "./toolchain.mjs";
+import { dotnetTest, otherCli, runTool } from "./toolchain.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const ID = "ship";
@@ -173,7 +173,7 @@ export function bundleParity({ sdk }) {
   if (!parityRuns.has(sdk)) {
     try {
       if (sdk === "go") runTool("go", ["test", "-count=1", "-run", "Bundle", "./..."], { cwd: join(ROOT, "sdks", "go") });
-      else runTool("dotnet", ["test", join(ROOT, "sdks", "dotnet"), "--filter", "FullyQualifiedName~Bundle"], { env: { ...process.env, LASTRO_REQUIRE_CROSSCHECK: "1" } });
+      else dotnetTest("FullyQualifiedName~Bundle", { env: { ...process.env, LASTRO_REQUIRE_CROSSCHECK: "1" } });
       parityRuns.set(sdk, true);
     } catch (e) {
       if (e.name === "LastroSetupError") throw e;

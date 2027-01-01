@@ -6,6 +6,7 @@ pub mod calls;
 pub mod capture;
 pub mod cli;
 pub mod config;
+pub mod desktop;
 pub mod drive;
 pub mod engine;
 pub mod evidence;

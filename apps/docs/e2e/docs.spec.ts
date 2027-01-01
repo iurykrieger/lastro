@@ -282,6 +282,13 @@ test("the reading-proofs page shows a proof line by line, the operators and labe
   await expect(page.getByRole("heading", { name: "derive --quotes", exact: true })).toBeVisible();
 });
 
+test("the desktop app page says what the app does with the port, and that notices still wait", async ({ page }) => {
+  await page.goto("#/plugins/desktop");
+  await expect(page.getByRole("heading", { name: "Desktop app", exact: true })).toBeVisible();
+  await expect(page.locator("main")).toContainText("uses it, and never stops it");
+  await expect(page.locator("main")).toContainText("Until then the app shows no notices");
+});
+
 test("the review app page shows lastro ui, and the plugin page says the review opens there", async ({ page }) => {
   await page.goto("#/plugins/review-app");
   await expect(page.locator("figure[data-code]", { hasText: "npx lastro ui shipping-fee" })).toContainText('"url": "http://127.0.0.1:5175/#/proposals/shipping-fee"');

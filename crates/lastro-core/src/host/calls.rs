@@ -6,7 +6,7 @@ use super::evidence::{self, Context};
 use super::pairs::{files_matching, jobs, Answers};
 use super::runner::Code;
 use super::workspace::{stage_record, Workspace};
-use super::{absolute, capture, config, drive, read_text, reviewer, scan, share, text, ui, write};
+use super::{absolute, capture, config, desktop, drive, read_text, reviewer, scan, share, text, ui, write};
 use crate::js::{json, Get, Set, J};
 use crate::pipeline::bundle::{decode, encode, File};
 use crate::pipeline::calls::Args;
@@ -34,6 +34,8 @@ pub fn call(name: &str, args: &[J]) -> Option<Fail<J>> {
         "uiDefaults" => Ok(json!({ "port": ui::PORT, "idleMs": ui::IDLE, "hubPort": ui::hub_port() })),
         "uiPort" => ui::first_free(a.j(0).as_u64().unwrap_or(0) as u16),
         "uiIdle" => Ok(ui::expired(std::time::Duration::from_millis(a.j(0).as_u64().unwrap_or(0)), std::time::Duration::from_millis(ui::IDLE)).into()),
+        // The rules the desktop app runs.
+        "desktop" => desktop::call(a.s(0), a.j(1)),
         "findBrowser" => Ok(capture::find().map(|p| text(&p)).into()),
         "scanRepo" => {
             let o = a.j(1);

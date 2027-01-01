@@ -1,0 +1,33 @@
+{
+  "name": "dk_server",
+  "inputs": {
+    "found": {
+      "type": "enum",
+      "values": [
+        "nobody",
+        "this-repository",
+        "other-repository",
+        "other-program"
+      ]
+    }
+  },
+  "outputs": {
+    "uses": {
+      "type": "bool"
+    },
+    "starts": {
+      "type": "bool"
+    },
+    "says": {
+      "type": "enum",
+      "values": [
+        "nothing",
+        "other-repository",
+        "other-program"
+      ]
+    },
+    "offersRetry": {
+      "type": "bool"
+    }
+  }
+}

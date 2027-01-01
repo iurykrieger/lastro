@@ -69,6 +69,7 @@ export const NAV: NavSection[] = [
     pages: [
       { slug: "plugins/agents", title: "Claude Code and Codex", description: "Review the agent's proposal as intents, then check its code against the proofs before it stops.", keywords: "plugin claude code codex hooks skills gate stop progress board pull request review agent" },
       { slug: "plugins/review-app", title: "Review app", description: "Browse features, proofs and proposals, and review intents together like a pull request.", keywords: "web app ui review collaborative reviewers approve amend reject threads diff features proposals" },
+      { slug: "plugins/desktop", title: "Desktop app", description: "The review app in a Windows app of its own, always open in the tray.", keywords: "windows native tray notification installer update tauri" },
     ],
   },
   {

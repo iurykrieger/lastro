@@ -356,3 +356,68 @@ $ LASTRO_DIR=../shop/.lastro npm run review   # any other workspace`} />
     </>
   );
 }
+
+// ---------------------------------------------------------------------------
+// Desktop app
+// ---------------------------------------------------------------------------
+
+export function PluginDesktop() {
+  return (
+    <>
+      <H1>Desktop app</H1>
+      <Lead>
+        The review in a Windows app of its own, always open in the tray. It shows the same pages as the web, from the same server, and has no review screens of
+        its own.
+      </Lead>
+
+      <H2>Install it</H2>
+      <P>
+        Each Lastro release on GitHub carries <C>Lastro_&lt;version&gt;_x64-setup.exe</C>. It installs for your user only, without administrator rights, and
+        brings the <C>lastro</C> program and the review app with it: no Node.js and no Rust. The installer has no paid code-signing certificate, so Windows may
+        show the SmartScreen warning the first time. There is no macOS or Linux version yet.
+      </P>
+
+      <H2>The repository and its server</H2>
+      <P>
+        The first time, the app asks for the repository's folder. A folder that is not a git repository, or with no <C>.lastro.yaml</C> in any of its worktrees,
+        is refused, and the window says why. It shows one repository at a time; Change repository in the tray's menu picks another.
+      </P>
+      <P>
+        The window opens the home of the repository's persistent server, the one of <A to="plugins/review-app"><C>lastro ui --hub</C></A>. What the app does
+        depends on who answers on port 5170 (or <C>LASTRO_HUB_PORT</C>):
+      </P>
+      <DataTable
+        head={["On the port", "The app"]}
+        rows={[
+          ["This repository's server", "uses it, and never stops it"],
+          ["Nobody", "starts the server it brings, starts it again if it dies, and stops it when you quit"],
+          ["Another repository's server, or another program", "says which, and offers to try again"],
+        ]}
+      />
+      <P>A link to anywhere outside the server opens in your default browser.</P>
+
+      <H2>In the tray</H2>
+      <P>
+        Closing the window keeps the app in the tray; a click on its icon, or opening the app again, brings the window back on the page it was on. Only Quit in
+        the tray's menu ends it. The app starts with Windows, straight to the tray, until you turn off Start with Windows in that menu.
+      </P>
+
+      <H2>Notices</H2>
+      <P>
+        When a proposal in any worktree has more intents or decisions waiting for you than it had before, Windows shows a notice with its name and how many, also
+        with the window closed. A click opens that proposal. The same wait is told once, and not at all while you have that proposal in front of you. The tray's
+        icon has a red dot while anything waits.
+      </P>
+      <Callout title="Waits for the list of open proposals">
+        The app reads what waits from the server, at <C>/api/waiting</C>. The server does not give it yet: it comes with the page that lists every open proposal
+        in one place. Until then the app shows no notices.
+      </Callout>
+
+      <H2>Updates</H2>
+      <P>
+        The app looks for a new version when it opens and once a day, tells you when there is one, and installs it only when you accept. An update whose
+        signature does not match is refused, and the app stays on the version it has.
+      </P>
+    </>
+  );
+}

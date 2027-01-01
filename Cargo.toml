@@ -1,6 +1,8 @@
 [workspace]
 resolver = "2"
-members = ["crates/lastro-core"]
+members = ["crates/lastro-core", "apps/desktop"]
+# The desktop app needs the other programs built first, so it builds only by name.
+default-members = ["crates/lastro-core"]
 
 [profile.release]
 opt-level = "s"

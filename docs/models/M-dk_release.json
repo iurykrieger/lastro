@@ -1,0 +1,18 @@
+{
+  "name": "dk_release",
+  "inputs": {
+    "step": {
+      "type": "enum",
+      "values": [
+        "installer-in-release",
+        "signature-in-release",
+        "installs-for-the-user-only"
+      ]
+    }
+  },
+  "outputs": {
+    "present": {
+      "type": "bool"
+    }
+  }
+}

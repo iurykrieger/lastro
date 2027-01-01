@@ -1,0 +1,5 @@
+{
+  "name": "dk_window",
+  "module": "./sdks/typescript/subjects/desktop.mjs",
+  "export": "windowEvent"
+}

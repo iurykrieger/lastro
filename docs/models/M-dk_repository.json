@@ -1,0 +1,30 @@
+{
+  "name": "dk_repository",
+  "inputs": {
+    "folder": {
+      "type": "enum",
+      "values": [
+        "not-git",
+        "git-without-lastro",
+        "lastro-here",
+        "lastro-in-other-worktree"
+      ]
+    }
+  },
+  "outputs": {
+    "accepted": {
+      "type": "bool"
+    },
+    "kept": {
+      "type": "bool"
+    },
+    "why": {
+      "type": "enum",
+      "values": [
+        "none",
+        "not-git",
+        "no-lastro"
+      ]
+    }
+  }
+}

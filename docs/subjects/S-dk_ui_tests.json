@@ -1,0 +1,5 @@
+{
+  "name": "dk_ui_tests",
+  "module": "./sdks/typescript/subjects/desktop.mjs",
+  "export": "uiTests"
+}

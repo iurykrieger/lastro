@@ -1,0 +1,5 @@
+{
+  "name": "dk_update",
+  "module": "./sdks/typescript/subjects/desktop.mjs",
+  "export": "update"
+}

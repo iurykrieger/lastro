@@ -61,6 +61,8 @@ jobs:
         run: npx -w @lastro/sandbox playwright install --with-deps chromium
       - name: Sandbox UI tests
         run: npm run test:e2e -w @lastro/sandbox
+      - name: Desktop app's own pages (Playwright)
+        run: npm run test:pages -w @lastro/desktop
   dotnet:
     runs-on: ubuntu-latest
     env:
@@ -137,3 +139,40 @@ jobs:
             apps/docs/playwright-report
             apps/review/playwright-report
           retention-days: 7
+  # The desktop app, on the only system it is for: its rules in words, the installer, and the real window.
+  desktop:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+          components: clippy
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the engine and the review app the installer ships
+        run: npm install && npm run wasm && cargo build --release -p lastro-core && npm run build:ui
+      - name: Build the installer (unsigned here; the release signs it)
+        run: |
+          echo '{"bundle": {"createUpdaterArtifacts": false}}' > "$RUNNER_TEMP/unsigned.json"
+          npm run bundle -w @lastro/desktop -- --config "$RUNNER_TEMP/unsigned.json"
+      - name: App tests (the rules on Windows, and the real window through its WebView2)
+        run: |
+          cargo test -p lastro-core --lib desktop
+          cargo test -p lastro-desktop
+          npm run test:app -w @lastro/desktop
+      - name: Clippy
+        run: cargo clippy -p lastro-desktop -- -D warnings
+      - name: The installer installs for the user alone, with the engine and the review app
+        shell: pwsh
+        run: |
+          $setup = Get-Item target/release/bundle/nsis/*-setup.exe
+          Start-Process $setup -ArgumentList /S -Wait
+          foreach ($f in 'lastro-desktop.exe', 'engine/lastro.exe', 'engine/review/index.html', 'uninstall.exe') {
+            if (-not (Test-Path "$env:LOCALAPPDATA/Lastro/$f")) { throw "not installed: $f" }
+          }
+          if (Test-Path HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Lastro) { throw 'installed for every user' }

@@ -19,3 +19,5 @@ playwright-report/
 *.png
 # Lastro versions .lastro.yaml and docs/; .lastro/ is this machine's work in progress.
 .lastro/
+# What the desktop app's build writes
+apps/desktop/gen/

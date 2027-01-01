@@ -1,0 +1,5 @@
+{
+  "name": "dk_server_life",
+  "module": "./sdks/typescript/subjects/desktop.mjs",
+  "export": "serverLife"
+}

@@ -1,0 +1,22 @@
+{
+  "name": "dk_ui_tests",
+  "inputs": {
+    "test": {
+      "type": "enum",
+      "values": [
+        "opens-the-server-home",
+        "outside-link-in-browser",
+        "says-it-is-starting",
+        "busy-port-offers-retry",
+        "asks-for-the-folder",
+        "refused-folder-says-why",
+        "close-hides-and-returns"
+      ]
+    }
+  },
+  "outputs": {
+    "present": {
+      "type": "bool"
+    }
+  }
+}

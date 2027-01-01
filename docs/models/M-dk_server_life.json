@@ -1,0 +1,23 @@
+{
+  "name": "dk_server_life",
+  "inputs": {
+    "startedByApp": {
+      "type": "bool"
+    },
+    "event": {
+      "type": "enum",
+      "values": [
+        "server-died",
+        "quit"
+      ]
+    }
+  },
+  "outputs": {
+    "startsAgain": {
+      "type": "bool"
+    },
+    "stops": {
+      "type": "bool"
+    }
+  }
+}

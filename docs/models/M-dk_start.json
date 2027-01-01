@@ -1,0 +1,31 @@
+{
+  "name": "dk_start",
+  "inputs": {
+    "by": {
+      "type": "enum",
+      "values": [
+        "windows",
+        "person"
+      ]
+    },
+    "setting": {
+      "type": "enum",
+      "values": [
+        "never-changed",
+        "on",
+        "off"
+      ]
+    },
+    "toggled": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "startsWithWindows": {
+      "type": "bool"
+    },
+    "opensWindow": {
+      "type": "bool"
+    }
+  }
+}

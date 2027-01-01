@@ -23,6 +23,8 @@ jobs:
     # The version commit itself starts no release (a push with the GITHUB_TOKEN starts no workflow anyway).
     if: ${{ !startsWith(github.event.head_commit.message, 'Release plugin v') }}
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -71,3 +73,51 @@ jobs:
         run: |
           v="v${{ steps.version.outputs.version }}"
           gh release create "$v" --title "$v" --notes "$NOTES" --generate-notes
+
+  # The desktop app's installer (P63). The plugin's release is out by now, so a failure here takes nothing back: the app
+  # just finds no new version. One-time setup: `npx tauri signer generate`, its public key in plugins.updater.pubkey of
+  # apps/desktop/tauri.conf.json, and its private key and password in the two secrets below.
+  desktop:
+    needs: release
+    if: needs.release.outputs.version != ''
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      VERSION: ${{ needs.release.outputs.version }}
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: v${{ needs.release.outputs.version }}
+      - name: The key that signs the updates is set
+        run: |
+          key=$(jq -r .plugins.updater.pubkey apps/desktop/tauri.conf.json)
+          if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ] || [ -z "$key" ]; then
+            echo "::error::No desktop installer in this release: set the secret TAURI_SIGNING_PRIVATE_KEY and its public key in apps/desktop/tauri.conf.json."
+            exit 1
+          fi
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the engine and the review app the installer ships
+        run: npm install && npm run wasm && cargo build --release -p lastro-core && npm run build:ui
+      - name: Build and sign the installer
+        run: |
+          echo "{\"version\": \"$VERSION\"}" > "$RUNNER_TEMP/version.json"
+          npm run bundle -w @lastro/desktop -- --config "$RUNNER_TEMP/version.json"
+      - name: Add the installer, its signature and what the app's updater reads to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v="v$VERSION"
+          cd target/release/bundle/nsis
+          setup="Lastro_${VERSION}_x64-setup.exe"
+          jq -n --arg version "$VERSION" --rawfile signature "$setup.sig" --arg url "https://github.com/$GITHUB_REPOSITORY/releases/download/$v/$setup" \
+            '{version: $version, platforms: {"windows-x86_64": {signature: $signature, url: $url}}}' > latest.json
+          gh release upload "$v" "$setup" "$setup.sig" latest.json

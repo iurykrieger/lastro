@@ -1,0 +1,22 @@
+{
+  "name": "dk_update_check",
+  "inputs": {
+    "event": {
+      "type": "enum",
+      "values": [
+        "opening",
+        "running"
+      ]
+    },
+    "hours": {
+      "type": "int",
+      "min": 0,
+      "max": 48
+    }
+  },
+  "outputs": {
+    "checks": {
+      "type": "bool"
+    }
+  }
+}

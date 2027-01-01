@@ -1,0 +1,5 @@
+{
+  "name": "dk_notice",
+  "module": "./sdks/typescript/subjects/desktop.mjs",
+  "export": "notice"
+}

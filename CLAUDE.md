@@ -25,6 +25,9 @@ Every SDK lives in `sdks/<language>`; a new language port goes there too.
 - `apps/review`: Vite + React + shadcn/ui web app to browse features, proofs and proposals and review intents together
   (approve, amend, reject, decisions, threads, after rewrites). A Vite plugin (`server/api.ts`) serves `.lastro/` (or `LASTRO_DIR`)
   through the TS SDK's `reviewProposal`; no review logic of its own. Playwright tests in `e2e/` run on a fixture workspace.
+- `apps/desktop`: the Windows app (Tauri): a window on the persistent review server, in the tray, with notices and updates. What it
+  decides is in `crates/lastro-core/src/host/desktop.rs`; `src/` carries it out, and `ui/` has only the pages for when there is no
+  server to show. Never add a review screen here. Playwright: `pages` runs anywhere, `app` drives the real window on Windows.
 - `apps/docs`: Vite + React + shadcn/ui developer docs. Pages live in `src/pages`, the sidebar in `src/content/nav.ts`.
   Code samples come from `examples/shipping`, which `test/` runs through the real SDKs; the interactive examples in `src/live`
   run the real TS SDK and the WASM prover in the browser (build it with `npm run wasm` first); Playwright UI tests are in `e2e/`.
@@ -89,6 +92,8 @@ npm run test:e2e -w @lastro/docs     # docs UI tests (Playwright)
 npm run build:ui                     # the review app `lastro ui` serves (needed by npm run review too)
 npm run review                       # the review app on this repository's .lastro/ (LASTRO_DIR=... for another)
 npm run test:e2e -w @lastro/review   # review app UI tests (Playwright, on a fixture workspace)
+npm run app -w @lastro/desktop       # builds the desktop app, without the installer (Windows; needs the program and build:ui)
+npm run test:pages -w @lastro/desktop && npm run test:app -w @lastro/desktop   # desktop app UI tests (Playwright)
 npm test -w @lastro/plugin           # Claude Code / Codex plugin hooks, through the real CLI
 claude plugin test plugins/lastro-board   # the Claude Code mod's tests
 dotnet test sdks/dotnet          # .NET SDK tests (needs the program; comparisons need the TS build)

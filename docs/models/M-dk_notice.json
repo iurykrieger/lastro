@@ -1,0 +1,47 @@
+{
+  "name": "dk_notice",
+  "inputs": {
+    "before": {
+      "type": "int",
+      "min": 0,
+      "max": 2
+    },
+    "now": {
+      "type": "int",
+      "min": 0,
+      "max": 3
+    },
+    "screen": {
+      "type": "enum",
+      "values": [
+        "closed",
+        "other-page",
+        "that-proposal"
+      ]
+    },
+    "otherWaits": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "notices": {
+      "type": "int",
+      "min": 0,
+      "max": 2
+    },
+    "count": {
+      "type": "int",
+      "min": 0,
+      "max": 3
+    },
+    "named": {
+      "type": "bool"
+    },
+    "opensProposal": {
+      "type": "bool"
+    },
+    "marked": {
+      "type": "bool"
+    }
+  }
+}

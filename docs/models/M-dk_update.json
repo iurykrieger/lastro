@@ -1,0 +1,30 @@
+{
+  "name": "dk_update",
+  "inputs": {
+    "newer": {
+      "type": "bool"
+    },
+    "answer": {
+      "type": "enum",
+      "values": [
+        "none",
+        "yes",
+        "no"
+      ]
+    },
+    "signatureOk": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "asks": {
+      "type": "bool"
+    },
+    "installs": {
+      "type": "bool"
+    },
+    "refuses": {
+      "type": "bool"
+    }
+  }
+}

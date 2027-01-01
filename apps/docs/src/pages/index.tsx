@@ -5,7 +5,7 @@ import { ExampleBugs, ExampleLogin, ExampleReview, ExampleShipping, ExampleTrust
 import { ConceptDecisions, ConceptIntents, ConceptPipeline, ConceptProposals, ConceptReceipts, ConceptReview, ConceptSpec, ConceptVerdicts } from "./concepts";
 import { CliLlm, CliOverview, CliWorkspace } from "./cli";
 import { ConceptNotation } from "./notation";
-import { PluginAgents, PluginReviewApp } from "./plugins";
+import { PluginAgents, PluginDesktop, PluginReviewApp } from "./plugins";
 import { SdkDotnet, SdkGo, SdkInterop, SdkTests, SdkTypeScript } from "./sdks";
 import { RefDataModel, RefEngine, RefLsl } from "./reference";
 import { RuntimeDrivers, RuntimeEvidence, RuntimeFeatureMap, RuntimeStateMachines } from "./runtime";
@@ -40,6 +40,7 @@ export const PAGE_COMPONENTS: Record<string, ComponentType> = {
   "cli/llm": CliLlm,
   "plugins/agents": PluginAgents,
   "plugins/review-app": PluginReviewApp,
+  "plugins/desktop": PluginDesktop,
   "sdks/typescript": SdkTypeScript,
   "sdks/go": SdkGo,
   "sdks/dotnet": SdkDotnet,

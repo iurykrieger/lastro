@@ -1,0 +1,5 @@
+{
+  "name": "dk_release",
+  "module": "./sdks/typescript/subjects/desktop.mjs",
+  "export": "release"
+}

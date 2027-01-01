@@ -596,7 +596,7 @@ fn git_path(dir: &Path, args: &[&str]) -> Option<PathBuf> {
 }
 
 /// The repository a folder belongs to: its git folder, the same for every worktree.
-fn repository(dir: &Path) -> Option<PathBuf> {
+pub fn repository(dir: &Path) -> Option<PathBuf> {
     git_path(dir, &["rev-parse", "--path-format=absolute", "--git-common-dir"])
 }
 

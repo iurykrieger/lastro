@@ -1,0 +1,29 @@
+{
+  "name": "dk_window",
+  "inputs": {
+    "visible": {
+      "type": "bool"
+    },
+    "event": {
+      "type": "enum",
+      "values": [
+        "close",
+        "tray-click",
+        "open-again",
+        "menu-open",
+        "quit"
+      ]
+    }
+  },
+  "outputs": {
+    "running": {
+      "type": "bool"
+    },
+    "visible": {
+      "type": "bool"
+    },
+    "samePage": {
+      "type": "bool"
+    }
+  }
+}

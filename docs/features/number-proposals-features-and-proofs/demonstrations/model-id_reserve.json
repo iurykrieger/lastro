@@ -1,0 +1,7 @@
+{
+  "model": "id_reserve",
+  "fields": {
+    "in.worktrees": "int[2..8]",
+    "out.distinct": "bool"
+  }
+}

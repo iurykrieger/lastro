@@ -1,0 +1,58 @@
+{
+  "id": "PRF946",
+  "slug": "next-number-never-reused",
+  "name": "O próximo número nunca repete um já usado",
+  "description": "O próximo número é o seguinte ao maior já usado ou reservado no tipo, mesmo que o item que o usava tenha sido removido, e não depende dos outros tipos.",
+  "intent": "identificadores-curtos-e-slugs.I2",
+  "model": "id_next",
+  "subject": "id_next",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.next"
+        },
+        {
+          "op": "add",
+          "args": [
+            {
+              "op": "ite",
+              "args": [
+                {
+                  "op": "ge",
+                  "args": [
+                    {
+                      "var": "in.main"
+                    },
+                    {
+                      "var": "in.reserved"
+                    }
+                  ]
+                },
+                {
+                  "var": "in.main"
+                },
+                {
+                  "var": "in.reserved"
+                }
+              ]
+            },
+            {
+              "const": 1
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "um número nunca é usado de novo"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

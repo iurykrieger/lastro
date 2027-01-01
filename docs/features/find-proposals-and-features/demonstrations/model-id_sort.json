@@ -1,0 +1,9 @@
+{
+  "model": "id_sort",
+  "fields": {
+    "in.a": "int[1..12]",
+    "in.b": "int[1..12]",
+    "in.dir": "enum[\"asc\",\"desc\"]",
+    "out.aFirst": "bool"
+  }
+}

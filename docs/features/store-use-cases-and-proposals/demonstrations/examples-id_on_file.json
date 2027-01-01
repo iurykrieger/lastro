@@ -1,0 +1,31 @@
+{
+  "model": "id_on_file",
+  "subject": "id_on_file",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "kind": "proposal"
+      },
+      "after": {
+        "hasId": true
+      }
+    },
+    {
+      "input": {
+        "kind": "feature"
+      },
+      "after": {
+        "hasId": true
+      }
+    },
+    {
+      "input": {
+        "kind": "proof"
+      },
+      "after": {
+        "hasId": true
+      }
+    }
+  ]
+}

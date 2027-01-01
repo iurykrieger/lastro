@@ -1,0 +1,50 @@
+{
+  "id": "PRF958",
+  "slug": "slug-highlight-tests",
+  "name": "O slug em destaque tem testes de tela",
+  "description": "Existem os testes Playwright do slug no topo da página e na paleta, do botão de copiar, da etiqueta do identificador e do nome nas frases.",
+  "intent": "identificadores-curtos-e-slugs.I7",
+  "model": "id_ui_tests",
+  "subject": "id_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "slug-on-page-top"
+        },
+        {
+          "const": "slug-in-palette"
+        },
+        {
+          "const": "slug-copy"
+        },
+        {
+          "const": "id-pill"
+        },
+        {
+          "const": "names-in-sentences"
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.present"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "no topo da página e na paleta de comandos",
+    "mostra o slug em destaque, em fonte mono e com botão de copiar, ao lado do nome, e o identificador curto como uma etiqueta discreta"
+  ],
+  "replaces": [
+    "id-pill-tests"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

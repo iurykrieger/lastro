@@ -1,0 +1,11 @@
+{
+  "model": "id_clash",
+  "fields": {
+    "in.command": "enum[\"writes\",\"reads\"]",
+    "in.main": "enum[\"free\",\"same-item\",\"other-item\"]",
+    "out.mainKept": "bool",
+    "out.nextFree": "bool",
+    "out.renumbered": "bool",
+    "out.told": "bool"
+  }
+}

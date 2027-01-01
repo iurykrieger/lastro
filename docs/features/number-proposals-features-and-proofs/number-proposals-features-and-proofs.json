@@ -1,0 +1,10 @@
+{
+  "id": "F87",
+  "slug": "number-proposals-features-and-proofs",
+  "name": "Numerar propostas, features e provas",
+  "description": "Cada proposta, feature e prova tem, além do slug, um identificador curto, um acrônimo do tipo com até três letras seguido de um número sem traço nem zeros à esquerda, como `P12`, `F81` e `PRF412`, numerado uma vez por tipo no repositório e nunca usado de novo, e dentro de uma proposta os intents são `I1`, `I2` e as decisões `D1`, `D2`, com um intent citado fora dela como `P12.I1`. Uma proposta recebe o seu número quando é criada, já no rascunho; uma feature e uma prova novas recebem o seu quando a proposta é aplicada e, até lá, aparecem pelo slug, marcadas como novas; uma prova derivada direto de uma feature recebe o seu ao ser gravada na pasta dela. O número fica fora do que a aprovação assina e da linha de base das features, então trocá-lo não muda nenhuma aprovação, prova nem referência; o próximo número é o seguinte ao maior já usado na branch principal ou reservado por qualquer worktree do computador, com uma reserva de cada vez, e, quando dois computadores pegam o mesmo, quem entrou primeiro na branch principal fica com ele e o próximo comando que grava dá ao outro o próximo número livre e diz qual número mudou para qual.",
+  "history": [
+    "identificadores-curtos-e-slugs"
+  ],
+  "language": "pt-BR"
+}

@@ -1,0 +1,25 @@
+{
+  "model": "id_default_order",
+  "subject": "id_default_order",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "list": "proposals"
+      },
+      "after": {
+        "column": "id",
+        "dir": "desc"
+      }
+    },
+    {
+      "input": {
+        "list": "features"
+      },
+      "after": {
+        "column": "slug",
+        "dir": "asc"
+      }
+    }
+  ]
+}

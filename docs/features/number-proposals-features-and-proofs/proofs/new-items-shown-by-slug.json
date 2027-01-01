@@ -1,0 +1,52 @@
+{
+  "id": "PRF949",
+  "slug": "new-items-shown-by-slug",
+  "name": "Na revisão, o item novo é marcado como novo",
+  "description": "Uma feature ou prova nova em revisão aparece marcada como nova, sem número.",
+  "intent": "identificadores-curtos-e-slugs.I3",
+  "model": "id_when",
+  "subject": "id_when",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.moment"
+        },
+        {
+          "const": "feature-in-review"
+        },
+        {
+          "const": "proof-in-review"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.markedNew"
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.numbered"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "na revisão aparecem pelo slug",
+    "marcadas como novas",
+    "Uma feature e uma prova novas recebem o seu só no apply"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

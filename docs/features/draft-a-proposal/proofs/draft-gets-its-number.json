@@ -1,0 +1,35 @@
+{
+  "id": "PRF955",
+  "slug": "draft-gets-its-number",
+  "name": "O rascunho já nasce com número",
+  "description": "Um rascunho recebe o número da proposta ao ser criado.",
+  "intent": "identificadores-curtos-e-slugs.I3",
+  "model": "id_when",
+  "subject": "id_when",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.moment"
+        },
+        {
+          "const": "proposal-draft"
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.numbered"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "já no rascunho",
+    "Uma proposta recebe o número na criação"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

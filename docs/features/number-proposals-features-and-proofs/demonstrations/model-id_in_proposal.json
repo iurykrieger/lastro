@@ -1,0 +1,11 @@
+{
+  "model": "id_in_proposal",
+  "fields": {
+    "in.place": "enum[\"inside\",\"outside\"]",
+    "in.position": "int[1..12]",
+    "in.what": "enum[\"intent\",\"decision\"]",
+    "out.citesProposal": "bool",
+    "out.letter": "enum[\"I\",\"D\",\"other\"]",
+    "out.number": "int[0..12]"
+  }
+}

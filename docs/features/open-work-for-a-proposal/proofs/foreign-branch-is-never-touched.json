@@ -1,0 +1,52 @@
+{
+  "id": "PRF961",
+  "slug": "foreign-branch-is-never-touched",
+  "name": "Uma branch de outro dono não é tocada",
+  "description": "Quando a branch com aquele nome não é da proposta, o comando recusa e não muda nada.",
+  "intent": "identificadores-curtos-e-slugs.I6",
+  "model": "id_worktree",
+  "subject": "id_worktree",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.branch"
+        },
+        {
+          "const": "foreign"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.action"
+            },
+            {
+              "const": "refused"
+            }
+          ]
+        },
+        {
+          "var": "out.untouched"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "uma branch que não é daquela proposta",
+    "nunca sobrescreve uma branch que não é daquela proposta",
+    "nunca sobrescreve uma branch que não é daquela proposta"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

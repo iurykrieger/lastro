@@ -1,0 +1,8 @@
+{
+  "model": "id_slug_unique",
+  "fields": {
+    "in.kind": "enum[\"proposal\",\"feature\",\"proof\"]",
+    "in.taken": "enum[\"free\",\"same-kind\",\"other-kind\"]",
+    "out.accepted": "bool"
+  }
+}

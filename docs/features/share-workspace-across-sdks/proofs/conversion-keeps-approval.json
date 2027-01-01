@@ -1,0 +1,39 @@
+{
+  "id": "PRF970",
+  "slug": "conversion-keeps-approval",
+  "name": "Converter mantém a aprovação nos três SDKs",
+  "description": "A aprovação vale depois da conversão exatamente quando valia antes, nos três SDKs.",
+  "intent": "identificadores-curtos-e-slugs.I9",
+  "model": "id_convert_open",
+  "subject": "id_convert_open",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.approvalValid"
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.approval"
+            },
+            {
+              "const": "valid"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "a aprovação que valia continua valendo, igual nos três SDKs"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

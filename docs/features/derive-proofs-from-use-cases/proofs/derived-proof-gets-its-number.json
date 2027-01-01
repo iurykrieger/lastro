@@ -1,0 +1,38 @@
+{
+  "id": "PRF939",
+  "slug": "derived-proof-gets-its-number",
+  "name": "A prova derivada recebe o número ao ser gravada",
+  "description": "Uma prova derivada direto de uma feature, sem proposta, é gravada já com número.",
+  "intent": "identificadores-curtos-e-slugs.I3",
+  "model": "id_when",
+  "subject": "id_when",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.moment"
+        },
+        {
+          "const": "derived-proof-written"
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.numbered"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Uma prova derivada direto de uma feature",
+    "recebe o número ao ser gravada"
+  ],
+  "replaces": [
+    "derived-proof-has-no-number"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

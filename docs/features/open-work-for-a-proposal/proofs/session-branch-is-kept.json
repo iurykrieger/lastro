@@ -1,0 +1,41 @@
+{
+  "id": "PRF962",
+  "slug": "session-branch-is-kept",
+  "name": "A branch da sessão é mantida e mostrada",
+  "description": "Numa sessão que nasceu em outra branch, nada é renomeado, a proposta guarda o nome da branch e o app o mostra.",
+  "intent": "identificadores-curtos-e-slugs.I6",
+  "model": "id_session_branch",
+  "subject": "id_session_branch",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.renamed"
+            }
+          ]
+        },
+        {
+          "var": "out.recorded"
+        },
+        {
+          "var": "out.shown"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "o Lastro não renomeia nada",
+    "guarda o nome dela",
+    "o app o mostra"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

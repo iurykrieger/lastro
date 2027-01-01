@@ -1,0 +1,59 @@
+{
+  "id": "PRF922",
+  "slug": "feature-and-proof-files-by-slug",
+  "name": "A feature e a prova ficam em arquivos com o slug",
+  "description": "O arquivo da feature, o da prova e a pasta levam só o slug, e tudo o que apontam é por slug.",
+  "intent": "identificadores-curtos-e-slugs.I1",
+  "model": "id_file_names",
+  "subject": "id_file_names",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.file"
+        },
+        {
+          "const": "feature"
+        },
+        {
+          "const": "proof"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.name"
+            },
+            {
+              "const": "slug"
+            }
+          ]
+        },
+        {
+          "var": "out.refsBySlug"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "também nos nomes de pastas e arquivos",
+    "sem `P-` nem `F-`",
+    "tudo o que um arquivo aponta aponta por ele, nunca pelo número"
+  ],
+  "replaces": [
+    "apply-names-by-slug",
+    "feature-in-docs-folder"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

@@ -1,0 +1,10 @@
+{
+  "model": "id_convert_open",
+  "fields": {
+    "in.approval": "enum[\"valid\",\"stale\",\"none\"]",
+    "in.command": "enum[\"writes\",\"reads\"]",
+    "in.sdk": "enum[\"typescript\",\"dotnet\",\"go\"]",
+    "out.approvalValid": "bool",
+    "out.converted": "bool"
+  }
+}

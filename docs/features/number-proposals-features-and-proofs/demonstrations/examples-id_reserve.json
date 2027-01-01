@@ -1,0 +1,63 @@
+{
+  "model": "id_reserve",
+  "subject": "id_reserve",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "worktrees": 2
+      },
+      "after": {
+        "distinct": true
+      }
+    },
+    {
+      "input": {
+        "worktrees": 3
+      },
+      "after": {
+        "distinct": true
+      }
+    },
+    {
+      "input": {
+        "worktrees": 4
+      },
+      "after": {
+        "distinct": true
+      }
+    },
+    {
+      "input": {
+        "worktrees": 5
+      },
+      "after": {
+        "distinct": true
+      }
+    },
+    {
+      "input": {
+        "worktrees": 6
+      },
+      "after": {
+        "distinct": true
+      }
+    },
+    {
+      "input": {
+        "worktrees": 7
+      },
+      "after": {
+        "distinct": true
+      }
+    },
+    {
+      "input": {
+        "worktrees": 8
+      },
+      "after": {
+        "distinct": true
+      }
+    }
+  ]
+}

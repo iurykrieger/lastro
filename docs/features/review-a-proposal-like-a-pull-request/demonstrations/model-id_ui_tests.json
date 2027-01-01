@@ -1,0 +1,7 @@
+{
+  "model": "id_ui_tests",
+  "fields": {
+    "in.test": "enum[\"slug-on-page-top\",\"slug-in-palette\",\"slug-copy\",\"id-pill\",\"names-in-sentences\",\"slug-on-proposal-rows\",\"slug-on-feature-rows\",\"no-prefix-in-lists\",\"sort-and-address\"]",
+    "out.present": "bool"
+  }
+}

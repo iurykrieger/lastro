@@ -1,0 +1,25 @@
+{
+  "model": "id_import",
+  "subject": "id_import",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "taken": false
+      },
+      "after": {
+        "renumbered": false,
+        "approvalValid": true
+      }
+    },
+    {
+      "input": {
+        "taken": true
+      },
+      "after": {
+        "renumbered": true,
+        "approvalValid": true
+      }
+    }
+  ]
+}

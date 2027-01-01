@@ -1,0 +1,67 @@
+{
+  "id": "PRF965",
+  "slug": "id-sorts-by-number",
+  "name": "O identificador ordena pelo número",
+  "description": "P9 vem antes de P12: entre dois identificadores, a ordem é a dos números, e a ordem inversa a inverte.",
+  "intent": "identificadores-curtos-e-slugs.I8",
+  "model": "id_sort",
+  "subject": "id_sort",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "neq",
+      "args": [
+        {
+          "var": "in.a"
+        },
+        {
+          "var": "in.b"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.aFirst"
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.dir"
+                },
+                {
+                  "const": "asc"
+                }
+              ]
+            },
+            {
+              "op": "lt",
+              "args": [
+                {
+                  "var": "in.a"
+                },
+                {
+                  "var": "in.b"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "O identificador ordena pelo número",
+    "O identificador ordena pelo número"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

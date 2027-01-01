@@ -1,0 +1,9 @@
+{
+  "model": "id_columns",
+  "fields": {
+    "in.column": "enum[\"id\",\"slug\",\"name\",\"status\",\"stage\",\"proofs\"]",
+    "in.list": "enum[\"proposals\",\"features\"]",
+    "out.keptInAddress": "bool",
+    "out.offered": "bool"
+  }
+}

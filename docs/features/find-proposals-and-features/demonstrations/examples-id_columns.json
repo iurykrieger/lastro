@@ -1,0 +1,127 @@
+{
+  "model": "id_columns",
+  "subject": "id_columns",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "column": "id",
+        "list": "proposals"
+      },
+      "after": {
+        "offered": true,
+        "keptInAddress": true
+      }
+    },
+    {
+      "input": {
+        "column": "id",
+        "list": "features"
+      },
+      "after": {
+        "offered": true,
+        "keptInAddress": true
+      }
+    },
+    {
+      "input": {
+        "column": "slug",
+        "list": "proposals"
+      },
+      "after": {
+        "offered": true,
+        "keptInAddress": true
+      }
+    },
+    {
+      "input": {
+        "column": "slug",
+        "list": "features"
+      },
+      "after": {
+        "offered": true,
+        "keptInAddress": true
+      }
+    },
+    {
+      "input": {
+        "column": "name",
+        "list": "proposals"
+      },
+      "after": {
+        "offered": true,
+        "keptInAddress": true
+      }
+    },
+    {
+      "input": {
+        "column": "name",
+        "list": "features"
+      },
+      "after": {
+        "offered": true,
+        "keptInAddress": true
+      }
+    },
+    {
+      "input": {
+        "column": "status",
+        "list": "proposals"
+      },
+      "after": {
+        "offered": true,
+        "keptInAddress": true
+      }
+    },
+    {
+      "input": {
+        "column": "status",
+        "list": "features"
+      },
+      "after": {
+        "offered": false,
+        "keptInAddress": false
+      }
+    },
+    {
+      "input": {
+        "column": "stage",
+        "list": "proposals"
+      },
+      "after": {
+        "offered": true,
+        "keptInAddress": true
+      }
+    },
+    {
+      "input": {
+        "column": "stage",
+        "list": "features"
+      },
+      "after": {
+        "offered": false,
+        "keptInAddress": false
+      }
+    },
+    {
+      "input": {
+        "column": "proofs",
+        "list": "proposals"
+      },
+      "after": {
+        "offered": false,
+        "keptInAddress": false
+      }
+    },
+    {
+      "input": {
+        "column": "proofs",
+        "list": "features"
+      },
+      "after": {
+        "offered": true,
+        "keptInAddress": true
+      }
+    }
+  ]
+}

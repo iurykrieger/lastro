@@ -1,0 +1,137 @@
+{
+  "model": "id_file_names",
+  "subject": "id_file_names",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "file": "feature"
+      },
+      "after": {
+        "name": "slug",
+        "refsBySlug": true,
+        "place": "docs"
+      }
+    },
+    {
+      "input": {
+        "file": "proof"
+      },
+      "after": {
+        "name": "slug",
+        "refsBySlug": true,
+        "place": "docs"
+      }
+    },
+    {
+      "input": {
+        "file": "proposal"
+      },
+      "after": {
+        "name": "slug",
+        "refsBySlug": true,
+        "place": "docs"
+      }
+    },
+    {
+      "input": {
+        "file": "applied-feature"
+      },
+      "after": {
+        "name": "slug",
+        "refsBySlug": true,
+        "place": "docs"
+      }
+    },
+    {
+      "input": {
+        "file": "applied-proof"
+      },
+      "after": {
+        "name": "slug",
+        "refsBySlug": true,
+        "place": "docs"
+      }
+    },
+    {
+      "input": {
+        "file": "applied-proposal"
+      },
+      "after": {
+        "name": "slug",
+        "refsBySlug": true,
+        "place": "docs"
+      }
+    },
+    {
+      "input": {
+        "file": "record"
+      },
+      "after": {
+        "name": "slug",
+        "refsBySlug": true,
+        "place": "lastro"
+      }
+    },
+    {
+      "input": {
+        "file": "plan"
+      },
+      "after": {
+        "name": "slug",
+        "refsBySlug": true,
+        "place": "docs"
+      }
+    },
+    {
+      "input": {
+        "file": "bundle"
+      },
+      "after": {
+        "name": "slug",
+        "refsBySlug": true,
+        "place": "other"
+      }
+    },
+    {
+      "input": {
+        "file": "derived-proof"
+      },
+      "after": {
+        "name": "slug",
+        "refsBySlug": true,
+        "place": "docs"
+      }
+    },
+    {
+      "input": {
+        "file": "summary"
+      },
+      "after": {
+        "name": "slug",
+        "refsBySlug": true,
+        "place": "lastro"
+      }
+    },
+    {
+      "input": {
+        "file": "amended-proposal"
+      },
+      "after": {
+        "name": "slug",
+        "refsBySlug": true,
+        "place": "docs"
+      }
+    },
+    {
+      "input": {
+        "file": "gate-message"
+      },
+      "after": {
+        "name": "slug",
+        "refsBySlug": true,
+        "place": "docs"
+      }
+    }
+  ]
+}

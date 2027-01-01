@@ -1,0 +1,55 @@
+{
+  "model": "id_repo",
+  "subject": "id_repo",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "check": "no-prefix"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "check": "slugs-unique"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "check": "only-markdown"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "check": "every-item-numbered"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "check": "numbers-unique"
+      },
+      "after": {
+        "holds": true
+      }
+    },
+    {
+      "input": {
+        "check": "refs-by-slug"
+      },
+      "after": {
+        "holds": true
+      }
+    }
+  ]
+}

@@ -94,3 +94,91 @@ Id: P58
 - **I7** modify `review-a-proposal-like-a-pull-request`, modify `find-proposals-and-features` (approved): Nas listas, no topo da página e na paleta de comandos, cada proposta, feature e prova mostra o slug em destaque, em fonte mono e com botão de copiar, ao lado do nome, e o identificador curto como uma etiqueta discreta. O slug nunca aparece com prefixo, e dentro de frases o app usa o nome.
 - **I8** modify `find-proposals-and-features` (approved): A lista de propostas mostra e ordena por identificador, slug, nome, status e estágio, e a de features por identificador, slug, nome e status das provas. O identificador ordena pelo número. Propostas começam pelas mais novas e features pelo slug. A busca acha também pelo slug e traz primeiro o item cujo identificador foi digitado inteiro. A ordem fica no endereço da página.
 - **I9** modify `store-use-cases-and-proposals`, modify `share-workspace-across-sdks` (approved): As propostas, features e provas deste repositório são convertidas uma vez, sem reescrever o histórico do git: os arquivos perdem o prefixo e cada item recebe um número pela ordem em que entrou no repositório. Os textos escritos por pessoas não mudam. Uma proposta aberta numa worktree é convertida no primeiro comando que a grava, e a aprovação que valia continua valendo, igual nos três SDKs.
+
+## Applied
+
+- modify `store-use-cases-and-proposals`
+- modify `apply-proposal`
+- modify `capture-plan-as-proposal`
+- modify `carry-proposal-between-machines`
+- modify `derive-proofs-from-use-cases`
+- modify `keep-proofs-in-use-cases`
+- modify `render-receipt`
+- modify `amend-proposal-until-merged`
+- modify `gate-agent-edits-on-review`
+- add `number-proposals-features-and-proofs`
+- modify `draft-a-proposal`
+- modify `run-pipeline-from-cli`
+- modify `review-a-proposal-like-a-pull-request`
+- add `open-work-for-a-proposal`
+- modify `find-proposals-and-features`
+- modify `share-workspace-across-sdks`
+
+Proofs:
+
+- `feature-and-proof-files-by-slug`
+- `proposal-file-by-slug`
+- `local-record-by-slug`
+- `slug-unique-in-repository`
+- `repo-names-without-prefix`
+- `apply-writes-slug-names`
+- `plan-file-by-slug`
+- `plan-slug-never-repeats`
+- `bundle-file-by-slug`
+- `derived-proof-file-by-slug`
+- `regression-proof-file-by-slug`
+- `summary-file-by-slug`
+- `amended-proposal-keeps-slug-file`
+- `gate-names-slug-file`
+- `id-is-letters-and-number`
+- `id-names-its-kind`
+- `next-number-never-reused`
+- `intents-numbered-in-proposal`
+- `id-kept-in-the-file`
+- `repo-items-are-numbered`
+- `number-given-when-it-exists`
+- `new-items-shown-by-slug`
+- `rejected-intent-spends-no-number`
+- `apply-numbers-new-items`
+- `draft-gets-its-number`
+- `plan-draft-gets-its-number`
+- `derived-proof-gets-its-number`
+- `renumbering-changes-nothing`
+- `worktrees-never-share-a-number`
+- `later-item-takes-next-number`
+- `new-number-is-the-next-free`
+- `imported-number-taken-moves-on`
+- `commands-take-id-or-slug`
+- `every-address-form-opens-the-page`
+- `worktree-named-by-slug`
+- `existing-worktree-is-shown`
+- `foreign-branch-is-never-touched`
+- `session-branch-is-kept`
+- `slug-highlight-tests`
+- `slug-on-rows-tests`
+- `sort-columns-of-each-list`
+- `id-sorts-by-number`
+- `default-order-of-each-list`
+- `search-finds-id-and-slug`
+- `full-id-comes-first`
+- `sort-tests`
+- `conversion-follows-entry-order`
+- `open-proposal-converted-on-write`
+- `conversion-keeps-approval`
+
+Replaced:
+
+- `apply-names-by-slug`
+- `apply-writes-docs`
+- `derive-names-proof-by-slug`
+- `derived-proof-has-no-number`
+- `feature-in-docs-folder`
+- `id-pill-tests`
+- `new-feature-has-no-number`
+- `plan-saved-by-slug`
+- `plan-saved-without-number`
+- `proof-file-named-by-slug`
+- `proposal-md-points-by-id`
+- `record-stays-in-lastro`
+- `repo-ids-have-no-numbers`
+- `repo-proposals-are-markdown`

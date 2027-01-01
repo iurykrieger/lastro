@@ -1,0 +1,47 @@
+{
+  "id": "PRF926",
+  "slug": "repo-names-without-prefix",
+  "name": "Este repositório não tem mais prefixos",
+  "description": "Em docs/ deste repositório nenhuma proposta, feature ou prova tem prefixo no nome, os slugs não se repetem no tipo, as propostas são só Markdown e toda referência é por slug.",
+  "intent": "identificadores-curtos-e-slugs.I1",
+  "model": "id_repo",
+  "subject": "id_repo",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.check"
+        },
+        {
+          "const": "no-prefix"
+        },
+        {
+          "const": "slugs-unique"
+        },
+        {
+          "const": "only-markdown"
+        },
+        {
+          "const": "refs-by-slug"
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.holds"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Proposta, feature e prova são chamadas pelo slug limpo",
+    "sem `P-` nem `F-`"
+  ],
+  "replaces": [
+    "repo-proposals-are-markdown"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

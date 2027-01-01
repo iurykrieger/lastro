@@ -1,0 +1,67 @@
+{
+  "id": "PRF924",
+  "slug": "local-record-by-slug",
+  "name": "O registro local leva o slug e fica no .lastro",
+  "description": "O registro da proposta se chama só pelo slug e continua fora do docs/, no .lastro/.",
+  "intent": "identificadores-curtos-e-slugs.I1",
+  "model": "id_file_names",
+  "subject": "id_file_names",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.file"
+        },
+        {
+          "const": "record"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.name"
+            },
+            {
+              "const": "slug"
+            }
+          ]
+        },
+        {
+          "var": "out.refsBySlug"
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.place"
+            },
+            {
+              "const": "lastro"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "também nos nomes de pastas e arquivos",
+    "sem `P-` nem `F-`",
+    "tudo o que um arquivo aponta aponta por ele, nunca pelo número",
+    "também nos nomes de pastas e arquivos"
+  ],
+  "replaces": [
+    "record-stays-in-lastro"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

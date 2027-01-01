@@ -1,0 +1,11 @@
+{
+  "model": "id_convert",
+  "fields": {
+    "in.entered": "enum[\"before\",\"same-commit\",\"after\"]",
+    "in.kind": "enum[\"proposal\",\"feature\",\"proof\"]",
+    "in.slugFirst": "bool",
+    "out.lowerNumber": "bool",
+    "out.prefixGone": "bool",
+    "out.proseKept": "bool"
+  }
+}

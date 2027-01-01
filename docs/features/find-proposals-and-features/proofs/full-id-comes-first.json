@@ -1,0 +1,38 @@
+{
+  "id": "PRF968",
+  "slug": "full-id-comes-first",
+  "name": "O identificador inteiro traz o item primeiro",
+  "description": "Quando a busca é um identificador inteiro, aquele item é o primeiro da lista.",
+  "intent": "identificadores-curtos-e-slugs.I8",
+  "model": "id_search",
+  "subject": "id_search",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.query"
+        },
+        {
+          "const": "full-id"
+        },
+        {
+          "const": "full-id-lower"
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.first"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "cujo identificador foi digitado inteiro",
+    "traz primeiro o item"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

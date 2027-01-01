@@ -1,0 +1,10 @@
+{
+  "id": "F88",
+  "slug": "open-work-for-a-proposal",
+  "name": "Abrir a branch e a worktree de uma proposta",
+  "description": "`lastro worktree <proposal>` abre o trabalho de uma proposta: cria a branch com o nome exato do slug, a partir da branch principal, e uma worktree numa pasta com o mesmo nome, ou diz onde elas estão quando já existem, e recusa, sem mudar nada, quando a branch com esse nome não é daquela proposta. O plugin instrui o agente a usar esse comando para começar uma proposta a partir da branch principal. Numa sessão que já nasceu em outra branch, nada é renomeado: a proposta guarda o nome da branch em que está, e o app o mostra quando é diferente do slug.",
+  "history": [
+    "identificadores-curtos-e-slugs"
+  ],
+  "language": "pt-BR"
+}

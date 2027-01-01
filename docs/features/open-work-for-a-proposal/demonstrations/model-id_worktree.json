@@ -1,0 +1,12 @@
+{
+  "model": "id_worktree",
+  "fields": {
+    "in.branch": "enum[\"none\",\"own\",\"foreign\"]",
+    "out.action": "enum[\"created\",\"exists\",\"refused\"]",
+    "out.branchIsSlug": "bool",
+    "out.folderIsSlug": "bool",
+    "out.fromMain": "bool",
+    "out.saysWhere": "bool",
+    "out.untouched": "bool"
+  }
+}

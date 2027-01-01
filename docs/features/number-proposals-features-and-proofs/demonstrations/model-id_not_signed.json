@@ -1,0 +1,11 @@
+{
+  "model": "id_not_signed",
+  "fields": {
+    "in.renumbered": "enum[\"proposal\",\"feature\",\"proof\",\"all\"]",
+    "in.sdk": "enum[\"typescript\",\"dotnet\",\"go\"]",
+    "out.approvalValid": "bool",
+    "out.proofsKept": "bool",
+    "out.refsKept": "bool",
+    "out.sameBaseline": "bool"
+  }
+}

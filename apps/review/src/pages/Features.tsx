@@ -2,15 +2,17 @@ import { useEffect, useMemo } from "react";
 import type { Proposal, Feature } from "@lastro/sdk";
 import { Badge } from "@lastro/ui/components/ui/badge";
 import { ChangeBadge, Empty, ProposalStatusBadge } from "@/components/bits";
-import { FindBar, useFind, type FilterView } from "@/components/FindBar";
-import { FEATURE_FILTERS, PROOF_CHOICES, PROOF_LABEL, applyFind, choiceCounts, choicesOf, describeFind, featureItem } from "@/lib/find";
+import { IdPill, Slug } from "@/components/Menu";
+import { named } from "@/lib/names";
+import { FindBar, SortBar, useFind, type FilterView } from "@/components/FindBar";
+import { FEATURE_FILTERS, PROOF_CHOICES, PROOF_LABEL, listed, choiceCounts, choicesOf, describeFind, featureItem } from "@/lib/find";
 import { DescriptionDiff } from "@/components/FeatureChange";
 import { href, type Route } from "@/lib/router";
 import { reviewOpen } from "@/lib/review";
 import { useWorkspace } from "@/lib/workspace";
 import { cn } from "@/lib/utils";
 
-/** One row of the list: stacked below 768 px, the feature's facts as columns from there (P-015). */
+/** One row of the list: stacked below 768 px, the feature's facts as columns from there (P15). */
 const ROW = "px-4 md:grid-cols-[4.5rem_minmax(0,1fr)_6.5rem_minmax(8rem,12rem)_7rem] md:items-center md:gap-x-4";
 import { plural, t } from "@/lib/i18n";
 import { featuresListTexts } from "@/lib/texts";
@@ -41,7 +43,7 @@ function FeaturesView({ route }: { route: Route }) {
   const all = useMemo(() => data?.features ?? [], [data]);
   const proposals = useMemo(() => data?.proposals ?? [], [data]);
   const items = useMemo(() => all.map((u) => featureItem(u, proposals)), [all, proposals]);
-  const find = useFind(route, FEATURE_FILTERS);
+  const find = useFind(route, FEATURE_FILTERS, "features");
   const { state } = find;
   const filters = useMemo((): FilterView[] => {
     const view = (key: string, values: string[], label: (v: string) => string): FilterView => {
@@ -49,15 +51,15 @@ function FeaturesView({ route }: { route: Route }) {
       const n = choiceCounts(items, FEATURE_FILTERS, state, key, values);
       return { key, label: spec.label, kind: spec.kind, choices: values.map((v) => ({ value: v, label: label(v), count: n[v] ?? 0 })) };
     };
-    const names = new Map(proposals.map((p) => [p.id, p.name]));
+    const names = new Map(proposals.map((p) => [p.slug, p.name]));
     return [
       view("proofs", [...PROOF_CHOICES], (v) => PROOF_LABEL[v as (typeof PROOF_CHOICES)[number]]),
       view("changing", ["on"], () => "on"),
-      view("proposal", choicesOf(items, FEATURE_FILTERS[2]!), (v) => `${v} ${names.get(v) ?? ""}`.trim()),
+      view("proposal", choicesOf(items, FEATURE_FILTERS[2]!), (v) => names.get(v) ?? v),
     ];
   }, [items, state, proposals]);
-  const keep = new Set(applyFind(items, FEATURE_FILTERS, state).map((i) => i.id));
-  const shown = all.filter((u) => keep.has(u.id));
+  const bySlug = new Map(all.map((u) => [u.slug, u]));
+  const shown = listed(items, FEATURE_FILTERS, state, "features").map((i) => bySlug.get(i.slug)!);
   const proofs = all.reduce((n, u) => n + u.proofs.length, 0);
   const unproved = all.filter((u) => !u.proofs.length).length;
   useEffect(() => {
@@ -73,7 +75,8 @@ function FeaturesView({ route }: { route: Route }) {
         </p>
         <TranslateBar className="mt-2" />
       </div>
-      <FindBar what="features" placeholder="Search ids, names, behavior and proof names" find={find} filters={filters} shown={shown.length} total={all.length} />
+      <FindBar what="features" placeholder="Search ids, slugs, names, behavior and proof names" find={find} filters={filters} shown={shown.length} total={all.length} />
+      <SortBar list="features" find={find} />
       {!shown.length && (
         <Empty>
           <span data-testid="find-empty">
@@ -95,16 +98,19 @@ function FeaturesView({ route }: { route: Route }) {
           </div>
           <ul className="grid divide-y" role="rowgroup">
             {shown.map((u) => {
-              const pending = pendingFor(u.id, proposals);
+              const pending = pendingFor(u.slug, proposals);
               const last = u.history[u.history.length - 1];
               return (
-                <li key={u.id} data-testid="feature-row" role="row">
-                  <a href={href(`features/${u.id}`)} className={cn(ROW, "grid gap-1 py-3 hover:bg-accent/50 md:gap-y-0")}>
-                    <span role="cell" className="type-id text-muted-foreground">
-                      {u.id}
+                <li key={u.slug} data-testid="feature-row" data-slug={u.slug} role="row">
+                  <div className={cn(ROW, "relative grid gap-1 py-3 hover:bg-accent/50 md:gap-y-0")}>
+                    <span role="cell">
+                      <IdPill id={u.id} />
                     </span>
                     <span role="cell" className="grid min-w-0 gap-0.5">
-                      <span className="type-name">{tx(u.name)}</span>
+                      <a href={href(`features/${u.slug}`)} className="type-name after:absolute after:inset-0" data-testid="row-link">
+                        {tx(u.name)}
+                      </a>
+                      <Slug slug={u.slug} />
                       <span className="line-clamp-2 type-meta md:line-clamp-1">{tx(u.description)}</span>
                     </span>
                     <span role="cell" className="md:text-right" data-count>
@@ -114,8 +120,8 @@ function FeaturesView({ route }: { route: Route }) {
                     </span>
                     <span role="cell" className="flex flex-wrap gap-1">
                       {pending.map(({ p, c }) => (
-                        <span key={p.id} className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                          <ChangeBadge change={c.change} /> {t("in {id}", { id: p.id })}
+                        <span key={p.slug} className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                          <ChangeBadge change={c.change} /> {t("in {name}", { name: tx(p.name) })}
                         </span>
                       ))}
                     </span>
@@ -123,11 +129,11 @@ function FeaturesView({ route }: { route: Route }) {
                       {last ? (
                         <>
                           <span className="md:hidden">{t("last changed by")} </span>
-                          <span className="type-id">{last}</span>
+                          <span className="type-id break-words">{last}</span>
                         </>
                       ) : null}
                     </span>
-                  </a>
+                  </div>
                 </li>
               );
             })}
@@ -143,8 +149,9 @@ function ProofItem({ pf }: { pf: Feature["proofs"][number] }) {
   return (
     <li className="rounded-lg border bg-card p-4" data-testid="proof">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="font-mono text-xs text-muted-foreground">{pf.id}</span>
+        <IdPill id={pf.id} />
         <span className="font-semibold">{tx(pf.name)}</span>
+        <Slug slug={pf.slug} />
         <Badge variant={pf.status === "passed" ? "proved" : pf.status === "failed" ? "fail" : "outline"}>{pf.verdict ?? pf.status}</Badge>
         <span className="ml-auto text-xs text-muted-foreground">{t("from {intent}", { intent: pf.intent ?? "" })}</span>
       </div>
@@ -160,9 +167,9 @@ function ProofItem({ pf }: { pf: Feature["proofs"][number] }) {
 export function FeaturePage({ route }: { route: Route }) {
   const { data } = useWorkspace();
   const id = route.path[1]!;
-  const u = data?.features.find((x) => x.id === id || x.slug === id);
+  const u = named(data?.features ?? [], "feature", id);
   useEffect(() => {
-    if (u) document.title = `${u.id} ${u.name} · Lastro Review`;
+    if (u) document.title = `${u.name} · Lastro Review`;
   }, [u]);
   if (!u)
     return (
@@ -175,23 +182,23 @@ export function FeaturePage({ route }: { route: Route }) {
 
 function FeatureScope({ u }: { u: Feature }) {
   const { data } = useWorkspace();
-  const pending = pendingFor(u.id, data?.proposals ?? []);
+  const pending = pendingFor(u.slug, data?.proposals ?? []);
   const items = useMemo((): SourceText[] => {
     const out = featureTexts(u);
-    for (const { p, c } of pendingFor(u.id, data?.proposals ?? [])) {
+    for (const { p, c } of pendingFor(u.slug, data?.proposals ?? [])) {
       const from = p.language ?? "en-US";
       out.push({ text: p.name, from });
       if (c.before) out.push({ text: c.before, from: u.language ?? "en-US" });
       if (c.after) out.push({ text: c.after, from });
     }
     for (const h of u.history) {
-      const p = data?.proposals.find((x) => x.id === h);
+      const p = data?.proposals.find((x) => x.slug === h);
       if (p) out.push({ text: p.name, from: p.language ?? "en-US" });
     }
     return out;
   }, [u, data]);
   return (
-    <TranslationScope id={`feature:${u.id}`} items={items}>
+    <TranslationScope id={`feature:${u.slug}`} items={items}>
       <FeatureView u={u} pending={pending} />
     </TranslationScope>
   );
@@ -208,11 +215,13 @@ function FeatureView({ u, pending }: { u: Feature; pending: ReturnType<typeof pe
             {t("Features")}
           </a>
           <span aria-hidden>/</span>
-          <span className="font-mono">{u.id}</span>
+          <span className="type-id">{u.slug}</span>
         </div>
         <h1 className="type-title">{tx(u.name)}</h1>
+        <div className="flex flex-wrap items-center gap-2" data-testid="page-names">
+          <Slug slug={u.slug} large /> <IdPill id={u.id} />
+        </div>
         <TranslateBar />
-        <p className="font-mono text-xs text-muted-foreground">{u.slug}</p>
       </header>
       <section className="grid gap-2" aria-labelledby="behavior">
         <h2 id="behavior" className="type-heading">
@@ -228,11 +237,11 @@ function FeatureView({ u, pending }: { u: Feature; pending: ReturnType<typeof pe
             {t("Proposed changes")}
           </h2>
           {pending.map(({ p, c }) => (
-            <div key={p.id} className="grid gap-2 rounded-xl border bg-card p-4">
+            <div key={p.slug} className="grid gap-2 rounded-xl border bg-card p-4">
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <ChangeBadge change={c.change} />
-                <a className="font-medium hover:underline" href={href(`proposals/${p.id}/features/${c.feature}`)}>
-                  {p.id} {tx(p.name)}
+                <a className="font-medium hover:underline" href={href(`proposals/${p.slug}/features/${c.feature}`)}>
+                  {tx(p.name)}
                 </a>
                 <ProposalStatusBadge status={p.status} />
                 {reviewOpen(p) && <span className="text-xs text-muted-foreground">{t("{n} intent(s) in review", { n: c.intents.length })}</span>}
@@ -249,7 +258,7 @@ function FeatureView({ u, pending }: { u: Feature; pending: ReturnType<typeof pe
         {u.proofs.length ? (
           <ul className="grid gap-3">
             {u.proofs.map((pf) => (
-              <ProofItem key={pf.id} pf={pf} />
+              <ProofItem key={pf.slug} pf={pf} />
             ))}
           </ul>
         ) : (
@@ -263,11 +272,11 @@ function FeatureView({ u, pending }: { u: Feature; pending: ReturnType<typeof pe
         {u.history.length ? (
           <ul className="grid gap-1 text-sm">
             {u.history.map((h) => {
-              const p = data?.proposals.find((x) => x.id === h);
+              const p = data?.proposals.find((x) => x.slug === h);
               return (
                 <li key={h}>
                   <a className="hover:underline" href={href(`proposals/${h}`)}>
-                    <span className="font-mono text-xs text-muted-foreground">{h}</span> {p ? tx(p.name) : ""}
+                    {p ? tx(p.name) : h}
                   </a>
                 </li>
               );

@@ -1,0 +1,34 @@
+{
+  "name": "id_clash",
+  "inputs": {
+    "main": {
+      "type": "enum",
+      "values": [
+        "free",
+        "same-item",
+        "other-item"
+      ]
+    },
+    "command": {
+      "type": "enum",
+      "values": [
+        "writes",
+        "reads"
+      ]
+    }
+  },
+  "outputs": {
+    "renumbered": {
+      "type": "bool"
+    },
+    "nextFree": {
+      "type": "bool"
+    },
+    "told": {
+      "type": "bool"
+    },
+    "mainKept": {
+      "type": "bool"
+    }
+  }
+}

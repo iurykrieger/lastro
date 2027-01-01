@@ -1,4 +1,4 @@
-// Examples demonstrations open straight on the table of Input, Before and After (P-compose-demonstrations-by-kind):
+// Examples demonstrations open straight on the table of Input, Before and After (compose-demonstrations-by-kind):
 // Changed rows shows only the rows that change, with a toggle for the rows around them; All rows shows the whole
 // table with the rows that change marked.
 import { useState } from "react";

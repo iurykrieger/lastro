@@ -1,15 +1,20 @@
 import type { MouseEventHandler, ReactNode } from "react";
+import { SlugChip } from "@lastro/ui/components/ui/slug-chip";
+import { t } from "@/lib/i18n";
 import { ResizableColumns, useColumnCount } from "@lastro/ui/components/ui/resizable-columns";
 import { cn } from "@/lib/utils";
 
-/** A feature, intent or proof id: a small mono pill in the corner of its card or menu row, never in a sentence (P-024). */
-export function IdPill({ id, className }: { id: string; className?: string }) {
+/** An item's id as a small mono pill, never in a sentence (P24). A feature or a proof has none until it is applied: it is new. */
+export function IdPill({ id, className }: { id?: string; className?: string }) {
   return (
-    <span className={cn("type-id shrink-0 rounded-full bg-muted px-2 py-px text-muted-foreground", className)} data-testid="id-pill">
-      {id}
+    <span className={cn("type-id w-fit shrink-0 rounded-full border px-2 py-px text-muted-foreground", className)} data-testid="id-pill" data-new={id ? undefined : true}>
+      {id ?? t("new")}
     </span>
   );
 }
+
+/** The slug that names an item, highlighted, with its copy button. */
+export const Slug = (props: { slug: string; large?: boolean; className?: string }) => <SlugChip {...props} copyLabel={t("Copy the slug")} copiedLabel={t("Copied")} />;
 
 export type Tone = "red" | "green" | "amber" | "gray";
 

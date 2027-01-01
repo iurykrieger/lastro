@@ -75,12 +75,12 @@ func TestCheckProofInAnAppTest(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	r, err := lastro.CheckProof(ctx, "P-twice.F-wide", appCode("right"), dir, lastro.VerifyOptions{Cases: []lastro.Env{{"x": 1}, {"x": 2}}, OnlyCases: true})
+	r, err := lastro.CheckProof(ctx, "twice", appCode("right"), dir, lastro.VerifyOptions{Cases: []lastro.Env{{"x": 1}, {"x": 2}}, OnlyCases: true})
 	if err != nil || !strings.Contains(r[0].Note, "checked only on the 2 test cases given") {
 		t.Fatal(r, err)
 	}
 	var failed *lastro.ProofError
-	if _, err := lastro.CheckProof(ctx, "F-double", appCode("setup"), dir, lastro.VerifyOptions{}); !errors.As(err, &failed) || failed.Outcomes[0].Verdict != "not-run" {
+	if _, err := lastro.CheckProof(ctx, "double", appCode("setup"), dir, lastro.VerifyOptions{}); !errors.As(err, &failed) || failed.Outcomes[0].Verdict != "not-run" {
 		t.Fatal(err)
 	}
 }

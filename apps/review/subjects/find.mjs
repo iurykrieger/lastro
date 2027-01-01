@@ -1,4 +1,4 @@
-// The review app's search and filters (P-016, F-083) as subjects Lastro can prove: the real src/lib/find.ts that the
+// The review app's search and filters (P16, F83) as subjects Lastro can prove: the real src/lib/find.ts that the
 // proposals and features pages run in the browser, loaded by Node as it is (type-only imports). The models are in
 // .lastro/models/find_*.json. The parts that only a browser shows (address, back button, / key) are evidenced by the
 // Playwright tests that find_ui_tests checks for.
@@ -25,92 +25,94 @@ const WORD = "Zanzibar";
 
 function proposal(id, over = {}) {
   return {
-    id,
+    id: "P1",
+    slug: id,
     name: "Shipping",
     description: "Free shipping rules.",
     prose: "Orders ship for free.",
     submittedBy: "ana",
     status: "open",
-    intents: [{ id: `${id}.I-01`, name: "Free over 100", description: "Orders over 100 ship free.", status: "proposed", approvals: [] }],
+    intents: [{ id: `${id}.I1`, name: "Free over 100", description: "Orders over 100 ship free.", status: "proposed", approvals: [] }],
     decisions: [],
-    features: [{ feature: "F-001", intents: [`${id}.I-01`] }],
+    features: [{ feature: "free-shipping", intents: [`${id}.I1`] }],
     proofs: [],
     ...over,
   };
 }
 
-const ids = (xs) => xs.map((x) => x.id);
+const ids = (xs) => xs.map((x) => x.slug);
 
-// I-01: the search finds a word in any of the proposal's texts, whatever its case, and hides proposals without it.
+// I1: the search finds a word in any of the proposal's texts, whatever its case, and hides proposals without it.
 export function findProposalSearch({ field, upper }) {
   const w = upper ? WORD.toUpperCase() : WORD;
-  const target = proposal("P-001");
-  if (field === "id") target.id = `P-${w}`;
+  const target = proposal("free-shipping");
+  if (field === "id") target.id = `${w}`;
   else if (field === "intentName") target.intents[0].name = `About ${w}`;
   else if (field === "intentDescription") target.intents[0].description = `About ${w}.`;
   else target[field] = `About ${w}.`;
-  const items = [proposalItem(target, false), proposalItem(proposal("P-002"), false)];
+  const items = [proposalItem(target, false), proposalItem(proposal("raise-free-shipping-threshold"), false)];
   const shown = ids(applyFind(items, PROPOSAL_FILTERS, { q: WORD.toLowerCase(), filters: {} }));
-  return { matched: shown.includes(target.id), othersHidden: !shown.includes("P-002") };
+  return { matched: shown.includes(target.slug), othersHidden: !shown.includes("raise-free-shipping-threshold") };
 }
 
-// I-02: a proposal's stage, by P-017's rule, from its status, its review and its last proof run.
+// I2: a proposal's stage, by P17's rule, from its status, its review and its last proof run.
 export function proposalStageOf({ status, reviewed, ran, passed }) {
-  const p = proposal("P-001", {
+  const p = proposal("free-shipping", {
     status,
-    intents: [{ id: "P-001.I-01", name: "", description: "", status: reviewed ? "approved" : "proposed", approvals: reviewed ? ["ana"] : [] }],
-    proofs: [{ id: "P-001.PF-01", status: passed ? "passed" : "failed" }],
+    intents: [{ id: "free-shipping.I1", name: "", description: "", status: reviewed ? "approved" : "proposed", approvals: reviewed ? ["ana"] : [] }],
+    proofs: [{ slug: "free-over-100", status: passed ? "passed" : "failed" }],
     ...(ran ? { lastRun: { ok: passed } } : {}),
   });
   return { stage: proposalStage(p) };
 }
 
-// I-02: the proposal filters, alone and combined: AND across filters, OR inside one.
+// I2: the proposal filters, alone and combined: AND across filters, OR inside one.
 export function findProposalFilters({ stage, waiting, submitter, touches, stageFilter, mine, by, feature }) {
-  const item = { id: "P-001", text: "", stage, waiting, submitter, features: touches ? ["F-001"] : ["F-002"] };
+  const item = { slug: "free-shipping", text: "", stage, waiting, submitter, features: touches ? ["free-shipping"] : ["checkout"] };
   const filters = {};
   if (stageFilter !== "any") filters.stage = [stageFilter];
   if (mine) filters.mine = ["on"];
   if (by === "both") filters.by = ["ana", "bruno"];
   else if (by !== "any") filters.by = [by];
-  if (feature !== "any") filters.feature = [feature];
+  // The model still says F-001 for the feature the proposal touches.
+  if (feature !== "any") filters.feature = ["free-shipping"];
   return { shown: applyFind([item], PROPOSAL_FILTERS, { q: "", filters }).length === 1 };
 }
 
-// I-03: the features search also finds a word in a proof's name.
+// I3: the features search also finds a word in a proof's name.
 export function findFeatureSearch({ field, upper }) {
   const w = upper ? WORD.toUpperCase() : WORD;
-  const u = { id: "F-001", slug: "free-shipping", name: "Free shipping", description: "Orders over 100 ship free.", proofs: [{ id: "P-001.PF-01", name: "Free over 100", status: "passed" }] };
-  if (field === "id") u.id = `F-${w}`;
+  const u = { id: "F1", slug: "free-shipping", name: "Free shipping", description: "Orders over 100 ship free.", proofs: [{ slug: "free-over-100", name: "Free over 100", status: "passed" }] };
+  if (field === "id") u.id = `${w}`;
   else if (field === "slug") u.slug = `about-${w}`;
   else if (field === "proofName") u.proofs[0].name = `About ${w}`;
   else u[field] = `About ${w}.`;
-  const other = { id: "F-002", slug: "checkout", name: "Checkout", description: "The total.", proofs: [] };
+  const other = { id: "F2", slug: "checkout", name: "Checkout", description: "The total.", proofs: [] };
   const shown = ids(applyFind([featureItem(u, []), featureItem(other, [])], FEATURE_FILTERS, { q: WORD.toLowerCase(), filters: {} }));
-  return { matched: shown.includes(u.id), othersHidden: !shown.includes("F-002") };
+  return { matched: shown.includes(u.slug), othersHidden: !shown.includes("checkout") };
 }
 
 const PROOF_STATUS = { proved: ["passed"], none: [], failing: ["passed", "failed"], pending: ["passed", "pending"] };
 
-// I-04: the feature filters: proofs, changing (an open proposal touches it) and proposal.
+// I4: the feature filters: proofs, changing (an open proposal touches it) and proposal.
 export function findFeatureFilters({ proofs, touchedBy, proofsFilter, changing, proposalFilter }) {
-  const u = { id: "F-001", slug: "u", name: "U", description: "", proofs: PROOF_STATUS[proofs].map((status, i) => ({ id: `PF-${i}`, name: "", status })) };
-  const props = [{ id: "P-002", status: "open", features: [] }];
-  if (touchedBy !== "none") props.push({ id: "P-001", status: touchedBy, features: [{ feature: "F-001", intents: ["P-001.I-01"] }] });
+  const u = { id: "F1", slug: "free-shipping", name: "U", description: "", proofs: PROOF_STATUS[proofs].map((status, i) => ({ id: `PF-${i}`, name: "", status })) };
+  const props = [{ slug: "raise-free-shipping-threshold", status: "open", features: [] }];
+  if (touchedBy !== "none") props.push({ slug: "free-shipping", status: touchedBy, features: [{ feature: "free-shipping", intents: ["free-shipping.I1"] }] });
   const filters = {};
   if (proofsFilter !== "any") filters.proofs = [proofsFilter];
   if (changing) filters.changing = ["on"];
-  if (proposalFilter === "touching") filters.proposal = ["P-001"];
-  else if (proposalFilter === "other") filters.proposal = ["P-002"];
+  if (proposalFilter === "touching") filters.proposal = ["free-shipping"];
+  else if (proposalFilter === "other") filters.proposal = ["raise-free-shipping-threshold"];
   return { shown: applyFind([featureItem(u, props)], FEATURE_FILTERS, { q: "", filters }).length === 1 };
 }
 
-// I-05: each stage choice counts the items the other filters keep, whatever stage is chosen now.
+// I5: each stage choice counts the items the other filters keep, whatever stage is chosen now.
 export function findCounts({ a, b, c, stageFilter, byAna }) {
   const items = [
-    { id: "P-001", text: "", stage: a, waiting: false, submitter: "ana", features: [] },
-    { id: "P-002", text: "", stage: b, waiting: false, submitter: "bruno", features: [] },
-    { id: "P-003", text: "", stage: c, waiting: false, submitter: "bruno", features: [] },
+    { slug: "free-shipping", text: "", stage: a, waiting: false, submitter: "ana", features: [] },
+    { slug: "raise-free-shipping-threshold", text: "", stage: b, waiting: false, submitter: "bruno", features: [] },
+    { slug: "discount-codes", text: "", stage: c, waiting: false, submitter: "bruno", features: [] },
   ];
   const state = { q: "", filters: { ...(stageFilter !== "any" ? { stage: [stageFilter] } : {}), ...(byAna ? { by: ["ana"] } : {}) } };
   const n = choiceCounts(items, PROPOSAL_FILTERS, state, "stage", ["proposed", "testing", "done"]);
@@ -120,15 +122,15 @@ export function findCounts({ a, b, c, stageFilter, byAna }) {
 const QS = { none: "", word: "ship", symbols: "a&b=c %20 ?/#" };
 const STAGE_SETS = { none: [], one: ["testing"], two: ["in-review", "done"] };
 
-// I-06: the address keeps the search and the filters: reading back what was written gives the same list.
+// I6: the address keeps the search and the filters: reading back what was written gives the same list.
 export function findAddress({ q, stages, mine, feature }) {
-  const state = { q: QS[q], filters: { ...(STAGE_SETS[stages].length ? { stage: STAGE_SETS[stages] } : {}), ...(mine ? { mine: ["on"] } : {}), ...(feature ? { feature: ["F-001"] } : {}) } };
+  const state = { q: QS[q], filters: { ...(STAGE_SETS[stages].length ? { stage: STAGE_SETS[stages] } : {}), ...(mine ? { mine: ["on"] } : {}), ...(feature ? { feature: ["free-shipping"] } : {}) } };
   const back = readFind(new URLSearchParams(writeFind(state, PROPOSAL_FILTERS)), PROPOSAL_FILTERS);
   const norm = (s) => JSON.stringify({ q: s.q, filters: Object.fromEntries(Object.entries(s.filters).filter(([, v]) => v.length).sort()) });
   return { roundTrips: norm(back) === norm(state) };
 }
 
-// I-07: the empty message names the search and each filter that is set; clearing leaves nothing set.
+// I7: the empty message names the search and each filter that is set; clearing leaves nothing set.
 export function findEmptyMessage({ q, stage, mine }) {
   const state = { q: q ? "zebra" : "", filters: { ...(stage !== "none" ? { stage: stage === "two" ? ["in-review", "done"] : ["done"] } : {}), ...(mine ? { mine: ["on"] } : {}) } };
   const msg = describeFind(state, PROPOSAL_FILTERS);
@@ -141,14 +143,14 @@ export function findEmptyMessage({ q, stage, mine }) {
   };
 }
 
-// I-09: find.ts imports types only (no network, no files, no storage), and searching never changes what it reads.
+// I9: find.ts imports types only (no network, no files, no storage), and searching never changes what it reads.
 export function findReadOnly({ page, op }) {
   const src = readFileSync(FIND_TS, "utf8");
   const imports = src.split("\n").filter((l) => /^import\b/.test(l));
   const typeOnly = imports.every((l) => /^import type\b/.test(l)) && !/\b(fetch|localStorage|sessionStorage|XMLHttpRequest|EventSource)\b/.test(src);
   const deepFreeze = (o) => (o && typeof o === "object" ? (Object.values(o).forEach(deepFreeze), Object.freeze(o)) : o);
-  const props = [proposal("P-001"), proposal("P-002", { status: "applied", submittedBy: "bruno" })];
-  const ucs = [{ id: "F-001", slug: "u", name: "Free shipping", description: "", proofs: [{ id: "PF-1", name: "Free", status: "passed" }] }];
+  const props = [proposal("free-shipping"), proposal("raise-free-shipping-threshold", { status: "applied", submittedBy: "bruno" })];
+  const ucs = [{ id: "F1", slug: "u", name: "Free shipping", description: "", proofs: [{ id: "PF-1", name: "Free", status: "passed" }] }];
   const before = JSON.stringify({ props, ucs });
   deepFreeze(props);
   deepFreeze(ucs);
@@ -176,7 +178,7 @@ const TESTS = {
   "feature-filters": /the features page filters by proofs, changing and proposal, and searches proof names/,
 };
 
-// I-05..I-08: the review app's Playwright tests that search and filter both pages in a browser.
+// I5..I8: the review app's Playwright tests that search and filter both pages in a browser.
 export function findUiTests({ test }) {
   return { present: existsSync(SPEC) && TESTS[test].test(readFileSync(SPEC, "utf8")) };
 }

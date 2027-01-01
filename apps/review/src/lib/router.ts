@@ -3,12 +3,13 @@ import { useEffect, useState } from "react";
 /**
  * Hash routing, so links can be shared between reviewers of the same server:
  *   #/proposals                     every proposal
- *   #/proposals/P-001               a proposal's conversation
- *   #/proposals/P-001/features      the features it changes; /features/F-005 one feature, /features/F-005/I-01 one intent
- *   #/proposals/P-001/proofs        its intents and proofs; /proofs/I-01 one intent, /proofs/I-01/PF-01 one proof
- *   #/proposals/P-001/runs          its proof runs
+ *   #/proposals/<slug>              a proposal
+ *   #/proposals/<slug>/features     the features it changes; /features/<feature> one feature, /features/<feature>/I1 one intent
+ *   #/proposals/<slug>/proofs       its intents and proofs; /proofs/I1 one intent, /proofs/I1/<proof> one proof
+ *   #/proposals/<slug>/runs         its proof runs
  *   #/features                      the application's features
- *   #/features/F-005               one feature, its proofs and history
+ *   #/features/<slug>               one feature, its proofs and history
+ * An id (P12, F81) and the old prefixed forms open the same pages (names.ts).
  */
 export interface Route {
   path: string[];

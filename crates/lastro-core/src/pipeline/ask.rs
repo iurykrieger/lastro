@@ -3,8 +3,8 @@
 
 use super::catalog::io_models;
 use super::derive::condition_lines;
-use super::proposal::{affect_of, affects_of, feature_slug, forward_intents, passed_proofs};
-use super::{notation, summary, Fail};
+use super::proposal::{affect_of, affects_of, forward_intents, passed_proofs};
+use super::{ids, notation, summary, Fail};
 use crate::js::{compact, json, pretty, sha256_hex, Get, Set, J};
 use crate::lsl;
 
@@ -68,12 +68,12 @@ fn proofs_shown<'a>(proofs: impl Iterator<Item = &'a J>) -> J {
             _ => summary::formal_of(x),
         }
     };
-    proofs.map(|x| json!({ "id": x["id"], "name": x["name"], "description": x["description"], "formal": formal(x) })).collect()
+    proofs.map(|x| json!({ "slug": x["slug"], "name": x["name"], "description": x["description"], "formal": formal(x) })).collect()
 }
 
-/// The feature with this id, or null.
-fn feature<'a>(features: &'a [J], id: &str) -> &'a J {
-    features.iter().find(|f| f.s("id") == id).unwrap_or(&J::Null)
+/// The feature with this slug, or null.
+fn feature<'a>(features: &'a [J], slug: &str) -> &'a J {
+    features.iter().find(|f| f.s("slug") == slug).unwrap_or(&J::Null)
 }
 
 /// Told with the reviewed intents, only when a proposal is extracted again.
@@ -86,7 +86,7 @@ const PROBLEM: &str = "<previous-problem> is the problem as the previous extract
 pub fn reviewed_intents(p: &J) -> J {
     let affected = |a: &&J| {
         let s = a.at("sentence");
-        json!({ "change": a["change"], "feature": feature_slug(p, a.s("feature")) })
+        json!({ "change": a["change"], "feature": a["feature"] })
             .with_if(!s.is_null(), "sentenceBefore", s.at("before").clone())
             .with_if(!s.is_null(), "sentenceAfter", s.at("after").clone())
     };
@@ -106,11 +106,10 @@ pub fn view_models(models: &J) -> J {
 
 /// The extract step: prose against the features. `previous` is the proposal it is read again for, or null.
 pub fn propose(prose: &str, features: &[J], previous: &J, models: &J) -> Ask {
-    let slug = |id: String| feature(features, &id).get("slug").and_then(J::as_str).map_or(id.clone(), String::from);
     let case = |f: &J| {
         json!({ "slug": f["slug"], "name": f["name"], "description": f["description"] })
             .with_if(f.filled("surfaces"), "surfaces", f.at("surfaces").clone())
-            .with_if(f.filled("dependsOn"), "dependsOn", f.strs("dependsOn").into_iter().map(slug).collect::<J>())
+            .with_if(f.filled("dependsOn"), "dependsOn", f.at("dependsOn").clone())
             .with_if(f.filled("proofs"), "proofs", proofs_shown(f.list("proofs").iter()))
     };
     let mut user = String::new();
@@ -132,7 +131,7 @@ pub fn propose(prose: &str, features: &[J], previous: &J, models: &J) -> Ask {
 
 /// Asks for a stale feature description again, from the intents that still apply to it.
 pub fn recombine(p: &J, f: &str, instructions: Option<&str>) -> Fail<Ask> {
-    let c = p.list("features").iter().find(|c| c.s("feature") == f || c.s("slug") == f).ok_or_else(|| format!("{f} is not touched by {}", p.s("id")))?;
+    let c = ids::find(p.list("features"), "feature", f).ok_or_else(|| format!("{f} is not touched by {}", p.s("slug")))?;
     let mine = c.strs("intents");
     let one = |i: &J| json!({ "id": i["id"], "change": affect_of(i, c.s("feature")).map_or(&i["change"], |a| &a["change"]), "description": i["description"] });
     let intents: J = p.list("intents").iter().filter(|i| mine.iter().any(|m| m == i.s("id")) && i.s("status") != "rejected").map(one).collect();
@@ -149,7 +148,7 @@ pub fn derive(p: &J, features: &[J], models: &J, subjects: &[String]) -> Ask {
             .with_if(i.filled("beyondProofReason"), "beyondProofReason", i.at("beyondProofReason").clone())
             .with("affects", affects_of(i).iter().map(|a| json!({ "change": a["change"], "feature": a["feature"], "replaces": a["replaces"] })).collect::<J>())
     };
-    let change = |c: &J| json!({ "id": c["feature"], "change": c["change"], "name": c["name"], "before": c.s("before"), "after": c.s("after"), "proofs": proofs_shown(feature(features, c.s("feature")).list("proofs").iter()) });
+    let change = |c: &J| json!({ "slug": c["slug"], "change": c["change"], "name": c["name"], "before": c.s("before"), "after": c.s("after"), "proofs": proofs_shown(feature(features, c.s("feature")).list("proofs").iter()) });
     let decision = |d: &J| {
         let chosen = if d.has("chosen") { d.at("chosen") } else { d.at("recommended") };
         let label = chosen.as_u64().and_then(|n| d.list("options").get(n as usize)).map(|o| o["label"].clone());
@@ -163,19 +162,19 @@ pub fn derive(p: &J, features: &[J], models: &J, subjects: &[String]) -> Ask {
     ask!("derive", "derive", pretty(&user))
 }
 
-/// The derive step of established features: `targets` are ids.
+/// The derive step of established features: `targets` are slugs.
 pub fn derive_features(targets: &[String], features: &[J], models: &J, subjects: &[String]) -> Ask {
-    let wanted = |f: &J| targets.iter().any(|t| t == f.s("id"));
+    let wanted = |f: &J| targets.iter().any(|t| t == f.s("slug"));
     let user = json!({
         "models": models, "subjects": subjects,
-        "featuresToProve": targets.iter().map(|t| feature(features, t)).map(|f| json!({ "id": f["id"], "name": f["name"], "description": f["description"] })).collect::<J>(),
-        "provenFeatures": features.iter().filter(|f| !wanted(f) && passed_proofs(f).next().is_some()).map(|f| json!({ "id": f["id"], "name": f["name"], "proofs": proofs_shown(passed_proofs(f)) })).collect::<J>(),
+        "featuresToProve": targets.iter().map(|t| feature(features, t)).map(|f| json!({ "slug": f["slug"], "name": f["name"], "description": f["description"] })).collect::<J>(),
+        "provenFeatures": features.iter().filter(|f| !wanted(f) && passed_proofs(f).next().is_some()).map(|f| json!({ "slug": f["slug"], "name": f["name"], "proofs": proofs_shown(passed_proofs(f)) })).collect::<J>(),
     });
     ask!("derive", "derive-features", pretty(&user))
 }
 
 /// The derive step's quotes for the proofs that have none (see [`super::derive::quote_targets`]).
 pub fn quotes(targets: &[J]) -> Ask {
-    let one = |t: &J| json!({ "proof": t["proof"]["id"], "text": t["text"], "conditions": condition_lines(&t["proof"]) });
+    let one = |t: &J| json!({ "proof": t["proof"]["slug"], "text": t["text"], "conditions": condition_lines(&t["proof"]) });
     ask!("derive", "quotes", pretty(&json!({ "proofs": targets.iter().map(one).collect::<J>() })))
 }

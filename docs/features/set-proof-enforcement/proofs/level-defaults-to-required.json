@@ -1,0 +1,80 @@
+{
+  "id": "PRF672",
+  "slug": "level-defaults-to-required",
+  "name": "O nível padrão é required",
+  "description": "Sem a chave, o nível é required; com ela, vale o nível escrito.",
+  "intent": "essential-config-in-lastro-yaml.I5",
+  "model": "enforcement_exit",
+  "subject": "enforcement_exit",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.level"
+                },
+                {
+                  "const": "absent"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.level"
+                },
+                {
+                  "const": "required"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "neq",
+              "args": [
+                {
+                  "var": "in.level"
+                },
+                {
+                  "const": "absent"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.level"
+                },
+                {
+                  "var": "in.level"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Sem a chave, o nível é `required`.",
+    "`proofs.enforcement` no `.lastro.yaml` decide"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

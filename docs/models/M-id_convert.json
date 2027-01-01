@@ -1,0 +1,35 @@
+{
+  "name": "id_convert",
+  "inputs": {
+    "kind": {
+      "type": "enum",
+      "values": [
+        "proposal",
+        "feature",
+        "proof"
+      ]
+    },
+    "entered": {
+      "type": "enum",
+      "values": [
+        "before",
+        "same-commit",
+        "after"
+      ]
+    },
+    "slugFirst": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "lowerNumber": {
+      "type": "bool"
+    },
+    "prefixGone": {
+      "type": "bool"
+    },
+    "proseKept": {
+      "type": "bool"
+    }
+  }
+}

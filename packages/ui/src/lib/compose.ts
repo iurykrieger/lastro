@@ -1,4 +1,4 @@
-// How each kind of demonstration is composed (P-compose-demonstrations-by-kind): the views each kind offers, and the
+// How each kind of demonstration is composed (compose-demonstrations-by-kind): the views each kind offers, and the
 // comparisons behind the diagram, JSON, CSV, API, terminal and examples compositions. Pure functions with no imports,
 // so the components draw them and Lastro's subjects run them as written (Node's type stripping).
 

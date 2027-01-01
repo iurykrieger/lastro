@@ -12,7 +12,7 @@ export type SummaryMark = "proved" | "sampled" | "beyond" | "failed" | "not-run"
 export type SummaryStatus = "proved" | "partial" | "failed" | "unproved";
 
 export interface SummaryProof {
-  id: string;
+  slug: string;
   name: string;
   mark: SummaryMark;
   /** The case that broke a failed proof. */

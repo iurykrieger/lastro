@@ -1,0 +1,67 @@
+{
+  "id": "PRF854",
+  "slug": "proved-only-with-every-input",
+  "name": "Só é provado com todas as entradas",
+  "description": "Com uma entrada faltando, ou com duas saídas diferentes para a mesma entrada, o motor não diz provado; o digest da tabela sai sempre.",
+  "intent": "motor-unico-em-rust.I1",
+  "model": "engine_table",
+  "subject": "engine_table",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "iff",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.verdict"
+                },
+                {
+                  "const": "proved"
+                }
+              ]
+            },
+            {
+              "op": "in",
+              "args": [
+                {
+                  "var": "in.rows"
+                },
+                {
+                  "const": "complete"
+                },
+                {
+                  "const": "repeated-same"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.digest"
+            },
+            {
+              "const": true
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "O motor Rust dá todos os vereditos",
+    "O motor Rust dá todos os vereditos"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

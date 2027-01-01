@@ -1,0 +1,10 @@
+{
+  "id": "F6",
+  "slug": "catch-vacuous-and-weak-clauses",
+  "name": "Catch clauses that prove nothing",
+  "description": "A clause whose if-part no run satisfies is vacuous. A clause that held is then tested against planted output mutants (negate each bool output, force each output with at most 16 values to each value, shift each int output by +1 and -1): if it rejects none, it is weak. Both are listed as spec gaps for the team, not code failures. O motor Rust marca a evidência de uma cláusula fraca como nenhuma.",
+  "history": [
+    "motor-unico-em-rust"
+  ],
+  "language": "pt-BR"
+}

@@ -37,8 +37,8 @@ const clause = (id, intentIds, ensures, extra = {}) => ({ id, intentIds, descrip
 // F-003: change kinds that do not fit together, and decisions the extractor raises.
 export function changeKinds({ first, second, options, recommended }) {
   const prose = "Change the checkout. Remove the checkout. Ask about it.";
-  const proofs = [{ id: "P-000.PF-01", slug: "p", name: "p", description: "p", intent: "P-000.I-01", feature: "F-001", model: "toy", subject: "toy", check: { kind: "clause", ensures: { const: true }, assumptions: [] }, status: "passed" }];
-  const features = [{ id: "F-001", slug: "checkout", name: "Checkout", description: "The checkout.", proofs, history: [] }];
+  const proofs = [{ id: "PRF1", slug: "p", name: "p", description: "p", intent: "p-000.I1", feature: "checkout", model: "toy", subject: "toy", check: { kind: "clause", ensures: { const: true }, assumptions: [] }, status: "passed" }];
+  const features = [{ id: "F1", slug: "checkout", name: "Checkout", description: "The checkout.", proofs, history: [] }];
   const intent = (slug, change, quote) => ({ slug, name: slug, description: `${slug}.`, change, feature: "checkout", provability: "formal", beyondProofReason: "none", quote, replaces: [] });
   const intents = [intent("first-change", first, first === "modify" ? "Change the checkout." : "Remove the checkout.")];
   if (second !== "none") intents.push(intent("second-change", second, second === "modify" ? "Change the checkout." : "Remove the checkout."));
@@ -49,7 +49,7 @@ export function changeKinds({ first, second, options, recommended }) {
   };
   let p;
   try {
-    p = Lastro.proposalFromExtraction({ id: "P-001", prose, submittedBy: "ana", features, policy: { approvals: 1, submitterCanApprove: true } }, out);
+    p = Lastro.proposalFromExtraction({ slug: "p-001", prose, submittedBy: "ana", features, policy: { approvals: 1, submitterCanApprove: true } }, out);
   } catch {
     return { refused: true, mixDecision: false, llmDecision: false };
   }
@@ -307,34 +307,34 @@ export function explainRun({ applies, holds, erroring }) {
 // F-026: what the text of a proved proposal shows (its summary).
 export function receiptSections({ notPromised, regression, stillPass, violated }) {
   const prose = "Change the checkout.";
-  const old = { id: "P-000.PF-01", slug: "old", name: "old", description: "The old checkout holds.", intent: "P-000.I-01", feature: "F-001", model: "toy", subject: "toy", check: { kind: "clause", ensures: yIsX, assumptions: [] }, status: "passed" };
-  const features = [{ id: "F-001", slug: "checkout", name: "Checkout", description: "The old checkout.", proofs: [old], history: [] }];
+  const old = { id: "PRF1", slug: "old", name: "old", description: "The old checkout holds.", intent: "p-000.I1", feature: "checkout", model: "toy", subject: "toy", check: { kind: "clause", ensures: yIsX, assumptions: [] }, status: "passed" };
+  const features = [{ id: "F1", slug: "checkout", name: "Checkout", description: "The old checkout.", proofs: [old], history: [] }];
   const out = {
     name: "Change", slug: "change", description: "A change.", decisions: [], notPromised: notPromised ? ["speed"] : [],
-    intents: [{ slug: "new-checkout", name: "New checkout", description: "The checkout changes.", change: "modify", feature: "checkout", provability: "formal", beyondProofReason: "none", quote: prose, replaces: [{ proof: "P-000.PF-01", reason: "it changes" }] }],
+    intents: [{ slug: "new-checkout", name: "New checkout", description: "The checkout changes.", change: "modify", feature: "checkout", provability: "formal", beyondProofReason: "none", quote: prose, replaces: [{ proof: "old", reason: "it changes" }] }],
     features: [{ slug: "checkout", change: "modify", name: "Checkout", after: "The new checkout." }],
   };
-  let p = Lastro.proposalFromExtraction({ id: "P-001", prose, submittedBy: "ana", features, policy: { approvals: 1, submitterCanApprove: true } }, out);
+  let p = Lastro.proposalFromExtraction({ slug: "p-001", prose, submittedBy: "ana", features, policy: { approvals: 1, submitterCanApprove: true } }, out);
   p = Lastro.approveProposal(Lastro.reviewProposal(p, "ana").approveAll().done(), features);
-  p.proofs = [{ ...old, id: "P-001.PF-01", slug: "new", description: "The new checkout holds.", intent: "P-001.I-01", replaces: ["P-000.PF-01"], status: "pending" }];
+  p.proofs = [{ ...old, id: "PRF11", slug: "new", description: "The new checkout holds.", intent: "p-001.I1", replaces: ["old"], status: "pending" }];
   const cx = { input: { x: 2 }, output: { y: 3 } };
   p.lastRun = {
     ok: !violated && !regression,
     outcomes: [
-      { proof: "P-001.PF-01", role: "proposal", feature: "F-001", intent: "P-001.I-01", verdict: violated ? "violated" : "proved", passed: !violated, ...(violated ? { counterexample: cx } : {}) },
-      { proof: "P-009.PF-01", role: "regression", feature: "F-002", verdict: regression ? "violated" : "proved", passed: !regression, ...(regression ? { counterexample: cx } : {}) },
-      { proof: "P-000.PF-01", role: "superseded", feature: "F-001", verdict: stillPass ? "proved" : "violated", passed: stillPass },
+      { proof: "new", role: "proposal", feature: "checkout", intent: "p-001.I1", verdict: violated ? "violated" : "proved", passed: !violated, ...(violated ? { counterexample: cx } : {}) },
+      { proof: "p-009-pf-01", role: "regression", feature: "f-002", verdict: regression ? "violated" : "proved", passed: !regression, ...(regression ? { counterexample: cx } : {}) },
+      { proof: "old", role: "superseded", feature: "checkout", verdict: stillPass ? "proved" : "violated", passed: stillPass },
     ],
-    regressions: regression ? ["P-009.PF-01"] : [],
-    replacedStillPass: stillPass ? ["P-000.PF-01"] : [],
+    regressions: regression ? ["p-009-pf-01"] : [],
+    replacedStillPass: stillPass ? ["old"] : [],
     unproved: [],
   };
   const r = Lastro.renderProposalSummary(p, features);
   return {
     showsDiff: r.includes("Before: The old checkout.") && r.includes("After: The new checkout."),
-    showsReplaced: /replaces P-000\.PF-01.*now guarded by P-001\.PF-01/.test(r),
-    showsRegression: r.includes("P-009.PF-01"),
-    showsStillPass: /P-000\.PF-01\*\* is superseded but still passes/.test(r),
+    showsReplaced: /replaces old.*now guarded by new/.test(r),
+    showsRegression: r.includes("p-009-pf-01"),
+    showsStillPass: /old\*\* is superseded but still passes/.test(r),
     showsCounterexample: r.includes(JSON.stringify(cx.input)),
     showsNotPromised: /## Not promised[\s\S]*speed/.test(r),
   };

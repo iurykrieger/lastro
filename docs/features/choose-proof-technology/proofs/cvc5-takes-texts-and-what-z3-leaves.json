@@ -1,0 +1,177 @@
+{
+  "id": "PRF835",
+  "slug": "cvc5-takes-texts-and-what-z3-leaves",
+  "name": "O cvc5 fica com os textos e com o que o Z3 não decide",
+  "description": "Com textos, ou quando o Z3 não decide, quem decide é o cvc5.",
+  "intent": "motor-unico-em-rust.I3",
+  "model": "choose_technology",
+  "subject": "choose_technology",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "neq",
+          "args": [
+            {
+              "var": "in.space"
+            },
+            {
+              "const": "small"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.defined"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.induction"
+            },
+            {
+              "const": false
+            }
+          ]
+        },
+        {
+          "op": "or",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.strings"
+                },
+                {
+                  "const": true
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.z3"
+                },
+                {
+                  "const": "undecided"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "neq",
+          "args": [
+            {
+              "var": "in.cvc5"
+            },
+            {
+              "const": "undecided"
+            }
+          ]
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "op": "or",
+              "args": [
+                {
+                  "op": "and",
+                  "args": [
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "var": "in.z3"
+                        },
+                        {
+                          "const": "proves"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "var": "in.cvc5"
+                        },
+                        {
+                          "const": "refutes"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "op": "and",
+                  "args": [
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "var": "in.z3"
+                        },
+                        {
+                          "const": "refutes"
+                        }
+                      ]
+                    },
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "var": "in.cvc5"
+                        },
+                        {
+                          "const": "proves"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.by"
+        },
+        {
+          "const": "cvc5"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Acima disso ou sem limite, tenta o Z3",
+    "Acima disso ou sem limite, tenta o Z3",
+    "se nenhum decide ou é preciso indução, o Lean 4",
+    "se ele não decide ou há textos, o cvc5",
+    "se ele não decide ou há textos, o cvc5",
+    "Se Z3 e cvc5 se contradizem, a prova não passa",
+    "se ele não decide ou há textos, o cvc5"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

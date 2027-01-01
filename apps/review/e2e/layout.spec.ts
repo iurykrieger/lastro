@@ -6,7 +6,7 @@ test.beforeEach(() => resetWorkspace());
 // The widths are set by each test; the phone project already runs the rest of the suite at its own width.
 test.skip(({ isMobile }) => isMobile, "sets its own window widths");
 
-const CHANGES = "#/proposals/P-002/features";
+const CHANGES = "#/proposals/raise-free-shipping-threshold/features";
 
 async function at(page: Page, width: number, url = CHANGES) {
   await page.setViewportSize({ width, height: 1000 });
@@ -27,7 +27,7 @@ test("the features tab stacks its side menu above the content at 390 px and puts
   // Above the feed, the list of intents is a bar with one number each.
   await expect(page.getByTestId("menu-intent")).toHaveCount(0);
   await page.getByTestId("intent-bar").getByRole("link", { name: "2. " }).click();
-  await expect(page.locator('[data-intent="P-002.I-02"]').getByRole("heading", { level: 2 })).toBeInViewport();
+  await expect(page.locator('[data-intent="raise-free-shipping-threshold.I2"]').getByRole("heading", { level: 2 })).toBeInViewport();
   expect(await overflow(page)).toBeLessThanOrEqual(0);
 
   for (const width of [1280, 1920]) {
@@ -44,38 +44,38 @@ test("the features tab stacks its side menu above the content at 390 px and puts
 });
 
 test("an intent's view holds its sentence, demonstrations and review; its proofs and evidence are in the Proofs tab", async ({ page }) => {
-  await at(page, 1920, "#/proposals/P-004/features/I-01");
-  const view = page.locator('[data-testid="intent-view"][data-intent="P-004.I-01"]');
+  await at(page, 1920, "#/proposals/order-counter/features/I1");
+  const view = page.locator('[data-testid="intent-view"][data-intent="order-counter.I1"]');
   await expect(view.getByTestId("demonstrations")).toBeVisible();
   await tab(view, "features").click();
   await expect(view.getByTestId("intent-sentence")).toBeVisible();
   await expect(view.getByTestId("approvals")).toBeVisible();
   await expect(view.getByTestId("evidence")).toHaveCount(0);
   await expect(view.getByTestId("intent-proofs")).toHaveCount(0);
-  await at(page, 1920, "#/proposals/P-004/proofs/I-01");
-  const overview = page.locator('[data-testid="proofs-intent"][data-intent="P-004.I-01"]');
+  await at(page, 1920, "#/proposals/order-counter/proofs/I1");
+  const overview = page.locator('[data-testid="proofs-intent"][data-intent="order-counter.I1"]');
   await expect(overview.getByTestId("proof-counts")).toBeVisible();
   await expect(overview.getByTestId("proofs-table")).toBeVisible();
   await expect(overview.getByTestId("evidence").getByTestId("evidence-map")).toContainText("Orders page");
-  await expect(overview.getByTestId("evidence-map")).toContainText("Depends on: F-001");
+  await expect(overview.getByTestId("evidence-map")).toContainText("Depends on: free-shipping");
   // Threads and comments on the intent are in its view, while the proposal is in review.
-  await at(page, 1920, "#/proposals/P-002/features/I-01");
-  const i1 = page.locator('[data-testid="intent-view"][data-intent="P-002.I-01"]');
+  await at(page, 1920, "#/proposals/raise-free-shipping-threshold/features/I1");
+  const i1 = page.locator('[data-testid="intent-view"][data-intent="raise-free-shipping-threshold.I1"]');
   await tab(i1, "comments").click();
   await expect(i1.getByLabel("Comment on this intent")).toBeVisible();
 });
 
-// P-conversation (I-01, I-09): the review card left the top; it is the Conversation's sidebar, right of the timeline
+// conversation (I1, I9): the review card left the top; it is the Conversation's sidebar, right of the timeline
 // on a wide screen and above it below 1024 px.
 test("the review card is the Conversation's sidebar: beside the timeline when wide, above it when narrow", async ({ page }) => {
   for (const width of [1280, 1920]) {
-    await at(page, width, "#/proposals/P-002/conversation");
+    await at(page, width, "#/proposals/raise-free-shipping-threshold/conversation");
     const card = (await page.getByTestId("conversation-sidebar").boundingBox())!;
     const timeline = (await page.getByTestId("timeline").boundingBox())!;
     expect(card.x, `${width}`).toBeGreaterThan(timeline.x + timeline.width - 1);
     await expect(page.getByTestId("proposal-header").getByTestId("review-box")).toHaveCount(0);
   }
-  await at(page, 390, "#/proposals/P-002/conversation");
+  await at(page, 390, "#/proposals/raise-free-shipping-threshold/conversation");
   const card = (await page.getByTestId("conversation-sidebar").boundingBox())!;
   const timeline = (await page.getByTestId("timeline").boundingBox())!;
   expect(card.y + card.height).toBeLessThanOrEqual(timeline.y + 1);
@@ -102,12 +102,12 @@ test("pages fill the window's width beside a sidebar on the left, instead of a c
 test("an intent selected in the side menu opens beside it, review works from there, and its dot follows", async ({ page }) => {
   // carol's own server (P-014): the page cannot switch reviewer.
   await at(page, 1280, `http://localhost:${REVIEWER_PORTS.carol}/${CHANGES}`);
-  const entry = page.locator('[data-testid="menu-intent"][data-intent="P-002.I-02"]');
+  const entry = page.locator('[data-testid="menu-intent"][data-intent="raise-free-shipping-threshold.I2"]');
   await expect(entry.getByRole("img")).toHaveAttribute("data-tone", "amber");
   await entry.getByRole("link").click();
-  await expect(page).toHaveURL(/features\/F-001\/I-02$/);
+  await expect(page).toHaveURL(/features\/free-shipping\/I2$/);
   await expect(entry.getByRole("link")).toHaveAttribute("aria-current", "page");
-  const view = page.locator('[data-testid="intent-view"][data-intent="P-002.I-02"]');
+  const view = page.locator('[data-testid="intent-view"][data-intent="raise-free-shipping-threshold.I2"]');
   await view.getByRole("button", { name: "Approve" }).click();
   await expect(view.getByTestId("approvals")).toContainText("1 of 2 approvals");
   // Approved by carol, still waiting for a second reviewer.
@@ -143,9 +143,9 @@ test("the border between the side menu and the content can be dragged, and its w
 });
 
 test("prose keeps a line length of about 75 characters, whatever the column's width", async ({ page }) => {
-  await at(page, 1920, "#/proposals/P-002/conversation");
+  await at(page, 1920, "#/proposals/raise-free-shipping-threshold/conversation");
   const checks = await page.evaluate(() => {
-    // The Conversation's prose uses its card's whole width (P-conversation I-11); the header's description keeps the measure.
+    // The Conversation's prose uses its card's whole width (conversation I11); the header's description keeps the measure.
     const els = [document.querySelector("header .measure")].filter(Boolean) as HTMLElement[];
     return els.map((el) => {
       const probe = document.createElement("span");
@@ -160,9 +160,9 @@ test("prose keeps a line length of about 75 characters, whatever the column's wi
   });
   expect(checks).toHaveLength(1);
   for (const c of checks) expect(c.width).toBeLessThanOrEqual(c.limit + 1);
-  await at(page, 1920, "#/proposals/P-002/features/I-01");
+  await at(page, 1920, "#/proposals/raise-free-shipping-threshold/features/I1");
   // The intent's card: the feature's sentence, read before or after, keeps the same measure.
-  const i1 = page.locator('[data-testid="intent-view"][data-intent="P-002.I-01"]');
+  const i1 = page.locator('[data-testid="intent-view"][data-intent="raise-free-shipping-threshold.I1"]');
   await tab(i1, "features").click();
   await i1.getByTestId("sentence-switch").getByRole("radio", { name: "After only" }).click();
   const intent = await i1.getByTestId("sentence-text").first().locator("p").evaluate((el) => {
@@ -178,7 +178,7 @@ test("the proposals and features lists show their facts as columns of each row",
   await at(page, 1600, "#/proposals");
   const headers = page.getByTestId("proposals-table").getByRole("columnheader");
   await expect(headers).toHaveText(["Id", "Proposal", "Status", "Stage", "Intents settled", "Features", "Open threads", "Submitted by", "Last proof run"]);
-  const row = page.getByTestId("proposal-row").filter({ hasText: "P-002" });
+  const row = page.getByTestId("proposal-row").filter({ hasText: "raise-free-shipping-threshold" });
   const cells = row.getByRole("cell");
   await expect(cells).toHaveCount(9);
   // One line: the cells sit side by side, left to right, none wrapped under the name.
@@ -187,7 +187,7 @@ test("the proposals and features lists show their facts as columns of each row",
   const bottom = Math.min(...boxes.map((b) => b.bottom));
   for (const b of boxes) expect(b.top).toBeLessThan(bottom);
   await expect(row.getByTestId("cell-intents")).toContainText("0/3");
-  await expect(page.getByTestId("proposal-row").filter({ hasText: "P-003" }).getByRole("cell").last().locator("time")).toBeVisible();
+  await expect(page.locator('[data-testid="proposal-row"][data-slug="discount-codes"]').getByRole("cell").last().locator("time")).toBeVisible();
   expect(await overflow(page)).toBeLessThanOrEqual(0);
   // The name keeps room to read.
   expect(boxes[1]!.width).toBeGreaterThan(200);
@@ -198,7 +198,7 @@ test("the proposals and features lists show their facts as columns of each row",
 
   await at(page, 1280, "#/features");
   await expect(page.getByTestId("features-table").getByRole("columnheader")).toHaveText(["Id", "Feature", "Proofs", "Changes in review", "Last changed by"]);
-  const uc = page.getByTestId("feature-row").filter({ hasText: "F-001" });
+  const uc = page.locator('[data-testid="feature-row"][data-slug="free-shipping"]');
   await expect(uc.getByRole("cell")).toHaveCount(5);
   await expect(uc.getByRole("cell").nth(2)).toContainText("proof");
   expect(await overflow(page)).toBeLessThanOrEqual(0);
@@ -214,7 +214,7 @@ test("text is set in the bundled Inter, ids in the bundled JetBrains Mono, and c
   page.on("request", (r) => {
     if (r.resourceType() === "font" && !r.url().startsWith("http://localhost")) external.push(r.url());
   });
-  await at(page, 1920, `${CHANGES}/F-001`);
+  await at(page, 1920, `${CHANGES}/free-shipping`);
   await page.evaluate(() => document.fonts.ready);
   const fonts = await page.evaluate(() => ({
     body: getComputedStyle(document.body).fontFamily,
@@ -236,7 +236,7 @@ test("text is set in the bundled Inter, ids in the bundled JetBrains Mono, and c
 });
 
 test("each role of the type scale has one size and weight", async ({ page }) => {
-  await at(page, 1920, `${CHANGES}/F-001`);
+  await at(page, 1920, `${CHANGES}/free-shipping`);
   const roles = await page.evaluate(() =>
     Object.fromEntries(
       ["type-title", "type-heading", "type-name", "type-label", "type-meta", "type-id"].map((r) => [

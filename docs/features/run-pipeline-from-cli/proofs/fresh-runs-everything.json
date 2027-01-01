@@ -1,0 +1,70 @@
+{
+  "id": "PRF776",
+  "slug": "fresh-runs-everything",
+  "name": "--fresh roda tudo de novo",
+  "description": "Com um resultado que podia ser reaproveitado, só --fresh faz prove e regress rodarem o código.",
+  "intent": "provar-mais-rapido.I3",
+  "model": "cli_run_options",
+  "subject": "cli_run_options",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "not",
+      "args": [
+        {
+          "op": "in",
+          "args": [
+            {
+              "var": "in.option"
+            },
+            {
+              "const": "jobs-0"
+            },
+            {
+              "const": "jobs-1.5"
+            },
+            {
+              "const": "jobs-x"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.ran"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.option"
+            },
+            {
+              "const": "fresh"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "--fresh roda tudo",
+    "--fresh roda tudo"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

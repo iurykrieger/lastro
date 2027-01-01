@@ -1,0 +1,81 @@
+{
+  "id": "PRF713",
+  "slug": "status-shows-revision-and-prs",
+  "name": "lastro status mostra revisão, PRs e se está selada",
+  "description": "Para uma proposta fora do rascunho, status mostra a revisão, os PRs quando há, e se está selada (só com PR mergeado).",
+  "intent": "iterate-on-drafts-and-amend-until-merged.I16",
+  "model": "dm_status",
+  "subject": "dm_status",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "not",
+      "args": [
+        {
+          "var": "in.draft"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.showsRevision"
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.showsPrs"
+            },
+            {
+              "op": "neq",
+              "args": [
+                {
+                  "var": "in.prs"
+                },
+                {
+                  "const": "none"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "var": "out.sealedShown"
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.sealed"
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.prs"
+                },
+                {
+                  "const": "merged"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "lastro status <P> shows",
+    "the proposal's current revision",
+    "its linked pull requests with their states",
+    "and whether it is sealed",
+    "and whether it is sealed"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

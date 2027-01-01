@@ -1,0 +1,44 @@
+{
+  "name": "id_file_names",
+  "inputs": {
+    "file": {
+      "type": "enum",
+      "values": [
+        "feature",
+        "proof",
+        "proposal",
+        "applied-feature",
+        "applied-proof",
+        "applied-proposal",
+        "record",
+        "plan",
+        "bundle",
+        "derived-proof",
+        "summary",
+        "amended-proposal",
+        "gate-message"
+      ]
+    }
+  },
+  "outputs": {
+    "name": {
+      "type": "enum",
+      "values": [
+        "slug",
+        "prefixed",
+        "numbered"
+      ]
+    },
+    "refsBySlug": {
+      "type": "bool"
+    },
+    "place": {
+      "type": "enum",
+      "values": [
+        "docs",
+        "lastro",
+        "other"
+      ]
+    }
+  }
+}

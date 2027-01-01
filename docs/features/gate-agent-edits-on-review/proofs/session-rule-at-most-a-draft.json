@@ -1,0 +1,25 @@
+{
+  "id": "PRF709",
+  "slug": "session-rule-at-most-a-draft",
+  "name": "A regra da sessão: at-most-a-draft",
+  "description": "As regras do SessionStart trazem a regra \"at-most-a-draft\".",
+  "intent": "iterate-on-drafts-and-amend-until-merged.I5",
+  "model": "dm_session_rules",
+  "subject": "dm_session_rules",
+  "check": {
+    "kind": "scenario",
+    "input": {
+      "rule": "at-most-a-draft"
+    },
+    "expect": {
+      "var": "out.present"
+    }
+  },
+  "because": [
+    "keeps at most a draft (lastro draft)"
+  ],
+  "status": "passed",
+  "verdict": "evidenced",
+  "evidence": "empirical",
+  "language": "pt-BR"
+}

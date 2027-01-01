@@ -5,7 +5,7 @@ using static Lastro.Tests.Support;
 namespace Lastro.Tests;
 
 /// <summary>
-/// Proofs that cannot run on this machine (P-aplicar-com-regressoes-de-ambiente) as the TS SDK treats them: a setup
+/// Proofs that cannot run on this machine (aplicar-com-regressoes-de-ambiente) as the TS SDK treats them: a setup
 /// error makes its proofs not-run, the run lists them apart, a reviewer waives a not-run regression, and apply,
 /// the feedback and the summary read the same in both SDKs.
 /// </summary>
@@ -14,7 +14,7 @@ public class NotRunTests
     private const string Toy = """{"name":"toy","inputs":{"x":{"type":"int","min":0,"max":3}},"outputs":{"y":{"type":"bool"}}}""";
     private const string Y = """{"op":"eq","args":[{"var":"out.y"},{"const":true}]}""";
 
-    private static string Pf(string id, string subject, string check, string status = "pending", string role = "P-001.I-01", string feature = "F-checkout") =>
+    private static string Pf(string id, string subject, string check, string status = "pending", string role = "shipping-fee.I1", string feature = "checkout") =>
         $$"""{"id":"{{id}}","slug":"{{id.ToLowerInvariant()}}","name":"x","description":"x holds","intent":"{{role}}","feature":"{{feature}}","model":"toy","subject":"{{subject}}","check":{{check}},"status":"{{status}}"}""";
 
     private static readonly string Clause = $$"""{"kind":"clause","ensures":{{Y}},"assumptions":[]}""";
@@ -27,7 +27,7 @@ public class NotRunTests
         const toy = JSON.parse(process.argv[3]);
         const setup = () => { throw new L.SetupError("go is not on PATH"); };
         const subjects = { setup: ({ x }) => (x === 2 && setup(), { y: true }), plain: ({ x }) => { if (x === 2) throw new Error("boom"); return { y: true }; }, ok: () => ({ y: true }) };
-        const drive = { run: async (pr) => { if (pr.id.includes("SETUP")) setup(); throw new Error("boom"); } };
+        const drive = { run: async (pr) => { if (pr.slug.includes("setup")) setup(); throw new Error("boom"); } };
         const { outcomes } = await L.runProofs(proofs.map((proof) => ({ proof, role: "proposal" })), { models: { toy }, subjects, drive });
         process.stdout.write(JSON.stringify(outcomes));
         """;
@@ -35,7 +35,7 @@ public class NotRunTests
     private sealed class Drive : IDriveRunner
     {
         public Task<DrivenOutcome> RunAsync(ProofEntry proof) =>
-            proof.Id.Contains("SETUP", StringComparison.Ordinal) ? throw new SetupError("go is not on PATH") : throw new InvalidOperationException("boom");
+            proof.Slug.Contains("setup", StringComparison.Ordinal) ? throw new SetupError("go is not on PATH") : throw new InvalidOperationException("boom");
     }
 
     [SkippableFact]
@@ -43,8 +43,8 @@ public class NotRunTests
     {
         Require(TsBuilt, TsMissing);
         var proofs = "[" + string.Join(",",
-            Pf("P-A.F-x", "setup", Clause), Pf("P-B.F-x", "setup", Scenario), Pf("P-C.F-x", "plain", Scenario), Pf("P-D.F-x", "ok", Clause),
-            Pf("P-SETUP.F-x", "ok", Driven), Pf("P-PLAIN.F-x", "ok", Driven)) + "]";
+            Pf("P-A.x", "setup", Clause), Pf("P-B.x", "setup", Scenario), Pf("P-C.x", "plain", Scenario), Pf("P-D.x", "ok", Clause),
+            Pf("setup", "ok", Driven), Pf("plain", "ok", Driven)) + "]";
         var dist = Path.Combine(RepoRoot, "sdks/typescript/dist/src");
         var (code, stdout, stderr) = Run("node", ["--input-type=module", "-e", RunScript, new Uri(Path.Combine(dist, "index.js")).AbsoluteUri, proofs, Toy]);
         Assert.True(code == 0, stderr);
@@ -75,9 +75,9 @@ public class NotRunTests
         const toy = JSON.parse(process.argv[2]);
         const reg = JSON.parse(process.argv[3]);
         const own = JSON.parse(process.argv[4]);
-        const features = [{ id: "F-checkout", slug: "checkout", name: "checkout", description: "What checkout does.", proofs: [reg], history: [] }];
+        const features = [{ slug: "checkout", name: "checkout", description: "What checkout does.", proofs: [reg], history: [] }];
         let p = L.proposalFromExtraction(
-          { id: "P-001", prose: "Change the checkout.", submittedBy: "ana", features, policy: { approvals: 1, submitterCanApprove: false } },
+          { slug: "shipping-fee", prose: "Change the checkout.", submittedBy: "ana", features, policy: { approvals: 1, submitterCanApprove: false } },
           { name: "Change", slug: "change", description: "A change.", decisions: [], notPromised: [],
             intents: [{ slug: "the-change", name: "The change", description: "The checkout changes.", change: "modify", feature: "checkout", provability: "formal", beyondProofReason: "none", quote: "Change the checkout.", replaces: [] }],
             features: [{ slug: "checkout", change: "modify", name: "Checkout", after: "New." }] });
@@ -98,15 +98,15 @@ public class NotRunTests
     public void AReviewerWaivesANotRunRegressionAndApplyGoesThroughAsInTheTsSdk()
     {
         Require(TsBuilt, TsMissing);
-        var reg = Pf("P-old.F-checkout", "elsewhere", Clause, "passed", "P-000.I-01");
-        var own = Pf("P-new.F-checkout", "ok", Clause);
+        var reg = Pf("old", "elsewhere", Clause, "passed", "p-000.I1");
+        var own = Pf("new", "ok", Clause);
         var dist = Path.Combine(RepoRoot, "sdks/typescript/dist/src");
         var (code, stdout, stderr) = Run("node", ["--input-type=module", "-e", WaiveScript, new Uri(Path.Combine(dist, "index.js")).AbsoluteUri, Toy, reg, own]);
         Assert.True(code == 0, stderr);
         var ts = JsonNode.Parse(stdout)!;
         var features = LastroJson.FromNode<List<Feature>>(ts["features"])!;
         var p = LastroJson.FromNode<Proposal>(ts["proposal"])!;
-        Assert.Equal(["P-old.F-checkout"], p.LastRun!.NotRun!);
+        Assert.Equal(["old"], p.LastRun!.NotRun!);
 
         List<string> Refused(Action f)
         {
@@ -120,12 +120,12 @@ public class NotRunTests
             Assert.Equal(want["apply"]!.AsArray().Select(x => x!.GetValue<string>()), Refused(() => Proposals.Apply(q, features)));
         }
         Same(ts["before"]!, p);
-        var waived = Proposals.WaiveNotRun(p, "P-old.F-checkout", "bruno", "roda no CI", "2026-12-14T00:00:00.000Z");
+        var waived = Proposals.WaiveNotRun(p, "old", "bruno", "roda no CI", "2026-12-14T00:00:00.000Z");
         Same(ts["after"]!, waived);
         Assert.Empty(Refused(() => Proposals.Apply(waived, features)));
         var refusals = ts["refusals"]!.AsArray();
-        Assert.Equal(refusals[0]!.AsArray().Select(x => x!.GetValue<string>()), Refused(() => Proposals.WaiveNotRun(p, "P-old.F-checkout", "claude", "x")));
-        Assert.Equal(refusals[1]!.AsArray().Select(x => x!.GetValue<string>()), Refused(() => Proposals.WaiveNotRun(p, "P-old.F-checkout", "ana", "x")));
-        Assert.Equal(refusals[2]!.AsArray().Select(x => x!.GetValue<string>()), Refused(() => Proposals.WaiveNotRun(p, "P-new.F-checkout", "bruno", "x")));
+        Assert.Equal(refusals[0]!.AsArray().Select(x => x!.GetValue<string>()), Refused(() => Proposals.WaiveNotRun(p, "old", "claude", "x")));
+        Assert.Equal(refusals[1]!.AsArray().Select(x => x!.GetValue<string>()), Refused(() => Proposals.WaiveNotRun(p, "old", "ana", "x")));
+        Assert.Equal(refusals[2]!.AsArray().Select(x => x!.GetValue<string>()), Refused(() => Proposals.WaiveNotRun(p, "new", "bruno", "x")));
     }
 }

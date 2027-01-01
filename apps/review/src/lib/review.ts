@@ -28,13 +28,13 @@ export function waitingFor(p: Proposal, reviewer: string): boolean {
 /** Every proof in the workspace by id: regression proofs of features, then the proposal's own. */
 export function proofIndex(features: Feature[], proposals: Proposal[] = []): Map<string, ProofEntry> {
   const m = new Map<string, ProofEntry>();
-  for (const u of features) for (const pf of u.proofs) m.set(pf.id, pf);
-  for (const p of proposals) for (const pf of p.proofs) if (!m.has(pf.id)) m.set(pf.id, pf);
+  for (const u of features) for (const pf of u.proofs) m.set(pf.slug, pf);
+  for (const p of proposals) for (const pf of p.proofs) if (!m.has(pf.slug)) m.set(pf.slug, pf);
   return m;
 }
 
-/** The short id of an intent inside its proposal: "P-001.I-07" → "I-07". */
-export const shortId = (id: string) => id.replace(/^P-[^.]+\./, "");
+/** The short id of an intent inside its proposal: "review-from-the-chat.I7" → "I7". */
+export const shortId = (id: string) => id.replace(/^[^.]+\./, "");
 
 /** An open thread that asks for a change; one without a type, as the older ones, does too. A question changes nothing. */
 export const asksChange = (t: Thread) => !t.resolved && t.type !== "question";
@@ -46,7 +46,7 @@ export const changesRequested = (p: Proposal, it: ProposalIntent) => p.threads.s
 export const agentAnswered = (p: Proposal, it: ProposalIntent) => p.threads.filter((t) => t.on === it.id && !t.resolved && isAgentName(t.comments.at(-1)?.by ?? "")).length;
 
 /**
- * An intent's dot in the side menu (P-024): red when changes are requested or it is rejected, else green when
+ * An intent's dot in the side menu (P24): red when changes are requested or it is rejected, else green when
  * approved, else amber when it waits for the current reviewer, else gray.
  */
 export function toneOf(p: Proposal, it: ProposalIntent, reviewer: string): "red" | "green" | "amber" | "gray" {

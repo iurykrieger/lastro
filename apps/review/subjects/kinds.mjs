@@ -20,7 +20,7 @@ register(
 );
 const { lacksRequired, missingTabs } = await import("../src/lib/kinds.ts");
 
-// I-09, I-10, I-11: an intent whose kinds are ui and/or logic, with a screenshot and an examples demonstration each
+// I9, I10, I11: an intent whose kinds are ui and/or logic, with a screenshot and an examples demonstration each
 // none (never generated), built, failed or skipped. `tabs` counts the missing tabs the app adds; `mark` is the menu's.
 export function reviewMarks({ ui, logic, shot, examples }) {
   const kinds = [...(ui ? ["ui"] : []), ...(logic ? ["logic"] : [])];
@@ -31,9 +31,9 @@ export function reviewMarks({ ui, logic, shot, examples }) {
 const SPEC = ["apps", "review", "e2e", "kinds.spec.ts"];
 const TESTS = {
   "kind-chips": [SPEC, "an intent's kinds are chips in its full text, in the app's language", [/intent-kinds/, /toHaveText\(\["UI", "Logic"\]\)/, /selectOption\("pt"\)|projectLanguage\(page, "pt-BR"\)/, /"Lógica"/, /full-text/]],
-  "no-chips-without-kinds": [SPEC, "an intent without kinds shows no chips", [/I-03/, /intent-kinds"\)\)\.toHaveCount\(0\)/]],
+  "no-chips-without-kinds": [SPEC, "an intent without kinds shows no chips", [/I3/, /intent-kinds"\)\)\.toHaveCount\(0\)/]],
   "missing-required-tab": [SPEC, "a required demonstration never generated is a tab with a red X whose panel says it is missing and names the guide", [/data-status="missing"/, /Not generated/, /was not generated/, /docs\/demonstrations\/D-examples\.md/]],
-  "missing-tab-command": [SPEC, "the missing tab's button gives the lastro demonstrate --setup command that asks the agent to generate it", [/Ask the agent to generate it/, /lastro demonstrate P-002 --intents I-02 --setup/]],
+  "missing-tab-command": [SPEC, "the missing tab's button gives the lastro demonstrate --setup command that asks the agent to generate it", [/Ask the agent to generate it/, /lastro demonstrate raise-free-shipping-threshold --intents I2 --setup/]],
   "menu-mark": [SPEC, "an intent missing a demonstration its kinds require has a red mark in the Changes menu", [/menu-intent/, /missing-required"\)\)\.toBeVisible\(\)/, /missing-required"\)\)\.toHaveCount\(0\)/]],
   "amend-kinds": [SPEC, "Amend changes an intent's kinds, and the intent shows them", [/amend-kinds/, /\.check\(\)/, /Save amendment/, /toHaveText\(\["UI", "Command"\]\)/, /kinds\)\.toEqual/]],
   "no-required-panel": [SPEC, "no required-demonstrations panel: the tabs alone show what is missing", [/required-demonstrations"\)\)\.toHaveCount\(0\)/, /Required by its kinds/]],
@@ -41,7 +41,7 @@ const TESTS = {
 
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-// I-01, I-08 to I-11, I-15: each named Playwright test exists in kinds.spec.ts and checks what its intent promises.
+// I1, I8 to I11, I15: each named Playwright test exists in kinds.spec.ts and checks what its intent promises.
 export function uiTests({ test }) {
   const [file, title, fragments] = TESTS[test];
   const text = read(...file);

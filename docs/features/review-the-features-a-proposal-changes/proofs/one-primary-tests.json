@@ -1,0 +1,43 @@
+{
+  "id": "PRF651",
+  "slug": "one-primary-tests",
+  "name": "Uma ação principal só, e um menu sem cortes",
+  "description": "O teste Playwright \"one-primary\" existe e verifica isso no app.",
+  "intent": "approve-everything-at-once.I1",
+  "model": "aa_ui_tests",
+  "subject": "aa_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "one-primary"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "o botão da proposta é a única ação principal da tela",
+    "nada no menu é cortado"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

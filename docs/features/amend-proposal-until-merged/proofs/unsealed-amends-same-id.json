@@ -1,0 +1,58 @@
+{
+  "id": "PRF721",
+  "slug": "unsealed-amends-same-id",
+  "name": "Proposta não selada é emendada com o mesmo id",
+  "description": "Uma proposta não fechada e não selada é extraída de novo com o mesmo id.",
+  "intent": "iterate-on-drafts-and-amend-until-merged.I11",
+  "model": "dm_amend",
+  "subject": "dm_amend",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "neq",
+          "args": [
+            {
+              "var": "in.status"
+            },
+            {
+              "const": "closed"
+            }
+          ]
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "in.sealed"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.extracted"
+        },
+        {
+          "var": "out.sameId"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A proposal that is not closed",
+    "not sealed stays mutable",
+    "running lastro propose on it again",
+    "re-extracts it under the same id"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

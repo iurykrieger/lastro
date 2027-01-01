@@ -9,18 +9,18 @@ import (
 	"testing"
 )
 
-func TestIDsAreTheTypeAndTheSlug(t *testing.T) {
+func TestSlugsNameEveryReference(t *testing.T) {
 	in, out := shippingExtraction(t)
-	in.ID = ""
+	in.Slug = ""
 	p, err := ProposalFromExtraction(in, out)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if p.ID != "P-"+out.Slug || p.Intents[0].ID != "P-"+out.Slug+".I-01" {
-		t.Fatal(p.ID, p.Intents[0].ID)
+	if p.ID != "" || p.Slug != out.Slug || p.Intents[0].ID != out.Slug+".I1" {
+		t.Fatal(p.Slug, p.Intents[0].ID)
 	}
 	for _, c := range p.Features {
-		if c.Feature != "F-"+c.Slug {
+		if c.Feature != c.Slug {
 			t.Fatal(c.Feature)
 		}
 	}
@@ -37,7 +37,7 @@ func shippingExtraction(t *testing.T) (ProposeInput, ProposeOut) {
 		t.Fatal(err)
 	}
 	prose, _ := os.ReadFile(filepath.Join("..", "..", "apps", "docs", "examples", "shipping", "prose.md"))
-	return ProposeInput{ID: "P-001", Prose: string(prose), SubmittedBy: "ana", Policy: DefaultPolicy}, out
+	return ProposeInput{Slug: "shipping-fee", Prose: string(prose), SubmittedBy: "ana", Policy: DefaultPolicy}, out
 }
 
 // P-011: an approved intent whose text
@@ -112,7 +112,7 @@ func TestViewsFixture(t *testing.T) {
 	if err := json.Unmarshal(b, &fx); err != nil {
 		t.Fatal(err)
 	}
-	views, warnings := CheckViews("P-001.I-01", fx.Views, fx.Models)
+	views, warnings := CheckViews("shipping-fee.I1", fx.Views, fx.Models)
 	if !reflect.DeepEqual(warnings, fx.Expected.Warnings) {
 		t.Fatalf("warnings:\n%q\nwant\n%q", warnings, fx.Expected.Warnings)
 	}
@@ -203,7 +203,7 @@ func TestStagesFixture(t *testing.T) {
 	}
 }
 
-// P-show-feature-renames-in-review: a modify keeps the feature's name unless it is renamed, and a rename is recorded.
+// show-feature-renames-in-review: a modify keeps the feature's name unless it is renamed, and a rename is recorded.
 func renameExtract(t *testing.T, change, name string) FeatureChange {
 	t.Helper()
 	return renameProposal(t, change, name).Features[0]
@@ -228,8 +228,8 @@ func renameProposal(t *testing.T, change, name string) Proposal {
 	if err := json.Unmarshal(raw, &out); err != nil {
 		t.Fatal(err)
 	}
-	checkout := Feature{ID: "F-checkout", Slug: "checkout", Name: "Check out", Description: "What checkout does.", Proofs: []ProofEntry{}, History: []string{}}
-	p, err := ProposalFromExtraction(ProposeInput{ID: "P-001", Prose: "Change the checkout.", SubmittedBy: "ana", Features: []Feature{checkout}, Policy: DefaultPolicy}, out)
+	checkout := Feature{Slug: "checkout", Name: "Check out", Description: "What checkout does.", Proofs: []ProofEntry{}, History: []string{}}
+	p, err := ProposalFromExtraction(ProposeInput{Slug: "shipping-fee", Prose: "Change the checkout.", SubmittedBy: "ana", Features: []Feature{checkout}, Policy: DefaultPolicy}, out)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -268,7 +268,7 @@ func TestRewriteAfterRecordsRenamedFrom(t *testing.T) {
 			t.Fatal(c.Name, c.RenamedFrom)
 		}
 	}
-	check(ReviewProposal(p, "ana").RewriteAfter("F-checkout", "New.", "Pay for the cart"), "Pay for the cart", "Check out")
-	check(ReviewProposal(p, "ana").RewriteAfter("F-checkout", "New.", ""), "Check out", "")
-	check(ReviewProposal(p, "ana").RewriteAfter("F-checkout", "New.", "Pay for the cart").RewriteAfter("F-checkout", "Newer.", "Check out"), "Check out", "")
+	check(ReviewProposal(p, "ana").RewriteAfter("checkout", "New.", "Pay for the cart"), "Pay for the cart", "Check out")
+	check(ReviewProposal(p, "ana").RewriteAfter("checkout", "New.", ""), "Check out", "")
+	check(ReviewProposal(p, "ana").RewriteAfter("checkout", "New.", "Pay for the cart").RewriteAfter("checkout", "Newer.", "Check out"), "Check out", "")
 }

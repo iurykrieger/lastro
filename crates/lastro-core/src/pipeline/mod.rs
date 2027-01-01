@@ -11,6 +11,7 @@ pub mod catalog;
 pub mod chat;
 pub mod demonstrate;
 pub mod derive;
+pub mod ids;
 pub mod language;
 pub mod lifecycle;
 pub mod notation;

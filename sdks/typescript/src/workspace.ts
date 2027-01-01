@@ -11,7 +11,7 @@ import type { SurfaceKind } from "./features.js";
 import type { LanguageChoice, ShippedLanguage } from "./language.js";
 import type { MachineModel } from "./machine.js";
 import { call } from "./engine.js";
-import { runProofs, type DriveRunner, type Feature, type ProofOutcome, type Proposal, type ProposalPolicy, type ProposalRun, type ProposalStage } from "./proposal.js";
+import { runProofs, type DriveRunner, type Feature, type ItemKind, type ProofOutcome, type Proposal, type ProposalPolicy, type ProposalRun, type ProposalStage } from "./proposal.js";
 import type { SnapshotSide } from "./snapshots.js";
 import { native } from "./tools.js";
 import type { Model, Subject } from "./types.js";
@@ -52,7 +52,7 @@ export interface WorkspaceConfig {
   plugin?: PluginOptions;
 }
 
-/** One line of `P-<slug>.runs.jsonl`: a prove run, when it happened and on which commit. */
+/** One line of `<slug>.runs.jsonl`: a prove run, when it happened and on which commit. */
 export interface RunRecord extends ProposalRun {
   /** 1-based, in the order the runs happened. */
   run: number;
@@ -64,7 +64,7 @@ export interface RunRecord extends ProposalRun {
   dirty?: boolean;
 }
 
-/** One line of `P-<slug>.stages.jsonl`: the proposal entered a stage (P-017). */
+/** One line of `<slug>.stages.jsonl`: the proposal entered a stage (P-017). */
 export interface StageRecord extends ProposalStage {
   /** ISO time. */
   at: string;
@@ -73,7 +73,15 @@ export interface StageRecord extends ProposalStage {
 }
 
 type Local = { path: string; bytes: Uint8Array };
-type Named = { id: string };
+type Named = { slug: string };
+
+/** An item that got another number because main has its old one for another item. */
+export interface Renumbered {
+  kind: ItemKind;
+  slug: string;
+  from: string;
+  to: string;
+}
 
 /** The workspace at `dir`, a `.lastro` folder. Every method reads or writes the files as they are now. */
 export function openWorkspace(dir: string) {
@@ -113,8 +121,9 @@ export function openWorkspace(dir: string) {
     featureDir: (u: { slug: string }) => doc("features", u.slug),
     /** The features, each with its proofs and its surfaces and dependencies from the map. */
     features: () => on<Feature[]>("features"),
+    /** A new feature and its new proofs get their ids here. */
     writeFeature: (u: Feature) => on<void>("writeFeature", u),
-    removeFeature: (u: { id: string; slug: string }) => on<void>("removeFeature", u),
+    removeFeature: (u: { slug: string }) => on<void>("removeFeature", u),
     /** Replace a feature's demonstrations/ with these files (the after of the proposal that changed it). */
     writeDemonstrations: (u: { slug: string }, files: string[]) => on<void>("writeDemonstrations", u, files),
     /** The folder of the demonstration guides, relative to the repository root. */
@@ -122,12 +131,14 @@ export function openWorkspace(dir: string) {
     /** The demonstration guides, `<guides folder>/D-<kind>.md`, by kind. */
     guides: () => on<Record<string, string>>("guides"),
     proposals: () => on<Proposal[]>("proposals"),
-    /** A proposal by id (`P-<slug>`) or slug; without one, the latest that is not applied or closed. */
+    /** A proposal by id (`P12`) or slug; without one, the latest that is not applied or closed. */
     proposal: (ref?: string) => on<Proposal>("proposal", ref),
-    /** A proposal's local file (`.lastro/proposals/P-<slug><ext>`); its prose, `.md`, is the versioned `docs/proposals/P-<slug>.md`. */
-    proposalPath: (p: Named, ext = ".json") => (ext === ".md" ? doc("proposals", `${p.id}.md`) : join(dir, "proposals", `${p.id}${ext}`)),
-    /** Write a proposal and its document, and log its stage when the stage changed. */
-    writeProposal: (p: Proposal) => on<void>("writeProposal", p),
+    /** A proposal's local file (`.lastro/proposals/<slug><ext>`); its prose, `.md`, is the versioned `docs/proposals/<slug>.md`. */
+    proposalPath: (p: Named, ext = ".json") => (ext === ".md" ? doc("proposals", `${p.slug}.md`) : join(dir, "proposals", `${p.slug}${ext}`)),
+    /** Write a proposal and its document, and log its stage when the stage changed. Gives it as written, with its id. */
+    writeProposal: (p: Proposal) => on<Proposal>("writeProposal", p),
+    /** Give the next free number to what has a number that main gave to another item, and say what changed. */
+    settleNumbers: () => on<Renumbered[]>("settleNumbers"),
     /** A proposal's local files (record, logs, summary, snapshots), by their path inside the workspace folder. */
     proposalFiles: (p: Named): Local[] => on<{ path: string; base64: string }[]>("proposalFiles", p).map((f) => ({ path: f.path, bytes: fromBase64(f.base64) })),
     /** Replace a proposal's local files with these, then write its document again. */
@@ -198,7 +209,7 @@ export class ProofError extends Error {
 }
 
 /**
- * Checks a proof (`P-<slug>.F-<feature>`), or every proof of a feature (`F-<slug>`), against `code`, in a test of any
+ * Checks a proof (`PRF412` or its slug), or every proof of a feature (`F81` or its slug), against `code`, in a test of any
  * framework. Rejects with a `ProofError` unless each one is proved or evidenced. No file of the workspace changes.
  */
 export async function checkProof(id: string, code: Subject, opts: Omit<VerifyOptions, "subject" | "traces"> & {
@@ -320,9 +331,9 @@ export interface WorkspaceSnapshot {
   proposals: Proposal[];
   /** Each proposal's AI steps, from this machine's LLM handoff files; absent for a proposal run elsewhere. */
   transcripts: Record<string, HandoffTurn[]>;
-  /** Each proposal's proof-run history (`<id>-<slug>.runs.jsonl`), oldest first. */
+  /** Each proposal's proof-run history (`<slug>.runs.jsonl`), oldest first. */
   runs: Record<string, RunRecord[]>;
-  /** Each proposal's stage log (`<id>-<slug>.stages.jsonl`), oldest first: when it entered each stage (P-017). */
+  /** Each proposal's stage log (`<slug>.stages.jsonl`), oldest first: when it entered each stage (P-017). */
   stages: Record<string, StageRecord[]>;
   /** Each proposal's demonstrations (`lastro demonstrate`), when it has any. */
   demonstrations: Record<string, DemonstrationSet>;

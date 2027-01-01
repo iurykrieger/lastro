@@ -1,0 +1,50 @@
+{
+  "id": "PRF380",
+  "slug": "examples-changed-rows",
+  "name": "Changed rows shows only the rows that change",
+  "description": "In changed rows, a row shows exactly when its value changes.",
+  "intent": "compose-demonstrations-by-kind.I9",
+  "model": "cd_examples",
+  "subject": "cd_examples",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.view"
+        },
+        {
+          "const": "rows"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.shown"
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.row"
+            },
+            {
+              "const": "changed"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "linhas que mudam continua a primeira",
+    "linhas que mudam continua a primeira"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

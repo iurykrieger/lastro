@@ -22,9 +22,9 @@ size.
 
    | Screen | Address |
    | --- | --- |
-   | Changes | `#/proposals/P-002/features/F-001/I-01` |
-   | Proofs | `#/proposals/P-005/proofs/I-01/PF-01` |
-   | Runs | `#/proposals/P-003/runs` |
+   | Changes | `#/proposals/raise-free-shipping-threshold/features/free-shipping/I1` |
+   | Proofs | `#/proposals/express-fee/proofs/I1/p-005-pf-01` |
+   | Runs | `#/proposals/discount-codes/runs` |
 
 3. Bring the screen into the state the intent describes (select a tab, open a panel, switch the language) before
    you take it.
@@ -38,8 +38,8 @@ size.
 // Every shot at the same time, each in its own page: [file, address, the element to wait for and shoot].
 const OUT = ".lastro/demonstrations/<P>/";
 const shots = [
-  ["I-02-intent-before.png", "http://localhost:5242/#/proposals/P-002/features/F-001/I-01", (p) => p.getByTestId("intent-view")],
-  ["I-02-intent-after.png", "http://localhost:5241/#/proposals/P-002/features/F-001/I-01", (p) => p.getByTestId("intent-view")],
+  ["I2-intent-before.png", "http://localhost:5242/#/proposals/raise-free-shipping-threshold/features/free-shipping/I1", (p) => p.getByTestId("intent-view")],
+  ["I2-intent-after.png", "http://localhost:5241/#/proposals/raise-free-shipping-threshold/features/free-shipping/I1", (p) => p.getByTestId("intent-view")],
 ];
 await Promise.all(shots.map(async ([file, url, element]) => {
   const p = await browser.newPage({ viewport: { width: 1440, height: 900 } });

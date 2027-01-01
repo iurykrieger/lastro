@@ -1,0 +1,25 @@
+{
+  "id": "PRF528",
+  "slug": "board-names-chosen-tested",
+  "name": "O teste de ponta a ponta confere o nome no quadro",
+  "description": "Os testes do plugin têm o teste de ponta a ponta que confere que o quadro nomeia a proposta em implementação.",
+  "intent": "gate-any-implementing-proposal.I4",
+  "model": "current_proposal_tests",
+  "subject": "current_proposal_tests",
+  "check": {
+    "kind": "scenario",
+    "input": {
+      "test": "plugin-end-to-end"
+    },
+    "expect": {
+      "var": "out.present"
+    }
+  },
+  "because": [
+    "O quadro de progresso, a linha de resumo e a review mostram a proposta escolhida pela regra da última em implementação"
+  ],
+  "status": "passed",
+  "verdict": "evidenced",
+  "evidence": "empirical",
+  "language": "pt-BR"
+}

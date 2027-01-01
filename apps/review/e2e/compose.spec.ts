@@ -1,18 +1,18 @@
-// P-compose-demonstrations-by-kind: each kind of demonstration composed as it fits (diagrams drawn by Mermaid, data
+// compose-demonstrations-by-kind: each kind of demonstration composed as it fits (diagrams drawn by Mermaid, data
 // compared by path, CSV as a table, the API header, the terminal, examples in all rows), and the selected intent as one
-// card. The fixture's P-003 holds one demonstration of each composition. No test writes a screenshot.
+// card. The fixture's discount-codes holds one demonstration of each composition. No test writes a screenshot.
 import { expect, test, type Page } from "@playwright/test";
 import { card, openCard, projectLanguage, resetWorkspace, tab as intentTab } from "./fixture";
 
 test.beforeEach(() => resetWorkspace());
 
-/** P-003's tabs by name: I-01 has record, codes, api and cli; I-02 flow, sequence, states and broken. */
+/** discount-codes's tabs by name: I1 has record, codes, api and cli; I2 flow, sequence, states and broken. */
 const tab = (page: Page, title: string) => card(page).getByTestId("demo-tab").nth(TITLES.indexOf(title) % 4);
 const view = (page: Page, m: string) => card(page).getByTestId("demo-modes").locator(`[data-mode="${m}"]`);
 const panel = (page: Page) => card(page).getByTestId("demo-panel");
 const TITLES = ["record", "codes", "api", "cli", "flow", "sequence", "states", "broken"];
-const I01 = "#/proposals/P-003/features/F-004/I-01";
-const I02 = "#/proposals/P-003/features/F-004/I-02";
+const I01 = "#/proposals/discount-codes/features/discount-codes/I1";
+const I02 = "#/proposals/discount-codes/features/discount-codes/I2";
 
 test("a flowchart, a sequence and a state machine are drawn with their nodes", async ({ page }) => {
   await openCard(page, I02);
@@ -130,7 +130,7 @@ test("a terminal sets the command line apart and marks the lines that changed", 
 });
 
 test("examples open on the table, and All rows shows the whole table with the changes marked", async ({ page }) => {
-  await openCard(page, "#/proposals/P-002/features/F-001/I-01");
+  await openCard(page, "#/proposals/raise-free-shipping-threshold/features/free-shipping/I1");
   await card(page).getByTestId("demo-tab").filter({ hasText: "Examples" }).click();
   await expect(card(page).getByTestId("demo-modes").getByRole("radio")).toHaveText(["Changed rows", "All rows"]);
   const rows = card(page).getByTestId("compare-rows").locator("tbody tr");
@@ -144,7 +144,7 @@ test("examples open on the table, and All rows shows the whole table with the ch
 // The selected intent as one card (I-13 to I-17).
 
 test("the sentence switch opens on Differences and shows the sentence before or after", async ({ page }) => {
-  await openCard(page, "#/proposals/P-002/features/F-001/I-01");
+  await openCard(page, "#/proposals/raise-free-shipping-threshold/features/free-shipping/I1");
   await intentTab(card(page), "features").click();
   const section = card(page).getByTestId("intent-sentence");
   const sw = section.getByTestId("sentence-switch");
@@ -164,7 +164,7 @@ test("the sentence switch opens on Differences and shows the sentence before or 
 });
 
 test("the card shows no prose quote and no behavior panel, and of a feature only the sentences the intent changes", async ({ page }) => {
-  await openCard(page, "#/proposals/P-002/features/F-001/I-01");
+  await openCard(page, "#/proposals/raise-free-shipping-threshold/features/free-shipping/I1");
   const c = card(page);
   await intentTab(c, "features").click();
   await expect(c.getByTestId("intent-sentence")).toBeVisible();

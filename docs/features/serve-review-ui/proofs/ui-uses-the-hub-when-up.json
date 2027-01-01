@@ -1,0 +1,86 @@
+{
+  "id": "PRF617",
+  "slug": "ui-uses-the-hub-when-up",
+  "name": "lastro ui usa o servidor persistente deste repositório quando ele responde",
+  "description": "lastro ui imprime o endereço no servidor persistente, com hub true e sem servidor próprio, exatamente quando ele responde e serve este repositório; senão sobe ou reaproveita o seu próprio servidor.",
+  "intent": "persistent-review-server.I5",
+  "model": "ui_hub_first",
+  "subject": "ui_hub_first",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.hub"
+            },
+            {
+              "op": "and",
+              "args": [
+                {
+                  "var": "in.hubUp"
+                },
+                {
+                  "var": "in.sameRepo"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "var": "out.hub"
+            },
+            {
+              "op": "and",
+              "args": [
+                {
+                  "var": "out.hubAddress"
+                },
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "var": "out.ownServer"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "not",
+              "args": [
+                {
+                  "var": "out.hub"
+                }
+              ]
+            },
+            {
+              "var": "out.ownServer"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "pergunta primeiro ao servidor da porta 5170 se ele é o servidor persistente deste repositório",
+    "Se for, imprime o endereço da proposta nele, com \"hub\": true, e não inicia servidor próprio",
+    "Senão, segue o comportamento de hoje: um servidor por workspace a partir de 5175"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

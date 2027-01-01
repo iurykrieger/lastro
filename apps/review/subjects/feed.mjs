@@ -1,4 +1,4 @@
-// P-mudancas-em-feed as subjects Lastro can prove: the dot a thread gives an intent and the views of each kind (the
+// mudancas-em-feed as subjects Lastro can prove: the dot a thread gives an intent and the views of each kind (the
 // review app's and the kit's own rules, loaded by Node as they are), and the Playwright tests that keep the feed, the
 // toolbar and the conversation true. The models are in docs/models/M-cf_*.json.
 import { existsSync, readFileSync } from "node:fs";
@@ -14,7 +14,7 @@ register(
 const { changesRequested, toneOf } = await import("../src/lib/review.ts");
 
 const ME = "rita";
-const ID = "P-x.I-01";
+const ID = "P-x.I1";
 /** A one-intent proposal whose intent has a thread of the given sort, or none. */
 function proposal({ status = "proposed", thread, others = 0, mine = false, need = 1 }) {
   const it = { id: ID, status, approvals: [...["ana", "bruno"].slice(0, others), ...(mine ? [ME] : [])] };
@@ -23,7 +23,7 @@ function proposal({ status = "proposed", thread, others = 0, mine = false, need 
   return { p: { submittedBy: "sam", policy: { approvals: need, submitterCanApprove: true }, intents: [it], threads, decisions: [], status: "open" }, it };
 }
 
-// I-06: an intent's dot with a thread on it, and the dot it has without one.
+// I6: an intent's dot with a thread on it, and the dot it has without one.
 export function dot(input) {
   const tone = (thread) => {
     const { p, it } = proposal({ ...input, thread });
@@ -32,13 +32,13 @@ export function dot(input) {
   return { tone: tone(input.thread), without: tone("none") };
 }
 
-// I-06: whether a thread asks for changes.
+// I6: whether a thread asks for changes.
 export function requested({ thread }) {
   const { p, it } = proposal({ thread });
   return { requested: changesRequested(p, it) };
 }
 
-// I-04: the views each kind offers, the one it opens on, and whether it zooms.
+// I4: the views each kind offers, the one it opens on, and whether it zooms.
 export function views({ kind, view }) {
   return { offered: VIEWS[kind].includes(view), first: VIEWS[kind][0] === view, zoom: zooms(kind) };
 }
@@ -53,7 +53,7 @@ const TESTS = {
   "sticky-header": ["the header of an intent stays on top while its card scrolls, with its place, status, name and actions", [/scrollBy/, /"Intent 1 of 3"/, /intent-status/, /"Threshold at 150"/, /"Request changes"/, /"Approve"/, /toBeInViewport/]],
   "more-menu": ["Amend and Reject are in the menu beside the actions, and the card has no footer", [/\["Amend", "Reject"\]/, /intent-footer"\)\)\.toHaveCount\(0\)/]],
   "notices-and-approve": ["the notices come right below the header, and approving leaves the page where it is", [/replaces/, /previous/, /You approved/, /scrollY\(page\)/]],
-  "three-tabs": ["each intent has three tabs, Demonstrations first, and changing one leaves the others as they are", [/\["Demonstrations", "Features2", "Comments"\]/, /"I-02"\), "demonstrations"\)\)\.toHaveAttribute\("aria-selected", "true"\)/]],
+  "three-tabs": ["each intent has three tabs, Demonstrations first, and changing one leaves the others as they are", [/\["Demonstrations", "Features2", "Comments"\]/, /"I2"\), "demonstrations"\)\)\.toHaveAttribute\("aria-selected", "true"\)/]],
   "features-tab": ["the Features tab lists every feature the intent changes, each with only the part that changes and its words marked", [/toHaveCount\(2\)/, /\bdel'/, /\bins'/, /not\.toContainText/]],
   "features-switch": ["one switch shows the differences, only the before or only the after of every feature", [/sentence-switch"\)\)\.toHaveCount\(1\)/, /toEqual\(\[mode, mode\]\)/]],
   "full-text": ["the intent's full text is closed at the end of the demonstrations, and opens its description and kinds", [/text\)\.toBeHidden/, /text\)\.toBeVisible/, /intent-head"\)\.getByTestId\("intent-kinds"\)\)\.toHaveCount\(0\)/, /\["UI", "Logic"\]/]],

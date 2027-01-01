@@ -60,7 +60,7 @@ pub fn run(set: &[Listed], s: &Setup, draw: bool) -> Fail<(Vec<J>, J, Answers)> 
         .iter()
         .map(|p| {
             let proofs: Vec<&J> = p.proofs.iter().map(|&i| set[i].0).collect();
-            let drawn = p.proofs.iter().filter(|&&i| draw && set[i].1 == "proposal" && set[i].0.at("check").s("kind") == "machine").map(|&i| set[i].0.s("id").to_string()).collect();
+            let drawn = p.proofs.iter().filter(|&&i| draw && set[i].1 == "proposal" && set[i].0.at("check").s("kind") == "machine").map(|&i| set[i].0.s("slug").to_string()).collect();
             Todo { name: format!("{}/{}", p.model, p.subject), model: s.models.at(&p.model), code: &s.code[&p.subject], proofs, drawn }
         })
         .collect();
@@ -89,7 +89,7 @@ pub fn run(set: &[Listed], s: &Setup, draw: bool) -> Fail<(Vec<J>, J, Answers)> 
     let (mut charts, mut answers) = (json!({}), Answers::new());
     for (p, r) in work.pairs.iter().zip(&results) {
         for x in r.list("outcomes") {
-            let i = *p.proofs.iter().find(|&&i| set[i].0["id"] == x["proof"]).expect("a proof of the pair");
+            let i = *p.proofs.iter().find(|&&i| set[i].0["slug"] == x["proof"]).expect("a proof of the pair");
             outcomes.push((i, outcome(set[i], x, r.at("reusedFrom"))));
         }
         if r.has("chart") && !charts.has(&p.model) {
@@ -257,7 +257,7 @@ impl<'a> Store<'a> {
         if self.engine.is_empty() {
             self.engine = engine();
         }
-        let mut proofs: Vec<J> = t.proofs.iter().map(|x| json!({ "id": x["id"], "check": x["check"], "lean": x.at("lean") })).collect();
+        let mut proofs: Vec<J> = t.proofs.iter().map(|x| json!({ "id": x["slug"], "check": x["check"], "lean": x.at("lean") })).collect();
         proofs.sort_by(|a, b| a.s("id").cmp(b.s("id")));
         let subject = json!({ "module": c.label, "export": c.export, "code": hash(&c.module), "sources": c.sources, "exclusive": c.exclusive }).with_if(!c.cases.is_empty() || c.only_cases, "cases", json!([c.cases, c.only_cases]));
         Some(hash_of(&json!({ "engine": self.engine, "subject": subject, "sources": sources, "model": t.model, "proofs": proofs, "drawn": t.drawn })))

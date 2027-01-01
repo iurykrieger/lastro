@@ -1,4 +1,4 @@
-// The single Rust engine (P-motor-unico-em-rust) as subjects Lastro can prove. Each export takes the inputs of its
+// The single Rust engine (motor-unico-em-rust) as subjects Lastro can prove. Each export takes the inputs of its
 // model (docs/models/M-<name>.json) and runs the real engine, SDKs and CLIs.
 import { execFile, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -12,11 +12,11 @@ import { main } from "../dist/src/cli.js";
 import { openWorkspace } from "../dist/src/workspace.js";
 import { engineProgram, otherCli, REPO, runTool, setupError } from "./toolchain.mjs";
 
-// I-07 to I-13: the notation, the thin SDKs, the one CLI, the packages and the tests of the application.
+// I7 to I13: the notation, the thin SDKs, the one CLI, the packages and the tests of the application.
 export { appTest, codeRunner, deriveLean, listDomain, lslDivision, lslNewConstructs, lslUnchanged, oldWorkspace, oneCli, prebuiltEngine, testCases, thinSdks, uiWithoutNode } from "./packages.mjs";
 
 // ---------------------------------------------------------------------------
-// I-01, I-02: one engine gives every verdict
+// I1, I2: one engine gives every verdict
 // ---------------------------------------------------------------------------
 
 export const op = (o, ...args) => ({ op: o, args });
@@ -27,7 +27,7 @@ export const TOY = { name: "toy", inputs: { x: X }, outputs: { y: { type: "bool"
 const DOOR = { kind: "machine", name: "door", actors: 2, state: { open: { type: "bool" }, uses: X }, initial: { open: false, uses: 0 }, events: { toggle: {} } };
 export const clause = (ensures, requires) => ({ kind: "clause", ...(requires ? { requires } : {}), ensures, assumptions: [] });
 export const holds = (name, value = true) => op("eq", v(name), k(value));
-export const proof = (slug, check, model = "toy") => ({ id: `P-${slug}.F-checkout`, slug, name: slug, description: `${slug} holds.`, intent: "P-000.I-01", feature: "F-checkout", model, subject: model, check, status: "passed" });
+export const proof = (slug, check, model = "toy") => ({ id: `${slug}.checkout`, slug, name: slug, description: `${slug} holds.`, intent: "p-000.I1", feature: "checkout", model, subject: model, check, status: "passed" });
 
 let testDll;
 /** The .NET test assembly, which has EngineExample; built once per run, since it may be older than the engine's host. */
@@ -80,7 +80,7 @@ export async function withWorkspace({ sdk, rows, model = "toy", engine = true },
   }
 }
 
-const FEATURE = (proofs = []) => ({ id: "F-checkout", slug: "checkout", name: "Checkout", description: "What checkout does.", proofs, history: [] });
+const FEATURE = (proofs = []) => ({ slug: "checkout", name: "Checkout", description: "What checkout does.", proofs, history: [] });
 const WORDS = ["First rule.", "Second rule.", "Third rule.", "Fourth rule."];
 /** An approved proposal with that many intents that change the checkout, and the proofs given. */
 function proposal(ws, proofs, count = 1) {
@@ -89,7 +89,7 @@ function proposal(ws, proofs, count = 1) {
   const features = ws.features();
   const intents = words.map((quote, i) => ({ slug: `rule-${i + 1}`, name: quote, description: quote, change: "modify", feature: "checkout", provability: "formal", beyondProofReason: "none", quote, replaces: [] }));
   let p = Lastro.proposalFromExtraction(
-    { id: "P-change", prose: words.join(" "), submittedBy: "ana", features, policy: { approvals: 1, submitterCanApprove: true } },
+    { slug: "change", prose: words.join(" "), submittedBy: "ana", features, policy: { approvals: 1, submitterCanApprove: true } },
     { name: "Change", slug: "change", description: "A change.", decisions: [], notPromised: [], intents, features: [{ slug: "checkout", change: "modify", name: "Checkout", after: "New." }] },
   );
   p = Lastro.approveProposal(Lastro.reviewProposal(p, "bruno").approveAll().done(), features);
@@ -119,9 +119,9 @@ async function sdkCase(sdk, which, engine = true) {
   const { rows, proofs } = SDK_CASES[which];
   return withWorkspace({ sdk, rows, model: proofs[0].model, engine }, async ({ ws, cli }) => {
     const p = proposal(ws, proofs);
-    const { code, body } = await cli("prove", p.id);
-    const plain = Lastro.canonicalJson({ code, status: body.status, failures: body.failures, feedback: body.feedback, outcomes: ws.proposal(p.id).lastRun?.outcomes });
-    return { seen: plain.replaceAll(/no row( for input \{(?:\\.|[^}])*\})?/g, "<error>"), verdicts: ws.proposal(p.id).lastRun?.outcomes.map((x) => x.verdict) ?? [], error: String(body.error ?? "") };
+    const { code, body } = await cli("prove", p.slug);
+    const plain = Lastro.canonicalJson({ code, status: body.status, failures: body.failures, feedback: body.feedback, outcomes: ws.proposal(p.slug).lastRun?.outcomes });
+    return { seen: plain.replaceAll(/no row( for input \{(?:\\.|[^}])*\})?/g, "<error>"), verdicts: ws.proposal(p.slug).lastRun?.outcomes.map((x) => x.verdict) ?? [], error: String(body.error ?? "") };
   });
 }
 
@@ -147,15 +147,15 @@ async function conflictCase(sdk, conflict, engine = true) {
   return withWorkspace({ sdk, rows: [], engine }, async ({ ws, cli }) => {
     const p = proposal(ws, undefined, CONFLICTS[conflict].length);
     const proofs = CONFLICTS[conflict].map(([out, value, requires], i) => ({
-      intent: p.intents[i].id, feature: "F-checkout", slug: `rule-${i + 1}`, name: `Rule ${i + 1}`, description: `Rule ${i + 1} holds.`, model: "toy", subject: "toy", kind: "clause",
+      intent: p.intents[i].id, feature: "checkout", slug: `rule-${i + 1}`, name: `Rule ${i + 1}`, description: `Rule ${i + 1} holds.`, model: "toy", subject: "toy", kind: "clause",
       requires, ensures: JSON.stringify(holds(`out.${out}`, value)), assumptions: [], inputJson: "", expect: "", because: [...(requires ? [WORDS[i]] : []), WORDS[i]], replaces: [], clauseKind: "", surfaceJson: "", stepsJson: "", actionsJson: "", tolerance: 0,
     }));
-    let r = await cli("derive", p.id, "--llm", "handoff");
+    let r = await cli("derive", p.slug, "--llm", "handoff");
     if (!engine && r.code === 2) return { seen: "", cards: 0, verdicts: [], error: String(r.body.error ?? "") };
     if (r.code !== 3) throw new Error(`derive did not ask: ${JSON.stringify(r.body)}`);
     writeFileSync(r.body.answer, JSON.stringify({ proofs, decisions: [] }));
-    r = await cli("derive", p.id, "--llm", "handoff");
-    const decisions = ws.proposal(p.id).decisions;
+    r = await cli("derive", p.slug, "--llm", "handoff");
+    const decisions = ws.proposal(p.slug).decisions;
     return { seen: Lastro.canonicalJson({ code: r.code, status: r.body.status, decisions }), cards: decisions.length, verdicts: r.code === 0 || decisions.length ? [String(decisions.length)] : [], error: JSON.stringify(r.body.error ?? r.body.problems ?? "") };
   });
 }
@@ -182,7 +182,7 @@ export function engineTable({ rows }) {
 export async function engineMissing({ command, sdk, engine }) {
   return withWorkspace({ sdk, rows: toyRows(() => ({ y: true, z: true })), engine: engine === "present" }, async ({ ws, cli }) => {
     const yes = proof("yes", clause(holds("out.y")));
-    const id = command === "prove" ? proposal(ws, [yes]).id : ws.writeFeature(FEATURE([yes]));
+    const id = command === "prove" ? proposal(ws, [yes]).slug : ws.writeFeature(FEATURE([yes]));
     const { code, body } = await cli(command, ...(command === "prove" ? [id] : []));
     const text = JSON.stringify(body);
     return { exit: code, proved: ["proved", "no-regressions"].includes(body.status), namesEngine: String(body.error ?? "").includes("the Lastro engine is missing"), agreeField: /enginesAgree/.test(text) };
@@ -235,7 +235,7 @@ export function engineUiTests({ test }) {
 }
 
 // ---------------------------------------------------------------------------
-// I-03 to I-08: Z3, cvc5 and Lean 4
+// I3 to I8: Z3, cvc5 and Lean 4
 // ---------------------------------------------------------------------------
 
 let wasm;
@@ -382,7 +382,7 @@ export async function engineReceipt({ decidedBy }) {
 }
 
 // ---------------------------------------------------------------------------
-// I-06: the tools come with init
+// I6: the tools come with init
 // ---------------------------------------------------------------------------
 
 const EXE = process.platform === "win32" ? ".exe" : "";
@@ -474,7 +474,7 @@ export async function toolsMissing({ command, missing }) {
     ws.initDocs();
     ws.writeConfig({ models: { toy: TOY }, subjects: { toy: { module: "./code.mjs" } } });
     const yes = proof("yes", clause(holds("out.y")));
-    const id = command === "prove" ? proposal(ws, [yes]).id : ws.writeFeature(FEATURE([yes]));
+    const id = command === "prove" ? proposal(ws, [yes]).slug : ws.writeFeature(FEATURE([yes]));
     const { code, body } = await cli(command, ...(command === "prove" ? [id] : []));
     return { exit: code, proved: ["proved", "no-regressions"].includes(body.status), asksForInit: /run `lastro init`/.test(String(body.error ?? "")) };
   });

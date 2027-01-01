@@ -1,0 +1,27 @@
+{
+  "id": "PRF291",
+  "slug": "record-stays-in-lastro",
+  "name": "O registro da proposta fica no .lastro",
+  "description": "Ao aplicar, o registro da proposta continua em `.lastro/proposals/P-<slug>.json`, e `docs/proposals/` não recebe JSON.",
+  "intent": "version-only-the-regression-in-docs.I9",
+  "model": "docs_apply",
+  "subject": "docs_apply",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.recordOutOfDocs"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

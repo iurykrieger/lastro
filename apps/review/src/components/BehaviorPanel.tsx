@@ -31,7 +31,7 @@ export function BehaviorPanel({ p, it, feature = it.feature, behavior: given }: 
   const behavior = computed;
   const change = p.features.find((c) => c.feature === feature);
   return (
-    <section className="grid min-w-0 content-start gap-3" data-testid="behavior" aria-label={t("Behavior of {id}", { id: shortId(it.id) })}>
+    <section className="grid min-w-0 content-start gap-3" data-testid="behavior" aria-label={t("Behavior of {name}", { name: it.name })}>
       {behavior.pending && (
         <div className="grid gap-2 rounded-lg border border-dashed p-3 text-sm" data-testid="behavior-pending">
           <p className="flex items-center gap-1.5 text-muted-foreground">

@@ -12,18 +12,18 @@ const read = (...p) => {
   return existsSync(f) ? readFileSync(f, "utf8") : "";
 };
 
-// I-02: how many columns the proposal page shows for a window width.
+// I2: how many columns the proposal page shows for a window width.
 export function proposalColumns({ width }) {
   return { columns: columnsFor(width) };
 }
 
-// I-05: dragging the border between two columns (shares in percent of the row, moved by `delta` percent).
+// I5: dragging the border between two columns (shares in percent of the row, moved by `delta` percent).
 export function columnResize({ left, right, delta }) {
   const [l, r] = resizeBorder([left / 100, right / 100], 0, delta / 100);
   return { left: Math.round(l * 100), right: Math.round(r * 100) };
 }
 
-// I-01..I-09: the Playwright tests that keep the layout and the typography true exist, and none writes a screenshot.
+// I1..I9: the Playwright tests that keep the layout and the typography true exist, and none writes a screenshot.
 const LAYOUT = ["apps", "review", "e2e", "layout.spec.ts"];
 const TESTS = {
   "columns-by-width": [LAYOUT, /test\("the proposal page shows one column at 390 px, two at 1280 px and three at 1920 px, and never scrolls sideways"/],
@@ -47,7 +47,7 @@ export function layoutTests({ test }) {
   return { present: pattern.test(read(...file)) };
 }
 
-// I-06..I-08: the kit bundles the fonts and holds the type scale, and the three apps take both from it.
+// I6..I8: the kit bundles the fonts and holds the type scale, and the three apps take both from it.
 const pkg = () => JSON.parse(read("packages", "ui", "package.json") || "{}");
 const preset = () => read("packages", "ui", "tailwind-preset.js");
 const tokens = () => read("packages", "ui", "src", "tokens.css");

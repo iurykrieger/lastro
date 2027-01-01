@@ -1,4 +1,4 @@
-// The stale-plugin warning (P-aviso-plugin-desatualizado) as subjects Lastro can prove: the real version readers from
+// The stale-plugin warning (aviso-plugin-desatualizado) as subjects Lastro can prove: the real version readers from
 // scripts/lib.mjs and the real handle() from scripts/lastro-plugin.mjs, on a throwaway repository that publishes the
 // plugin in a root marketplace and a throwaway installed copy. Models: docs/models/M-plugin_version.json, M-stale_warning.json.
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -27,7 +27,7 @@ const marketplace = (repo, form) => {
   writeFileSync(join(repo, ".claude-plugin", "marketplace.json"), JSON.stringify({ name: "lastro", plugins: [{ name: "lastro", source }] }));
 };
 
-// I-01, I-04: the installed copy is stale exactly when both versions are known and it is smaller by major.minor.patch.
+// I1, I4: the installed copy is stale exactly when both versions are known and it is smaller by major.minor.patch.
 export function pluginVersion({ iMajor, iMinor, iPatch, rMajor, rMinor, rPatch, preRelease, marketplace: form, manifest: m }) {
   return withDirs((repo, installed) => {
     mkdirSync(repo, { recursive: true });
@@ -48,7 +48,7 @@ export function pluginVersion({ iMajor, iMinor, iPatch, rMajor, rMinor, rPatch, 
   });
 }
 
-// I-02, I-03, I-04: SessionStart opens with the line and shows it; a denied edit ends with it; up to date, nothing changes.
+// I2, I3, I4: SessionStart opens with the line and shows it; a denied edit ends with it; up to date, nothing changes.
 export function staleWarning({ stale, harness, event }) {
   return withDirs((repo, installed) => {
     mkdirSync(join(repo, ".lastro", "proposals"), { recursive: true });

@@ -131,15 +131,15 @@ test("scan: per-language roles, symbols and tests", () => {
 test("survey: behaviors become grounded intents of a bootstrap proposal, with its setup", () => {
   const { dir, fix } = fixtureRepo();
   const digest = scanRepo(dir);
-  const p = proposalFromSurvey({ id: "P-001", digest, submittedBy: "ana", features: [], policy: POLICY, config: EMPTY }, survey(fix));
+  const p = proposalFromSurvey({ slug: "p-001", digest, submittedBy: "ana", features: [], policy: POLICY, config: EMPTY }, survey(fix));
   assert.equal(p.status, "open");
   assert.deepEqual(p.origin, { kind: "bootstrap", head: fix, digest: digest.hash, scope: [] });
-  assert.deepEqual(p.intents.map((i) => [i.id, i.change, i.feature]), [["P-001.I-01", "add", "F-charge-shipping"], ["P-001.I-02", "add", "F-charge-shipping"]]);
+  assert.deepEqual(p.intents.map((i) => [i.id, i.change, i.feature]), [["p-001.I1", "add", "charge-shipping"], ["p-001.I2", "add", "charge-shipping"]]);
   assert.deepEqual(p.intents[1]!.grounds, { files: ["src/shipping.mjs"], tests: ["test/shipping.test.mjs::orders from 100 ship free"], commits: [fix], confidence: "high" });
   assert.equal(p.prose.slice(p.intents[0]!.source.start, p.intents[0]!.source.end), "A member never pays shipping.");
   assert.match(p.prose, /Read from commit [0-9a-f]{12}: 4 files, 2 tests, 2 of 2 commits\./);
   assert.match(p.prose, /commits [0-9a-f]{7} \(fix: free shipping from 100, not above 100\)/);
-  assert.deepEqual(p.features.map((c) => [c.feature, c.change, c.after]), [["F-charge-shipping", "add", survey(fix).features[0]!.description]]);
+  assert.deepEqual(p.features.map((c) => [c.feature, c.change, c.after]), [["charge-shipping", "add", survey(fix).features[0]!.description]]);
   assert.deepEqual(p.setup, { models: { shipping: MODEL }, subjects: { shipping: { module: "src/shipping.mjs" } } });
   assert.deepEqual(p.notPromised, ["Not covered: README.md (documentation)"]);
   assert.equal(renderSurveyReport(digest, survey(fix)), p.prose, "the report is the prose");
@@ -148,7 +148,7 @@ test("survey: behaviors become grounded intents of a bootstrap proposal, with it
 test("survey: every ungrounded or out-of-bounds claim is refused at once", () => {
   const { dir, fix } = fixtureRepo();
   const digest: RepoDigest = scanRepo(dir);
-  const proven: Feature = { id: "F-charge-shipping", slug: "charge-shipping", name: "Charge shipping", description: "old", proofs: [{ id: "P-001.PF-01" } as Feature["proofs"][number]], history: ["P-001"] };
+  const proven: Feature = { slug: "charge-shipping", name: "Charge shipping", description: "old", proofs: [{ slug: "p-001-pf-01" } as Feature["proofs"][number]], history: ["p-001"] };
   const bad = survey(fix);
   bad.features[0]!.change = "modify";
   bad.features[0]!.behaviors[0]!.files = ["src/missing.mjs"];
@@ -156,12 +156,12 @@ test("survey: every ungrounded or out-of-bounds claim is refused at once", () =>
   bad.features[0]!.behaviors[1]!.commits = ["abc"];
   bad.models = [{ name: "shipping", json: JSON.stringify({ ...MODEL, outputs: {} }) }];
   try {
-    proposalFromSurvey({ id: "P-002", digest, submittedBy: "ana", features: [proven], policy: POLICY, config: EMPTY }, bad);
+    proposalFromSurvey({ slug: "p-002", digest, submittedBy: "ana", features: [proven], policy: POLICY, config: EMPTY }, bad);
     assert.fail("should refuse");
   } catch (e) {
     assert.ok(e instanceof ProposalError);
     assert.deepEqual(e.problems, [
-      'feature "charge-shipping": F-charge-shipping already has proofs; change proven behavior with a proposal, not a bootstrap',
+      'feature "charge-shipping": already has proofs; change proven behavior with a proposal, not a bootstrap',
       'behavior "members-ship-free": file src/missing.mjs is not in the digest',
       'behavior "members-ship-free": test test/shipping.test.mjs::no such test is not in the digest (use "<file>::<name>")',
       'behavior "free-from-100": commit abc is not in the digest (or the prefix is ambiguous)',
@@ -171,11 +171,11 @@ test("survey: every ungrounded or out-of-bounds claim is refused at once", () =>
   }
   // A recorded feature without proofs can be modified; one that is new cannot reuse its slug.
   const unproven = { ...proven, proofs: [] };
-  const added = () => proposalFromSurvey({ id: "P-002", digest, submittedBy: "ana", features: [unproven], policy: POLICY, config: EMPTY }, survey(fix));
-  assert.throws(added, /already exists as F-charge-shipping; modify it or leave it out/);
+  const added = () => proposalFromSurvey({ slug: "p-002", digest, submittedBy: "ana", features: [unproven], policy: POLICY, config: EMPTY }, survey(fix));
+  assert.throws(added, /already exists; modify it or leave it out/);
   const mod = survey(fix);
   mod.features[0]!.change = "modify";
-  const p = proposalFromSurvey({ id: "P-002", digest, submittedBy: "ana", features: [unproven], policy: POLICY, config: { models: { shipping: MODEL as never }, subjects: {} } }, { ...mod, models: [] });
+  const p = proposalFromSurvey({ slug: "p-002", digest, submittedBy: "ana", features: [unproven], policy: POLICY, config: { models: { shipping: MODEL as never }, subjects: {} } }, { ...mod, models: [] });
   assert.equal(p.features[0]!.before, "old");
   assert.equal(p.setup?.models.shipping, undefined, "a declared model is not proposed again");
 });
@@ -205,14 +205,14 @@ test("cli: bootstrap an existing repository into proven features", async () => {
   writeFileSync(r.body.answer as string, JSON.stringify(survey(fix)));
   r = await cli(["bootstrap", "--as", "ana", ...ws]);
   assert.equal(r.code, 1, JSON.stringify(r.body));
-  assert.equal((r.body.proposal as { id: string }).id, "P-bootstrap-shop");
+  assert.equal((r.body.proposal as { slug: string }).slug, "bootstrap-shop");
   assert.equal((r.body.origin as { kind: string }).kind, "bootstrap");
-  assert.match(readFileSync(join(dir, "docs", "proposals", "P-bootstrap-shop.md"), "utf8"), /## Charge shipping \(charge-shipping, add, high confidence\)/);
+  assert.match(readFileSync(join(dir, "docs", "proposals", "bootstrap-shop.md"), "utf8"), /## Charge shipping \(charge-shipping, add, high confidence\)/);
 
-  r = await cli(["review", "P-bootstrap-shop", "--as", "ana", "approve-all", ...ws]);
+  r = await cli(["review", "bootstrap-shop", "--as", "ana", "approve-all", ...ws]);
   assert.equal((r.body.proposal as { status: string }).status, "approved");
 
-  r = await cli(["derive", "P-bootstrap-shop", ...ws]);
+  r = await cli(["derive", "bootstrap-shop", ...ws]);
   assert.equal(r.code, 3);
   const derive = JSON.parse(readFileSync(r.body.request as string, "utf8")) as { user: string };
   assert.match(derive.user, /"shipping"/, "the proposal's models reach the derive step");
@@ -221,52 +221,52 @@ test("cli: bootstrap an existing repository into proven features", async () => {
     r.body.answer as string,
     JSON.stringify({
       proofs: [
-        clause({ intent: "P-bootstrap-shop.I-01", slug: "members-free", name: "Members free", description: "members pay nothing", requires: JSON.stringify({ var: "in.member" }), ensures: JSON.stringify({ op: "eq", args: [{ var: "out.fee" }, { const: 0 }] }) }),
-        clause({ intent: "P-bootstrap-shop.I-02", slug: "free-above-100", name: "Free above 100", description: "non-members pay 15 up to 100", requires: JSON.stringify({ op: "and", args: [{ op: "not", args: [{ var: "in.member" }] }, { op: "le", args: [{ var: "in.subtotal" }, { const: 100 }] }] }), ensures: JSON.stringify({ op: "eq", args: [{ var: "out.fee" }, { const: 15 }] }) }),
+        clause({ intent: "bootstrap-shop.I1", slug: "members-free", name: "Members free", description: "members pay nothing", requires: JSON.stringify({ var: "in.member" }), ensures: JSON.stringify({ op: "eq", args: [{ var: "out.fee" }, { const: 0 }] }) }),
+        clause({ intent: "bootstrap-shop.I2", slug: "free-above-100", name: "Free above 100", description: "non-members pay 15 up to 100", requires: JSON.stringify({ op: "and", args: [{ op: "not", args: [{ var: "in.member" }] }, { op: "le", args: [{ var: "in.subtotal" }, { const: 100 }] }] }), ensures: JSON.stringify({ op: "eq", args: [{ var: "out.fee" }, { const: 15 }] }) }),
       ],
       decisions: [],
     }),
   );
-  r = await cli(["derive", "P-bootstrap-shop", ...ws]);
+  r = await cli(["derive", "bootstrap-shop", ...ws]);
   assert.equal(r.code, 0, JSON.stringify(r.body));
 
-  r = await cli(["prove", "P-bootstrap-shop", ...ws]);
+  r = await cli(["prove", "bootstrap-shop", ...ws]);
   assert.equal(r.code, 1);
-  assert.deepEqual((r.body.failures as { proof: string }[]).map((f) => f.proof), ["P-free-above-100.F-charge-shipping"]);
+  assert.deepEqual((r.body.failures as { proof: string }[]).map((f) => f.proof), ["free-above-100"]);
   assert.match(r.body.feedback as string, /^This is a bootstrap proposal: the proofs describe the code as it is today, so do not change the code/);
-  assert.equal((await cli(["apply", "P-bootstrap-shop", ...ws])).code, 1, "apply refuses until every proof passes");
+  assert.equal((await cli(["apply", "bootstrap-shop", ...ws])).code, 1, "apply refuses until every proof passes");
 
   // The reviewer amends the reading; the proof is derived again and passes against the same code.
-  await cli(["review", "P-bootstrap-shop", "--as", "ana", "amend", "I-02", "A non-member pays 15 below 100 and nothing from 100 on.", ...ws]);
-  await cli(["review", "P-bootstrap-shop", "--as", "ana", "rewrite", "F-charge-shipping", "An order pays 15 for shipping, except members and orders of 100 or more.", ...ws]);
-  r = await cli(["review", "P-bootstrap-shop", "--as", "ana", "approve-all", ...ws]);
+  await cli(["review", "bootstrap-shop", "--as", "ana", "amend", "I2", "A non-member pays 15 below 100 and nothing from 100 on.", ...ws]);
+  await cli(["review", "bootstrap-shop", "--as", "ana", "rewrite", "charge-shipping", "An order pays 15 for shipping, except members and orders of 100 or more.", ...ws]);
+  r = await cli(["review", "bootstrap-shop", "--as", "ana", "approve-all", ...ws]);
   assert.equal((r.body.proposal as { status: string }).status, "approved", JSON.stringify(r.body.pending));
-  r = await cli(["derive", "P-bootstrap-shop", ...ws]);
+  r = await cli(["derive", "bootstrap-shop", ...ws]);
   assert.equal(r.code, 3, "the amended intent is a new derive request");
   writeFileSync(
     r.body.answer as string,
     JSON.stringify({
       proofs: [
-        clause({ intent: "P-bootstrap-shop.I-01", slug: "members-free", name: "Members free", description: "members pay nothing", requires: JSON.stringify({ var: "in.member" }), ensures: JSON.stringify({ op: "eq", args: [{ var: "out.fee" }, { const: 0 }] }) }),
-        clause({ intent: "P-bootstrap-shop.I-02", slug: "fee-below-100", name: "Fee below 100", description: "non-members pay 15 below 100, nothing from 100", requires: JSON.stringify({ op: "not", args: [{ var: "in.member" }] }), ensures: JSON.stringify({ op: "eq", args: [{ var: "out.fee" }, { op: "ite", args: [{ op: "lt", args: [{ var: "in.subtotal" }, { const: 100 }] }, { const: 15 }, { const: 0 }] }] }) }),
+        clause({ intent: "bootstrap-shop.I1", slug: "members-free", name: "Members free", description: "members pay nothing", requires: JSON.stringify({ var: "in.member" }), ensures: JSON.stringify({ op: "eq", args: [{ var: "out.fee" }, { const: 0 }] }) }),
+        clause({ intent: "bootstrap-shop.I2", slug: "fee-below-100", name: "Fee below 100", description: "non-members pay 15 below 100, nothing from 100", requires: JSON.stringify({ op: "not", args: [{ var: "in.member" }] }), ensures: JSON.stringify({ op: "eq", args: [{ var: "out.fee" }, { op: "ite", args: [{ op: "lt", args: [{ var: "in.subtotal" }, { const: 100 }] }, { const: 15 }, { const: 0 }] }] }) }),
       ],
       decisions: [],
     }),
   );
-  assert.equal((await cli(["derive", "P-bootstrap-shop", ...ws])).code, 0);
-  r = await cli(["prove", "P-bootstrap-shop", ...ws]);
+  assert.equal((await cli(["derive", "bootstrap-shop", ...ws])).code, 0);
+  r = await cli(["prove", "bootstrap-shop", ...ws]);
   assert.equal(r.code, 0, JSON.stringify(r.body));
 
-  r = await cli(["apply", "P-bootstrap-shop", ...ws]);
+  r = await cli(["apply", "bootstrap-shop", ...ws]);
   assert.equal(r.code, 0, JSON.stringify(r.body));
   assert.deepEqual(r.body.config, { models: ["shipping"], subjects: ["shipping"] });
   const folder = join(dir, "docs", "features", "charge-shipping");
-  const uc = JSON.parse(readFileSync(join(folder, "F-charge-shipping.json"), "utf8")) as Feature;
+  const uc = JSON.parse(readFileSync(join(folder, "charge-shipping.json"), "utf8")) as Feature;
   assert.equal("proofs" in uc, false);
   const proofFiles = readdirSync(join(folder, "proofs")).sort();
-  assert.deepEqual(proofFiles.map((f) => f.replace(/\.json$/, "")), ["P-fee-below-100.F-charge-shipping", "P-members-free.F-charge-shipping"]);
+  assert.deepEqual(proofFiles.map((f) => f.replace(/\.json$/, "")), ["fee-below-100", "members-free"]);
   assert.deepEqual(proofFiles.map((f) => (JSON.parse(readFileSync(join(folder, "proofs", f), "utf8")) as { status: string }).status), ["passed", "passed"]);
-  assert.deepEqual(uc.history, ["P-bootstrap-shop"]);
+  assert.deepEqual(uc.history, ["bootstrap-shop"]);
   assert.deepEqual(readdirSync(join(dir, "docs", "subjects")), ["S-shipping.json"]);
   assert.deepEqual(JSON.parse(readFileSync(join(dir, "docs", "subjects", "S-shipping.json"), "utf8")), { name: "shipping", module: "src/shipping.mjs" });
   assert.deepEqual(readdirSync(join(dir, "docs", "models")), ["M-shipping.json"]);
@@ -275,20 +275,20 @@ test("cli: bootstrap an existing repository into proven features", async () => {
   assert.equal((await cli(["regress", ...ws])).code, 0);
   writeFileSync(join(dir, "regressed.mjs"), "export default ({ subtotal, member }) => ({ fee: member || subtotal > 100 ? 0 : 15 });\n");
   r = await cli(["regress", join(dir, "regressed.mjs"), ...ws]);
-  assert.deepEqual(r.body.regressions, ["P-fee-below-100.F-charge-shipping"]);
+  assert.deepEqual(r.body.regressions, ["fee-below-100"]);
   // A second bootstrap sees the recorded feature and cannot add it again.
   r = await cli(["bootstrap", "--as", "ana", ...ws]);
   assert.equal(r.code, 3);
   writeFileSync(r.body.answer as string, JSON.stringify(survey(fix)));
   r = await cli(["bootstrap", "--as", "ana", ...ws]);
   assert.equal(r.body.status, "refused");
-  assert.match(JSON.stringify(r.body.problems), /already exists as F-charge-shipping/);
+  assert.match(JSON.stringify(r.body.problems), /already exists/);
 });
 
 test("a bootstrap names its proposal and features by slug", () => {
   const { dir, fix } = fixtureRepo();
   const digest = scanRepo(dir);
   const p = proposalFromSurvey({ digest, submittedBy: "ana", features: [], policy: POLICY, config: EMPTY }, survey(fix));
-  assert.equal(p.id, `P-${p.slug}`);
-  assert.ok(p.features.every((c) => c.feature === `F-${c.slug}`));
+  assert.equal(p.slug, `${p.slug}`);
+  assert.ok(p.features.every((c) => c.feature === `${c.slug}`));
 });

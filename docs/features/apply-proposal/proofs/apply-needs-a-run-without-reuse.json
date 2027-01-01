@@ -1,0 +1,80 @@
+{
+  "id": "PRF770",
+  "slug": "apply-needs-a-run-without-reuse",
+  "name": "O apply exige uma execução sem reaproveitamento",
+  "description": "Em qualquer nível de exigência, o apply recusa uma execução que reaproveitou alguma prova e pede prove --fresh.",
+  "intent": "provar-mais-rapido.I3",
+  "model": "apply_reused",
+  "subject": "apply_reused",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "iff",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.applied"
+                },
+                {
+                  "const": true
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.reused"
+                },
+                {
+                  "const": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.asksFresh"
+                },
+                {
+                  "const": true
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.reused"
+                },
+                {
+                  "const": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "o apply exige uma execução sem nada reaproveitado",
+    "o apply exige uma execução sem nada reaproveitado"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

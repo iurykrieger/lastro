@@ -1,0 +1,42 @@
+{
+  "id": "PRF356",
+  "slug": "card-footer-actions",
+  "name": "Approvals and actions are in the card's footer",
+  "description": "The card's footer holds the approvals and Comment, Amend, Request changes, Approve, Reject and Next intent.",
+  "intent": "compose-demonstrations-by-kind.I13",
+  "model": "cd_facts",
+  "subject": "cd_facts",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.fact"
+        },
+        {
+          "const": "card-footer-actions"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.holds"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Ao selecionar uma intent aparece um só card",
+    "no rodapé, as aprovações e as ações"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

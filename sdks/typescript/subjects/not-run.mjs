@@ -1,4 +1,4 @@
-// Proofs that cannot run on this machine (P-aplicar-com-regressoes-de-ambiente): the setup error, the run's notRun list,
+// Proofs that cannot run on this machine (aplicar-com-regressoes-de-ambiente): the setup error, the run's notRun list,
 // the reports, apply with waived regressions and the waiver itself, as subjects Lastro can prove. Each export takes a
 // model's inputs (docs/models/M-<name>.json) and runs the real SDK and CLI (dist/, so build it first with
 // `npm run build -w lastro`) to produce the model's outputs.
@@ -16,7 +16,7 @@ const POLICY = (submitterCanApprove = true) => ({ approvals: 1, submitterCanAppr
 
 /** A clause proof on the toy model, run by `subject`. */
 const proofOf = (id, feature, subject, status = "passed") => ({
-  id, slug: id.toLowerCase().replace(/[^a-z0-9]+/g, "-"), name: id, description: `${id} holds`, intent: "P-000.I-01", feature,
+  id, slug: id.toLowerCase().replace(/[^a-z0-9]+/g, "-"), name: id, description: `${id} holds`, intent: "p-000.I1", feature,
   model: "toy", subject, check: { kind: "clause", ensures: Y, assumptions: [] }, status,
 });
 const feature = (id, slug, proofs = []) => ({ id, slug, name: slug, description: `What ${slug} does.`, proofs, history: [] });
@@ -25,14 +25,14 @@ const feature = (id, slug, proofs = []) => ({ id, slug, name: slug, description:
 const SUBJECTS = { pass: "ok", violated: "broken", notrun: "elsewhere" };
 const subjects = { ok: () => ({ y: true }), broken: () => ({ y: false }) };
 
-const REG = "P-old.F-checkout";
-const OWN = "P-new.F-checkout";
+const REG = "old";
+const OWN = "new";
 
-/** An approved proposal that changes F-checkout, whose own proof runs on `own` and whose kept proof on `regression`. */
+/** An approved proposal that changes checkout, whose own proof runs on `own` and whose kept proof on `regression`. */
 function setupOf(own, regression, { extra = [], policy = POLICY(), submittedBy = "ana" } = {}) {
-  const features = [feature("F-checkout", "checkout", [proofOf(REG, "F-checkout", SUBJECTS[regression]), ...extra])];
+  const features = [feature("checkout", "checkout", [proofOf(REG, "checkout", SUBJECTS[regression]), ...extra])];
   let p = Lastro.proposalFromExtraction(
-    { id: "P-001", prose: "Change the checkout.", submittedBy, features, policy },
+    { slug: "p-001", prose: "Change the checkout.", submittedBy, features, policy },
     {
       name: "Change", slug: "change", description: "A change.", decisions: [], notPromised: [],
       intents: [{ slug: "the-change", name: "The change", description: "The checkout changes.", change: "modify", feature: "checkout", provability: "formal", beyondProofReason: "none", quote: "Change the checkout.", replaces: [] }],
@@ -40,7 +40,7 @@ function setupOf(own, regression, { extra = [], policy = POLICY(), submittedBy =
     },
   );
   p = Lastro.approveProposal(Lastro.reviewProposal(p, "bruno").approveAll().done(), features);
-  p.proofs = [{ ...proofOf(OWN, "F-checkout", SUBJECTS[own], "pending"), intent: p.intents[0].id }];
+  p.proofs = [{ ...proofOf(OWN, "checkout", SUBJECTS[own], "pending"), intent: p.intents[0].id }];
   return { p, features };
 }
 
@@ -73,13 +73,13 @@ async function withWorkspace(f, init = []) {
   }
 }
 
-// I-01, I-02, I-03, I-05: a subject or a driver that throws the setup error makes its proofs not-run; a plain error does not.
+// I1, I2, I3, I5: a subject or a driver that throws the setup error makes its proofs not-run; a plain error does not.
 export async function setupErrorRun({ thrown, where }) {
   const fail = () => {
     if (thrown === "setup") throw new Lastro.SetupError("go is not on PATH");
     if (thrown === "plain") throw new Error("boom");
   };
-  const base = { id: "P-x.F-x", slug: "x", name: "x", description: "x", intent: "P-x.I-01", feature: "F-x", model: "toy", subject: "toy", status: "pending" };
+  const base = { slug: "x", name: "x", description: "x", intent: "x.I1", feature: "x", model: "toy", subject: "toy", status: "pending" };
   const proof =
     where === "clause" ? { ...base, check: { kind: "clause", ensures: Y, assumptions: [] } }
     : where === "scenario" ? { ...base, check: { kind: "scenario", input: { x: 2 }, expect: Y, assumptions: [] } }
@@ -95,7 +95,7 @@ export async function setupErrorRun({ thrown, where }) {
   return { verdict: r.verdict === "weak" || r.verdict === "vacuous" ? "violated" : r.verdict, setupNote: (r.note ?? "").startsWith("setup: go is not on PATH") };
 }
 
-// The CLI's prove output keeps the not-run proofs apart from the failures (I-04), once per process.
+// The CLI's prove output keeps the not-run proofs apart from the failures (I4), once per process.
 let separates;
 async function proveSeparates() {
   separates ??= withWorkspace(async ({ ws, cli }) => {
@@ -103,7 +103,7 @@ async function proveSeparates() {
     p.proofs[0].subject = "toy";
     for (const u of features) ws.writeFeature(u);
     ws.writeProposal(p);
-    const r = await cli("prove", p.id);
+    const r = await cli("prove", p.slug);
     const notRun = (r.body.notRun ?? []).map((x) => x.proof);
     const failures = (r.body.failures ?? []).map((x) => x.proof);
     return notRun.includes(REG) && !failures.includes(REG) && (r.body.notRun ?? []).every((x) => !!x.note);
@@ -111,7 +111,7 @@ async function proveSeparates() {
   return separates;
 }
 
-// I-04: the run lists the proofs that did not run apart; regressions and ok stay as strict as before.
+// I4: the run lists the proofs that did not run apart; regressions and ok stay as strict as before.
 export async function notRunList({ own, regression }) {
   const { p } = await proved(own, regression);
   const run = p.lastRun;
@@ -131,7 +131,7 @@ async function waivedRun(regression, waived) {
   return { p: w ?? p, features };
 }
 
-// I-06, I-07, I-14: the feedback shows the proofs that did not run apart, and the summary marks each one, a waived one with who and why.
+// I6, I7, I14: the feedback shows the proofs that did not run apart, and the summary marks each one, a waived one with who and why.
 export async function notRunReports({ regression, waived }) {
   const { p, features } = await waivedRun(regression, waived);
   const feedback = Lastro.proposalFeedback(p, features);
@@ -147,12 +147,12 @@ export async function notRunReports({ regression, waived }) {
   };
 }
 
-// I-08, I-09: apply goes through when every failure is a waived not-run regression, and otherwise says which failed how.
+// I8, I9: apply goes through when every failure is a waived not-run regression, and otherwise says which failed how.
 export async function applyWaivers({ approved, sameBaseline, own, regression, waived }) {
   let { p, features } = await proved(own, regression);
   if (waived) p = refused(() => Lastro.waiveNotRun(p, REG, "bruno", "roda no CI"))[1] ?? p;
   if (!approved) p = { ...p, hash: "sha256:changed" };
-  const now = sameBaseline ? features : [...features, feature("F-later", "later")];
+  const now = sameBaseline ? features : [...features, feature("later", "later")];
   const [problems, applied] = refused(() => Lastro.applyProposal(p, now));
   const message = (problems ?? []).find((x) => x.includes("last run failed")) ?? "";
   const failing = Lastro.blockingOf(p);
@@ -162,15 +162,15 @@ export async function applyWaivers({ approved, sameBaseline, own, regression, wa
   return {
     applied: !problems,
     separates: ok,
-    proofsJoined: !!applied?.features.find((u) => u.id === "F-checkout")?.proofs.some((x) => x.id === OWN),
+    proofsJoined: !!applied?.features.find((u) => u.slug === "checkout")?.proofs.some((x) => x.id === OWN),
   };
 }
 
-// I-10, I-11, I-12: `lastro waive` records a waiver only for a not-run regression, only by a reviewer the policy allows.
+// I10, I11, I12: `lastro waive` records a waiver only for a not-run regression, only by a reviewer the policy allows.
 export async function waiveRules({ target, by, submitterCanApprove }) {
-  const VIOLATED = "P-broken.F-checkout";
-  const { p, features } = await proved("pass", "notrun", { extra: [proofOf(VIOLATED, "F-checkout", "broken")], policy: POLICY(submitterCanApprove) });
-  const proof = { "notrun-regression": REG, "violated-regression": VIOLATED, "notrun-own": OWN, outside: "P-nope.F-checkout" }[target];
+  const VIOLATED = "broken";
+  const { p, features } = await proved("pass", "notrun", { extra: [proofOf(VIOLATED, "checkout", "broken")], policy: POLICY(submitterCanApprove) });
+  const proof = { "notrun-regression": REG, "violated-regression": VIOLATED, "notrun-own": OWN, outside: "nope" }[target];
   if (target === "notrun-own") {
     // An own proof that did not run: the run as it would be with the proposal's subject missing.
     const o = p.lastRun.outcomes.find((x) => x.proof === OWN);
@@ -180,8 +180,8 @@ export async function waiveRules({ target, by, submitterCanApprove }) {
   return withWorkspace(async ({ ws, cli }) => {
     for (const u of features) ws.writeFeature(u);
     ws.writeProposal(p);
-    const r = await cli("waive", proof, "--reason", "roda no CI", "--as", name, "--proposal", p.id);
-    const w = (ws.proposal(p.id).waivers ?? []).find((x) => x.proof === proof);
+    const r = await cli("waive", proof, "--reason", "roda no CI", "--as", name, "--proposal", p.slug);
+    const w = (ws.proposal(p.slug).waivers ?? []).find((x) => x.proof === proof);
     return {
       recorded: r.code === 0 && !!w,
       complete: !!w && w.by === name && w.reason === "roda no CI" && !Number.isNaN(Date.parse(w.at)),
@@ -189,7 +189,7 @@ export async function waiveRules({ target, by, submitterCanApprove }) {
   });
 }
 
-// I-13: a new run keeps a waiver only while its regression still does not run.
+// I13: a new run keeps a waiver only while its regression still does not run.
 export async function waiverReprove({ next }) {
   const { p, features } = await waivedRun("notrun", true);
   const later = { ...subjects, elsewhere: next === "proved" ? subjects.ok : next === "violated" ? subjects.broken : undefined };
@@ -198,7 +198,7 @@ export async function waiverReprove({ next }) {
   return { kept: (proposal.waivers ?? []).some((w) => w.proof === REG) };
 }
 
-// I-15: the review app lists the regressions that did not run and records a person's waiver, never an agent's.
+// I15: the review app lists the regressions that did not run and records a person's waiver, never an agent's.
 export async function reviewWaive({ verdict, reviewer }) {
   const { p, features } = await proved("pass", verdict === "not-run" ? "notrun" : "violated");
   return withWorkspace(async ({ dir, ws }) => {
@@ -206,11 +206,11 @@ export async function reviewWaive({ verdict, reviewer }) {
     ws.writeProposal(p);
     const name = reviewer === "person" ? "bruno" : "claude";
     const api = createReviewApi(dir, { reviewer: { reviewer: name, avatar: "", source: "env" } });
-    const listed = Lastro.waivableOf(api.snapshot().proposals.find((x) => x.id === p.id)).some((w) => w.outcome.proof === REG);
+    const listed = Lastro.waivableOf(api.snapshot().proposals.find((x) => x.slug === p.slug)).some((w) => w.outcome.proof === REG);
     let recorded = false;
     try {
-      const r = await api.review(p.id, api.snapshot().reviewer, { type: "waive", proof: REG, reason: "roda no CI" });
-      recorded = (r.proposal.waivers ?? []).some((w) => w.proof === REG && w.by === name) && (ws.proposal(p.id).waivers ?? []).some((w) => w.proof === REG);
+      const r = await api.review(p.slug, api.snapshot().reviewer, { type: "waive", proof: REG, reason: "roda no CI" });
+      recorded = (r.proposal.waivers ?? []).some((w) => w.proof === REG && w.by === name) && (ws.proposal(p.slug).waivers ?? []).some((w) => w.proof === REG);
     } catch {
       recorded = false;
     }

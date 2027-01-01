@@ -1,5 +1,5 @@
 /**
- * A proposal's life around its review (P-iterate-on-drafts-and-amend-until-merged): a draft that is iterated without
+ * A proposal's life around its review (iterate-on-drafts-and-amend-until-merged): a draft that is iterated without
  * review, the pull requests that carry its work, the seal those pull requests put on it once merged, the revisions
  * every extraction adds, and taking back an apply so an applied proposal can still be amended.
  *
@@ -46,7 +46,7 @@ export interface AppliedFrom {
   added: string[];
 }
 
-/** The slug of a draft: the file's own name (`P-<slug>.md`), else its first heading. */
+/** The slug of a draft: the file's own name (`<slug>.md`), else its first heading. */
 export function draftSlug(prose: string, fileName?: string): string {
   return call("draftSlug", prose, fileName);
 }
@@ -88,7 +88,7 @@ export const revisionOf = (p: Pick<Proposal, "revisions">): number => call("revi
 
 /**
  * Takes back the apply of an applied proposal: the features it changed or removed return to what they were, those it
- * added go, and its id leaves their history. The proposal goes back to open, for its re-extraction.
+ * added go, and its slug leaves their history. The proposal goes back to open, for its re-extraction.
  */
 export function unapplyProposal(p: Proposal, features: Feature[]): { proposal: Proposal; features: Feature[]; written: string[]; removed: string[] } {
   return call("unapplyProposal", p, features);

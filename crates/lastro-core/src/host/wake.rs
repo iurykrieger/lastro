@@ -27,7 +27,7 @@ fn waiting(w: &J) -> Vec<String> {
 pub fn states(dir: &Path, proposals: &[J]) -> J {
     let w = kept(dir);
     let (on, mut out) = (waiting(&w), json!({}));
-    for id in proposals.iter().map(|p| p.s("id")) {
+    for id in proposals.iter().map(|p| p.s("slug")) {
         let told = w.at("told").s(id);
         out.put(
             id,
@@ -127,9 +127,9 @@ mod tests {
         let dead = ended.id();
         ended.wait().unwrap();
         drop(ended);
-        let w = |pid: u32, at: &str| waiting(&json!({ "waiter": { "pid": pid, "at": at, "proposals": ["P-a"] } }));
+        let w = |pid: u32, at: &str| waiting(&json!({ "waiter": { "pid": pid, "at": at, "proposals": ["a"] } }));
         let now = iso(SystemTime::now());
-        assert_eq!(w(std::process::id(), &now), ["P-a"]);
+        assert_eq!(w(std::process::id(), &now), ["a"]);
         assert!(w(dead, &now).is_empty());
         assert!(w(std::process::id(), "2020-01-01T00:00:00.000Z").is_empty(), "from before the last boot");
         assert!(waiting(&json!({})).is_empty());

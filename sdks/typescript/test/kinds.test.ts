@@ -38,7 +38,7 @@ const extraction = (kinds: (string[] | undefined)[]): ProposeOut => ({
   decisions: [],
   notPromised: [],
 });
-const propose = (kinds: (string[] | undefined)[]) => proposalFromExtraction({ id: "P-001", prose: PROSE, submittedBy: "ana", features: [], policy }, extraction(kinds));
+const propose = (kinds: (string[] | undefined)[]) => proposalFromExtraction({ slug: "p-001", prose: PROSE, submittedBy: "ana", features: [], policy }, extraction(kinds));
 
 test("kinds: the fixed list and the demonstration each requires; required demonstrations are their union", () => {
   assert.deepEqual([...INTENT_KINDS], ["ui", "flow", "data", "logic", "lifecycle", "integration", "api", "command", "tests"]);
@@ -75,22 +75,22 @@ test("kinds: a re-extraction shows the reviewed kinds, and a changed kind sends 
 });
 
 test("kinds: Amend also edits an intent's kinds (D1)", () => {
-  const p = reviewProposal(propose([["ui"], ["logic"]]), "bruno").amend("P-001.I-01", "Orders of 100 or more ship free.", { kinds: ["logic", "ui"] }).done();
+  const p = reviewProposal(propose([["ui"], ["logic"]]), "bruno").amend("p-001.I1", "Orders of 100 or more ship free.", { kinds: ["logic", "ui"] }).done();
   assert.deepEqual(p.intents[0]!.kinds, ["ui", "logic"]);
   assert.equal(p.intents[0]!.status, "amended");
-  assert.throws(() => reviewProposal(p, "bruno").amend("P-001.I-01", "x", { kinds: ["screen"] }), /unknown kind "screen"/);
-  assert.throws(() => reviewProposal(p, "bruno").amend("P-001.I-01", "x", { kinds: [] }), /at least one kind/);
+  assert.throws(() => reviewProposal(p, "bruno").amend("p-001.I1", "x", { kinds: ["screen"] }), /unknown kind "screen"/);
+  assert.throws(() => reviewProposal(p, "bruno").amend("p-001.I1", "x", { kinds: [] }), /at least one kind/);
 });
 
 const proposal = () => reviewProposal(propose([["ui", "logic"], undefined]), "ana").approveAll().done();
-const demo = (intent: string, kind: string, status: string) => ({ intent, feature: "F-charge-shipping", kind, title: "t", status, captions: { before: "b", after: "a" }, before: [], after: status === "built" ? [".lastro/demonstrations/P-001/a.png"] : [], rows: [], tools: [], steps: status === "failed" ? [{ step: "start the app", ok: false, missing: "a browser" }] : [] });
+const demo = (intent: string, kind: string, status: string) => ({ intent, feature: "charge-shipping", kind, title: "t", status, captions: { before: "b", after: "a" }, before: [], after: status === "built" ? [".lastro/demonstrations/p-001/a.png"] : [], rows: [], tools: [], steps: status === "failed" ? [{ step: "start the app", ok: false, missing: "a browser" }] : [] });
 
 test("kinds: demonstrate hands each intent's kinds, required demonstrations and the repository's guides to the agent", () => {
   const p = proposal();
-  const targets = demonstrateTargets(p, { proposal: p.id, demonstrations: [] });
+  const targets = demonstrateTargets(p, { proposal: p.slug, demonstrations: [] });
   assert.deepEqual(targets, [
-    { intent: "P-001.I-01", feature: "F-charge-shipping", kinds: ["ui", "logic"], required: ["screenshot", "examples"] },
-    { intent: "P-001.I-02", feature: "F-charge-shipping" },
+    { intent: "p-001.I1", feature: "charge-shipping", kinds: ["ui", "logic"], required: ["screenshot", "examples"] },
+    { intent: "p-001.I2", feature: "charge-shipping" },
   ]);
   const files: Record<string, string> = { "guides/D-screenshot.md": "# Screenshots here" };
   const guides = demonstrationGuides(targets, "guides/", (f) => files[f]);
@@ -103,25 +103,25 @@ test("kinds: demonstrate hands each intent's kinds, required demonstrations and 
   assert.equal(user.task, "Build the targets.");
   const setup = JSON.parse(demonstrateUserPrompt(p, targets, { tools: [] }, "setup", guides));
   assert.match(setup.task, /write each guide marked missing in "guides" \(guides\/D-examples\.md\)/);
-  assert.equal(JSON.parse(demonstrateUserPrompt(p, [{ intent: "P-001.I-02", feature: "F-charge-shipping" }], { tools: [] })).guides, undefined, "no kinds, no guides");
+  assert.equal(JSON.parse(demonstrateUserPrompt(p, [{ intent: "p-001.I2", feature: "charge-shipping" }], { tools: [] })).guides, undefined, "no kinds, no guides");
 });
 
 test("kinds: an answer without a demonstration of each required type is refused; failed with its steps counts", () => {
   const p = proposal();
-  const targets: DemonstrateTarget[] = demonstrateTargets(p, { proposal: p.id, demonstrations: [] });
+  const targets: DemonstrateTarget[] = demonstrateTargets(p, { proposal: p.slug, demonstrations: [] });
   const answer = (demos: unknown[]) => checkDemonstrations(p, targets, { demonstrations: demos as never, tools: [] });
-  assert.throws(() => answer([demo("P-001.I-01", "screenshot", "built"), demo("P-001.I-02", "examples", "built")]), /P-001\.I-01: no examples demonstration, which its kinds require/);
-  assert.throws(() => answer([demo("P-001.I-01", "screenshot", "built"), demo("P-001.I-01", "examples", "skipped"), demo("P-001.I-02", "examples", "built")]), /no examples demonstration/);
-  assert.doesNotThrow(() => answer([demo("P-001.I-01", "screenshot", "built"), demo("P-001.I-01", "examples", "failed"), demo("P-001.I-02", "flowchart", "built")]));
-  assert.doesNotThrow(() => answer([demo("P-001.I-01", "screenshot", "built"), demo("P-001.I-01", "examples", "built"), demo("P-001.I-01", "flowchart", "built"), demo("P-001.I-02", "terminal", "built")]), "other types are welcome");
+  assert.throws(() => answer([demo("p-001.I1", "screenshot", "built"), demo("p-001.I2", "examples", "built")]), /p-001\.I1: no examples demonstration, which its kinds require/);
+  assert.throws(() => answer([demo("p-001.I1", "screenshot", "built"), demo("p-001.I1", "examples", "skipped"), demo("p-001.I2", "examples", "built")]), /no examples demonstration/);
+  assert.doesNotThrow(() => answer([demo("p-001.I1", "screenshot", "built"), demo("p-001.I1", "examples", "failed"), demo("p-001.I2", "flowchart", "built")]));
+  assert.doesNotThrow(() => answer([demo("p-001.I1", "screenshot", "built"), demo("p-001.I1", "examples", "built"), demo("p-001.I1", "flowchart", "built"), demo("p-001.I2", "terminal", "built")]), "other types are welcome");
 });
 
 test("kinds: the feature's global demonstration waits until every required demonstration is built", () => {
   const p = proposal();
-  const global = (demos: ReturnType<typeof demo>[]) => demonstrateTargets(p, { proposal: p.id, demonstrations: demos as never }).some((t) => t.intent === "");
-  assert.equal(global([demo("P-001.I-01", "screenshot", "built"), demo("P-001.I-02", "examples", "built")]), false, "examples still missing");
-  assert.equal(global([demo("P-001.I-01", "screenshot", "built"), demo("P-001.I-01", "examples", "failed"), demo("P-001.I-02", "examples", "built")]), false, "examples failed");
-  assert.equal(global([demo("P-001.I-01", "screenshot", "built"), demo("P-001.I-01", "examples", "built"), demo("P-001.I-02", "examples", "built")]), true);
+  const global = (demos: ReturnType<typeof demo>[]) => demonstrateTargets(p, { proposal: p.slug, demonstrations: demos as never }).some((t) => t.intent === "");
+  assert.equal(global([demo("p-001.I1", "screenshot", "built"), demo("p-001.I2", "examples", "built")]), false, "examples still missing");
+  assert.equal(global([demo("p-001.I1", "screenshot", "built"), demo("p-001.I1", "examples", "failed"), demo("p-001.I2", "examples", "built")]), false, "examples failed");
+  assert.equal(global([demo("p-001.I1", "screenshot", "built"), demo("p-001.I1", "examples", "built"), demo("p-001.I2", "examples", "built")]), true);
 });
 
 test("cli: demonstrate reads the guides folder from .lastro.yaml and amend takes --kinds", async () => {
@@ -132,18 +132,18 @@ test("cli: demonstrate reads the guides folder from .lastro.yaml and amend takes
   let r = await cli(["propose", join(dir, "prose.md"), "--as", "ana", ...ws]);
   writeFileSync(r.body.answer as string, JSON.stringify(extraction([["ui"], ["logic"]])));
   r = await cli(["propose", join(dir, "prose.md"), "--as", "ana", ...ws]);
-  r = await cli(["review", "P-shipping", "--as", "ana", "amend", "I-02", "Members always ship free.", "--kinds", "logic,command", ...ws]);
+  r = await cli(["review", "shipping", "--as", "ana", "amend", "I2", "Members always ship free.", "--kinds", "logic,command", ...ws]);
   assert.equal(r.code, 0, JSON.stringify(r.body));
-  r = await cli(["review", "P-shipping", "--as", "ana", "approve-all", ...ws]);
+  r = await cli(["review", "shipping", "--as", "ana", "approve-all", ...ws]);
   writeFileSync(join(dir, ".lastro.yaml"), readFileSync(join(dir, ".lastro.yaml"), "utf8") + "demonstrations:\n  guides: how/demos\n");
   mkdirSync(join(dir, "how", "demos"), { recursive: true });
   writeFileSync(join(dir, "how", "demos", "D-screenshot.md"), "Start the app on port 5175.");
-  r = await cli(["demonstrate", "P-shipping", ...ws]);
+  r = await cli(["demonstrate", "shipping", ...ws]);
   assert.equal(r.code, 3, JSON.stringify(r.body));
   const user = JSON.parse(JSON.parse(readFileSync(r.body.request as string, "utf8")).user);
   assert.deepEqual(user.targets, [
-    { intent: "P-shipping.I-01", feature: "F-charge-shipping", kinds: ["ui"], required: ["screenshot"] },
-    { intent: "P-shipping.I-02", feature: "F-charge-shipping", kinds: ["logic", "command"], required: ["examples", "terminal"] },
+    { intent: "shipping.I1", feature: "charge-shipping", kinds: ["ui"], required: ["screenshot"] },
+    { intent: "shipping.I2", feature: "charge-shipping", kinds: ["logic", "command"], required: ["examples", "terminal"] },
   ]);
   assert.deepEqual(user.guides, [
     { kind: "screenshot", path: "how/demos/D-screenshot.md", content: "Start the app on port 5175." },

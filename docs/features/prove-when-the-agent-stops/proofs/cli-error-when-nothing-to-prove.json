@@ -1,0 +1,67 @@
+{
+  "id": "PRF683",
+  "slug": "cli-error-when-nothing-to-prove",
+  "name": "Sem nada a provar, volta o erro do CLI",
+  "description": "Sem o campo prove preenchido e sem subjects em config.json, o Stop bloqueia e devolve ao agente o erro do CLI, nunca \"No prove command\".",
+  "intent": "prove-without-prove-arguments.I2",
+  "model": "prove_args",
+  "subject": "prove_args",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "neq",
+          "args": [
+            {
+              "var": "in.field"
+            },
+            {
+              "const": "set"
+            }
+          ]
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "in.subjects"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.block"
+        },
+        {
+          "var": "out.cliError"
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.noProveCommand"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "nem o campo prove",
+    "nem os subjects de config.json dizem o que provar",
+    "o erro que volta ao agente",
+    "é o do próprio CLI, que diz o que falta",
+    "e não mais \"No prove command\""
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

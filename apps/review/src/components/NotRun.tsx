@@ -8,7 +8,7 @@ import { useWorkspace } from "@/lib/workspace";
 import { t } from "@/lib/i18n";
 
 /**
- * The regressions of the last run that could not run on this machine (P-aplicar-com-regressoes-de-ambiente): each with
+ * The regressions of the last run that could not run on this machine (aplicar-com-regressoes-de-ambiente): each with
  * its note, and a reviewer can waive it with a reason so the proposal can be applied. A waived proof stays "not run":
  * it is never shown as passed.
  */
@@ -58,7 +58,7 @@ function NotRunItem({ p, proof, feature, note, waiver }: { p: Proposal; proof: s
           className="grid gap-2"
           onSubmit={async (ev) => {
             ev.preventDefault();
-            if (await act(p.id, { type: "waive", proof, reason: reason.trim() })) setAsking(false);
+            if (await act(p.slug, { type: "waive", proof, reason: reason.trim() })) setAsking(false);
           }}
         >
           <Textarea aria-label={t("Why can it be applied without this proof?")} placeholder={t("Why can it be applied without this proof?")} value={reason} onChange={(ev) => setReason(ev.target.value)} rows={2} />

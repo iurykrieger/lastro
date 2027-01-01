@@ -1,0 +1,29 @@
+{
+  "name": "id_search",
+  "inputs": {
+    "list": {
+      "type": "enum",
+      "values": [
+        "proposals",
+        "features"
+      ]
+    },
+    "query": {
+      "type": "enum",
+      "values": [
+        "full-id",
+        "full-id-lower",
+        "slug",
+        "part-of-slug"
+      ]
+    }
+  },
+  "outputs": {
+    "found": {
+      "type": "bool"
+    },
+    "first": {
+      "type": "bool"
+    }
+  }
+}

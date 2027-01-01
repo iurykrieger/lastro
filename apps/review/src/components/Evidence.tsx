@@ -35,7 +35,7 @@ export function Evidence({ p, it }: { p: Proposal; it: ProposalIntent }) {
   const empty = !e.map && !e.mapError && !e.statecharts.length && !e.before.length && !e.after.length && !e.verdicts.length && !unexpected.length && !judgment;
   if (empty) return null;
   return (
-    <section className="mt-3 grid gap-3 rounded-md border bg-muted/30 p-3" data-testid="evidence" aria-label={t("Evidence for {id}", { id: it.id })}>
+    <section className="mt-3 grid gap-3 rounded-md border bg-muted/30 p-3" data-testid="evidence" aria-label={t("Evidence for {name}", { name: it.name })}>
       <FeaturePlace e={e} />
       {e.statecharts.map((s) => (
         <Statechart key={s.model} model={s.model} mermaid={s.mermaid} />
@@ -63,7 +63,7 @@ function FeaturePlace({ e }: { e: IntentEvidence }) {
     <div className="grid gap-1 text-sm" data-testid="evidence-map">
       <Heading icon={GitBranch}>{t("Feature map")}</Heading>
       <p>
-        <span className="font-mono text-xs">{entry.id}</span> <span className="font-medium">{entry.name}</span>
+        <span className="font-mono text-xs">{entry.slug}</span> <span className="font-medium">{entry.name}</span>
         {!entry.reachable && <Badge variant="evidence" className="ml-2">{t("not reachable by a driver")}</Badge>}
       </p>
       {entry.surfaces.length > 0 && (
@@ -273,7 +273,7 @@ function Unexpected({ p, changes }: { p: Proposal; changes: NonNullable<Proposal
               <Person key={a} name={a} />
             ))}
             {open.has(u.id) ? (
-              <Button size="sm" variant="outline" disabled={busy || !reviewer || u.acceptedBy.includes(reviewer)} onClick={() => act(p.id, { type: "accept", change: u.id })}>
+              <Button size="sm" variant="outline" disabled={busy || !reviewer || u.acceptedBy.includes(reviewer)} onClick={() => act(p.slug, { type: "accept", change: u.id })}>
                 <Check aria-hidden /> Accept
               </Button>
             ) : (
@@ -308,7 +308,7 @@ function SignOff({ p, it, after }: { p: Proposal; it: ProposalIntent; after: Sna
       ))}
       {!asking ? (
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" disabled={busy || !reviewer} onClick={() => act(p.id, { type: "signoff", intent: it.id, references: shots })}>
+          <Button size="sm" disabled={busy || !reviewer} onClick={() => act(p.slug, { type: "signoff", intent: it.id, references: shots })}>
             <Check aria-hidden /> {t("Sign off")}
           </Button>
           <Button size="sm" variant="outline" disabled={busy || !reviewer} onClick={() => setAsking(true)}>
@@ -320,7 +320,7 @@ function SignOff({ p, it, after }: { p: Proposal; it: ProposalIntent; after: Sna
           className="grid gap-2"
           onSubmit={async (ev) => {
             ev.preventDefault();
-            if (await act(p.id, { type: "request-changes", intent: it.id, note })) {
+            if (await act(p.slug, { type: "request-changes", intent: it.id, note })) {
               setAsking(false);
               setNote("");
             }

@@ -1,4 +1,4 @@
-// Data demonstrations in CSV as a table, the rows and cells that changed marked (P-compose-demonstrations-by-kind).
+// Data demonstrations in CSV as a table, the rows and cells that changed marked (compose-demonstrations-by-kind).
 import { cn } from "../../lib/utils";
 import { csvDiff, parseCsv } from "../../lib/compose";
 

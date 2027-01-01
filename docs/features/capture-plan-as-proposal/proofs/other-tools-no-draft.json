@@ -1,0 +1,40 @@
+{
+  "id": "PRF701",
+  "slug": "other-tools-no-draft",
+  "name": "Outras ferramentas não gravam rascunho",
+  "description": "Fora do modo de plano nenhum rascunho é gravado.",
+  "intent": "iterate-on-drafts-and-amend-until-merged.I7",
+  "model": "dm_plan",
+  "subject": "dm_plan",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "neq",
+      "args": [
+        {
+          "var": "in.tool"
+        },
+        {
+          "const": "ExitPlanMode"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "not",
+      "args": [
+        {
+          "var": "out.draft"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "When Claude Code leaves plan mode",
+    "the plan is recorded as a draft proposal"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

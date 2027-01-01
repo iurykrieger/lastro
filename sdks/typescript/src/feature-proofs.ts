@@ -2,7 +2,7 @@
  * Proofs derived straight from the established features (`lastro derive --features`).
  *
  * A feature's description was already reviewed: it is the behavior the code has today. These proofs need no
- * proposal and no intents. Each is named by its slug and its feature (`P-<proof-slug>.F-<feature-slug>`), starts pending, and becomes
+ * proposal and no intents. Each is named by its slug, unique in the repository, starts pending, and becomes
  * regression tests once they pass against the code (`lastro prove --features`). A failing one goes to the user:
  * the code is the reference, so either the description is wrong (a proposal fixes it) or the code has a bug.
  */
@@ -51,7 +51,7 @@ export const FEATURE_FEEDBACK_NOTE =
  * features, refusing any that already has passed proofs (its proofs change only through a proposal).
  */
 export function featureTargets(features: Feature[], ids?: string[]): Feature[] {
-  return call<string[]>("featureTargets", features, ids).map((id) => features.find((f) => f.id === id)!);
+  return call<string[]>("featureTargets", features, ids).map((id) => features.find((f) => f.slug === id)!);
 }
 
 /**
@@ -88,7 +88,7 @@ export async function proveFeatures(features: Feature[], o: RunOptions): Promise
   return call("afterFeaturesRun", features, outcomes);
 }
 
-/** True when `ids` is a comma-separated list of feature ids (`F-extract-intents,F-prove-exhaustively`). */
+/** True when `ids` is a comma-separated list of features, by slug or id (`extract-intents,F81`). */
 export const isFeatureList = (s: string | undefined): s is string => call("isFeatureList", s);
 
 // ---------------------------------------------------------------------------

@@ -1,0 +1,35 @@
+{
+  "id": "PRF601",
+  "slug": "rewrite-new-name-recorded",
+  "name": "Reescrever com nome novo guarda o anterior",
+  "description": "Reescrever ou recombinar com um nome novo guarda renamedFrom.",
+  "intent": "show-feature-renames-in-review.I4",
+  "model": "rewrite_rename",
+  "subject": "rewrite_rename",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.newName"
+        },
+        {
+          "const": "different"
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.renamedFrom"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "com um nome novo",
+    "guarda o nome anterior em renamedFrom"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

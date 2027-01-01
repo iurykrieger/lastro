@@ -14,7 +14,7 @@ import (
 	lastro "github.com/iurykrieger/lastro/sdks/go"
 )
 
-// Proofs that cannot run on this machine (P-aplicar-com-regressoes-de-ambiente) as the TS SDK treats them: a setup
+// Proofs that cannot run on this machine (aplicar-com-regressoes-de-ambiente) as the TS SDK treats them: a setup
 // error makes its proofs not-run, a reviewer waives a not-run regression, and apply, the feedback and the summary read
 // the same in both SDKs.
 const notRunScript = `
@@ -33,9 +33,9 @@ import * as L from "./dist/src/index.js";
 const toy = JSON.parse(process.env.TOY);
 const reg = JSON.parse(process.env.REG);
 const own = JSON.parse(process.env.OWN);
-const features = [{ id: "F-checkout", slug: "checkout", name: "checkout", description: "What checkout does.", proofs: [reg], history: [] }];
+const features = [{ slug: "checkout", name: "checkout", description: "What checkout does.", proofs: [reg], history: [] }];
 let p = L.proposalFromExtraction(
-  { id: "P-001", prose: "Change the checkout.", submittedBy: "ana", features, policy: { approvals: 1, submitterCanApprove: false } },
+  { slug: "shipping-fee", prose: "Change the checkout.", submittedBy: "ana", features, policy: { approvals: 1, submitterCanApprove: false } },
   { name: "Change", slug: "change", description: "A change.", decisions: [], notPromised: [],
     intents: [{ slug: "the-change", name: "The change", description: "The checkout changes.", change: "modify", feature: "checkout", provability: "formal", beyondProofReason: "none", quote: "Change the checkout.", replaces: [] }],
     features: [{ slug: "checkout", change: "modify", name: "Checkout", after: "New." }] });
@@ -56,7 +56,7 @@ const toyModel = `{"name":"toy","inputs":{"x":{"type":"int","min":0,"max":3}},"o
 const yTrue = `{"op":"eq","args":[{"var":"out.y"},{"const":true}]}`
 
 func toyProof(id, subject, check, status, intent string) string {
-	return fmt.Sprintf(`{"id":%q,"slug":%q,"name":"x","description":"x holds","intent":%q,"feature":"F-checkout","model":"toy","subject":%q,"check":%s,"status":%q}`, id, strings.ToLower(id), intent, subject, check, status)
+	return fmt.Sprintf(`{"id":%q,"slug":%q,"name":"x","description":"x holds","intent":%q,"feature":"checkout","model":"toy","subject":%q,"check":%s,"status":%q}`, id, strings.ToLower(id), intent, subject, check, status)
 }
 
 type setupDrive struct{}
@@ -86,9 +86,9 @@ func TestASetupErrorMakesItsProofsNotRunAsInTheTSSDK(t *testing.T) {
 	scenario := `{"kind":"scenario","input":{"x":2},"expect":` + yTrue + `,"assumptions":[]}`
 	driven := `{"kind":"driven","surface":{"kind":"command","locator":"x"},"steps":[{"input":{"x":2},"expect":{"y":true}}]}`
 	proofs := "[" + strings.Join([]string{
-		toyProof("P-A.F-x", "setup", clause, "pending", "P-001.I-01"), toyProof("P-B.F-x", "setup", scenario, "pending", "P-001.I-01"),
-		toyProof("P-C.F-x", "plain", scenario, "pending", "P-001.I-01"), toyProof("P-D.F-x", "ok", clause, "pending", "P-001.I-01"),
-		toyProof("P-SETUP.F-x", "ok", driven, "pending", "P-001.I-01"), toyProof("P-PLAIN.F-x", "ok", driven, "pending", "P-001.I-01"),
+		toyProof("P-A.x", "setup", clause, "pending", "shipping-fee.I1"), toyProof("P-B.x", "setup", scenario, "pending", "shipping-fee.I1"),
+		toyProof("P-C.x", "plain", scenario, "pending", "shipping-fee.I1"), toyProof("P-D.x", "ok", clause, "pending", "shipping-fee.I1"),
+		toyProof("P-SETUP.x", "ok", driven, "pending", "shipping-fee.I1"), toyProof("P-PLAIN.x", "ok", driven, "pending", "shipping-fee.I1"),
 	}, ",") + "]"
 	out := nodeOut(t, dir, notRunScript, "PROOFS="+proofs, "TOY="+toyModel)
 
@@ -149,8 +149,8 @@ func TestASetupErrorMakesItsProofsNotRunAsInTheTSSDK(t *testing.T) {
 func TestAReviewerWaivesANotRunRegressionAndApplyGoesThroughAsInTheTSSDK(t *testing.T) {
 	dir := sdkDir(t)
 	clause := `{"kind":"clause","ensures":` + yTrue + `,"assumptions":[]}`
-	reg := toyProof("P-old.F-checkout", "elsewhere", clause, "passed", "P-000.I-01")
-	own := toyProof("P-new.F-checkout", "ok", clause, "pending", "P-001.I-01")
+	reg := toyProof("old", "elsewhere", clause, "passed", "p-000.I1")
+	own := toyProof("new", "ok", clause, "pending", "shipping-fee.I1")
 	out := nodeOut(t, dir, waiveScript, "TOY="+toyModel, "REG="+reg, "OWN="+own)
 	type report struct {
 		Feedback string   `json:"feedback"`
@@ -190,16 +190,16 @@ func TestAReviewerWaivesANotRunRegressionAndApplyGoesThroughAsInTheTSSDK(t *test
 		}
 	}
 	p := ts.Proposal
-	if !reflect.DeepEqual(p.LastRun.NotRun, []string{"P-old.F-checkout"}) {
+	if !reflect.DeepEqual(p.LastRun.NotRun, []string{"old"}) {
 		t.Errorf("notRun %v", p.LastRun.NotRun)
 	}
 	same("before", ts.Before, p)
-	waived, err := lastro.WaiveNotRun(p, "P-old.F-checkout", "bruno", "roda no CI", "2026-12-14T00:00:00.000Z")
+	waived, err := lastro.WaiveNotRun(p, "old", "bruno", "roda no CI", "2026-12-14T00:00:00.000Z")
 	if err != nil {
 		t.Fatal(err)
 	}
 	same("after", ts.After, waived)
-	for i, c := range []struct{ proof, by string }{{"P-old.F-checkout", "claude"}, {"P-old.F-checkout", "ana"}, {"P-new.F-checkout", "bruno"}} {
+	for i, c := range []struct{ proof, by string }{{"old", "claude"}, {"old", "ana"}, {"new", "bruno"}} {
 		_, err := lastro.WaiveNotRun(p, c.proof, c.by, "x", "")
 		if got := refused(err); !reflect.DeepEqual(got, ts.Refusals[i]) {
 			t.Errorf("refusal %d:\nTS %q\nGo %q", i, ts.Refusals[i], got)

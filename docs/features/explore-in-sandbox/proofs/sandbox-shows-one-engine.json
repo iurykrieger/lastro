@@ -1,0 +1,34 @@
+{
+  "id": "PRF605",
+  "slug": "sandbox-shows-one-engine",
+  "name": "O sandbox mostra os vereditos do motor Rust",
+  "description": "Os testes de tela do sandbox passam com uma só coluna de vereditos, no código certo e com um bug plantado.",
+  "intent": "motor-unico-em-rust.I1",
+  "model": "engine_ui_tests",
+  "subject": "engine_ui_tests",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.passes"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "os SDKs só rodam o código real e mostram a resposta"
+  ],
+  "replaces": [
+    "i-12-correct-code-proved-by-both"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

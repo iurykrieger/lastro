@@ -1,0 +1,82 @@
+{
+  "id": "PRF857",
+  "slug": "review-opens-without-node",
+  "name": "A tela de revisão abre sem o Node",
+  "description": "Nos três pacotes, com ou sem Node, o comando serve a tela, termina com o servidor no ar, e um segundo comando o reaproveita.",
+  "intent": "motor-unico-em-rust.I10",
+  "model": "ui_without_node",
+  "subject": "ui_without_node",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.serves"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.returns"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.reused"
+                },
+                {
+                  "const": true
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.running"
+                },
+                {
+                  "const": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "O CLI também serve a tela de revisão",
+    "Go e .NET não precisam mais do Node para abri-la",
+    "O CLI também serve a tela de revisão"
+  ],
+  "replaces": [
+    "other-clis-through-node",
+    "dotnet-ui-args-arrive-whole",
+    "dotnet-ui-same-answer",
+    "go-ui-args-arrive-whole"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

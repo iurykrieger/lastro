@@ -1,0 +1,16 @@
+{
+  "model": "dt_strip",
+  "fields": {
+    "in.decisions": "int[0..2]",
+    "in.intents": "int[0..2]",
+    "in.stale": "int[0..2]",
+    "in.status": "enum[\"draft\",\"open\",\"changes-requested\",\"approved\",\"proving\",\"proved\",\"applied\",\"closed\"]",
+    "in.threads": "int[0..2]",
+    "out.decisionsTo": "enum[\"none\",\"first\",\"other\"]",
+    "out.intentsTo": "enum[\"none\",\"first\",\"other\"]",
+    "out.ready": "bool",
+    "out.shown": "bool",
+    "out.staleTo": "enum[\"none\",\"first\",\"other\"]",
+    "out.threadsTo": "enum[\"none\",\"conversation\",\"other\"]"
+  }
+}

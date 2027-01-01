@@ -1,4 +1,4 @@
-// Flowchart, Sequence and State machine demonstrations drawn from their Mermaid files (P-compose-demonstrations-by-kind).
+// Flowchart, Sequence and State machine demonstrations drawn from their Mermaid files (compose-demonstrations-by-kind).
 // Mermaid is bundled with the app and imported only when a diagram is drawn: nothing comes from the network, and the
 // drawing follows the app's light or dark theme. A file Mermaid cannot draw shows its error and its text.
 import { useEffect, useId, useRef, useState } from "react";

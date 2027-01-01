@@ -1,0 +1,5 @@
+{
+  "name": "id_in_proposal",
+  "module": "./sdks/typescript/subjects/identifiers.mjs",
+  "export": "inProposal"
+}

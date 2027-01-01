@@ -1,0 +1,27 @@
+{
+  "id": "PRF437",
+  "slug": "never-blank",
+  "name": "A diagram is never a blank area",
+  "description": "Whatever the two files are, the diagram never leaves a blank area.",
+  "intent": "compose-demonstrations-by-kind.I4",
+  "model": "cd_diagram_panes",
+  "subject": "cd_diagram_panes",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "not",
+      "args": [
+        {
+          "var": "out.blank"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "nunca uma área em branco"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

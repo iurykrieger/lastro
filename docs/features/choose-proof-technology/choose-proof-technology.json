@@ -1,0 +1,10 @@
+{
+  "id": "F83",
+  "slug": "choose-proof-technology",
+  "name": "Escolher a tecnologia de cada prova",
+  "description": "Para cada prova, o motor Rust escolhe a tecnologia. Com até 100.000 entradas, enumera todas em Rust. Com um domínio maior ou infinito, quando o modelo define em LSL as próprias saídas ou as transições de uma máquina de estados, usa o Z3. Usa o cvc5 quando o Z3 não decide ou quando a prova usa textos, e o Lean 4 quando nenhum dos dois decide ou quando a prova precisa de indução. Quando o Z3 e o cvc5 respondem coisas opostas para a mesma prova, ela não passa e o relatório mostra as duas respostas. Quando nenhuma tecnologia decide, vale a amostragem com semente fixa. O relatório diz, para cada prova, qual tecnologia decidiu e por que as anteriores não serviram. Z3, cvc5 e Lean provam o modelo, e não o código; depois o motor confere o código real contra o modelo. Quando essa conferência cobre todos os casos, como todos os pares de estado e evento de uma máquina de estados, a prova é provada; quando só cabe em amostras, é evidenciada. No Lean, a demonstração escrita na derivação é conferida pelo núcleo do Lean, e uma demonstração incompleta ou que acrescenta axiomas é recusada. Z3, cvc5 e Lean são obrigatórios, nas versões exatas que a versão do Lastro fixa, e não podem ser desligados. Se um falta, prove e regress param com um erro que pede para rodar lastro init, e nada é provado. No navegador, que não roda programas, só a enumeração está disponível. Quando uma tecnologia não sabe expressar uma construção da LSL, o motor passa para a próxima e diz no relatório qual construção foi.",
+  "history": [
+    "motor-unico-em-rust"
+  ],
+  "language": "pt-BR"
+}

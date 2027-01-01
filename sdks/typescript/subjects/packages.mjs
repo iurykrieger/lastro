@@ -1,4 +1,4 @@
-// The single Rust engine as each package brings it (P-motor-unico-em-rust, I-05 and I-07 to I-13), as subjects Lastro can
+// The single Rust engine as each package brings it (motor-unico-em-rust, I5 and I7 to I13), as subjects Lastro can
 // prove. Each export takes the inputs of its model (docs/models/M-<name>.json) and runs the real SDKs and CLIs; engine.mjs
 // has the verdicts and the technologies.
 import { execFile, spawnSync } from "node:child_process";
@@ -51,7 +51,7 @@ function observed(sdk, tests, env = {}) {
 }
 
 // ---------------------------------------------------------------------------
-// I-12, I-13: proofs in the application's tests, and its test cases as inputs
+// I12, I13: proofs in the application's tests, and its test cases as inputs
 // ---------------------------------------------------------------------------
 
 const appTests = memo((sdk) => observed(sdk, { typescript: ["--test", join(SDK, "dist", "test", "app-test.test.js")], go: "TestCheckProofInAnAppTest", dotnet: "AppTestTests" }));
@@ -77,7 +77,7 @@ export async function testCases({ space, only, cases: count, bug, fits }) {
 }
 
 // ---------------------------------------------------------------------------
-// I-05, I-07, I-08: the proof the AI writes, and the notation
+// I5, I7, I8: the proof the AI writes, and the notation
 // ---------------------------------------------------------------------------
 
 export function deriveLean({ answer }) {
@@ -155,14 +155,14 @@ export async function lslUnchanged({ part }) {
     const [first, ...rest] = o.rows;
     const [right, wrong] = [await verdict(o, o.rows), await verdict(o, [{ ...first, output: o.wrong.first }, ...rest])];
     const same = right.verdict === o.right && wrong.verdict === o.wrong.verdict && Lastro.canonicalJson(wrong.counterexample?.input ?? null) === Lastro.canonicalJson(o.wrong.counterexample);
-    if (!same && process.env.ENGINE_SHOW) console.error(o.proof.id, o.right, JSON.stringify(right), JSON.stringify(o.wrong), JSON.stringify(wrong));
+    if (!same && process.env.ENGINE_SHOW) console.error(o.proof.slug, o.right, JSON.stringify(right), JSON.stringify(o.wrong), JSON.stringify(wrong));
     if (!same) return { same };
   }
   return { same: true };
 }
 
 // ---------------------------------------------------------------------------
-// I-09: the SDKs are thin
+// I9: the SDKs are thin
 // ---------------------------------------------------------------------------
 
 const PIECES = { typescript: ["--input-type=module", "-e", `
@@ -186,7 +186,7 @@ export async function oldWorkspace({ part }) {
   return inTemp("lastro-old-", async (root) => {
     writeFiles(root, approved);
     const ws = openWorkspace(join(root, ".lastro"));
-    const p = ws.proposal("P-echo");
+    const p = ws.proposal("echo");
     if (part === "files") {
       ws.writeProposal(p);
       // The features and proofs of this repository, which older versions wrote.
@@ -195,18 +195,18 @@ export async function oldWorkspace({ part }) {
       const before = lines(filesOf(join(root, "docs")));
       for (const f of ws.features()) ws.writeFeature(f);
       const after = filesOf(root);
-      return { valid: lines(filesOf(join(root, "docs"))) === before && Object.keys(approved).filter((f) => f.includes("P-echo")).every((f) => after[f] === approved[f]) };
+      return { valid: lines(filesOf(join(root, "docs"))) === before && Object.keys(approved).filter((f) => f.includes("echo")).every((f) => after[f] === approved[f]) };
     }
     if (part === "hashes") return { valid: Lastro.approveProposal({ ...p, status: "open", hash: undefined }, []).hash === p.hash };
     // Approved still: derive goes on to ask the AI instead of asking for a new review.
     const { ANTHROPIC_API_KEY: _, ...env } = process.env;
-    const r = spawnSync(engineProgram(), ["derive", "P-echo", "--llm", "handoff"], { cwd: root, encoding: "utf8", env });
+    const r = spawnSync(engineProgram(), ["derive", "echo", "--llm", "handoff"], { cwd: root, encoding: "utf8", env });
     return { valid: Lastro.isProposalApproved(p) && r.status === 3 && JSON.parse(r.stdout).status === "needs-llm" };
   });
 }
 
 // ---------------------------------------------------------------------------
-// I-10: one CLI, and a small runner for each language
+// I10: one CLI, and a small runner for each language
 // ---------------------------------------------------------------------------
 
 /** A package's CLI as [executable, leading args]. */
@@ -281,7 +281,7 @@ const ranBy = memo((language) => {
     const { command = [], ...subject } = RUNNER_CODE[language](root);
     ws.writeConfig({ models: { toy: model }, subjects: { toy: command.length ? { module: "./three.cjs" } : subject } });
     const proofs = [0, 1, 2].map((x) => proof(`at-${x}`, clause(holds("out.y"), op("eq", v("in.x"), k(x)))));
-    ws.writeFeature({ id: "F-checkout", slug: "checkout", name: "Checkout", description: "What checkout does.", proofs, history: [] });
+    ws.writeFeature({ slug: "checkout", name: "Checkout", description: "What checkout does.", proofs, history: [] });
     const { body } = await cli("regress", ...command);
     if (process.env.ENGINE_SHOW) console.error(language, JSON.stringify(body));
     if (body.error) throw new Error(body.error);
@@ -294,7 +294,7 @@ export async function codeRunner({ language, row }) {
 }
 
 // ---------------------------------------------------------------------------
-// I-10: the review UI without Node
+// I10: the review UI without Node
 // ---------------------------------------------------------------------------
 
 const PATH = Object.keys(process.env).find((n) => n.toUpperCase() === "PATH") ?? "PATH";
@@ -350,7 +350,7 @@ export async function uiQuotes({ cli, spacedDir, spacedScript }) {
 }
 
 // ---------------------------------------------------------------------------
-// I-11: the engine comes ready
+// I11: the engine comes ready
 // ---------------------------------------------------------------------------
 
 const OS = { windows: "win32", linux: "linux", macos: "darwin" };

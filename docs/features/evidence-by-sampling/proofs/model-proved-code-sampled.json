@@ -1,0 +1,77 @@
+{
+  "id": "PRF847",
+  "slug": "model-proved-code-sampled",
+  "name": "Modelo provado e código em amostras é evidência",
+  "description": "A cláusula continua evidenciada, e a nota diz que o modelo foi provado e por qual tecnologia.",
+  "intent": "motor-unico-em-rust.I4",
+  "model": "model_against_code",
+  "subject": "model_against_code",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.checked"
+            },
+            {
+              "const": "samples"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.code"
+            },
+            {
+              "const": "follows"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.verdict"
+            },
+            {
+              "const": "evidenced"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.notesTechnology"
+            },
+            {
+              "const": true
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "se só cabe em amostras",
+    "O motor ainda compara o código com o modelo",
+    "continua evidenciada",
+    "com a nota de que o modelo foi provado e por quem"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

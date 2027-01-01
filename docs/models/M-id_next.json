@@ -1,0 +1,38 @@
+{
+  "name": "id_next",
+  "inputs": {
+    "kind": {
+      "type": "enum",
+      "values": [
+        "proposal",
+        "feature",
+        "proof"
+      ]
+    },
+    "main": {
+      "type": "int",
+      "min": 0,
+      "max": 4
+    },
+    "reserved": {
+      "type": "int",
+      "min": 0,
+      "max": 4
+    },
+    "others": {
+      "type": "int",
+      "min": 0,
+      "max": 4
+    },
+    "removed": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "next": {
+      "type": "int",
+      "min": 0,
+      "max": 6
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "PRF566",
+  "slug": "gate-name-restored",
+  "name": "Nome do gate restaurado",
+  "description": "A feature gate-agent-edits-on-review se chama de novo pelo nome antigo.",
+  "intent": "show-feature-renames-in-review.I6",
+  "model": "rename_checks",
+  "subject": "rename_checks",
+  "check": {
+    "kind": "scenario",
+    "input": {
+      "check": "gate-name-restored"
+    },
+    "expect": {
+      "var": "out.holds"
+    }
+  },
+  "because": [
+    "volta a se chamar \"Gate an agent's code edits on reviewed intents\""
+  ],
+  "status": "passed",
+  "verdict": "evidenced",
+  "evidence": "empirical",
+  "language": "pt-BR"
+}

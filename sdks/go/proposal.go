@@ -117,12 +117,13 @@ func (c ProofCheck) InputEnv() Env {
 // ProofEntry is a deterministic check of one intent. Once it passes and its proposal is applied,
 // it belongs to its feature as a regression test.
 type ProofEntry struct {
-	ID          string     `json:"id"` // "P-007.PF-05"
+	// ID is a letter and a number ("PRF412"), given when it is first written; no reference and no hash has it.
+	ID          string     `json:"id,omitempty"`
 	Slug        string     `json:"slug"`
 	Name        string     `json:"name"`
 	Description string     `json:"description"`
-	Intent      string     `json:"intent,omitempty"` // "P-007.I-03"; empty on a proof derived from its feature
-	Feature     string     `json:"feature"`          // "F-012"
+	Intent      string     `json:"intent,omitempty"` // "review-from-the-chat.I3"; empty on a proof derived from its feature
+	Feature     string     `json:"feature"`          // its feature's slug
 	Model       string     `json:"model"`
 	Subject     string     `json:"subject"`
 	Check       ProofCheck `json:"check"`
@@ -142,7 +143,7 @@ type ProofEntry struct {
 
 // Feature is one thing the application does, as the code implements it, with the proofs that keep it working.
 type Feature struct {
-	ID          string       `json:"id"` // "F-012"
+	ID          string       `json:"id,omitempty"` // "F81", given when it is first written
 	Slug        string       `json:"slug"`
 	Name        string       `json:"name"`
 	Description string       `json:"description"`
@@ -151,7 +152,7 @@ type Feature struct {
 	History []string `json:"history"`
 	// Surfaces are how a user or client reaches it (see features.go); optional, so older files stay valid.
 	Surfaces []Surface `json:"surfaces,omitempty"`
-	// DependsOn lists the ids of the features it needs to work.
+	// DependsOn lists the slugs of the features it needs to work.
 	DependsOn []string `json:"dependsOn,omitempty"`
 	// Language is what its name and description were written in (P-022); empty means en-US.
 	Language string `json:"language,omitempty"`
@@ -175,7 +176,7 @@ type ProofReplacement struct {
 // affects and Also holds the others, so an intent on one feature keeps the format and the hash it always had. Read
 // them all with Affects.
 type ProposalIntent struct {
-	ID                  string             `json:"id"` // "P-007.I-03"
+	ID                  string             `json:"id"` // "review-from-the-chat.I3"
 	Slug                string             `json:"slug"`
 	Name                string             `json:"name"`
 	Description         string             `json:"description"`
@@ -420,8 +421,8 @@ type ProblemStatement struct {
 
 // Proposal is one change: its prose, the intents extracted from it, its review and its proofs.
 type Proposal struct {
-	Lastro      string `json:"lastro"` // "proposal/v1"
-	ID          string `json:"id"`     // "P-007"
+	Lastro      string `json:"lastro"`       // "proposal/v1"
+	ID          string `json:"id,omitempty"` // "P12", given when it is first written; no hash has it
 	Slug        string `json:"slug"`
 	Name        string `json:"name"`
 	Description string `json:"description"`
@@ -464,6 +465,8 @@ type Proposal struct {
 	ChatAnswers []ChatAnswer `json:"chatAnswers,omitempty"`
 	// Document is where `lastro share` had it published, to update it there. Outside the reviewed core.
 	Document *PublishedDocument `json:"document,omitempty"`
+	// Branch is where it is worked on, when it is not the main one. Outside the approval hash.
+	Branch string `json:"branch,omitempty"`
 	// PullRequests carry its work, in stack order (`lastro link`). Outside the reviewed core.
 	PullRequests []PullRequestLink `json:"pullRequests,omitempty"`
 	// Revisions are every extraction since it left draft, oldest first. Outside the reviewed core.
@@ -506,25 +509,20 @@ func (e *ProposalError) Error() string {
 // SlugPattern is kebab-case.
 var SlugPattern = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
 
-// FeatureIDOf is a feature's id: its type prefix and its slug ("F-extract-intents"). Ids carry no number.
-func FeatureIDOf(slug string) string { return "F-" + slug }
+// IsID reports whether the text is an id: "P12", "F81", "PRF412".
+func IsID(text string) bool { return rust[bool]("isId", text) }
 
-// ProposalIDOf is a proposal's id, "P-<proposal-slug>".
-func ProposalIDOf(slug string) string { return "P-" + slug }
-
-// ProofIDOf is a proof's id: its slug and the feature it guards, "P-<proof-slug>.F-<feature-slug>".
-func ProofIDOf(slug, feature string) string { return "P-" + slug + "." + feature }
-
-// SlugOfID is the slug inside a prefixed id ("F-extract-intents" -> "extract-intents").
-func SlugOfID(id string) string {
-	if len(id) > 2 && id[1] == '-' && id[0] >= 'A' && id[0] <= 'Z' {
-		return id[2:]
-	}
-	return id
+// ItemOf is the proposal, feature or proof (the kind) a person names by its slug, its id in any case, or its old
+// prefixed id ("P-<slug>", "F-<slug>"); nil when there is none.
+func ItemOf[T Proposal | Feature | ProofEntry](items []T, kind, text string) *T {
+	return rust[*T]("itemOf", nonNil(items), kind, text)
 }
 
-// FileNameOf is a proof's file name in its feature's proofs/: "<proof-id>.json".
-func FileNameOf(id string) string { return id + ".json" }
+// ModernProposal is a proposal written before ids had numbers, as it is written now, its approval as valid as it was.
+func ModernProposal(p json.RawMessage) Proposal { return rust[Proposal]("modernProposal", p) }
+
+// FileNameOf is a proof's file name in its feature's proofs/: "<slug>.json".
+func FileNameOf(slug string) string { return slug + ".json" }
 
 // BaselineOf is the sha256 over the canonical features without their proofs: what the prose was read against.
 func BaselineOf(features []Feature) string {
@@ -596,8 +594,8 @@ type ProposeOut struct {
 
 // ProposeInput is what a proposal is extracted from.
 type ProposeInput struct {
-	// ID is the proposal's id; empty, it is "P-<slug>" from the answer's slug.
-	ID          string
+	// Slug is the proposal's; empty, it is the answer's.
+	Slug        string
 	Prose       string
 	SubmittedBy string
 	Features    []Feature
@@ -613,12 +611,6 @@ type ProposeInput struct {
 // ProposalFromExtraction builds a proposal from the extract step's answer. It returns a *ProposalError with every problem found.
 func ProposalFromExtraction(in ProposeInput, out ProposeOut) (Proposal, error) {
 	return fromExtraction(in, out)
-}
-
-// FeatureSlugOf is the slug of the feature an intent changes (ids of added features are reserved again on every
-// extraction; slugs are stable).
-func FeatureSlugOf(p Proposal, feature string) string {
-	return rust[string]("featureSlugOf", p, feature)
 }
 
 // CarryProposalReview carries a previous review over to a fresh extraction of edited prose, like a

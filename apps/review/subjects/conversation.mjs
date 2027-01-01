@@ -1,4 +1,4 @@
-// P-conversation-like-a-pull-request as subjects Lastro can prove: the Conversation tab's own rules
+// conversation-like-a-pull-request as subjects Lastro can prove: the Conversation tab's own rules
 // (src/lib/conversation.ts, loaded by Node as it is) and the Playwright tests that keep the timeline, the sidebar and
 // the project's language true. The models are in docs/models/M-cv_*.json.
 import { existsSync, readFileSync, readdirSync } from "node:fs";
@@ -15,23 +15,23 @@ const read = (...p) => {
 const ME = "rita";
 
 /**
- * I-06: what the review shows for the person ME on one intent. `status` is the intent's; `place` is where ME stands
+ * I6: what the review shows for the person ME on one intent. `status` is the intent's; `place` is where ME stands
  * in it (first: ME approved, amended or rejected it first; later: ME approved it after someone else; none: ME did not
  * act on it); `thread` is ME's thread on the intent.
  */
 export function cvReviewActions({ status, place, thread }) {
   const approvals = status === "proposed" || status === "rejected" ? [] : place === "first" ? [ME] : place === "later" ? ["ana", ME] : ["ana"];
   const reviewNote = status === "rejected" ? `Not now (${place === "first" ? ME : "ana"})` : status === "amended" ? `amended by reviewer (${approvals[0]})` : undefined;
-  const it = { id: "P-001.I-01", slug: "x", name: "x", description: "x", change: "modify", feature: "F-001", provability: "formal", source: { quote: "x" }, replaces: [], status, approvals, ...(reviewNote ? { reviewNote } : {}) };
+  const it = { id: "free-shipping.I1", slug: "x", name: "x", description: "x", change: "modify", feature: "free-shipping", provability: "formal", source: { quote: "x" }, replaces: [], status, approvals, ...(reviewNote ? { reviewNote } : {}) };
   const threads = thread === "none" ? [] : [{ id: "T1", on: it.id, by: ME, comments: [{ by: ME, text: "?" }], resolved: thread === "resolved" }];
-  const p = { id: "P-001", submittedBy: "sam", policy: { approvals: 1, submitterCanApprove: true }, intents: [it], threads, decisions: [], status: "open" };
+  const p = { slug: "free-shipping", submittedBy: "sam", policy: { approvals: 1, submitterCanApprove: true }, intents: [it], threads, decisions: [], status: "open" };
   const mine = reviewActions(p).find((a) => a.name === ME);
   const has = (k) => !!mine?.[k].includes(it.id);
   return { approved: has("approved"), amended: has("amended"), rejected: has("rejected"), requested: has("requested"), listed: !!mine };
 }
 
 /**
- * I-04: what a new extraction says it changed. Its two intents `a` and `b` are each new (not in the previous
+ * I4: what a new extraction says it changed. Its two intents `a` and `b` are each new (not in the previous
  * extraction), the same (same slug and wording) or changed (same slug, other wording); the previous extraction also
  * had an intent the new one dropped.
  */
@@ -45,7 +45,7 @@ export function cvExtractionDelta({ a, b }) {
   return extractionDelta(previous, next);
 }
 
-// I-01..I-14: the Playwright tests that keep the Conversation true exist, with what they check.
+// I1..I14: the Playwright tests that keep the Conversation true exist, with what they check.
 const CONVERSATION = ["apps", "review", "e2e", "conversation.spec.ts"];
 const PR = ["apps", "review", "e2e", "pull-request.spec.ts"];
 const TESTS = {
@@ -56,7 +56,7 @@ const TESTS = {
   "extraction-changes": [CONVERSATION, "a new extraction says how many intents are new, changed and unchanged", [/1 new/, /1 changed/, /2 unchanged/]],
   "stage-milestones": [CONVERSATION, "each stage the proposal entered is a dated milestone in the timeline", [/stage-milestone/, /data-stage/, /item-when/]],
   "review-by-person": [CONVERSATION, "in review, the review actions are grouped by person, with links to the intents", [/review-actions/, /data-person/, /approved/, /href/]],
-  "decision-card": [CONVERSATION, "a decision is a card with its name on top, its question, radio options with Recommended and an Answer button; answered, it shows the option and who chose it", [/Decision D1/, /getByRole\("radio"/, /Recommended/, /name: "Answer"/, /chose/]],
+  "decision-card": [CONVERSATION, "each decision is a short line with its question, and its answer or the notice that it waits for one, and opens the decision in the Decisions tab, the only place to answer", [/decision-line/, /Waiting for your answer/, /getByRole\("radio"\)\)\.toHaveCount\(0\)/, /decisions\\\/D1/, /chose Round up/]],
   "comment-cards": [CONVERSATION, "comments are cards at the timeline's width, with avatar, name and a link to what they are on", [/comment-card/, /avatar|person/, /href/]],
   "runs-and-comment-box": [CONVERSATION, "each proof run is a dated event that leads to the Runs tab, and the timeline ends in a comment box", [/run-event/, /runs\$/, /comment-box/, /last\(\)/]],
   "sidebar-sections": [CONVERSATION, "the sidebar stays in place and holds Reviewers, Stage, Kinds, Features and Implementation, split by dividers", [/sticky/, /Reviewers/, /Stage/, /Kinds/, /Features/, /Implementation/, /sidebar-divider/]],

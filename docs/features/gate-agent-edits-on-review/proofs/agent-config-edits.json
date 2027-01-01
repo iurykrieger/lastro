@@ -1,0 +1,140 @@
+{
+  "id": "PRF662",
+  "slug": "agent-config-edits",
+  "name": "Edições do agente na configuração",
+  "description": "O .lastro.yaml pede confirmação no Claude Code e é negado no Codex; docs/subjects é negado nos dois.",
+  "intent": "essential-config-in-lastro-yaml.I12",
+  "model": "gate_config_files",
+  "subject": "gate_config_files",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.file"
+                    },
+                    {
+                      "const": "yaml"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.harness"
+                    },
+                    {
+                      "const": "claude"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.decision"
+                },
+                {
+                  "const": "ask"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.file"
+                    },
+                    {
+                      "const": "yaml"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.harness"
+                    },
+                    {
+                      "const": "codex"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.decision"
+                },
+                {
+                  "const": "deny"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.file"
+                },
+                {
+                  "const": "subject"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.decision"
+                },
+                {
+                  "const": "deny"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "pede confirmação ao usuário no Claude Code",
+    "é negada no Codex",
+    "os arquivos de `docs/subjects/` são negados nos dois"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

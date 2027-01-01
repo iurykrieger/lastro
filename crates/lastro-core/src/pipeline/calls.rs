@@ -4,7 +4,7 @@
 //! Arguments come in order and one left out reads as null. A result that is null means there is none.
 
 use super::ask::Ask;
-use super::{artifact, ask, bundle, catalog, chat, demonstrate, derive, language, lifecycle, notation, proposal, prove, snapshots, summary, survey, Fail};
+use super::{artifact, ask, bundle, catalog, chat, demonstrate, derive, ids, language, lifecycle, notation, proposal, prove, snapshots, summary, survey, Fail};
 use crate::domain::{enumerate, space_size, Domain, Table};
 use crate::js::{self, canonical, hash_of, json, trim, Get, Set, J};
 use crate::lsl::{self, Ctx, Defs, Env, Expr};
@@ -57,14 +57,14 @@ fn asked(a: Ask) -> J {
     json!({ "step": a.step, "system": a.system, "user": a.user, "schema": a.schema() })
 }
 
-/// What an extraction is told besides its answer: `{id?, prose, submittedBy, features, policy, models?}`.
+/// What an extraction is told besides its answer: `{slug?, prose, submittedBy, features, policy, models?}`.
 fn extraction(i: &J) -> proposal::Extraction<'_> {
-    proposal::Extraction { id: i.at("id").as_str(), prose: i.s("prose"), submitted_by: i.s("submittedBy"), features: i.list("features"), policy: i.at("policy"), models: i.at("models") }
+    proposal::Extraction { slug: i.at("slug").as_str(), prose: i.s("prose"), submitted_by: i.s("submittedBy"), features: i.list("features"), policy: i.at("policy"), models: i.at("models") }
 }
 
 fn told(i: &J) -> survey::Survey<'_> {
     let config = i.at("config");
-    survey::Survey { id: i.at("id").as_str(), digest: i.at("digest"), submitted_by: i.s("submittedBy"), features: i.list("features"), policy: i.at("policy"), models: config.at("models"), subjects: config.at("subjects") }
+    survey::Survey { slug: i.at("slug").as_str(), digest: i.at("digest"), submitted_by: i.s("submittedBy"), features: i.list("features"), policy: i.at("policy"), models: config.at("models"), subjects: config.at("subjects") }
 }
 
 /// A proposal with its views' warnings.
@@ -122,8 +122,7 @@ fn run_of(set: &[prove::Listed], models: &J, subjects: &[String]) -> J {
 /// What one intent's reviewer looks at: its feature in the map, the state machines, the snapshots and their
 /// comparison, and the verdicts.
 fn evidence(p: &J, id: &str, features: &[J]) -> Fail<J> {
-    let full = format!("{}.{id}", p.s("id"));
-    let it = p.list("intents").iter().find(|i| i.s("id") == id || i.s("id") == full).ok_or(format!("Unknown intent {id}"))?;
+    let it = ids::intent(p, id).ok_or(format!("Unknown intent {id}"))?;
     let (iid, feature) = (it.s("id"), it.s("feature"));
     let live = p.list("features");
     let put = |mut f: J, c: &J| {
@@ -133,14 +132,14 @@ fn evidence(p: &J, id: &str, features: &[J]) -> Fail<J> {
         }
         f
     };
-    let changed = |f: &J| live.iter().find(|c| c["feature"] == f["id"] && c.s("change") == "modify").map_or_else(|| f.clone(), |c| put(f.clone(), c));
-    let added = live.iter().filter(|c| c.s("change") == "add").map(|c| put(json!({ "id": c["feature"], "slug": c["slug"], "name": c["name"] }), c));
+    let changed = |f: &J| live.iter().find(|c| c["feature"] == f["slug"] && c.s("change") == "modify").map_or_else(|| f.clone(), |c| put(f.clone(), c));
+    let added = live.iter().filter(|c| c.s("change") == "add").map(|c| put(json!({ "slug": c["slug"], "name": c["name"] }), c));
     let linked: Vec<J> = features.iter().map(changed).chain(added).collect();
     let gone: Vec<String> = live.iter().filter(|c| c.s("change") == "remove").map(|c| c.s("feature").into()).collect();
     let (map, problem) = match catalog::feature_map(&linked, &gone) {
         Err(e) => (J::Null, e),
-        Ok(m) => match m.list("features").iter().find(|f| f.s("id") == feature) {
-            None => (J::Null, format!("{feature} is removed by {}", p.s("id"))),
+        Ok(m) => match m.list("features").iter().find(|f| f.s("slug") == feature) {
+            None => (J::Null, format!("{feature} is removed by {}", p.s("slug"))),
             Some(entry) => {
                 let on: Vec<String> = proposal::affects_of(it).iter().map(|a| a.s("feature").into()).collect();
                 (json!({ "entry": entry, "affected": catalog::affected_by(&m, &on) }), String::new())
@@ -261,16 +260,20 @@ pub fn call(name: &str, args: Vec<J>) -> Fail<J> {
         // State machines
         "machineProblems" => a.read::<MachineModel>(0)?.problems().into(),
         "machineClauseProblems" => a.read::<MachineClause>(1)?.problems(&a.read::<MachineModel>(0)?).into(),
-        "machineClauseOf" => derive::machine_clause(a.j(0).s("id"), a.j(0).at("check")),
+        "machineClauseOf" => derive::machine_clause(a.j(0).s("slug"), a.j(0).at("check")),
 
         "mermaidStatechart" => crate::chart::text_of(a.j(0)).into(),
+
+        // Ids and slugs
+        "isId" => ids::is_id(a.s(0)).into(),
+        "itemOf" => ids::find(a.list(0), a.s(1), a.s(2)).cloned().unwrap_or(J::Null),
+        "modernProposal" => ids::modern(a.j(0).clone()),
 
         // Proposals
         "readPolicy" => proposal::read_policy(a.j(0)),
         "anchor" => json!(proposal::anchor(a.s(0), a.s(1))),
         "baselineOf" => proposal::baseline_of(a.list(0)).into(),
         "affectsOf" => json!(proposal::affects_of(a.j(0))),
-        "featureSlugOf" => proposal::feature_slug(a.j(0), a.s(1)).into(),
         "proposalFromExtraction" => warned(|w| proposal::from_extraction(&extraction(a.j(0)), a.j(1), w))?,
         "carryProposalReview" => proposal::carry_review(a.j(0), a.j(1)),
         "countedApprovals" => proposal::counted_approvals(a.j(0), a.j(1)).into(),

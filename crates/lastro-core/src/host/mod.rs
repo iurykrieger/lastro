@@ -9,6 +9,7 @@ pub mod config;
 pub mod drive;
 pub mod engine;
 pub mod evidence;
+pub mod numbers;
 pub mod pairs;
 pub mod png;
 pub mod review;
@@ -19,6 +20,7 @@ pub mod share;
 pub mod ui;
 pub mod wake;
 pub mod workspace;
+pub mod worktree;
 
 use crate::js::{pretty, J};
 use crate::pipeline::Fail;

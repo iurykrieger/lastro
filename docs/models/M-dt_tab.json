@@ -1,0 +1,22 @@
+{
+  "name": "dt_tab",
+  "inputs": {
+    "address": {
+      "type": "enum",
+      "values": [
+        "none",
+        "decisions",
+        "decision"
+      ]
+    }
+  },
+  "outputs": {
+    "tab": {
+      "type": "enum",
+      "values": [
+        "summary",
+        "decisions"
+      ]
+    }
+  }
+}

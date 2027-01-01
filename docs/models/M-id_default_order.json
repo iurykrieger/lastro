@@ -1,0 +1,32 @@
+{
+  "name": "id_default_order",
+  "inputs": {
+    "list": {
+      "type": "enum",
+      "values": [
+        "proposals",
+        "features"
+      ]
+    }
+  },
+  "outputs": {
+    "column": {
+      "type": "enum",
+      "values": [
+        "id",
+        "slug",
+        "name",
+        "status",
+        "stage",
+        "proofs"
+      ]
+    },
+    "dir": {
+      "type": "enum",
+      "values": [
+        "asc",
+        "desc"
+      ]
+    }
+  }
+}

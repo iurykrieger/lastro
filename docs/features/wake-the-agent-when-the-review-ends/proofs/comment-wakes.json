@@ -1,0 +1,80 @@
+{
+  "id": "PRF794",
+  "slug": "comment-wakes",
+  "name": "Um comentário acorda na hora",
+  "description": "Um comentário ou uma resposta numa thread acorda a conversa, mesmo no meio da revisão, e o agente responde.",
+  "intent": "avisar-quando-a-revisao-termina.I6",
+  "model": "wake_action",
+  "subject": "wake_action",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "in",
+          "args": [
+            {
+              "var": "in.action"
+            },
+            {
+              "const": "comment"
+            },
+            {
+              "const": "reply"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.own"
+            },
+            {
+              "const": false
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.wakes"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.silent"
+            },
+            {
+              "const": false
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Um comentário, um pedido de mudanças ou uma resposta numa thread",
+    "Um comentário",
+    "acorda a conversa na hora, mesmo no meio da revisão",
+    "O agente responde na conversa"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

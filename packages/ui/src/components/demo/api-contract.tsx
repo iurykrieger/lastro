@@ -1,4 +1,4 @@
-// API contract demonstrations (P-compose-demonstrations-by-kind): the request as a header of method, path and response
+// API contract demonstrations (compose-demonstrations-by-kind): the request as a header of method, path and response
 // status, each marked when it changed between before and after, and a JSON body compared by path like Data.
 import { cn } from "../../lib/utils";
 import { apiDiff, type ApiCall } from "../../lib/compose";

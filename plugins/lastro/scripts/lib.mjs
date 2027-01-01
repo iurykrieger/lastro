@@ -170,24 +170,44 @@ export function writeState(ws, state) {
   writeFileSync(ws.statePath, JSON.stringify(state, null, 2) + "\n");
 }
 
-/** The proposal file the CLI keeps for `id` ("P-shipping-fee"), read straight from `.lastro/proposals/<id>.json`. */
-export function readProposal(ws, id) {
-  if (!id) return undefined;
-  const f = ws.file(join("proposals", `${id}.json`));
-  return existsSync(f) ? readJson(f) : undefined;
+/** A proposal's file in `.lastro/proposals/`, without its ending. `P-<slug>` is the name of before, until a command writes it. */
+const proposalFile = (ws, ref) => [ref, ref.replace(/^P-/i, ""), `P-${ref}`].find((n) => existsSync(ws.file(join("proposals", `${n}.json`))));
+
+/** The proposal files of `.lastro/proposals/`: not their demonstrations nor their runs. */
+export function proposalFiles(ws) {
+  try {
+    return readdirSync(ws.file("proposals")).filter((f) => /^[a-z0-9-]+\.json$/i.test(f)).sort();
+  } catch {
+    return [];
+  }
 }
 
-/** The features with their proofs, each read from its folder (`docs/features/<slug>/F-<slug>.json` and `proofs/`), for the proofs an intent replaces. */
+/** The proposal the CLI keeps for `ref`, its slug ("shipping-fee") or its id ("P12"), read straight from `.lastro/proposals/<slug>.json`. */
+export function readProposal(ws, ref) {
+  if (!ref) return undefined;
+  const name = proposalFile(ws, ref);
+  if (name) return readJson(ws.file(join("proposals", `${name}.json`)));
+  if (!/^P[1-9]\d*$/i.test(ref)) return undefined;
+  return proposalFiles(ws).map((f) => readJson(ws.file(join("proposals", f)))).find((p) => p?.id === ref.toUpperCase());
+}
+
+/** What a file next to a proposal's holds (`<slug>.demonstrations.json`). */
+export const besideProposal = (ws, slug, ending) => ws.file(join("proposals", `${proposalFile(ws, slug) ?? slug}.${ending}`));
+
+/** An intent or a decision as cited inside its proposal: "P12.I3", "i3" and "I-03" are all "I3". */
+export const shortId = (id) => id.slice(id.lastIndexOf(".") + 1).replace(/^([ID])-?0*(\d+)$/i, (_, l, n) => `${l.toUpperCase()}${n}`);
+
+/** The features with their proofs, each read from its folder (`docs/features/<slug>/<slug>.json` and `proofs/`), for the proofs an intent replaces. */
 function readFeatures(ws) {
   const root = ws.doc("features");
   if (!existsSync(root)) return [];
   const json = (dir) => (existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".json")).sort().map((f) => readJson(join(dir, f))).filter(Boolean) : []);
   return readdirSync(root)
     .sort()
-    .filter((d) => existsSync(join(root, d, `F-${d}.json`)))
     .map((d) => {
-      const u = readJson(join(root, d, `F-${d}.json`));
-      return u && { ...u, proofs: json(join(root, d, "proofs")).map((x) => ({ ...x, feature: u.id })) };
+      const f = [`${d}.json`, `F-${d}.json`].map((n) => join(root, d, n)).find((n) => existsSync(n));
+      const u = f && readJson(f);
+      return u && { ...u, proofs: json(join(root, d, "proofs")).map((x) => ({ ...x, feature: u.slug })) };
     })
     .filter(Boolean);
 }
@@ -212,13 +232,13 @@ export function snapshot(ws, id) {
   const list = runCli(ws, "status");
   const open = (Array.isArray(list.body.proposals) ? list.body.proposals : [])
     .filter((p) => p.status !== "applied" && p.status !== "closed")
-    .map((p) => readProposal(ws, p.id))
+    .map((p) => readProposal(ws, p.slug))
     .filter(Boolean);
   const state = readState(ws);
   const proposal = id ? readProposal(ws, id) : currentOf(open, state);
   if (!proposal) return { phase: "no-proposal", ws, cliError: list.body.error };
 
-  const status = runCli(ws, `status ${proposal.id}`);
+  const status = runCli(ws, `status ${proposal.slug}`);
   const pending = Array.isArray(status.body.pending) ? status.body.pending : [];
   const run = proposal.lastRun;
   const stale = staleOf(proposal, state);
@@ -259,7 +279,7 @@ export function refreshPullRequests(ws, proposal, env = process.env) {
       continue;
     }
     if (state !== "merged" && state !== "closed") continue;
-    if (runCli(ws, `link ${proposal.id} ${shellQuote(pr.url)} --state ${state}`).code === 0) changed = true;
+    if (runCli(ws, `link ${proposal.slug} ${shellQuote(pr.url)} --state ${state}`).code === 0) changed = true;
   }
   return changed;
 }
@@ -273,14 +293,14 @@ export const allowsCodeEdits = (phase, level = "required") =>
 /** The next thing to do, as an instruction for the agent. */
 export function nextStep(s) {
   const cli = s.ws?.config.cli ?? "lastro";
-  const id = s.proposal?.id ?? "<P>";
+  const id = s.proposal?.slug ?? "<proposal>";
   switch (s.phase) {
     case "no-workspace":
       return `Set up the workspace first: draft the model of the decision core with the user, then run \`${cli} init --model <model.json>\`.`;
     case "no-proposal":
       return s.features?.length
-        ? `Write the proposed change as prose in docs/proposals/P-<slug>.md and run \`${cli} propose docs/proposals/P-<slug>.md\`.`
-        : `No feature is recorded yet. If the repository already has code, start with \`${cli} scan\` and \`${cli} bootstrap\` (lastro \`bootstrap\` skill); otherwise write the first change as prose in docs/proposals/P-<slug>.md and run \`${cli} propose\` on it.`;
+        ? `Write the proposed change as prose in docs/proposals/<slug>.md and run \`${cli} propose docs/proposals/<slug>.md\`.`
+        : `No feature is recorded yet. If the repository already has code, start with \`${cli} scan\` and \`${cli} bootstrap\` (lastro \`bootstrap\` skill); otherwise write the first change as prose in docs/proposals/<slug>.md and run \`${cli} propose\` on it.`;
     case "draft":
       return `${id} is a draft: keep iterating on its prose in docs/proposals/${id}.md with \`${cli} draft\`, without asking for a review. Once the plan is formal, run \`${cli} propose docs/proposals/${id}.md\` to extract its intents for the user's review.`;
     case "review-pending":
@@ -310,8 +330,8 @@ export function nextStep(s) {
 
 const VERDICT_MARK = { proved: "✓", evidenced: "≈", violated: "✗", vacuous: "!", weak: "!", "not-run": "⏸" };
 
-/** Short ids inside a proposal: "P-001.I-03" reads "I-03". */
-const short = (s, id) => (s.proposal && id.startsWith(`${s.proposal.id}.`) ? id.slice(s.proposal.id.length + 1) : id);
+/** An id as cited inside the proposal: "shipping-fee.I3" reads "I3"; anything else stays. */
+const short = (s, id) => (/\.[ID]-?\d+$/.test(id) ? shortId(id) : id);
 
 /** An intent goes forward once it has the approvals the proposal's policy requires, like a pull request. */
 function approvalsOf(p, i) {
@@ -457,7 +477,7 @@ const phaseLabel = (s) => tr(s, PHASE_LABEL[s.phase]);
 /** One line, for a status line or a short system message. */
 export function renderLine(s) {
   const t = tally(s);
-  const head = s.proposal ? `Lastro ${s.proposal.id}` : "Lastro";
+  const head = s.proposal ? `Lastro ${s.proposal.slug}` : "Lastro";
   switch (s.phase) {
     case "no-workspace":
     case "no-proposal":
@@ -529,7 +549,7 @@ function notationBlock(s, id, pad) {
 function replacedLines(s, i) {
   const all = (s.features ?? []).flatMap((u) => u.proofs ?? []);
   return affectsOf(i).flatMap((a) => a.replaces ?? []).map((r) => {
-    const old = all.find((x) => x.id === r.proof);
+    const old = all.find((x) => x.slug === r.proof);
     return { id: r.proof, line: `replaces ${r.proof}${old ? ` (${old.description})` : ""}: ${r.reason}` };
   });
 }
@@ -594,7 +614,7 @@ export function renderReview(s) {
   const open = p.decisions.filter((d) => d.chosen === undefined || d.chosen === null);
   const t = tally(s);
   const out = [
-    `**${tr(s, "{id} {name}, for review:", { id: p.id, name: p.name })}** ${tr(s, "{intents} on {features}, {approved} approved · {open} of {decisions} decisions open", { intents: plural(t.intents, "intent", s), features: plural(p.features.length, "feature", s), approved: t.approved, open: open.length, decisions: t.decisions })}`,
+    `**${tr(s, "{id} {name}, for review:", { id: p.slug, name: p.name })}** ${tr(s, "{intents} on {features}, {approved} approved · {open} of {decisions} decisions open", { intents: plural(t.intents, "intent", s), features: plural(p.features.length, "feature", s), approved: t.approved, open: open.length, decisions: t.decisions })}`,
   ];
   if (p.origin?.kind === "bootstrap")
     out.push("", `_Bootstrap: read from ${p.origin.head ? `commit ${p.origin.head.slice(0, 12)}` : "the working tree"}${p.origin.scope?.length ? `, scope ${p.origin.scope.join(", ")}` : ""}. Each intent is what the code does today; check its grounds._`);
@@ -618,7 +638,7 @@ export function renderReview(s) {
   }
   if (p.proofs?.length) {
     out.push("", `**${tr(s, "Derived proofs")}**`, "");
-    for (const pr of p.proofs) out.push(`- **${short(s, pr.id)}** ${pr.description} _(${short(s, pr.intent ?? pr.feature)})_`, ...notationBlock(s, pr.id, "  "));
+    for (const pr of p.proofs) out.push(`- **${pr.slug}** ${pr.description} _(${short(s, pr.intent ?? pr.feature)})_`, ...notationBlock(s, pr.slug, "  "));
   }
   const threads = (p.threads ?? []).filter((x) => !x.resolved);
   if (threads.length) {
@@ -694,7 +714,7 @@ export function renderBoard(s) {
   if (s.phase === "no-workspace") return `Lastro · ${phaseLabel(s)}\n${nextStep(s)}`;
   const p = s.proposal;
   const t = tally(s);
-  const out = [`Lastro${p ? ` · ${p.id} ${p.name}` : ""} · ${phaseLabel(s)}`, ...(s.stage ? [`Stage: ${stageLine(s.stage)}`] : []), ""];
+  const out = [`Lastro${p ? ` · ${p.slug} ${p.name}` : ""} · ${phaseLabel(s)}`, ...(s.stage ? [`Stage: ${stageLine(s.stage)}`] : []), ""];
   const reviewDone = !!p?.hash;
   const stage = (done, current, label) => out.push(`  ${done ? "✓" : current ? "▸" : "○"} ${label}`);
   stage(!!p, s.phase === "no-proposal", t.intents ? tr(s, "Intents      {n} extracted on {features}", { n: t.intents, features: plural(p.features.length, "feature", s) }) : tr(s, "Intents      none yet"));
@@ -730,10 +750,10 @@ export function renderBoard(s) {
     out.push("", `  ${tr(s, "Proofs")}`);
     const results = new Map((s.run?.outcomes ?? []).filter((o) => o.role === "proposal").map((o) => [o.proof, o]));
     for (const x of p.proofs) {
-      const r = results.get(x.id);
+      const r = results.get(x.slug);
       const mark = r ? (VERDICT_MARK[r.verdict] ?? "?") : "○";
       const verdict = r ? r.verdict : "pending";
-      const id = short(s, x.id);
+      const id = x.slug;
       out.push(...wrap(`${x.description} [${short(s, x.intent)}]`, `    ${mark} ${id} ${verdict.padEnd(9)} `, `    ${" ".repeat(mark.length + id.length + 12)}`));
       if (r?.counterexample) out.push(`        counterexample ${JSON.stringify(r.counterexample.input)} → ${happened(r.counterexample)}`);
     }

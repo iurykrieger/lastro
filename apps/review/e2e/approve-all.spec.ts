@@ -1,4 +1,4 @@
-// P-approve-everything-at-once: approve the whole proposal, or a whole feature, after one confirmation. No test writes a screenshot.
+// approve-everything-at-once: approve the whole proposal, or a whole feature, after one confirmation. No test writes a screenshot.
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
@@ -7,7 +7,7 @@ import { REVIEWER_PORTS, WORK_DIR, resetWorkspace } from "./fixture";
 
 test.beforeEach(() => resetWorkspace());
 
-const FILE = join(WORK_DIR, "proposals", "P-002.json");
+const FILE = join(WORK_DIR, "proposals", "raise-free-shipping-threshold.json");
 const onDisk = (): Proposal => JSON.parse(readFileSync(FILE, "utf8"));
 const change = (edit: (p: Proposal) => void) => {
   const p = onDisk();
@@ -17,7 +17,7 @@ const change = (edit: (p: Proposal) => void) => {
 const approvedBy = (who: string) => onDisk().intents.filter((i) => i.approvals.includes(who)).map((i) => i.id);
 
 test("the side menu approves every waiting intent and a feature's page approves only its own, each with its count", async ({ page }) => {
-  await page.goto("#/proposals/P-002/features/F-001");
+  await page.goto("#/proposals/raise-free-shipping-threshold/features/free-shipping");
   await expect(page.getByTestId("approve-proposal")).toHaveText("Approve 3 intents");
   await expect(page.getByTestId("approve-feature")).toHaveText("Approve 2 intents");
 
@@ -27,17 +27,17 @@ test("the side menu approves every waiting intent and a feature's page approves 
   await expect(page.getByTestId("approve-feature")).toHaveCount(0);
   await expect(page.getByTestId("approve-proposal")).toHaveText("Approve 1 intent");
   await expect(page.getByTestId("reviewed-count")).toContainText("You reviewed 2 of 3 intents");
-  expect(approvedBy("dana")).toEqual(["P-002.I-01", "P-002.I-02"]);
+  expect(approvedBy("dana")).toEqual(["raise-free-shipping-threshold.I1", "raise-free-shipping-threshold.I2"]);
 });
 
 test("the confirmation lists the intents, the proofs they replace and what is still missing, and records nothing until confirmed", async ({ page }) => {
   const writes: string[] = [];
   page.on("request", (r) => r.method() === "POST" && writes.push(r.postData() ?? ""));
-  await page.goto("#/proposals/P-002/features");
+  await page.goto("#/proposals/raise-free-shipping-threshold/features");
   await page.getByTestId("approve-proposal").click();
   const dialog = page.getByRole("dialog", { name: "Approve 3 intents?" });
   await expect(dialog.getByTestId("approve-list").getByRole("listitem")).toHaveCount(3);
-  await expect(dialog.getByTestId("approve-replaces")).toContainText("P-001.PF-01");
+  await expect(dialog.getByTestId("approve-replaces")).toContainText("free-over-100");
   await expect(dialog.getByTestId("approve-missing")).toContainText("3 intents need another reviewer · 1 decision has no answer · 1 thread is open");
   await dialog.getByRole("button", { name: "Cancel" }).click();
   await expect(dialog).toHaveCount(0);
@@ -49,32 +49,32 @@ test("the confirmation lists the intents, the proofs they replace and what is st
   await expect(dialog).toHaveCount(0);
   // One write for the three of them; the decision and the thread stay as they were.
   expect(writes).toHaveLength(1);
-  expect(approvedBy("dana")).toEqual(["P-002.I-01", "P-002.I-02", "P-002.I-03"]);
+  expect(approvedBy("dana")).toEqual(["raise-free-shipping-threshold.I1", "raise-free-shipping-threshold.I2", "raise-free-shipping-threshold.I3"]);
   expect(onDisk().decisions[0]!.chosen).toBeUndefined();
   expect(onDisk().threads[0]!.resolved).toBe(false);
 });
 
 test("an intent with an open thread stays out of the batch, with the reason, and can be approved on its own", async ({ page }) => {
-  change((p) => p.threads.push({ id: "T2", on: "P-002.I-02", by: "bruno", comments: [{ by: "bruno", text: "Even for members?" }], resolved: false }));
-  await page.goto("#/proposals/P-002/features/F-001/I-02");
+  change((p) => p.threads.push({ id: "T2", on: "raise-free-shipping-threshold.I2", by: "bruno", comments: [{ by: "bruno", text: "Even for members?" }], resolved: false }));
+  await page.goto("#/proposals/raise-free-shipping-threshold/features/free-shipping/I2");
   await page.getByTestId("approve-proposal").click();
   const dialog = page.getByTestId("approve-dialog");
-  await expect(dialog.getByTestId("approve-left-out")).toContainText("I-02 Express is never free: it has an open thread");
+  await expect(dialog.getByTestId("approve-left-out")).toContainText("I2 Express is never free: it has an open thread");
   await dialog.getByRole("button", { name: "Approve 2 intents" }).click();
   await expect(dialog).toHaveCount(0);
-  expect(approvedBy("dana")).toEqual(["P-002.I-01", "P-002.I-03"]);
+  expect(approvedBy("dana")).toEqual(["raise-free-shipping-threshold.I1", "raise-free-shipping-threshold.I3"]);
   await page.getByTestId("intent-view").getByRole("button", { name: "Approve" }).click();
-  await expect.poll(() => approvedBy("dana")).toEqual(["P-002.I-01", "P-002.I-02", "P-002.I-03"]);
+  await expect.poll(() => approvedBy("dana")).toEqual(["raise-free-shipping-threshold.I1", "raise-free-shipping-threshold.I2", "raise-free-shipping-threshold.I3"]);
 });
 
 test("with nothing to approve there is no button", async ({ page }) => {
   // Ana submitted the proposal, and its policy does not count the submitter's approval.
-  await page.goto(`http://localhost:${REVIEWER_PORTS.ana}/#/proposals/P-002/features/F-001`);
+  await page.goto(`http://localhost:${REVIEWER_PORTS.ana}/#/proposals/raise-free-shipping-threshold/features/free-shipping`);
   await expect(page.getByTestId("reviewed-count")).toBeVisible();
   await expect(page.getByTestId("approve-proposal")).toHaveCount(0);
   await expect(page.getByTestId("approve-feature")).toHaveCount(0);
-  // P-005 is approved: its review is over.
-  await page.goto("#/proposals/P-005/features/F-001");
+  // express-fee is approved: its review is over.
+  await page.goto("#/proposals/express-fee/features/free-shipping");
   await expect(page.getByTestId("feature-view")).toBeVisible();
   await expect(page.getByTestId("approve-proposal")).toHaveCount(0);
 });
@@ -82,8 +82,8 @@ test("with nothing to approve there is no button", async ({ page }) => {
 test("the proposal's button is the only primary action, and nothing in the side menu is cut off", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   change((p) => (p.features[0]!.name = "Free shipping over a threshold that depends on the country and on the season"));
-  for (const path of ["F-001", "F-001/I-01"]) {
-    await page.goto(`#/proposals/P-002/features/${path}`);
+  for (const path of ["free-shipping", "free-shipping/I1"]) {
+    await page.goto(`#/proposals/raise-free-shipping-threshold/features/${path}`);
     await expect(page.getByTestId("approve-proposal")).toBeVisible();
     await expect(page.getByTestId(path.includes("/") ? "intent-view" : "feature-view").first()).toBeVisible();
     // The kit's primary buttons carry a shadow; a selected toggle (Side by side, Slider) has the color but is no action.
@@ -101,13 +101,13 @@ test("the confirmation groups the intents by feature, scrolls only the list, and
     const [a, , c] = p.intents;
     a!.replaces = [];
     delete p.intents[1]!.previous;
-    for (let n = 4; n <= 40; n++) p.intents.push({ ...structuredClone(c!), id: `P-002.I-${String(n).padStart(2, "0")}`, slug: `estimate-${n}`, name: `Estimate ${n}` });
-    p.features[1]!.intents = p.intents.filter((i) => i.feature === "F-003").map((i) => i.id);
+    for (let n = 4; n <= 40; n++) p.intents.push({ ...structuredClone(c!), id: `raise-free-shipping-threshold.I${String(n).padStart(2, "0")}`, slug: `estimate-${n}`, name: `Estimate ${n}` });
+    p.features[1]!.intents = p.intents.filter((i) => i.feature === "shipping-estimate").map((i) => i.id);
     p.decisions = [];
     p.threads = [];
     p.policy = { approvals: 1, submitterCanApprove: true };
   });
-  await page.goto("#/proposals/P-002/features");
+  await page.goto("#/proposals/raise-free-shipping-threshold/features");
   await page.getByTestId("approve-proposal").click();
   const dialog = page.getByTestId("approve-dialog");
   await expect(dialog.getByTestId("approve-group")).toHaveCount(2);
@@ -116,7 +116,7 @@ test("the confirmation groups the intents by feature, scrolls only the list, and
   const scrolls = (id: string) => page.getByTestId(id).evaluate((e) => e.scrollHeight > e.clientHeight + 1);
   expect(await scrolls("approve-list")).toBe(true);
   expect(await scrolls("approve-dialog")).toBe(false);
-  await dialog.locator('[data-intent="P-002.I-40"]').scrollIntoViewIfNeeded();
+  await dialog.locator('[data-intent="raise-free-shipping-threshold.I40"]').scrollIntoViewIfNeeded();
   await expect(dialog.getByRole("heading", { name: "Approve 40 intents?" })).toBeInViewport();
   await expect(dialog.getByRole("button", { name: "Approve 40 intents" })).toBeInViewport();
 });

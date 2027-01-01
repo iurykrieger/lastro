@@ -1,0 +1,25 @@
+{
+  "id": "PRF535",
+  "slug": "cli-shows-rename",
+  "name": "A CLI mostra o renome",
+  "description": "O resumo da CLI inclui renamedFrom.",
+  "intent": "show-feature-renames-in-review.I5",
+  "model": "rename_checks",
+  "subject": "rename_checks",
+  "check": {
+    "kind": "scenario",
+    "input": {
+      "check": "cli-shows-rename"
+    },
+    "expect": {
+      "var": "out.holds"
+    }
+  },
+  "because": [
+    "A review UI e o resumo da CLI mostram o renome"
+  ],
+  "status": "passed",
+  "verdict": "evidenced",
+  "evidence": "empirical",
+  "language": "pt-BR"
+}

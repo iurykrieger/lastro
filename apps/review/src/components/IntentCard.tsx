@@ -1,4 +1,4 @@
-// One intent of the Changes feed (P-mudancas-em-feed): a header that sticks to the top while its card is on screen, with
+// One intent of the Changes feed (mudancas-em-feed): a header that sticks to the top while its card is on screen, with
 // where it is, its status, its name and the review actions; the notices under it; and three tabs: its demonstrations,
 // what it changes in each feature, and the conversation with the agent about it.
 import { useState, type ReactNode } from "react";
@@ -232,7 +232,7 @@ export function IntentCard({
                       size="sm"
                       // One primary action per screen: the menu's "Approve n intents", when it is there.
                       variant={approvalBatch(p, reviewer).approve.length ? "outline" : "default"}
-                      onClick={() => act(p.id, { type: "approve", intent: it.id })}
+                      onClick={() => act(p.slug, { type: "approve", intent: it.id })}
                       disabled={busy || !approvable}
                       title={!reviewer ? t("Say who you are first") : !mayApprove(p, reviewer) ? t("Under this policy the submitter can amend but not approve") : undefined}
                     >
@@ -298,7 +298,7 @@ export function IntentCard({
                 className="grid gap-2"
                 onSubmit={async (e) => {
                   e.preventDefault();
-                  if (await act(p.id, { type: "amend", intent: it.id, description, note: note || undefined, ...(kindsChanged ? { kinds } : {}), ...(dropped.length ? { drop: dropped } : {}) })) close();
+                  if (await act(p.slug, { type: "amend", intent: it.id, description, note: note || undefined, ...(kindsChanged ? { kinds } : {}), ...(dropped.length ? { drop: dropped } : {}) })) close();
                 }}
               >
                 <label className="text-xs font-medium" htmlFor={`${it.id}-amend`}>
@@ -343,7 +343,7 @@ export function IntentCard({
                 className="grid gap-2"
                 onSubmit={async (e) => {
                   e.preventDefault();
-                  if (await act(p.id, { type: "reject", intent: it.id, note })) close();
+                  if (await act(p.slug, { type: "reject", intent: it.id, note })) close();
                 }}
               >
                 <label className="text-xs font-medium" htmlFor={`${it.id}-reject`}>

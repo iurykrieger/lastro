@@ -1,0 +1,25 @@
+{
+  "id": "PRF712",
+  "slug": "session-rule-propose-when-formal",
+  "name": "A regra da sessão: propose-when-formal",
+  "description": "As regras do SessionStart trazem a regra \"propose-when-formal\".",
+  "intent": "iterate-on-drafts-and-amend-until-merged.I5",
+  "model": "dm_session_rules",
+  "subject": "dm_session_rules",
+  "check": {
+    "kind": "scenario",
+    "input": {
+      "rule": "propose-when-formal"
+    },
+    "expect": {
+      "var": "out.present"
+    }
+  },
+  "because": [
+    "creates a reviewable proposal (lastro propose) only once the plan is formal"
+  ],
+  "status": "passed",
+  "verdict": "evidenced",
+  "evidence": "empirical",
+  "language": "pt-BR"
+}

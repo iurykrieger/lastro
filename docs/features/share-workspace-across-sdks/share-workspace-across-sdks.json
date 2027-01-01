@@ -1,0 +1,14 @@
+{
+  "id": "F56",
+  "slug": "share-workspace-across-sdks",
+  "name": "Share one workspace across CLIs",
+  "description": "Os CLIs em TypeScript, .NET e Go leem e escrevem os mesmos arquivos: na raiz, o `.lastro.yaml`, com os mesmos padrões, avisos e erros; em `docs/`, as features com as suas provas, o mapa, as propostas, os guias, os modelos e os subjects; em `.lastro/`, o registro local das propostas e o `llm/`. Assim um pode propor, outro revisar e um terceiro derivar, provar e aplicar. Uma proposta aprovada por um SDK tem um hash de aprovação válido nos outros, e provas e baselines têm o mesmo hash nos três. Mover a configuração e os subjects para os arquivos novos não muda os hashes de provas, aprovações e baseline, então nada aprovado volta para revisão.",
+  "history": [
+    "use-cases-proposals-intents-proofs",
+    "proofs-folder",
+    "features-replace-use-cases",
+    "version-only-the-regression-in-docs",
+    "essential-config-in-lastro-yaml"
+  ],
+  "language": "pt-BR"
+}

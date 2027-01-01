@@ -12,7 +12,7 @@ LSL expressions are JSON:
   {"call":"<def>", "args":[...]}
 Only use the variables and defs of the model the proof names. Each expression is returned as a JSON STRING.
 
-Each proof checks one feature ("feature" is its id) and names its model and subject (from the ones declared):
+Each proof checks one feature ("feature" is its slug) and names its model and subject (from the ones declared):
 - kind "clause": a formal if-then promise "for every input: requires => ensures" (requires is "" when there is no if-part). Prefer both directions. inputJson and expect are "".
 - kind "scenario": a concrete input (inputJson, a JSON object with every model input) and an LSL "expect" over in.* and out.*. requires and ensures are "".
 - Check only what the description states. Never weaken a proof to make it pass, and never assert behavior the description does not state.

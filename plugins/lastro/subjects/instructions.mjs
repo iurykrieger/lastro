@@ -1,4 +1,4 @@
-// What the instructions agents read say (P-instrucoes-dizem-o-que-o-lastro-faz), as a subject Lastro can prove: each
+// What the instructions agents read say (instrucoes-dizem-o-que-o-lastro-faz), as a subject Lastro can prove: each
 // fact reads the skills, CLAUDE.md, the demonstration guides, what each CLI's --help prints or the engine's prompts. Model: docs/models/.
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -25,7 +25,7 @@ const usage = (sdk) => {
 };
 const helpPlaces = (sdk) => {
   const text = usage(sdk);
-  return text.length > 1000 && /apply <P> +sync docs\/features\//.test(text) && text.includes("[F-<slug>,F-<slug>]") && text.includes("(P-<slug>)") && !text.includes(".lastro/features/") && !/\b[FP]-\d+\b/.test(text);
+  return text.length > 1000 && /apply <P> +sync docs\/features\//.test(text) && text.includes("[<slug>,<slug>]") && text.includes("P12) or its slug") && !text.includes(".lastro/features/") && !/\b[FP]-\d+\b/.test(text);
 };
 const WHOAMI = /\(env, github, git or none\), as JSON/;
 
@@ -45,7 +45,7 @@ const FACTS = {
   "nothing-commits-lastro": () => instructions().every((t) => !/commit `\.lastro\/`/i.test(t) && !t.includes("!.lastro/demonstrations")),
   "propose-only-tells-who-is-missing": () => skill("propose").includes("second approval. Tell the user who still has to review. Do not continue."),
   "guides-never-commit-demonstrations": () => read("docs/demonstrations/README.md").includes("`.lastro/` is out of git: never commit these files."),
-  "propose-current-places": () => skill("propose").includes("whose .lastro.yaml has the `plugin` key") && skill("propose").includes("Write the change as plain prose in `docs/proposals/P-<slug>.md`") && !skill("propose").includes(".lastro/plugin.json"),
+  "propose-current-places": () => skill("propose").includes("whose .lastro.yaml has the `plugin` key") && skill("propose").includes("Write the change as plain prose in `docs/proposals/<slug>.md`") && !skill("propose").includes(".lastro/plugin.json"),
   "ts-help-places": () => helpPlaces("ts"),
   "go-help-places": () => helpPlaces("go"),
   "dotnet-help-places": () => helpPlaces("dotnet"),
@@ -53,7 +53,7 @@ const FACTS = {
   "go-whoami-help": () => WHOAMI.test(usage("go")),
   "dotnet-whoami-help": () => WHOAMI.test(usage("dotnet")),
   "docs-whoami-help": () => WHOAMI.test(raw("apps/docs/src/pages/cli.tsx")),
-  "guides-current": () => guides().every((t) => !/P-review-like-a-pull-request|F-10\d|\.lastro\/models/.test(t)),
+  "guides-current": () => guides().every((t) => !/review-like-a-pull-request|F-10\d|\.lastro\/models/.test(t)),
   "guides-before-out-of-git": () => read("docs/demonstrations/D-data.md").includes("for one in `.lastro/`, which is out of git, run the build of each side on a copy of the same workspace") && /before build on a copy of the workspace/.test(read("docs/demonstrations/D-terminal.md")),
   "instructions-current-places": () => instructions().every((t) => !/\.lastro\/(features|models)\b/.test(t)) && read("CLAUDE.md").includes("Lastro's own proofs (docs/models,"),
   "propose-reviewer-from-whoami": () => skill("propose").includes("`<reviewer>` is the name `<cli> whoami` prints") && !skill("propose").includes("ask once"),

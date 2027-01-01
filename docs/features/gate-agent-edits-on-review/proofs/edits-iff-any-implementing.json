@@ -1,0 +1,61 @@
+{
+  "id": "PRF549",
+  "slug": "edits-iff-any-implementing",
+  "name": "Edição liberada se e só se alguma proposta está em implementação",
+  "description": "O gate libera edições de código exatamente quando uma das propostas abertas está em implementação ou falhou.",
+  "intent": "gate-any-implementing-proposal.I2",
+  "model": "current_proposal",
+  "subject": "current_proposal",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.allowEdit"
+        },
+        {
+          "op": "or",
+          "args": [
+            {
+              "op": "in",
+              "args": [
+                {
+                  "var": "in.first"
+                },
+                {
+                  "const": "implementing"
+                },
+                {
+                  "const": "failed"
+                }
+              ]
+            },
+            {
+              "op": "in",
+              "args": [
+                {
+                  "var": "in.second"
+                },
+                {
+                  "const": "implementing"
+                },
+                {
+                  "const": "failed"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "O gate libera edições de código exatamente quando existe alguma proposta aberta em implementação, e as nega quando nenhuma está"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

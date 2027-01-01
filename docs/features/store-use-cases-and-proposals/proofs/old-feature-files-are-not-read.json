@@ -1,0 +1,54 @@
+{
+  "id": "PRF61",
+  "slug": "old-feature-files-are-not-read",
+  "name": "Old feature files are not read or moved",
+  "description": "A feature file in the old layout, a flat file carrying its proofs, is not read: its proof is not loaded, and rewriting the workspace moves nothing into a proof file.",
+  "intent": "keep-each-feature-in-a-folder.I7",
+  "model": "proof_files",
+  "subject": "proof_files",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "var": "in.legacy"
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.loaded"
+            },
+            {
+              "const": 0
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.proofFiles"
+            },
+            {
+              "const": 0
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "the old layout",
+    "Lastro keeps no reader for the old layout",
+    "no reader"
+  ],
+  "replaces": [
+    "legacy-proofs-move-on-write"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

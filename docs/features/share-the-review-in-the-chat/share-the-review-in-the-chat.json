@@ -1,0 +1,10 @@
+{
+  "id": "F77",
+  "slug": "share-the-review-in-the-chat",
+  "name": "Compartilhar a revisão no chat",
+  "description": "lastro share <P> gera o documento da proposta, um para cada proposta, em Markdown e com a lista das imagens que usa: a situação da proposta, as decisões abertas com as suas opções e todas as intents, em qualquer estado, cada uma com o nome, a frase que muda em cada feature, com o antes e o depois, as provas que ela substitui, as demonstrações e, depois de derivadas, as suas provas com o resultado da última rodada; cada demonstração vem recolhida, numa linha com o seu nome que o leitor abre e fecha, e é uma imagem na largura de um celular desenhada pelo próprio app de revisão, sem botões; uma captura de tela vai como o arquivo original, antes e depois, uma gravação vai como o arquivo de vídeo com um quadro do antes e um do depois, e um conteúdo longo demais é cortado com o aviso na imagem; o comando imprime em JSON o caminho do documento e os arquivos, guarda tudo na pasta local do Lastro, fora do git, e desenha com um navegador já instalado (Chrome, Edge ou Chromium), sem instalar nenhum: sem navegador, entrega o documento, os links e os arquivos originais e diz por que faltam as imagens. No documento, o título de cada intent é o link que abre aquela intent no app de revisão, e o topo traz o link da página da proposta, pelo servidor persistente quando ele está rodando e, senão, pelo que lastro ui inicia; cada máquina pode configurar, fora dos arquivos versionados, o endereço pelo qual o app é alcançado de fora, que os links passam a usar, e sem ele o link é o do próprio computador e o documento avisa uma vez, no topo, que os links só abrem nele; o Lastro não cria a rede nem abre o servidor para fora, e ele continua atendendo só em 127.0.0.1. Com --intents, lastro share entrega só o resumo das intents pedidas, em qualquer estado (também já aprovadas ou aplicadas): o nome, o que ela muda em cada feature, com o antes e o depois, o link e, quando uma delas tem uma mudança inesperada esperando aceite, o antes e o depois dessa mudança.",
+  "history": [
+    "review-from-the-chat"
+  ],
+  "language": "pt-BR"
+}

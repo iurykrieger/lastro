@@ -12,8 +12,8 @@ import {
 } from "../src/proposal.js";
 import { renderProposalSummary, summarizeProposal } from "../src/summary.js";
 
-const OLD_PROOF = "P-old.F-checkout";
-const features = [{ id: "F-checkout", slug: "checkout", name: "Checkout", description: "What checkout does.", history: [], proofs: [{ id: OLD_PROOF, name: "O pedido antigo continua" }] }] as unknown as Feature[];
+const OLD_PROOF = "old";
+const features = [{ slug: "checkout", name: "Checkout", description: "What checkout does.", history: [], proofs: [{ slug: OLD_PROOF, name: "O pedido antigo continua" }] }] as unknown as Feature[];
 
 const out = (problem?: string): ProposeOut => ({
   name: "Resumo curto",
@@ -25,26 +25,26 @@ const out = (problem?: string): ProposeOut => ({
   decisions: [],
   notPromised: [],
 });
-const propose = (problem?: string) => proposalFromExtraction({ id: "P-short", prose: "Change the checkout.", submittedBy: "ana", features, policy: { approvals: 1, submitterCanApprove: true } }, out(problem));
+const propose = (problem?: string) => proposalFromExtraction({ slug: "short", prose: "Change the checkout.", submittedBy: "ana", features, policy: { approvals: 1, submitterCanApprove: true } }, out(problem));
 
 type Case = { intent: number; name?: string } & Partial<Omit<ProofOutcome, "intent">>;
 /** A proposal with the outcomes of a run, one proof per case. */
 function ran(cases: Case[], opts: { problem?: string; regressions?: Partial<ProofOutcome>[]; rejected?: number } = {}): Proposal {
   const p = propose(opts.problem ?? "O recibo era longo.");
-  const own = cases.map((c, k) => ({ id: `P-${k + 1}.F-checkout`, name: c.name ?? `Prova ${k + 1}`, intent: p.intents[c.intent]!.id, feature: "F-checkout" }));
+  const own = cases.map((c, k) => ({ slug: `prova-${k + 1}`, name: c.name ?? `Prova ${k + 1}`, intent: p.intents[c.intent]!.id, feature: "checkout" }));
   p.proofs = own as never;
   const outcome = (proof: string, role: "proposal" | "regression", c: Omit<Case, "intent">) => {
     const verdict = c.verdict ?? "proved";
-    return { proof, role, feature: "F-checkout", verdict, passed: verdict === "proved" || verdict === "evidenced", ...(c.counterexample ? { counterexample: c.counterexample } : {}), ...(c.note ? { note: c.note } : {}) };
+    return { proof, role, feature: "checkout", verdict, passed: verdict === "proved" || verdict === "evidenced", ...(c.counterexample ? { counterexample: c.counterexample } : {}), ...(c.note ? { note: c.note } : {}) };
   };
   p.lastRun = {
     ok: false,
-    outcomes: [...cases.map((c, k) => outcome(own[k]!.id, "proposal", c)), ...(opts.regressions ?? []).map((c) => outcome(OLD_PROOF, "regression", c))],
+    outcomes: [...cases.map((c, k) => outcome(own[k]!.slug, "proposal", c)), ...(opts.regressions ?? []).map((c) => outcome(OLD_PROOF, "regression", c))],
     regressions: [],
     replacedStillPass: [],
   } as never;
   p.intents = p.intents.filter((i, k) => cases.some((c) => c.intent === k) || k === opts.rejected || i.provability === "beyond-proof");
-  if (opts.rejected !== undefined) p.intents.find((i) => i.id.endsWith(`0${opts.rejected! + 1}`))!.status = "rejected";
+  if (opts.rejected !== undefined) p.intents.find((i) => i.id.endsWith(`I${opts.rejected! + 1}`))!.status = "rejected";
   return p;
 }
 
@@ -153,7 +153,7 @@ test("a new extraction is asked to repeat the reading that a person corrected", 
   const prompt = proposeUserPrompt("x", [], correctProblem(before, "ana", "Nobody read it."));
   assert.ok(prompt.startsWith("<previous-problem> ") && prompt.includes("<previous-problem>\nIt was long.\n</previous-problem>"));
   assert.doesNotMatch(prompt, /Nobody read it/);
-  const reviewed = proposeUserPrompt("x", [], correctProblem(reviewProposal(before, "ana").approve("I-01").done(), "ana", "Nobody read it."));
+  const reviewed = proposeUserPrompt("x", [], correctProblem(reviewProposal(before, "ana").approve("I1").done(), "ana", "Nobody read it."));
   assert.ok(reviewed.startsWith("<reviewed-intents> ") && reviewed.includes(prompt.split("\n")[0]!));
 });
 
@@ -179,7 +179,7 @@ test("the CLI corrects the problem and rewrites the summary only when there is o
   writeFileSync(r.body.answer as string, JSON.stringify(o));
   r = await cli(["propose", prose, "--as", "ana", ...ws]);
   assert.equal(r.body.status, "proposed", JSON.stringify(r.body));
-  const id = "P-short";
+  const id = "short";
   const file = join(dir, ".lastro", "proposals", `${id}.json`);
   const read = () => JSON.parse(readFileSync(file, "utf8")) as Proposal;
   r = await cli(["review", id, "--as", "ana", "problem", "Nobody", "read", "it.", ...ws]);
@@ -192,7 +192,7 @@ test("the CLI corrects the problem and rewrites the summary only when there is o
   assert.match(readFileSync(md, "utf8"), /## Problem\nAgain\./);
   // Every other review action keeps the written summary up to date too.
   writeFileSync(md, "old");
-  await cli(["review", id, "--as", "ana", "comment", "I-01", "Why?", ...ws]);
+  await cli(["review", id, "--as", "ana", "comment", "I1", "Why?", ...ws]);
   assert.match(readFileSync(md, "utf8"), /## Problem\nAgain\./);
   r = await cli(["review", id, "--as", "ana", "problem", " ", ...ws]);
   assert.notEqual(r.code, 0);

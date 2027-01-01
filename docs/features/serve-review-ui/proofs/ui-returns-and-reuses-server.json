@@ -1,0 +1,23 @@
+{
+  "id": "PRF687",
+  "slug": "ui-returns-and-reuses-server",
+  "name": "Um segundo lastro ui do .NET ou do Go reaproveita o servidor",
+  "description": "Nos dois CLIs e nos mesmos caminhos, o primeiro lastro ui termina com o servidor no ar e um segundo responde que reaproveitou o mesmo servidor (mesmo pid).",
+  "intent": "dotnet-ui-windows-quotes.I4",
+  "model": "ui_quotes",
+  "subject": "ui_quotes",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "var": "out.reused"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "um segundo lastro ui reaproveita o mesmo servidor"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

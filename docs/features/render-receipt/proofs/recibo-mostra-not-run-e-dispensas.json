@@ -1,0 +1,96 @@
+{
+  "id": "PRF599",
+  "slug": "recibo-mostra-not-run-e-dispensas",
+  "name": "Recibo mostra o que não rodou e as dispensas",
+  "description": "O recibo lista as provas not-run com a nota e cada dispensada com quem dispensou e o motivo.",
+  "intent": "aplicar-com-regressoes-de-ambiente.I7",
+  "model": "not_run_reports",
+  "subject": "not_run_reports",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "iff",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.receiptNotRun"
+                },
+                {
+                  "const": true
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.regression"
+                },
+                {
+                  "const": "notrun"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.receiptWaived"
+                },
+                {
+                  "const": true
+                }
+              ]
+            },
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.regression"
+                    },
+                    {
+                      "const": "notrun"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.waived"
+                    },
+                    {
+                      "const": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "O recibo tem uma seção com as provas que não rodaram nesta máquina e a nota de cada uma",
+    "lista cada prova dispensada como 'não rodou aqui', com quem dispensou e o motivo"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

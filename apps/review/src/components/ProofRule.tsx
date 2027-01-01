@@ -22,16 +22,16 @@ export function ProofRule({ proof, model, onQuote }: { proof: ProofEntry; model?
   const { text, lines } = renderProof(proof, model);
   const quotes = new Map(lines.map((l) => [l.line, l.quote]));
   return (
-    <div className="grid gap-1.5" data-testid="proof-rule" data-proof={proof.id}>
+    <div className="grid gap-1.5" data-testid="proof-rule" data-proof={proof.slug}>
       <div className="flex items-center gap-2 text-xs">
-        <span className="font-mono text-muted-foreground">{proof.id.split(".").pop()}</span>
+        <span className="font-mono text-muted-foreground">{proof.slug}</span>
         <span className="font-medium">{proof.name}</span>
         <Button
           size="sm"
           variant="ghost"
           className="ml-auto h-7 px-2 text-xs"
           aria-pressed={raw}
-          aria-label={raw ? `Show ${proof.id} as a rule` : `Show ${proof.id} as LSL JSON`}
+          aria-label={raw ? `Show ${proof.name} as a rule` : `Show ${proof.name} as LSL JSON`}
           onClick={() => setRaw((x) => !x)}
         >
           {raw ? <ScrollText className="size-3.5" aria-hidden /> : <Braces className="size-3.5" aria-hidden />}

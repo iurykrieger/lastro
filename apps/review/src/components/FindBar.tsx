@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, type RefObject } from "react";
-import { Search, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { currentRoute, goTo, type Route } from "@/lib/router";
-import { isEmptyFind, readFind, writeFind, type FilterSpec, type FindState } from "@/lib/find";
+import { t } from "@/lib/i18n";
+import { COLUMNS, DEFAULT_SORT, chooseColumn, isEmptyFind, readFind, writeFind, type Column, type FilterSpec, type FindState, type ListName } from "@/lib/find";
 
 export interface Choice {
   value: string;
@@ -21,15 +22,15 @@ export interface FilterView {
 }
 
 /**
- * The search and the filters of a list page, kept in the page's address (P-016): typing replaces the address, so the
+ * The search and the filters of a list page, kept in the page's address (P16): typing replaces the address, so the
  * history is not flooded, and choosing a filter pushes a new one, so the back button undoes it.
  */
-export function useFind<T>(route: Route, specs: FilterSpec<T>[]) {
+export function useFind<T>(route: Route, specs: FilterSpec<T>[], list: ListName) {
   const path = route.path.join("/");
-  const state = useMemo(() => readFind(route.query, specs as FilterSpec<unknown>[]), [route.query, specs]);
+  const state = useMemo(() => readFind(route.query, specs as FilterSpec<unknown>[], list), [route.query, specs, list]);
   const go = (next: FindState, how: "push" | "replace") => goTo(path, writeFind(next, specs as FilterSpec<unknown>[]), how);
   // Each change starts from the address as it is now, not as it was at the last render: a push lands a moment later.
-  const now = () => readFind(currentRoute().query, specs as FilterSpec<unknown>[]);
+  const now = () => readFind(currentRoute().query, specs as FilterSpec<unknown>[], list);
   return {
     state,
     setText: (q: string) => go({ ...now(), q }, "replace"),
@@ -42,7 +43,12 @@ export function useFind<T>(route: Route, specs: FilterSpec<T>[]) {
       const s = now();
       go({ ...s, filters: { ...s.filters, [key]: value ? [value] : [] } }, "push");
     },
-    clear: () => go({ q: "", filters: {} }, "push"),
+    sort: state.sort ?? DEFAULT_SORT[list],
+    sortBy: (column: Column) => {
+      const s = now();
+      go({ ...s, sort: chooseColumn(s.sort ?? DEFAULT_SORT[list], column) }, "push");
+    },
+    clear: () => go({ ...now(), q: "", filters: {} }, "push"),
   };
 }
 
@@ -68,6 +74,27 @@ const chip = (on: boolean) =>
   );
 
 const Count = ({ n, on }: { n: number; on: boolean }) => <span className={cn("tabular-nums", on ? "opacity-80" : "text-muted-foreground")}>{n}</span>;
+
+const COLUMN_LABEL: Record<Column, string> = { id: "Id", slug: "Slug", name: "Name", status: "Status", stage: "Stage", proofs: "Proof status" };
+
+/** The columns a list sorts by, as chips: choosing the one in use again inverts the order. */
+export function SortBar({ list, find }: { list: ListName; find: ReturnType<typeof useFind> }) {
+  return (
+    <div role="group" aria-label={t("Sort by")} className="flex flex-wrap items-center gap-1.5" data-testid="sort">
+      <span className="mr-0.5 text-xs font-medium text-muted-foreground">{t("Sort by")}</span>
+      {COLUMNS[list].map((c) => {
+        const on = find.sort.column === c;
+        const Arrow = find.sort.dir === "asc" ? ArrowUp : ArrowDown;
+        return (
+          <button key={c} type="button" aria-pressed={on} onClick={() => find.sortBy(c)} className={chip(on)} data-sort={c} data-dir={on ? find.sort.dir : undefined}>
+            {t(COLUMN_LABEL[c])}
+            {on && <Arrow className="size-3" role="img" aria-label={t(find.sort.dir === "asc" ? "ascending" : "descending")} />}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 export function FindBar({
   what,

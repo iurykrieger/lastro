@@ -1,0 +1,5 @@
+{
+  "name": "id_search",
+  "module": "./apps/review/subjects/identifiers.mjs",
+  "export": "search"
+}

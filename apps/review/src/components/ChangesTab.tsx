@@ -7,7 +7,7 @@ import { ApproveAll } from "@/components/ApproveAll";
 import { BehaviorPanel } from "@/components/BehaviorPanel";
 import { IntentCard, type IntentTab } from "@/components/IntentCard";
 import { DemonstrationTabs, needingSetup, useDemonstrations } from "@/components/Demonstrations";
-import { Dot, IdPill, MenuAndContent, MenuLink } from "@/components/Menu";
+import { Dot, IdPill, Slug, MenuAndContent, MenuLink } from "@/components/Menu";
 import { FeatureTools } from "@/components/FeatureChange";
 import { WakeLine } from "@/components/WakeLine";
 import { plural, t } from "@/lib/i18n";
@@ -28,7 +28,7 @@ const TONE_LABEL: Record<"red" | "green" | "amber" | "gray", string> = {
 };
 
 export const featurePath = (p: Proposal, uc?: string, intent?: string) =>
-  `proposals/${p.id}/features${uc ? `/${uc}` : ""}${intent ? `/${shortId(intent)}` : ""}`;
+  `proposals/${p.slug}/features${uc ? `/${uc}` : ""}${intent ? `/${shortId(intent)}` : ""}`;
 
 /** The intents of a feature, in the proposal's order. */
 const intentsOf = (p: Proposal, c: FeatureChange) => c.intents.map((id) => p.intents.find((i) => i.id === id)).filter((i): i is ProposalIntent => !!i);
@@ -123,13 +123,14 @@ function GlobalDemonstration({ p, c }: { p: Proposal; c: FeatureChange }) {
 
 function FeatureView({ p, c }: { p: Proposal; c: FeatureChange }) {
   const tx = useTx();
-  const { reviewer } = useWorkspace();
+  const { reviewer, data } = useWorkspace();
+  const id = data?.features.find((f) => f.slug === c.feature)?.id;
   const lines = useMemo(() => diffOf(p, c), [p, c]);
   const its = intentsOf(p, c);
   return (
     <div className="grid gap-4" data-testid="feature-view" data-feature={c.feature}>
       <section className="relative grid gap-3 rounded-xl border bg-card p-4" aria-labelledby="feature-name">
-        <IdPill id={c.feature} className="absolute right-3 top-3" />
+        <IdPill id={id} className="absolute right-3 top-3" />
         <p className="type-meta pr-20" data-count>
           {t("Feature")} · {plural(its.length, "{n} intent", "{n} intents")}
         </p>
@@ -146,6 +147,7 @@ function FeatureView({ p, c }: { p: Proposal; c: FeatureChange }) {
             </span>
           )}
         </h2>
+        <Slug slug={c.feature} />
         <FeatureTools p={p} c={c} diff={<Lines p={p} c={c} lines={lines} />} />
       </section>
       <GlobalDemonstration p={p} c={c} />
@@ -188,7 +190,7 @@ function IntentView({ p, it, ...card }: { p: Proposal; it: ProposalIntent; proof
 export function ChangesTab({ p, route, uc, intent, proofs }: { p: Proposal; route: Route; uc?: string; intent?: string; proofs: Map<string, ProofEntry> }) {
   const tx = useTx();
   const { reviewer } = useWorkspace();
-  const it = intent ? p.intents.find((i) => i.id === intent || shortId(i.id) === intent) : undefined;
+  const it = intent ? p.intents.find((i) => i.id === intent) : undefined;
   const alone = it ? undefined : p.features.find((x) => x.feature === uc);
   const feed = useRef<HTMLDivElement>(null);
   const target: Spot | undefined = it && { intent: it.id, feature: affectsOf(it).find((a) => a.feature === uc)?.feature ?? it.feature };
@@ -256,7 +258,7 @@ export function ChangesTab({ p, route, uc, intent, proofs }: { p: Proposal; rout
         <WakeLine p={p} />
         <ApproveAll p={p} />
         <Button asChild size="sm" variant={approvalBatch(p, reviewer).approve.length ? "ghost" : "outline"}>
-          <a href={href(`proposals/${p.id}/conversation`)}>{t("Finish your review")}</a>
+          <a href={href(`proposals/${p.slug}/conversation`)}>{t("Finish your review")}</a>
         </Button>
       </div>
       {setupCount > 0 && (
@@ -315,8 +317,6 @@ export function ChangesTab({ p, route, uc, intent, proofs }: { p: Proposal; rout
                             <span className="line-clamp-2 min-w-0 flex-1 break-words" title={`${tx(f.name)} (${f.feature})`} data-testid="menu-name">
                               {tx(f.name)}
                             </span>
-                            {/* F-<slug> only repeats the name and would cut it short: it stays in the row's title. */}
-                            {/^F-\d+$/.test(f.feature) && <IdPill id={f.feature} />}
                           </MenuLink>
                         </li>
                       )

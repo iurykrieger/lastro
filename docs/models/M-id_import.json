@@ -1,0 +1,16 @@
+{
+  "name": "id_import",
+  "inputs": {
+    "taken": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "renumbered": {
+      "type": "bool"
+    },
+    "approvalValid": {
+      "type": "bool"
+    }
+  }
+}

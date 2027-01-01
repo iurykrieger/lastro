@@ -16,6 +16,7 @@
 //! does not say who it is.
 
 use super::ai::{self, Stop};
+use super::numbers::settle;
 use super::workspace::{is_open, Workspace};
 use super::{drive, env, git, names, now, program, read, read_json, resolve, review, reviewer, share::component, text, wake, write_json};
 use crate::js::{hash_of, json, trim, Get, Set, J};
@@ -257,10 +258,10 @@ impl Site {
         let proposals = ws.proposals()?;
         let by_id = |f: &dyn Fn(&J) -> Option<J>| {
             let mut o = json!({});
-            proposals.iter().for_each(|p| f(p).into_iter().for_each(|v| o.put(p.s("id"), v)));
+            proposals.iter().for_each(|p| f(p).into_iter().for_each(|v| o.put(p.s("slug"), v)));
             o
         };
-        let demos = |p: &J| ws.record(p, ".demonstrations.json").exists().then(|| ws.demonstrations(p).ok()).flatten();
+        let demos = |p: &J| ws.demonstrations(p).ok().filter(|d| d.filled("demonstrations"));
         Ok(json!({
             "dir": text(&self.dir), "reviewer": self.reviewer["reviewer"], "reviewerAvatar": self.reviewer["avatar"], "reviewerSource": self.reviewer["source"],
             "llm": ai::mode(None)?, "features": ws.features()?, "models": if ws.exists() { io_models(&ws.models()?) } else { json!({}) },
@@ -285,10 +286,11 @@ impl Site {
         turns.sort_by(|a, b| (a.s("at"), a.s("id")).cmp(&(b.s("at"), b.s("id"))));
         let mut out = json!({});
         for p in proposals {
-            let (prose, intents) = (format!("<prose>\n{}\n</prose>", trim(p.s("prose"))), format!("\"{}.I-", p.s("id")));
-            let mine: Vec<J> = turns.iter().filter(|t| t.s("user").contains(&prose) || t.s("user").contains(&intents)).cloned().collect();
+            let slug = p.s("slug");
+            let marks = [format!("<prose>\n{}\n</prose>", trim(p.s("prose"))), format!("\"{slug}.I"), format!("\"P-{slug}.I-")];
+            let mine: Vec<J> = turns.iter().filter(|t| marks.iter().any(|m| t.s("user").contains(m))).cloned().collect();
             if !mine.is_empty() {
-                out.put(p.s("id"), mine);
+                out.put(slug, mine);
             }
         }
         out
@@ -322,6 +324,7 @@ impl Site {
 
     fn act(&self, id: &str, who: &str, action: &J, translated: &J) -> Result<J, Stop> {
         let ws = Workspace::open(&self.dir);
+        let renumbered = settle(&ws)?;
         let before = ws.proposal(Some(id))?;
         let tag = ws.language().s("ai").to_string();
         let mut p = review::act(&before, who, action, &mut |a| ai::ask(&self.dir, a, ai::mode(None)?, &tag, "ask for the recombination again"))?;
@@ -337,11 +340,11 @@ impl Site {
             }
             let (next, current) = review::settle(p, &features)?;
             p = next;
-            note = (!current).then(|| format!("The features changed since {} was extracted: run `lastro propose` on its prose again before it can be approved.", p.s("id")));
+            note = (!current).then(|| format!("The features changed since {} was extracted: run `lastro propose` on its prose again before it can be approved.", p.s("slug")));
         }
-        ws.write_proposal(&p)?;
+        let p = ws.write_proposal(&p)?;
         ws.refresh_summary(&p, &features)?;
-        Ok(json!({ "proposal": p }).with_if(note.is_some(), "note", note))
+        Ok(json!({ "proposal": p }).with_if(note.is_some(), "note", note).with_if(!renumbered.is_empty(), "renumbered", renumbered))
     }
 
     /// A file under docs/ or demonstrations/, never anything else in the workspace.
@@ -603,8 +606,7 @@ fn folder(p: &Path) -> String {
 
 /// The repository's worktrees that have a workspace, the main checkout first.
 fn worktrees(root: &Path) -> Vec<PathBuf> {
-    let all = git(root, &["worktree", "list", "--porcelain"]).unwrap_or_default();
-    all.lines().filter_map(|l| l.strip_prefix("worktree ")).map(|p| resolve(Path::new(""), p.trim())).filter(|p| p.join(super::config::FILE).exists()).collect()
+    super::worktree::all(root).into_iter().map(|t| t.0).filter(|p| p.join(super::config::FILE).exists()).collect()
 }
 
 fn escaped(s: &str) -> String {
@@ -624,7 +626,7 @@ fn home(root: &Path, trees: &[PathBuf]) -> String {
         let at = format!("w/{}/", component(&name));
         let mut open: Vec<J> = ws.proposals().unwrap_or_default().into_iter().filter(is_open).collect();
         open.sort_by_key(|p| std::cmp::Reverse(std::fs::metadata(ws.record(p, ".json")).and_then(|m| m.modified()).ok()));
-        let items: String = open.iter().map(|p| format!("<li><a href=\"{}\">{}</a> {}</li>", page(&at, Some(p.s("id"))), escaped(p.s("id")), escaped(p.s("name")))).collect();
+        let items: String = open.iter().map(|p| format!("<li><a href=\"{}\">{}</a> {}</li>", page(&at, Some(p.s("slug"))), escaped(p.s("slug")), escaped(p.s("name")))).collect();
         let items = if items.is_empty() { format!("<li class=\"none\">{none}</li>") } else { items };
         let name = escaped(&name);
         format!("<section data-worktree=\"{name}\"><h2><a href=\"{at}\">{name}</a></h2><ul>{items}</ul></section>")

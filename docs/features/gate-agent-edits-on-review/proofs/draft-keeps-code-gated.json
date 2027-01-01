@@ -1,0 +1,40 @@
+{
+  "id": "PRF692",
+  "slug": "draft-keeps-code-gated",
+  "name": "Um rascunho não libera edições de código",
+  "description": "Com a proposta atual em rascunho, o gate nega a edição e pede revisão.",
+  "intent": "iterate-on-drafts-and-amend-until-merged.I6",
+  "model": "dm_gate",
+  "subject": "dm_gate",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.state"
+        },
+        {
+          "const": "draft"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "not",
+      "args": [
+        {
+          "var": "out.allowEdit"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A proposal in draft counts as no approved proposal for the gate",
+    "source edits are denied as they are today"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

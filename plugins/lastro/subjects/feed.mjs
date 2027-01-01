@@ -1,4 +1,4 @@
-// P-mudancas-em-feed's plugin side as subjects Lastro can prove: the hook lets an agent only reply under its own name,
+// mudancas-em-feed's plugin side as subjects Lastro can prove: the hook lets an agent only reply under its own name,
 // and the notice of a comment says whether to answer a question or to change the intent. The models are in docs/models/M-cf_*.json.
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -7,9 +7,9 @@ import { handle } from "../scripts/lastro-plugin.mjs";
 import { loadWorkspace, yamlOf } from "../scripts/lib.mjs";
 import { keptNotice } from "../scripts/wake.mjs";
 
-const P = "P-change";
+const P = "change";
 const ENV = { LASTRO_HARNESS: "claude" };
-const ON = `${P}.I-01`;
+const ON = `${P}.I1`;
 
 function withRepo(p, f) {
   const root = mkdtempSync(join(tmpdir(), "lastro-feed-"));
@@ -24,12 +24,12 @@ function withRepo(p, f) {
   }
 }
 const proposal = (threads) => ({
-  lastro: "proposal/v1", id: P, slug: "change", name: "Change", description: "x", status: "open", submittedBy: "sam", prose: "x", baseline: "sha256:0", decisions: [], proofs: [], notPromised: [], supersedes: [], threads,
-  intents: [{ id: ON, slug: "x", name: "First", description: "x", change: "modify", feature: "F-x", provability: "formal", source: { quote: "x" }, replaces: [], status: "proposed", approvals: [] }],
-  features: [{ feature: "F-x", slug: "x", change: "modify", name: "x", before: "x", after: "y", intents: [ON] }], policy: { approvals: 1, submitterCanApprove: true },
+  lastro: "proposal/v1", id: "P1", slug: P, name: "Change", description: "x", status: "open", submittedBy: "sam", prose: "x", baseline: "sha256:0", decisions: [], proofs: [], notPromised: [], supersedes: [], threads,
+  intents: [{ id: ON, slug: "x", name: "First", description: "x", change: "modify", feature: "x", provability: "formal", source: { quote: "x" }, replaces: [], status: "proposed", approvals: [] }],
+  features: [{ feature: "x", slug: "x", change: "modify", name: "x", before: "x", after: "y", intents: [ON] }], policy: { approvals: 1, submitterCanApprove: true },
 });
 
-const ARGS = { reply: 'T1 "Because of the fee."', comment: 'I-01 "Another thing"', approve: "I-01", amend: 'I-01 "Other text."', reject: 'I-01 "No."', resolve: "T1" };
+const ARGS = { reply: 'T1 "Because of the fee."', comment: 'I1 "Another thing"', approve: "I1", amend: 'I1 "Other text."', reject: 'I1 "No."', resolve: "T1" };
 export function gate({ by, action }) {
   return withRepo(proposal([]), ({ root }) => {
     const out = handle("PreToolUse", { cwd: root, session_id: "a", tool_name: "Bash", tool_input: { command: `lastro review ${P} --as ${by} ${action} ${ARGS[action]}` } }, ENV);

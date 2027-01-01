@@ -70,10 +70,10 @@ export function PluginAgents() {
             tool, and sends you the link, so you can review from your phone. A proposal keeps that one document: when an intent, a demonstration, a decision, a proof or a
             result changes, the agent updates it at the same address. Without a document tool, the review comes as text in the conversation. An intent that replaces an existing proof is marked <C>⚠ replaces</C>, so you see which regression tests the change drops.
             With <C>--approvals 2</C>, the proposal waits for a second reviewer. When the UI cannot start (no Node.js, no free port), the agent asks you in the chat
-            instead and records only your answers with <C>lastro review P-shipping-fee --as you</C>.
+            instead and records only your answers with <C>lastro review shipping-fee --as you</C>.
           </P>
           <P>
-            You may answer in the conversation too: "I approve I-01", "reject I-02, out of scope", "on D1, the second one", "I approve everything". An answer counts only
+            You may answer in the conversation too: "I approve I1", "reject I2, out of scope", "on D1, the second one", "I approve everything". An answer counts only
             when it cites the intent or the decision, or says it approves everything. The agent records it with your exact words (<C>--said</C>). In Claude Code the
             plugin looks for that phrase, as whole sentences, in a message this conversation received after the current version was posted: when it is there, the
             answer is recorded with no other prompt; when it is not, or cannot be checked, a permission prompt asks you, and that click is your approval. This keeps the
@@ -203,14 +203,14 @@ export function PluginReviewApp() {
       </Lead>
 
       <H2>Run it</H2>
-      <Code lang="bash" title="from any repository with a .lastro/ workspace" code={`$ npx lastro ui P-shipping-fee
+      <Code lang="bash" title="from any repository with a .lastro/ workspace" code={`$ npx lastro ui shipping-fee
 {
   "status": "ui",
-  "url": "http://127.0.0.1:5175/#/proposals/P-shipping-fee",
+  "url": "http://127.0.0.1:5175/#/proposals/shipping-fee",
   "pid": 41302,
   "port": 5175,
   "reused": false,
-  "proposal": "P-shipping-fee"
+  "proposal": "shipping-fee"
 }`} />
       <P>
         <C>lastro ui [&lt;P&gt;]</C> serves the app, built into the <C>lastro</C> package, on <C>127.0.0.1</C> only, on the first free port from 5175, and prints the
@@ -250,11 +250,15 @@ $ LASTRO_DIR=../shop/.lastro npm run review   # any other workspace`} />
           ],
           [
             "Conversation",
-            "Like a pull request's conversation: one timeline of what happened, each item saying who and when. The proposal's opening (its prose up to the end of the first section, with Read more, and what it does not promise), each AI step as a short event (a new extraction says how many intents are new, changed and unchanged; the request and answer open in a side panel), each stage the proposal entered as a dated milestone, the review actions grouped by person, the decisions to answer, the comments, the proof runs, and a box to comment. Beside it, a sticky sidebar holds the reviewers, the stage list, the kinds, the features and the stack of pull requests.",
+            "Like a pull request's conversation: one timeline of what happened, each item saying who and when. The proposal's opening (its prose up to the end of the first section, with Read more, and what it does not promise), each AI step as a short event (a new extraction says how many intents are new, changed and unchanged; the request and answer open in a side panel), each stage the proposal entered as a dated milestone, the review actions grouped by person, each decision with its answer or a link to give it, the comments, the proof runs, and a box to comment. Beside it, a sticky sidebar holds the reviewers, the stage list, the kinds, the features and the stack of pull requests.",
+          ],
+          [
+            "Decisions",
+            "Shown when the proposal has decisions, and the only place to answer them: what depends on you, one card per decision with its question, the options, the recommended one marked, and the intents it changes. A yellow badge on the tab says how many still wait for your answer, and an answered card names who chose and lets you change the answer.",
           ],
           [
             "Changes",
-            "Like a pull request's files: a side menu of the intents, each once with a dot for where its review stands and, inside it, the features it affects. Beside it, every intent in one feed: scroll from one to the next, and the menu marks the intent and the feature on screen (on a phone it is a bar of numbers). Each intent's header stays on top while you read it, with its status, Request changes and Approve, and Amend and Reject in a menu. Its tabs hold its demonstrations, the features it changes (only the part that changes in each, as differences, only the before or only the after) and the comments. A feature's name opens its page, with its description before and after as a line diff, one sentence per line, and one demonstration of the whole feature once every intent has its own. When you agree with all of it, the side menu approves every intent that waits for you, and a feature's page approves only its own, after one confirmation: rejected intents, intents another reviewer amended, those with an open thread and those of a feature whose text is stale stay out, and decisions and threads are left as they are.",
+            "Its tab shows a yellow badge with how many intents wait for your review. On top, a strip says what the implementation still waits for (intents, decisions, threads and stale texts), green when done and yellow with a link when missing. Like a pull request's files: a side menu of the intents, each once with a dot for where its review stands and, inside it, the features it affects. Beside it, every intent in one feed: scroll from one to the next, and the menu marks the intent and the feature on screen (on a phone it is a bar of numbers). Each intent's header stays on top while you read it, with its status, Request changes and Approve, and Amend and Reject in a menu. Its tabs hold its demonstrations, the features it changes (only the part that changes in each, as differences, only the before or only the after) and the comments. A feature's name opens its page, with its description before and after as a line diff, one sentence per line, and one demonstration of the whole feature once every intent has its own. When you agree with all of it, the side menu approves every intent that waits for you, and a feature's page approves only its own, after one confirmation: rejected intents, intents another reviewer amended, those with an open thread and those of a feature whose text is stale stay out, and decisions and threads are left as they are.",
           ],
           [
             "Proofs",

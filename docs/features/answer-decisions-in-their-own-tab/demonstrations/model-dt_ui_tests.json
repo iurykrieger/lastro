@@ -1,0 +1,7 @@
+{
+  "model": "dt_ui_tests",
+  "fields": {
+    "in.test": "enum[\"tab-and-badge\",\"answer-and-change\",\"no-decisions\",\"stage-link\",\"changes-badge\",\"pending-strip\",\"decisions-column\"]",
+    "out.present": "bool"
+  }
+}

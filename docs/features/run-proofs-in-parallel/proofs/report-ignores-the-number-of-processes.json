@@ -1,0 +1,31 @@
+{
+  "id": "PRF781",
+  "slug": "report-ignores-the-number-of-processes",
+  "name": "O relatório não depende do número de processos",
+  "description": "Com 1 a 4 processos, e com um código que passa, viola, lança um erro ou não pode rodar aqui, o relatório é o mesmo, na mesma ordem.",
+  "intent": "provar-mais-rapido.I2",
+  "model": "parallel_report",
+  "subject": "parallel_report",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.same"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "O relatório sai igual e na mesma ordem com qualquer número."
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

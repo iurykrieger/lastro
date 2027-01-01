@@ -42,6 +42,8 @@ export function CliOverview() {
   link <P> <url>... [--state open|merged|closed]
                                                 link the pull requests that carry the proposal's work, in stack
                                                 order; --state sets their state. Merged, with none open: sealed
+  worktree <P>                                  open the proposal's branch and worktree, both named by its slug;
+                                                when they exist, say where
   scan [--scope <paths>] [--max-commits N] [--since <date>]
                                                 read the repository (files, tests, commits) without an LLM:
                                                 its size, areas and the scopes a bootstrap can be split into
@@ -66,23 +68,23 @@ export function CliOverview() {
                                                 accept <U> | reference <screenshot>
                                                 --said "<phrase>": the reviewer answered in the chat; their exact
                                                 words, which must cite the intent or the decision, or approve everything
-  share <P> [--intents I-05,I-07 | --at <url>]  the proposal as one Markdown document to publish, with its images: where it is,
+  share <P> [--intents I5,I7 | --at <url>]  the proposal as one Markdown document to publish, with its images: where it is,
                                                 the open decisions and every intent with its demonstrations (drawn with an
                                                 installed Chrome, Edge or Chromium), its proofs and its link. --at records where it
                                                 was published, to update it there. --intents gives the summary of those intents
                                                 instead. LASTRO_REVIEW_URL is the review app's address outside this computer
-  demonstrate <P> [--intents I-05,I-07] [--setup] [--skip I-05,..]
+  demonstrate <P> [--intents I5,I7] [--setup] [--skip I5,..]
                                                 ask the calling agent (always by handoff) to build each intent's
                                                 demonstrations and each feature's global one under
                                                 .lastro/demonstrations/<P>/, with the steps it tried; --intents tries
                                                 those again, --setup sets the repository's tools up first, --skip
                                                 marks failed ones as skipped
   derive <P>                                    derive the pending proofs of the approved intents
-  derive --features [F-charge-shipping,F-checkout]               derive proofs straight from the established features (default:
+  derive --features [<slug>,<slug>]             derive proofs straight from the established features (default:
                                                 every feature with no passed proof) into each feature's proofs/
   prove <P> [<module.js>] [--export name] [--stream] [--jobs <n>] [--fresh]
                                                 run its proofs and every feature's proofs (regression);
-                                                writes its summary (P-<slug>.summary.md), for a pull request; --jobs runs n pairs of model
+                                                writes its summary (<slug>.summary.md), for a pull request; --jobs runs n pairs of model
                                                 and subject at once (default: proofs.jobs, else half the cores), and
                                                 --fresh runs every proof instead of reusing the unchanged ones that
                                                 passed (apply needs a run that reused nothing)
@@ -92,13 +94,13 @@ export function CliOverview() {
   feedback <P>                                  the last run's failures, as a brief for whoever writes the code
   derive --quotes                               link every established proof with no quotes to the words it checks
                                                 (only the quotes change; checks and verdicts stay)
-  show <proof-id> [--json]                      print one proof in the readable notation (from a proposal or
+  show <proof> [--json]                         print one proof in the readable notation (from a proposal or
                                                 from a feature's proofs/); --json adds each line's quote
   waive <proof> --reason <text> [--as <name>] [--proposal <P>]
                                                 waive a regression that could not run on this machine (not-run in
                                                 the last run), so apply can go through; --as defaults to whoami
   export [<P>] [--out <file>]                   bundle the proposal's local files (record, runs, stages, summary,
-                                                snapshots) into one self-checking P-<slug>.lastro-bundle.json
+                                                snapshots) into one self-checking <slug>.lastro-bundle.json
   import <bundle> [--force]                     check a bundle (hashes, paths, approval, baseline) and write the
                                                 proposal here; --force replaces a different local copy
   apply <P>                                     sync docs/features/ and write the proofs into each feature's proofs/
@@ -114,7 +116,8 @@ export function CliOverview() {
   ui --hub [--port N]                           the repository's persistent server, in the foreground: 127.0.0.1:5170,
                                                 every git worktree with a .lastro/ at /w/<folder>/, never idles
 
-  <P> is a proposal id (P-shipping-fee) or slug; without it, the latest open proposal.
+  <P> is a proposal: its number (P12) or its slug (shipping-fee); without it, the latest open one.
+  Features and proofs are cited the same way: F81 or their slug, PRF412 or their slug. Intents are I1, or P12.I1 outside it.
   --dir <path>          workspace (default .lastro)
   --llm anthropic|handoff
   --help, -h            print this usage (or one command's) and exit 0; changes nothing`}
@@ -212,27 +215,40 @@ proofs:
 
       <H2>propose</H2>
       <P>
-        Creates a proposal, <C>P-&lt;slug&gt;</C> (<C>P-shipping-fee</C>), from a prose file and extracts its intents against the current features and their proofs (AI
+        Creates a proposal, called by its slug (<C>shipping-fee</C>) and numbered (<C>P12</C>), from a prose file and extracts its intents against the current features and their proofs (AI
         step). <C>--as</C> records who submitted the prose. Each intent is one decision, said once, with every feature it affects (<C>affects</C>): whether it adds, changes or
         removes it, the sentence that changes and the existing proofs it replaces on purpose. Two intents that change the same sentence of a feature are refused.
-        Exits 1 while the review is pending. To change the prose, edit <C>docs/proposals/P-shipping-fee.md</C> above its marker line and run <C>propose</C> on it again (or pass{" "}
-        <C>--proposal P-shipping-fee</C>): intents that did not change keep their review, and when every review carries over and nothing waits, the proposal stays approved. Intents may come with <A to="concepts/intents">views</A>; the request lists the
+        Exits 1 while the review is pending. To change the prose, edit <C>docs/proposals/shipping-fee.md</C> above its marker line and run <C>propose</C> on it again (or pass{" "}
+        <C>--proposal shipping-fee</C>): intents that did not change keep their review, and when every review carries over and nothing waits, the proposal stays approved. Intents may come with <A to="concepts/intents">views</A>; the request lists the
         workspace's models and their fields, and a view the SDK drops is reported under <C>warnings</C>.
       </P>
-      <Code lang="bash" code={`$ lastro propose docs/proposals/P-shipping-fee.md --as ana   # the file names the proposal`} />
+      <Code lang="bash" code={`$ lastro propose docs/proposals/shipping-fee.md --as ana   # the file names the proposal`} />
       <P>
         Every extraction adds a numbered revision to the proposal (its time, submitter, prose and the intents it added, changed and removed); <C>status</C> shows the current
-        one as <C>revision</C>. A proposal is amended this way, under the same id, until it is sealed. Amending an applied proposal first takes its apply back: the
+        one as <C>revision</C>. A proposal is amended this way, under the same slug and number, until it is sealed. Amending an applied proposal first takes its apply back: the
         features it changed return to what they were, and it applies again once its proofs pass. A sealed or closed proposal is refused (exit 1): the next change is a new proposal.
       </P>
 
       <H2>draft</H2>
       <P>
-        Keeps an idea that is still being discussed as a draft: <C>P-&lt;slug&gt;</C>, its slug from the file's name in <C>docs/proposals/</C> or its first heading, with its
+        Keeps an idea that is still being discussed as a draft, already numbered, its slug from the file's name in <C>docs/proposals/</C> or its first heading, with its
         prose only. No intents, no AI step and nothing to review: <C>review</C> on a draft exits 2, and the plugin never opens the review UI for one. Run <C>draft</C> on the
-        same file again to update its prose. Once the plan is formal, <C>propose</C> on its file extracts the intents under the same id, and its review starts.
+        same file again to update its prose. Once the plan is formal, <C>propose</C> on its file extracts the intents under the same slug and number, and its review starts.
       </P>
-      <Code lang="bash" code={`$ lastro draft docs/proposals/P-gift-wrapping.md --as ana   # status draft, stage draft`} />
+      <Code lang="bash" code={`$ lastro draft docs/proposals/gift-wrapping.md --as ana   # status draft, stage draft`} />
+
+      <H2>worktree</H2>
+      <P>
+        Opens the branch where the proposal is worked on, named by its slug and starting from main, in a worktree folder of the same name,{" "}
+        <C>.lastro/worktrees/&lt;slug&gt;</C> of the main checkout. An open proposal goes along. When both exist, it says where they are and changes nothing. When a
+        branch with that name belongs to something else, it exits 1 and changes nothing. A session that already works on a branch of its own keeps it: Lastro never
+        renames a branch, and the review app shows its name when it is not the slug.
+      </P>
+      <Code
+        lang="bash"
+        code={`$ lastro worktree shipping-fee
+{ "status": "created", "proposal": "shipping-fee", "branch": "shipping-fee", "folder": "/home/you/shop/.lastro/worktrees/shipping-fee" }`}
+      />
 
       <H2>link</H2>
       <P>
@@ -241,8 +257,8 @@ proofs:
         the proposal is <em>sealed</em>: <C>status</C> says so (<C>sealed</C>, with <C>pullRequests</C>), and the review app lists them with the revision. The plugin links the
         pull request a successful <C>gh pr create</C> opens, and reads their states again with <C>gh</C>.
       </P>
-      <Code lang="bash" code={`$ lastro link P-shipping-fee https://github.com/acme/shop/pull/41 https://github.com/acme/shop/pull/42
-$ lastro link P-shipping-fee https://github.com/acme/shop/pull/41 --state merged`} />
+      <Code lang="bash" code={`$ lastro link shipping-fee https://github.com/acme/shop/pull/41 https://github.com/acme/shop/pull/42
+$ lastro link shipping-fee https://github.com/acme/shop/pull/41 --state merged`} />
 
       <H2>status</H2>
       <P>Without a proposal: the features, their proofs, the unproved ones and every proposal with its status and its <A to="concepts/proposals">stage</A>. With one: its stage, its intents, approvals, decisions, threads and what is pending. Exit 0 means nothing is pending.</P>
@@ -250,23 +266,23 @@ $ lastro link P-shipping-fee https://github.com/acme/shop/pull/41 --state merged
 
       <H2>review</H2>
       <P>
-        Reviews a proposal as one person. <C>--as</C> is required, so every approval is signed. Intent ids can be short (<C>I-01</C>). Amending or rejecting an
+        Reviews a proposal as one person. <C>--as</C> is required, so every approval is signed. Intent ids can be short (<C>I1</C>). Amending or rejecting an
         intent makes its feature's description stale: <C>rewrite</C> it by hand or <C>recombine</C> it (AI, part of the extract step); either way that feature's
         intents need review again. An intent that affects several features is approved or rejected in all of them; amending with <C>--drop</C> takes some of
         them off it. When nothing is pending, the proposal is approved, bound to the current features.
       </P>
       <Code
         lang="bash"
-        code={`$ lastro review P-shipping-fee --as ana approve I-01 I-02
-$ lastro review P-shipping-fee --as ana approve-all
-$ lastro review P-shipping-fee --as ana amend I-03 "A non-member order under 100 pays exactly 15."
-$ lastro review P-shipping-fee --as ana amend I-02 "Members never pay shipping." --drop F-gift-orders   # no longer affects it
-$ lastro review P-shipping-fee --as ana reject I-04 "Out of scope for this change"
-$ lastro review P-shipping-fee --as ana answer D1 1          # option index, from 0
-$ lastro review P-shipping-fee --as ana problem "Buyers cannot tell what shipping will cost."
-$ lastro review P-shipping-fee --as bob comment I-02 "Gold members only?"
-$ lastro review P-shipping-fee --as bob resolve T1
-$ lastro review P-shipping-fee --as ana recombine F-charge-shipping "keep the wording short"`}
+        code={`$ lastro review shipping-fee --as ana approve I1 I2
+$ lastro review shipping-fee --as ana approve-all
+$ lastro review shipping-fee --as ana amend I3 "A non-member order under 100 pays exactly 15."
+$ lastro review shipping-fee --as ana amend I2 "Members never pay shipping." --drop gift-orders   # no longer affects it
+$ lastro review shipping-fee --as ana reject I4 "Out of scope for this change"
+$ lastro review shipping-fee --as ana answer D1 1          # option index, from 0
+$ lastro review shipping-fee --as ana problem "Buyers cannot tell what shipping will cost."
+$ lastro review shipping-fee --as bob comment I2 "Gold members only?"
+$ lastro review shipping-fee --as bob resolve T1
+$ lastro review shipping-fee --as ana recombine charge-shipping "keep the wording short"`}
       />
       <P>
         <C>problem</C> corrects the sentence that says which problem the proposal solves, which the extraction writes. Everything approved stays approved, it works
@@ -280,11 +296,11 @@ $ lastro review P-shipping-fee --as ana recombine F-charge-shipping "keep the wo
 
       <P>
         <C>--said "&lt;phrase&gt;"</C> records an answer the reviewer gave in a chat, with their exact words. It is refused unless the phrase cites the intent or the
-        decision (<C>I-01</C>, "aprova a 1", or its whole name) or, for <C>approve-all</C>, says it approves everything: praise or a loose "ok" approves nothing. The phrase is
+        decision (<C>I1</C>, "aprova a 1", or its whole name) or, for <C>approve-all</C>, says it approves everything: praise or a loose "ok" approves nothing. The phrase is
         kept beside the action, and the review app shows it, marked as given in the chat. The CLI does not know who wrote the phrase: whoever runs the
         command answers for it, and the <A to="plugins/agents">agent plugin</A> checks that the conversation received it.
       </P>
-      <Code lang="bash" code={`$ lastro review P-shipping-fee --as ana approve I-01 --said "aprovo a I-01"`} />
+      <Code lang="bash" code={`$ lastro review shipping-fee --as ana approve I1 --said "aprovo a I1"`} />
 
       <H2>share</H2>
       <P>
@@ -294,9 +310,9 @@ $ lastro review P-shipping-fee --as ana recombine F-charge-shipping "keep the wo
       </P>
       <Code
         lang="bash"
-        code={`$ lastro share P-shipping-fee                         # .lastro/share/P-shipping-fee/proposal.md and its images
-$ lastro share P-shipping-fee --at https://docs.example.com/d/1   # where you published it
-$ lastro share P-shipping-fee --intents I-01,I-02     # only the summary of these, in any state`}
+        code={`$ lastro share shipping-fee                         # .lastro/share/shipping-fee/proposal.md and its images
+$ lastro share shipping-fee --at https://docs.example.com/d/1   # where you published it
+$ lastro share shipping-fee --intents I1,I2     # only the summary of these, in any state`}
       />
       <P>
         A proposal has one document. <C>--at</C> records where it was published, and <C>share</C> gives that address back in <C>published</C>: when the proposal
@@ -363,7 +379,7 @@ $ lastro share P-shipping-fee --intents I-01,I-02     # only the summary of thes
       <Code lang="ts" title="apps/docs/examples/shipping/kinds.ts" code={kindsTs} />
       <Code
         lang="json"
-        title="requiredFor(['ui', 'logic', 'tests', 'command']), then guidesFor(P-001) with I-01 logic, I-04 ui and only examples.md"
+        title="requiredFor(['ui', 'logic', 'tests', 'command']), then guidesFor(P-001) with I1 logic, I4 ui and only examples.md"
         code={JSON.stringify(KINDS, null, 2)}
       />
 
@@ -377,8 +393,8 @@ $ lastro share P-shipping-fee --intents I-01,I-02     # only the summary of thes
       <H3>derive --features</H3>
       <P>
         Derives proofs straight from the features' descriptions, with no proposal and no intents: they were already reviewed, and they state what the code does
-        today. By default it takes every feature with no passed proof; <C>--features F-charge-shipping,F-checkout</C> names them, and a named feature that already has passed
-        proofs is refused (exit 1), since its proofs change only through a proposal. Each proof is named by its slug and its feature (<C>P-free-from-100.F-charge-shipping</C>), written into its{" "}
+        today. By default it takes every feature with no passed proof; <C>--features charge-shipping,checkout</C> names them, and a named feature that already has passed
+        proofs is refused (exit 1), since its proofs change only through a proposal. Each proof is named by its slug (<C>free-from-100</C>), numbered (<C>PRF412</C>), written into its{" "}
         folder's <C>proofs/</C> as <C>pending</C>, and replaces that feature's earlier pending or failed ones. A feature no declared model can express gets no proof
         and comes back under <C>unprovable</C> with the reason: declare a model for it with <C>lastro init --model</C> and derive again.
       </P>
@@ -404,10 +420,10 @@ $ lastro prove --features           # exit 0 when every pending proof passes; th
       <H2>show</H2>
       <P>
         Prints one proof in the <A to="concepts/notation">readable notation</A>, as plain text: from its feature's <C>proofs/</C>, or else from the proposal that derived it.
-        An unknown id exits 1. <C>--json</C> returns <C>{`{ status: "show", proof, text, lines }`}</C>, where <C>lines</C> maps each condition line (1-based)
+        A name that is no proof exits 1. <C>--json</C> returns <C>{`{ status: "show", proof, text, lines }`}</C>, where <C>lines</C> maps each condition line (1-based)
         to its quote.
       </P>
-      <Code lang="text" title="lastro show P-non-member-pays-15.F-charge-shipping" code={SHOW} />
+      <Code lang="text" title="lastro show non-member-pays-15" code={SHOW} />
 
       <H2>prove</H2>
       <P>
@@ -421,32 +437,32 @@ $ lastro prove --features           # exit 0 when every pending proof passes; th
             label: "TypeScript",
             lang: "bash",
             title: "an ES module that exports the function",
-            code: `$ lastro prove P-shipping-fee                            # the subjects declared in docs/subjects/
-$ lastro prove P-shipping-fee ./decide.js                # the default export
-$ lastro prove P-shipping-fee ./decide.js --export decideLogin`,
+            code: `$ lastro prove shipping-fee                            # the subjects declared in docs/subjects/
+$ lastro prove shipping-fee ./decide.js                # the default export
+$ lastro prove shipping-fee ./decide.js --export decideLogin`,
           },
           {
             label: "Go",
             lang: "bash",
             title: "a main package that serves its functions with lastro.Serve",
-            code: `$ lastro-go prove P-shipping-fee ./cmd/proofs --export Shipping`,
+            code: `$ lastro-go prove shipping-fee ./cmd/proofs --export Shipping`,
           },
           {
             label: ".NET",
             lang: "bash",
             title: "a public static method in an assembly",
-            code: `$ lastro prove P-shipping-fee ./bin/Release/net8.0/Shop.dll --export Shop.Shipping.Fee`,
+            code: `$ lastro prove shipping-fee ./bin/Release/net8.0/Shop.dll --export Shop.Shipping.Fee`,
           },
           {
             label: "Any language",
             lang: "bash",
             title: "any program, or a recorded table",
-            code: `$ lastro prove P-shipping-fee --cmd "python3 decide.py"   # JSON lines: one input per line in, one output per line out
-$ lastro prove P-shipping-fee --table rows.json           # a recorded table: [{ input, output }]`,
+            code: `$ lastro prove shipping-fee --cmd "python3 decide.py"   # JSON lines: one input per line in, one output per line out
+$ lastro prove shipping-fee --table rows.json           # a recorded table: [{ input, output }]`,
           },
         ]}
       />
-      <Code lang="json" title="lastro prove P-shipping-fee ./shipping-buggy.mjs · stdout · exit 1" code={OUT.notProved} />
+      <Code lang="json" title="lastro prove shipping-fee ./shipping-buggy.mjs · stdout · exit 1" code={OUT.notProved} />
       <P>
         Every verdict comes from <A to="reference/engine">the engine</A>, which is this same program (<C>LASTRO_PROGRAM</C> points a package at another one). Without
         it, or without one of its tools, <C>prove</C>, <C>prove --features</C> and <C>regress</C> stop with an error (exit 2): nothing is proved by other means.
@@ -495,7 +511,7 @@ $ lastro prove P-shipping-fee --table rows.json           # a recorded table: [{
         same body as without the flag. Exit codes and files are unchanged. The <A to="plugins/agents">agent plugins</A> use it to show each proof as it is
         checked.
       </P>
-      <Code lang="json" title="lastro prove P-shipping-fee ./shipping-buggy.mjs --stream" code={STREAM} />
+      <Code lang="json" title="lastro prove shipping-fee ./shipping-buggy.mjs --stream" code={STREAM} />
 
       <P>
         When a proposal's intents touch features with surfaces or models, <C>prove</C> also takes the after snapshots and compares them with the before ones.
@@ -528,7 +544,7 @@ $ lastro prove P-shipping-fee --table rows.json           # a recorded table: [{
         regression that did not run here blocks it too, unless a reviewer waived it; the refusal names the violated proofs apart from the ones that did not run.
         A last run that <A to="cli/overview">reused</A> earlier results blocks it as well, at every enforcement level: run <C>prove --fresh</C> first.
       </P>
-      <Code lang="json" title="lastro apply P-shipping-fee · stdout" code={OUT.applied} />
+      <Code lang="json" title="lastro apply shipping-fee · stdout" code={OUT.applied} />
 
       <H2>waive</H2>
       <P>
@@ -542,8 +558,8 @@ $ lastro prove P-shipping-fee --table rows.json           # a recorded table: [{
       </P>
       <Code
         lang="json"
-        title="lastro waive P-members-free.F-charge-shipping --reason &quot;runs on CI&quot; · stdout"
-        code={`{\n  "status": "waived",\n  "proposal": "P-shipping-fee",\n  "waiver": {\n    "proof": "P-members-free.F-charge-shipping",\n    "by": "iurykrieger",\n    "reason": "runs on CI",\n    "at": "2026-12-14T12:00:00.000Z"\n  },\n  "blocking": []\n}`}
+        title="lastro waive members-free --reason &quot;runs on CI&quot; · stdout"
+        code={`{\n  "status": "waived",\n  "proposal": "shipping-fee",\n  "waiver": {\n    "proof": "members-free",\n    "by": "iurykrieger",\n    "reason": "runs on CI",\n    "at": "2026-12-14T12:00:00.000Z"\n  },\n  "blocking": []\n}`}
       />
 
       <H2>Carry a proposal to another machine</H2>
@@ -564,10 +580,10 @@ $ lastro prove P-shipping-fee --table rows.json           # a recorded table: [{
       <Code
         lang="bash"
         title="from the reviewer's machine to CI"
-        code={`$ lastro export P-shipping-fee --out ship.lastro-bundle.json
-{ "status": "exported", "proposal": "P-shipping-fee", "file": ".../ship.lastro-bundle.json", "sha256": "…", "files": 9 }
+        code={`$ lastro export shipping-fee --out ship.lastro-bundle.json
+{ "status": "exported", "proposal": "shipping-fee", "file": ".../ship.lastro-bundle.json", "sha256": "…", "files": 9 }
 $ lastro import ship.lastro-bundle.json          # on the other machine, same commit
-{ "status": "imported", "proposal": "P-shipping-fee", "stage": { "stage": "implementing", "closed": false }, "files": 9 }`}
+{ "status": "imported", "proposal": "shipping-fee", "stage": { "stage": "implementing", "closed": false }, "files": 9 }`}
       />
 
       <H2>scan and bootstrap</H2>
@@ -628,12 +644,12 @@ docs/                                   versioned
 ├── features/
 │   ├── index.json                      the feature map: each feature, its surfaces and what it depends on (apply)
 │   └── charge-shipping/                one folder per feature, named by its slug (apply)
-│       ├── F-charge-shipping.json      its description and its history
+│       ├── charge-shipping.json      its description and its history
 │       ├── demonstrations/             the after of the proposal that last changed it (apply)
 │       └── proofs/
-│           └── P-free-from-100.F-charge-shipping.json   a regression proof (apply, derive --features)
+│           └── free-from-100.json   a regression proof (apply, derive --features)
 ├── proposals/
-│   └── P-shipping-fee.md               the prose and, below it, the intents and what apply wrote (propose … apply)
+│   └── shipping-fee.md               the prose and, below it, the intents and what apply wrote (propose … apply)
 ├── demonstrations/
 │   └── D-<kind>.md                     how this repository demonstrates each kind (you)
 ├── models/
@@ -643,16 +659,16 @@ docs/                                   versioned
 
 .lastro/                                not versioned
 ├── proposals/                          not versioned: each open proposal on this machine
-│   ├── P-shipping-fee.json             the proposal: intents, review, proofs, last run (propose … prove)
-│   ├── P-shipping-fee.summary.md       the short summary for the pull request (prove, apply)
-│   ├── P-shipping-fee.runs.jsonl       every prove run, one JSON line each (prove)
-│   ├── P-shipping-fee.stages.jsonl     every change of stage, one JSON line each
-│   └── P-shipping-fee.demonstrations.json  its demonstrations and the steps tried (demonstrate)
+│   ├── shipping-fee.json             the proposal: intents, review, proofs, last run (propose … prove)
+│   ├── shipping-fee.summary.md       the short summary for the pull request (prove, apply)
+│   ├── shipping-fee.runs.jsonl       every prove run, one JSON line each (prove)
+│   ├── shipping-fee.stages.jsonl     every change of stage, one JSON line each
+│   └── shipping-fee.demonstrations.json  its demonstrations and the steps tried (demonstrate)
 ├── demonstrations/                     not versioned: generated again on demand
 │   ├── setup.json                      the repository's demonstration tools and their status (demonstrate)
-│   └── P-shipping-fee/…                the files the agent built for P-shipping-fee's demonstrations
+│   └── shipping-fee/…                the files the agent built for shipping-fee's demonstrations
 ├── docs/
-│   └── P-shipping-fee/F-charge-shipping/I-01/before/…   the before and after snapshots of each intent (propose, prove, snapshot)
+│   └── shipping-fee/charge-shipping/I1/before/…   the before and after snapshots of each intent (propose, prove, snapshot)
 └── llm/
     ├── extract-<id>.request.json       what an AI step needs (handoff)
     ├── extract-<id>.answer.json        the answer the calling agent wrote
@@ -660,9 +676,9 @@ docs/                                   versioned
     └── derive-<id>.answer.json`}
       />
       <P>
-        Every id is its kind and its slug: <C>F-&lt;feature-slug&gt;</C>, <C>P-&lt;proposal-slug&gt;</C>, <C>M-&lt;model&gt;</C>, <C>D-&lt;kind&gt;</C>, and for a
-        proof <C>P-&lt;proof-slug&gt;.F-&lt;feature-slug&gt;</C>. Intents stay numbered inside their proposal (<C>P-shipping-fee.I-01</C>). A slug is unique among
-        things of its kind, and a proof's slug within its feature.
+        Files, folders and the references between them use slugs; the number is only written inside each item. A slug is unique among things of its kind in the
+        whole repository. Models (<C>M-&lt;name&gt;</C>), subjects (<C>S-&lt;name&gt;</C>) and guides (<C>D-&lt;kind&gt;</C>) keep their names. See{" "}
+        <A to="concepts/proposals">numbers and slugs</A>.
       </P>
       <DataTable
         head={["File", "Written by", "Contents"]}
@@ -671,26 +687,26 @@ docs/                                   versioned
           [<C>docs/subjects/S-&lt;name&gt;.json</C>, <><C>init</C>, <C>apply</C></>, <><C>{`{ name, module, export?, sources?, exclusive?, cases?, onlyCases? }`}</C>: one subject, the code a model's proofs run against. <C>cases</C> names a JSON file with <A to="sdks/tests">your test cases</A></>],
           [<C>docs/models/M-&lt;name&gt;.json</C>, <><C>init</C>, <C>apply</C></>, "one model the proofs are written over"],
           [<C>docs/features/index.json</C>, <C>apply</C>, <><C>{`{ features: [{ id, slug, name, surfaces, dependsOn }] }`}</C>: the feature map</>],
-          [<C>docs/features/&lt;slug&gt;/F-&lt;slug&gt;.json</C>, <C>apply</C>, <><C>{`{ id, slug, name, description, history }`}</C>: the application, one folder per feature. Features are flat: a feature folder never holds another feature</>],
-          [<C>docs/features/&lt;slug&gt;/proofs/P-&lt;proof-slug&gt;.F-&lt;slug&gt;.json</C>, <><C>apply</C>, <C>derive --features</C>, <C>prove --features</C></>, <><C>{`{ id, slug, name, description, intent?, model, subject, check, because?, replaces?, status, verdict?, evidence? }`}</C>: one proof of the feature whose folder holds it. Passed ones are its regression tests; a proposal's proofs join the folder only at <C>apply</C></>],
+          [<C>docs/features/&lt;slug&gt;/&lt;slug&gt;.json</C>, <C>apply</C>, <><C>{`{ id, slug, name, description, history }`}</C>: the application, one folder per feature. Features are flat: a feature folder never holds another feature</>],
+          [<C>docs/features/&lt;slug&gt;/proofs/&lt;proof-slug&gt;.json</C>, <><C>apply</C>, <C>derive --features</C>, <C>prove --features</C></>, <><C>{`{ id, slug, name, description, intent?, model, subject, check, because?, replaces?, status, verdict?, evidence? }`}</C>: one proof of the feature whose folder holds it. Passed ones are its regression tests; a proposal's proofs join the folder only at <C>apply</C></>],
           [<C>docs/features/&lt;slug&gt;/demonstrations/</C>, <C>apply</C>, "the after demonstrations of the proposal that last changed the feature: the before of the next change"],
-          [<C>docs/proposals/P-&lt;slug&gt;.md</C>, <><C>propose</C>, <C>apply</C>, or you</>, "the prose (edit it and run propose on it again); below a marker line, the intents and, once applied, the ids of the features it changed and the proofs it added"],
+          [<C>docs/proposals/&lt;slug&gt;.md</C>, <><C>propose</C>, <C>apply</C>, or you</>, "the prose (edit it and run propose on it again); below a marker line, the intents and, once applied, the features it changed and the proofs it added"],
           [<C>docs/demonstrations/D-&lt;kind&gt;.md</C>, "you", "how this repository builds the demonstration of each kind"],
-          [<C>.lastro/proposals/P-&lt;slug&gt;.json</C>, <><C>propose</C>, <C>review</C>, <C>derive</C>, <C>prove</C>, <C>apply</C></>, <>a <A to="concepts/proposals">proposal</A>: prose, intents, feature changes, decisions, threads, policy, proofs, last run</>],
-          [<C>.lastro/proposals/P-&lt;slug&gt;.summary.md</C>, <><C>prove</C>, <C>apply</C></>, <>the proposal's <A to="concepts/receipts">summary</A>, in Markdown</>],
-          [<C>.lastro/proposals/P-&lt;slug&gt;.runs.jsonl</C>, <C>prove</C>, <>one line per run: <C>{`{ run, at, commit?, dirty?, ok, outcomes, regressions, replacedStillPass, unproved }`}</C>. Nothing hashes it</>],
+          [<C>.lastro/proposals/&lt;slug&gt;.json</C>, <><C>propose</C>, <C>review</C>, <C>derive</C>, <C>prove</C>, <C>apply</C></>, <>a <A to="concepts/proposals">proposal</A>: prose, intents, feature changes, decisions, threads, policy, proofs, last run</>],
+          [<C>.lastro/proposals/&lt;slug&gt;.summary.md</C>, <><C>prove</C>, <C>apply</C></>, <>the proposal's <A to="concepts/receipts">summary</A>, in Markdown</>],
+          [<C>.lastro/proposals/&lt;slug&gt;.runs.jsonl</C>, <C>prove</C>, <>one line per run: <C>{`{ run, at, commit?, dirty?, ok, outcomes, regressions, replacedStillPass, unproved }`}</C>. Nothing hashes it</>],
           [<C>.lastro/reuse.json</C>, <><C>prove</C>, <C>regress</C></>, "the results of the pairs that passed, reused while nothing they depend on changes; never committed"],
-          [<C>.lastro/proposals/P-&lt;slug&gt;.stages.jsonl</C>, <>any command that writes the proposal</>, <>one line each time its <A to="concepts/proposals">stage</A> changes: <C>{`{ stage, outcome?, closed, at, back? }`}</C>. Nothing hashes it</>],
+          [<C>.lastro/proposals/&lt;slug&gt;.stages.jsonl</C>, <>any command that writes the proposal</>, <>one line each time its <A to="concepts/proposals">stage</A> changes: <C>{`{ stage, outcome?, closed, at, back? }`}</C>. Nothing hashes it</>],
           [<C>.lastro/docs/&lt;P&gt;/&lt;feature&gt;/&lt;intent&gt;/before|after/</C>, <><C>propose</C>, <C>prove</C>, <C>snapshot</C></>, <>screenshots, contracts, data structure and examples, hashed in the proposal; generated again on demand, never committed (see <A to="runtime/evidence">evidence</A>)</>],
-          [<C>.lastro/proposals/P-&lt;slug&gt;.demonstrations.json</C>, <C>demonstrate</C>, <><C>{`{ proposal, demonstrations: [{ intent, feature, kind, title, status, before, after, rows, tools, steps, stale? }] }`}</C>; <C>intent</C> is empty for a feature's global demonstration. Nothing hashes it, and it is never committed</>],
+          [<C>.lastro/proposals/&lt;slug&gt;.demonstrations.json</C>, <C>demonstrate</C>, <><C>{`{ proposal, demonstrations: [{ intent, feature, kind, title, status, before, after, rows, tools, steps, stale? }] }`}</C>; <C>intent</C> is empty for a feature's global demonstration. Nothing hashes it, and it is never committed</>],
           [<C>.lastro/demonstrations/setup.json</C>, <C>demonstrate</C>, <><C>{`{ tools: [{ id, name, status, note }] }`}</C>: the repository's demonstration tools (ready, missing or unknown)</>],
           [<C>.lastro/demonstrations/&lt;P&gt;/</C>, <>the calling agent, through <C>demonstrate</C></>, "the files of a proposal's demonstrations; generated again on demand, never committed"],
           [<C>.lastro/llm/*.json</C>, <>handoff, and the calling agent</>, "AI requests and their answers"],
         ]}
       />
       <P>A feature after <C>apply</C>, and one of the four proofs that now guard it:</P>
-      <Code lang="json" title="docs/features/charge-shipping/F-charge-shipping.json" code={FEATURE} />
-      <Code lang="json" title="docs/features/charge-shipping/proofs/P-free-from-100.F-charge-shipping.json" code={PROOF} />
+      <Code lang="json" title="docs/features/charge-shipping/charge-shipping.json" code={FEATURE} />
+      <Code lang="json" title="docs/features/charge-shipping/proofs/free-from-100.json" code={PROOF} />
 
       <H2>What to commit</H2>
       <P>
@@ -707,7 +723,7 @@ docs/                                   versioned
         lang="bash"
         code={`$ lastro init --dir .lastro/login --model login/model.json
 $ lastro propose --dir .lastro/login login/prose.md
-$ lastro prove P-shipping-fee --dir .lastro/shipping ./shipping.js`}
+$ lastro prove shipping-fee --dir .lastro/shipping ./shipping.js`}
       />
 
       <H2>One workspace, three CLIs</H2>
@@ -717,8 +733,8 @@ $ lastro prove P-shipping-fee --dir .lastro/shipping ./shipping.js`}
       </P>
       <Code
         lang="bash"
-        code={`$ lastro propose prose.md && lastro review P-shipping-fee --as ana approve-all && lastro derive P-shipping-fee
-$ lastro-go prove P-shipping-fee --cmd ./shipping     # continues the same .lastro/`}
+        code={`$ lastro propose prose.md && lastro review shipping-fee --as ana approve-all && lastro derive shipping-fee
+$ lastro-go prove shipping-fee --cmd ./shipping     # continues the same .lastro/`}
       />
     </>
   );
@@ -787,10 +803,10 @@ export function CliLlm() {
 }
 
 run propose prose.md --as ana
-# … people review: lastro review P-shipping-fee --as <name> …
-run derive P-shipping-fee
-run prove P-shipping-fee ./decide.js || lastro feedback P-shipping-fee
-# … when every proof passes: lastro apply P-shipping-fee`}
+# … people review: lastro review shipping-fee --as <name> …
+run derive shipping-fee
+run prove shipping-fee ./decide.js || lastro feedback shipping-fee
+# … when every proof passes: lastro apply shipping-fee`}
       />
       <H3>Telling your agent</H3>
       <P>

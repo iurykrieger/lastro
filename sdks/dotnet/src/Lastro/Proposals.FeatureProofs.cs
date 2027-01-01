@@ -34,7 +34,7 @@ public sealed class FeatureRun
 
 // Proofs derived straight from the established features (P-004), ported from the TS SDK's feature-proofs.ts.
 // A feature's description was already reviewed: these proofs need no proposal and no intents. They are named
-// by their slug and feature (P-<proof-slug>.F-<feature-slug>), start pending, and become regression tests once they pass.
+// by their slug, unique in the repository, start pending, and become regression tests once they pass.
 public static partial class Proposals
 {
     /// <summary>Printed with every failing feature proof: it never goes back to the code.</summary>
@@ -55,7 +55,7 @@ public static partial class Proposals
     public static List<Feature> FeatureTargets(IReadOnlyList<Feature> features, IReadOnlyList<string>? ids = null)
     {
         var chosen = EngineProcess.Call<List<string>>("featureTargets", features, ids);
-        return [.. chosen.Select(id => features.First(f => f.Id == id))];
+        return [.. chosen.Select(id => features.First(f => f.Slug == id))];
     }
 
     /// <summary>
@@ -70,7 +70,7 @@ public static partial class Proposals
         DeriveFeatureProofsRequest(targets, features, setup).User;
 
     public static LlmRequest DeriveFeatureProofsRequest(IReadOnlyList<Feature> targets, IReadOnlyList<Feature> features, ProofSetup setup) =>
-        EngineProcess.Call<LlmRequest>("deriveFeatureProofsAsk", targets.Select(t => t.Id), features, ModelsOf(setup), setup.Subjects);
+        EngineProcess.Call<LlmRequest>("deriveFeatureProofsAsk", targets.Select(t => t.Slug), features, ModelsOf(setup), setup.Subjects);
 
     /// <summary>Asks the LLM for proofs of established features (every one with no passed proof, or ids) and checks its answer.</summary>
     public static async Task<FeatureDerivation> DeriveFeaturesAsync(AskJson ask, IReadOnlyList<Feature> features, IReadOnlyList<string>? ids, ProofSetup setup, CancellationToken cancellationToken = default)
@@ -78,7 +78,7 @@ public static partial class Proposals
         var targets = FeatureTargets(features, ids);
         if (targets.Count == 0) return new FeatureDerivation { Features = [.. features] };
         var answer = await ask(DeriveFeatureProofsRequest(targets, features, setup), cancellationToken).ConfigureAwait(false);
-        return FromFeatureDerivation(features, [.. targets.Select(t => t.Id)], setup, answer);
+        return FromFeatureDerivation(features, [.. targets.Select(t => t.Slug)], setup, answer);
     }
 
     /// <summary>

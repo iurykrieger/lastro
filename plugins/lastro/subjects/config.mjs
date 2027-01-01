@@ -1,4 +1,4 @@
-// The plugin reading .lastro.yaml (P-essential-config-in-lastro-yaml) as subjects Lastro can prove: the real handle()
+// The plugin reading .lastro.yaml (essential-config-in-lastro-yaml) as subjects Lastro can prove: the real handle()
 // and loadWorkspace() from scripts/, on a throwaway repository whose `lastro` CLI is a stub that answers status and
 // prove as the model's inputs say. The models are in docs/models/.
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -10,8 +10,8 @@ import { allowsCodeEdits, loadWorkspace, phaseOf, yamlOf } from "../scripts/lib.
 const STUB = `const a = process.argv.slice(2);
 const ok = process.env.LASTRO_STUB_OK === "1";
 if (a[0] === "status" && a[1] && !a[1].startsWith("--")) console.log(JSON.stringify({ status: "status", pending: [] }));
-else if (a[0] === "status") console.log(JSON.stringify({ status: "status", proposals: [{ id: "P-001", status: "open" }] }));
-else if (a[0] === "prove") { console.log(JSON.stringify({ event: "start" })); console.log(JSON.stringify({ event: "result", ok, feedback: ok ? "" : "P-001.PF-01 fails" })); process.exitCode = ok ? 0 : 1; }
+else if (a[0] === "status") console.log(JSON.stringify({ status: "status", proposals: [{ slug: "change", status: "open" }] }));
+else if (a[0] === "prove") { console.log(JSON.stringify({ event: "start" })); console.log(JSON.stringify({ event: "result", ok, feedback: ok ? "" : "p-001-pf-01 fails" })); process.exitCode = ok ? 0 : 1; }
 else console.log("{}");
 `;
 
@@ -29,17 +29,17 @@ function withRepo(yaml, f) {
 }
 
 const PROPOSAL = (lastRun) => ({
-  id: "P-001", slug: "change", name: "Change", status: "open", hash: "sha256:approved", policy: { approvals: 1, submitterCanApprove: true }, submittedBy: "ana",
+  id: "P1", slug: "change", name: "Change", status: "open", hash: "sha256:approved", policy: { approvals: 1, submitterCanApprove: true }, submittedBy: "ana",
   intents: [], decisions: [], features: [], notPromised: [],
-  proofs: [{ id: "P-001.PF-01", description: "y is x", intent: "P-001.I-01" }],
+  proofs: [{ slug: "p-001-pf-01", description: "y is x", intent: "change.I1" }],
   ...(lastRun ? { lastRun: { ok: false, outcomes: [], regressions: [], replacedStillPass: [], unproved: [] } } : {}),
 });
 
-// I-11: the Stop hook by level: required blocks on a failure; warn proves and shows the failures without blocking;
+// I11: the Stop hook by level: required blocks on a failure; warn proves and shows the failures without blocking;
 // none does not prove.
 export function stopEnforcement({ level, fails }) {
   return withRepo((cli) => yamlOf({ cli, prove: "code.mjs" }, { proofs: { enforcement: level } }), (root, dir) => {
-    writeFileSync(join(dir, "proposals", "P-001.json"), JSON.stringify(PROPOSAL(false)));
+    writeFileSync(join(dir, "proposals", "change.json"), JSON.stringify(PROPOSAL(false)));
     mkdirSync(join(dir, "plugin"), { recursive: true });
     writeFileSync(join(dir, "plugin", "state.json"), JSON.stringify({ attempts: 0, dirty: true, proposalHash: "sha256:approved" }));
     process.env.LASTRO_STUB_OK = fails ? "0" : "1";
@@ -49,12 +49,12 @@ export function stopEnforcement({ level, fails }) {
     return {
       block: out.decision === "block",
       proved: events.includes("result"),
-      shown: /P-001\.PF-01 fails/.test(`${out.reason ?? ""}\n${out.systemMessage ?? ""}`),
+      shown: /p-001-pf-01 fails/.test(`${out.reason ?? ""}\n${out.systemMessage ?? ""}`),
     };
   });
 }
 
-// I-12: an agent's edit of .lastro.yaml asks the user in Claude Code and is denied in Codex; a subject file is denied.
+// I12: an agent's edit of .lastro.yaml asks the user in Claude Code and is denied in Codex; a subject file is denied.
 export function gateConfigFiles({ harness, file }) {
   return withRepo((cli) => yamlOf({ cli }), (root) => {
     const path = file === "yaml" ? join(root, ".lastro.yaml") : join(root, "docs", "subjects", "S-toy.json");
@@ -63,16 +63,16 @@ export function gateConfigFiles({ harness, file }) {
   });
 }
 
-// I-13: under none the gate lets code edits through once the proposal is approved, until it is applied; under required
+// I13: under none the gate lets code edits through once the proposal is approved, until it is applied; under required
 // and warn the rule is the one it was (approved, proofs derived, and not passed since the last edit).
 export function gateEnforcement({ level, approved, proofs, run, stale, applied }) {
   // The phase of the current proposal, as snapshot() gives it: an applied proposal is no longer current.
-  const proposal = { hash: approved ? "sha256:approved" : undefined, proofs: proofs ? [{ id: "P-001.PF-01" }] : [], lastRun: run === "none" ? undefined : { ok: run === "ok" } };
+  const proposal = { hash: approved ? "sha256:approved" : undefined, proofs: proofs ? [{ slug: "p-001-pf-01" }] : [], lastRun: run === "none" ? undefined : { ok: run === "ok" } };
   const phase = applied ? "no-proposal" : phaseOf(proposal, stale);
   return { allowEdit: allowsCodeEdits(phase, level) };
 }
 
-// I-14: the plugin acts only where .lastro.yaml has a plugin key without enabled: false, and reads its options there.
+// I14: the plugin acts only where .lastro.yaml has a plugin key without enabled: false, and reads its options there.
 export function pluginActivation({ pluginKey, maxIterations }) {
   return withRepo(
     (cli) => {

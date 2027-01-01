@@ -1,0 +1,56 @@
+{
+  "id": "PRF609",
+  "slug": "spaces-are-not-rename",
+  "name": "Espaços não são renome",
+  "description": "Um nome igual ao atual, ou só com espaços nas pontas, não guarda renamedFrom.",
+  "intent": "show-feature-renames-in-review.I2",
+  "model": "rename_tracking",
+  "subject": "rename_tracking",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "or",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.answerName"
+            },
+            {
+              "const": "same"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.answerName"
+            },
+            {
+              "const": "padded"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "not",
+      "args": [
+        {
+          "var": "out.renamedFrom"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Espaços no começo ou no fim",
+    "não contam como renome"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

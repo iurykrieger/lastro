@@ -1,0 +1,57 @@
+{
+  "id": "PRF700",
+  "slug": "not-applied-restores-nothing",
+  "name": "Sem apply não há o que desfazer",
+  "description": "Uma proposta que não foi aplicada é extraída de novo sem mexer nas features.",
+  "intent": "iterate-on-drafts-and-amend-until-merged.I13",
+  "model": "dm_amend",
+  "subject": "dm_amend",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "in",
+          "args": [
+            {
+              "var": "in.status"
+            },
+            {
+              "const": "open"
+            },
+            {
+              "const": "proved"
+            }
+          ]
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "in.sealed"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "not",
+      "args": [
+        {
+          "var": "out.restored"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Before re-extracting an applied proposal",
+    "review carries over as for any re-extraction",
+    "restores the features it modified or removed"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

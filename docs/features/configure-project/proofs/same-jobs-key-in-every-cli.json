@@ -1,0 +1,43 @@
+{
+  "id": "PRF786",
+  "slug": "same-jobs-key-in-every-cli",
+  "name": "As três CLIs recusam a mesma chave",
+  "description": "Go e .NET recusam um proofs.jobs inválido com o mesmo erro e o mesmo código de saída.",
+  "intent": "provar-mais-rapido.I2",
+  "model": "speed_parity",
+  "subject": "speed_parity",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.case"
+        },
+        {
+          "const": "bad-config"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.same"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "de proofs.jobs",
+    "de proofs.jobs"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

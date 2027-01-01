@@ -1,0 +1,5 @@
+{
+  "name": "dt_strip",
+  "module": "./apps/review/subjects/decisions-tab.mjs",
+  "export": "pendingStrip"
+}

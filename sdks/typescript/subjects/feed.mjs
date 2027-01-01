@@ -1,4 +1,4 @@
-// P-mudancas-em-feed's SDK side as subjects Lastro can prove: a demonstration needs one sentence for each side it has,
+// mudancas-em-feed's SDK side as subjects Lastro can prove: a demonstration needs one sentence for each side it has,
 // a thread keeps its type and blocks approval until it is resolved, and an agent only replies, showing what it changed.
 // The models are in docs/models/M-cf_*.json.
 import { readFileSync } from "node:fs";
@@ -7,24 +7,24 @@ import { DEFAULT_POLICY, checkDemonstrations, pendingProposal, proposalFromExtra
 
 const SHIPPING = fileURLToPath(new URL("../../../apps/docs/examples/shipping/", import.meta.url));
 const extracted = () =>
-  proposalFromExtraction({ id: "P-001", prose: readFileSync(SHIPPING + "prose.md", "utf8"), submittedBy: "sam", features: [], policy: DEFAULT_POLICY }, JSON.parse(readFileSync(SHIPPING + "answers/propose.json", "utf8")));
-const ON = "P-001.I-01";
+  proposalFromExtraction({ slug: "p-001", prose: readFileSync(SHIPPING + "prose.md", "utf8"), submittedBy: "sam", features: [], policy: DEFAULT_POLICY }, JSON.parse(readFileSync(SHIPPING + "answers/propose.json", "utf8")));
+const ON = "p-001.I1";
 
 /** Whether `lastro demonstrate` takes an answer with one demonstration. */
 export function captions({ kind, status, hasBefore, hasAfter, saysBefore, saysAfter }) {
-  const file = (side) => [`.lastro/demonstrations/P-001/${side}.png`];
+  const file = (side) => [`.lastro/demonstrations/p-001/${side}.png`];
   const built = status === "built";
   const d = {
-    intent: ON, feature: "F-001", kind, title: "t", status, tools: [],
+    intent: ON, feature: "free-shipping", kind, title: "t", status, tools: [],
     captions: { before: saysBefore ? "The fee is 15." : "", after: saysAfter ? "The fee is 0." : " " },
     before: built && kind === "screenshot" && hasBefore ? file("before") : [],
     after: built && kind === "screenshot" && hasAfter ? file("after") : [],
     rows: built && kind === "examples" ? [{ input: "100", before: "15", after: "0", changed: true }] : [],
     steps: [{ step: "s", ok: built, missing: built ? "" : "a browser" }],
   };
-  const p = { id: "P-001", intents: [{ id: ON, feature: "F-001", status: "proposed", change: "modify" }], features: [{ feature: "F-001", change: "modify", intents: [ON] }] };
+  const p = { slug: "p-001", intents: [{ id: ON, feature: "free-shipping", status: "proposed", change: "modify" }], features: [{ feature: "free-shipping", change: "modify", intents: [ON] }] };
   try {
-    checkDemonstrations(p, [{ intent: ON, feature: "F-001" }], { demonstrations: [d], tools: [] });
+    checkDemonstrations(p, [{ intent: ON, feature: "free-shipping" }], { demonstrations: [d], tools: [] });
     return { accepted: true };
   } catch {
     return { accepted: false };

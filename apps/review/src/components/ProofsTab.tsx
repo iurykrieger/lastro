@@ -3,7 +3,7 @@ import { Quote } from "lucide-react";
 import type { ProofEntry, ProofOutcome, Proposal, ProposalIntent } from "@lastro/sdk";
 import { Badge } from "@lastro/ui/components/ui/badge";
 import { Evidence } from "@/components/Evidence";
-import { Dot, IdPill, MenuAndContent, type Tone } from "@/components/Menu";
+import { Dot, IdPill, MenuAndContent, Slug, type Tone } from "@/components/Menu";
 import { NotRunRegressions } from "@/components/NotRun";
 import { Highlighted, ProofRule } from "@/components/ProofRule";
 import type { ProofRunRecord } from "@/lib/api-types";
@@ -21,14 +21,8 @@ const RESULT: Record<Result, { tone: Tone; en: string; pt: string; variant: "pro
   "not-run": { tone: "gray", en: "Not run yet", pt: "Ainda não rodou", variant: "outline" },
 };
 
-/**
- * A proof's part of an address: `PF-01` for the ids of old proposals (`P-001.PF-01`), and the whole id for today's
- * (`P-<proof>.F-<feature>`), whose last part names the feature and not the proof.
- */
-const proofKey = (id: string) => /\.(PF-\d+)$/.exec(id)?.[1] ?? id;
-
 export const proofPath = (p: Proposal, intent?: string, proof?: string) =>
-  `proposals/${p.id}/proofs${intent ? `/${shortId(intent)}` : ""}${proof ? `/${proofKey(proof)}` : ""}`;
+  `proposals/${p.slug}/proofs${intent ? `/${shortId(intent)}` : ""}${proof ? `/${proof}` : ""}`;
 
 const json = (v: unknown) => (typeof v === "string" ? v : JSON.stringify(v, null, 2));
 
@@ -53,7 +47,7 @@ function KindTag({ pf, o }: { pf: ProofEntry; o?: ProofOutcome }) {
 function IntentOverview({ p, it, outcomes, runs }: { p: Proposal; it: ProposalIntent; outcomes: Map<string, ProofOutcome>; runs: ProofRunRecord[] }) {
   const tx = useTx();
   const proofs = p.proofs.filter((pf) => pf.intent === it.id);
-  const results = proofs.map((pf) => resultOf(pf, outcomes.get(pf.id)));
+  const results = proofs.map((pf) => resultOf(pf, outcomes.get(pf.slug)));
   const n = (r: Result) => results.filter((x) => x === r).length;
   return (
     <div className="grid gap-4" data-testid="proofs-intent" data-intent={it.id}>
@@ -95,11 +89,11 @@ function IntentOverview({ p, it, outcomes, runs }: { p: Proposal; it: ProposalIn
               </thead>
               <tbody>
                 {proofs.map((pf) => {
-                  const o = outcomes.get(pf.id);
+                  const o = outcomes.get(pf.slug);
                   return (
-                    <tr key={pf.id} className="border-t">
+                    <tr key={pf.slug} className="border-t">
                       <td className="px-3 py-2">
-                        <a className="hover:underline" href={href(proofPath(p, it.id, pf.id))}>
+                        <a className="hover:underline" href={href(proofPath(p, it.id, pf.slug))}>
                           {tx(pf.name)}
                         </a>
                       </td>
@@ -112,7 +106,7 @@ function IntentOverview({ p, it, outcomes, runs }: { p: Proposal; it: ProposalIn
                       <td className="px-3 py-2">
                         <span className="flex flex-wrap items-center gap-1" data-testid="proof-runs">
                           {runs.map((r) => {
-                            const x = r.outcomes.find((y) => y.proof === pf.id);
+                            const x = r.outcomes.find((y) => y.proof === pf.slug);
                             if (!x) return null;
                             const label = `#${r.run} ${x.passed ? t("passing") : t("failing")}`;
                             return (
@@ -121,7 +115,7 @@ function IntentOverview({ p, it, outcomes, runs }: { p: Proposal; it: ProposalIn
                               </span>
                             );
                           })}
-                          {!runs.some((r) => r.outcomes.some((y) => y.proof === pf.id)) && <span className="text-xs text-muted-foreground">—</span>}
+                          {!runs.some((r) => r.outcomes.some((y) => y.proof === pf.slug)) && <span className="text-xs text-muted-foreground">—</span>}
                         </span>
                       </td>
                     </tr>
@@ -136,11 +130,11 @@ function IntentOverview({ p, it, outcomes, runs }: { p: Proposal; it: ProposalIn
             </h3>
             <ul className="grid gap-1 text-sm" data-testid="generated-tests">
               {proofs.map((pf) => (
-                <li key={pf.id} className="flex flex-wrap items-center gap-2 rounded-md border px-3 py-2">
+                <li key={pf.slug} className="flex flex-wrap items-center gap-2 rounded-md border px-3 py-2">
                   <span className="font-medium">{tx(pf.name)}</span>
-                  <span className="font-mono text-xs text-muted-foreground">.lastro/proof/{proofKey(pf.id)}-{pf.slug}.json</span>
+                  <span className="font-mono text-xs text-muted-foreground">.lastro/proof/{pf.slug}.json</span>
                   <span className="ml-auto text-xs text-muted-foreground">
-                    {t("from")} <a className="hover:underline" href={href(proofPath(p, it.id, pf.id))}>{tx(pf.name)}</a>
+                    {t("from")} <a className="hover:underline" href={href(proofPath(p, it.id, pf.slug))}>{tx(pf.name)}</a>
                   </span>
                 </li>
               ))}
@@ -160,10 +154,11 @@ function ProofDetail({ p, pf, o }: { p: Proposal; pf: ProofEntry; o?: ProofOutco
   const it = p.intents.find((i) => i.id === pf.intent);
   const payloads = payloadsOf(pf, o);
   return (
-    <div className="grid gap-4" data-testid="proof-detail" data-proof={pf.id}>
+    <div className="grid gap-4" data-testid="proof-detail" data-proof={pf.slug}>
       <section className="relative grid gap-2 rounded-xl border bg-card p-4">
-        <IdPill id={proofKey(pf.id).split(".")[0]!} className="absolute right-3 top-3" />
+        <IdPill id={pf.id} className="absolute right-3 top-3" />
         <h2 className="type-heading pr-16">{tx(pf.name)}</h2>
+        <Slug slug={pf.slug} />
         <div className="flex flex-wrap items-center gap-2">
           <KindTag pf={pf} o={o} />
           <ResultBadge r={resultOf(pf, o)} />
@@ -234,8 +229,8 @@ function ProofDetail({ p, pf, o }: { p: Proposal; pf: ProofEntry; o?: ProofOutco
 export function ProofsTab({ p, intent, proof, runs }: { p: Proposal; intent?: string; proof?: string; runs: ProofRunRecord[] }) {
   const tx = useTx();
   const outcomes = lastOutcomes(p, runs);
-  const it = intent ? p.intents.find((i) => i.id === intent || shortId(i.id) === intent) : p.intents[0];
-  const pf = proof && it ? p.proofs.find((x) => x.intent === it.id && (x.id === proof || proofKey(x.id) === proof)) : undefined;
+  const it = intent ? p.intents.find((i) => i.id === intent) : p.intents[0];
+  const pf = proof && it ? p.proofs.find((x) => x.intent === it.id && x.slug === proof) : undefined;
 
   const menu = (
     <ul className="grid gap-1">
@@ -256,13 +251,13 @@ export function ProofsTab({ p, intent, proof, runs }: { p: Proposal; intent?: st
             {proofs.length ? (
               <ul className="grid gap-0.5">
                 {proofs.map((x) => {
-                  const r = resultOf(x, outcomes.get(x.id));
+                  const r = resultOf(x, outcomes.get(x.slug));
                   return (
-                    <li key={x.id} data-testid="menu-proof" data-proof={x.id}>
+                    <li key={x.slug} data-testid="menu-proof" data-proof={x.slug}>
                       <a
-                        href={href(proofPath(p, i.id, x.id))}
-                        aria-current={pf?.id === x.id ? "page" : undefined}
-                        className={cn("flex min-w-0 items-center gap-2 rounded-md py-1 pl-6 pr-2 text-sm text-muted-foreground hover:bg-accent hover:text-foreground", pf?.id === x.id && "bg-accent text-foreground")}
+                        href={href(proofPath(p, i.id, x.slug))}
+                        aria-current={pf?.slug === x.slug ? "page" : undefined}
+                        className={cn("flex min-w-0 items-center gap-2 rounded-md py-1 pl-6 pr-2 text-sm text-muted-foreground hover:bg-accent hover:text-foreground", pf?.slug === x.slug && "bg-accent text-foreground")}
                       >
                         <Dot tone={RESULT[r].tone} label={t(RESULT[r].en)} />
                         <span className="min-w-0 flex-1 truncate">{tx(x.name)}</span>
@@ -300,7 +295,7 @@ export function ProofsTab({ p, intent, proof, runs }: { p: Proposal; intent?: st
               </ul>
             </section>
           )}
-          {pf ? <ProofDetail key={pf.id} p={p} pf={pf} o={outcomes.get(pf.id)} /> : it ? <IntentOverview p={p} it={it} outcomes={outcomes} runs={runs} /> : null}
+          {pf ? <ProofDetail key={pf.slug} p={p} pf={pf} o={outcomes.get(pf.slug)} /> : it ? <IntentOverview p={p} it={it} outcomes={outcomes} runs={runs} /> : null}
         </div>
       }
     />

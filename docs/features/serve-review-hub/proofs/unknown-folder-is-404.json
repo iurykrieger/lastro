@@ -1,0 +1,52 @@
+{
+  "id": "PRF618",
+  "slug": "unknown-folder-is-404",
+  "name": "Pasta que não é worktree responde 404",
+  "description": "Um nome de pasta que não é worktree do repositório responde 404.",
+  "intent": "persistent-review-server.I3",
+  "model": "hub_worktrees",
+  "subject": "hub_worktrees",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "implies",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.folder"
+            },
+            {
+              "const": "not-a-worktree"
+            }
+          ]
+        },
+        {
+          "op": "and",
+          "args": [
+            {
+              "var": "out.notFound"
+            },
+            {
+              "op": "not",
+              "args": [
+                {
+                  "var": "out.served"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Um nome de pasta que não é worktree do repositório responde 404."
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

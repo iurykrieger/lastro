@@ -2,7 +2,7 @@ package lastro
 
 // Proofs derived straight from the established features (`lastro-go derive --features`), ported from the TS
 // SDK's feature-proofs.ts. A feature's description was already reviewed: these proofs need no proposal and no
-// intents. Each is named by its slug and its feature (P-<proof-slug>.F-<feature-slug>), starts pending, and becomes a regression test once
+// intents. Each is named by its slug, unique in the repository, starts pending, and becomes a regression test once
 // they pass. A failing one goes to the user, never back to the code.
 
 import (
@@ -25,7 +25,7 @@ func PassedProofs(u Feature) []ProofEntry {
 	return out
 }
 
-// IsFeatureList reports whether s is a comma-separated list of feature ids ("F-cart,F-checkout").
+// IsFeatureList reports whether s is a comma-separated list of features, by slug or id ("cart,F81").
 func IsFeatureList(s string) bool {
 	return rust[bool]("isFeatureList", s)
 }
@@ -36,7 +36,7 @@ func FeatureTargets(features []Feature, ids []string) ([]Feature, error) {
 	chosen, err := call[[]string]("featureTargets", features, ids)
 	out := make([]Feature, 0, len(chosen))
 	for _, id := range chosen {
-		out = append(out, features[slices.IndexFunc(features, func(f Feature) bool { return f.ID == id })])
+		out = append(out, features[slices.IndexFunc(features, func(f Feature) bool { return f.Slug == id })])
 	}
 	return out, err
 }

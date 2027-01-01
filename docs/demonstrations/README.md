@@ -17,7 +17,7 @@ to do that in this repository: one file per demonstration kind, and this one for
 
 ## Intent kinds
 
-Each intent carries one or more kinds from Lastro's fixed list (P-intent-kinds). Lastro defines the kinds and the demonstration
+Each intent carries one or more kinds from Lastro's fixed list (proposal `intent-kinds`). Lastro defines the kinds and the demonstration
 each one requires; this folder says how this repository builds each demonstration. An intent's required
 demonstrations are the union of what its kinds require: `lastro demonstrate` hands the agent each intent's `kinds`,
 its `required` demonstrations and the guide of each, and refuses an answer that leaves a required one out (built, or
@@ -43,7 +43,7 @@ marked `missing`, and `lastro demonstrate <P> --setup` asks it to write that gui
 ## Where files go
 
 Everything goes under `.lastro/demonstrations/<P>/`, and nowhere else. Name files `<intent>-<what>-before.<ext>` and
-`<intent>-<what>-after.<ext>`; a feature's global demonstration uses the feature id (`F-<slug>-walkthrough-after.webm`).
+`<intent>-<what>-after.<ext>`; a feature's global demonstration uses the feature's slug (`<slug>-walkthrough-after.webm`).
 List the paths, relative to the repository root, in the answer's `before` and `after`. A side that does not exist (the
 before of a new feature) stays empty. `.lastro/` is out of git: never commit these files.
 
@@ -80,10 +80,10 @@ The real `.lastro/` rarely has what a screen needs: failing runs, demonstrations
 review app's fixture workspace, `apps/review/e2e/.work/.lastro`. Running `npm run test:e2e -w @lastro/review` once
 writes it (`resetWorkspace` in `apps/review/e2e/fixture.ts`). Its proposals cover the usual cases:
 
-- P-002: in review, with demonstrations;
-- P-003: proof runs with failures;
-- P-004: payloads;
-- P-005: proofs and sentences.
+- raise-free-shipping-threshold: in review, with demonstrations;
+- discount-codes: proof runs with failures;
+- order-counter: payloads;
+- express-fee: proofs and sentences.
 
 ## Tools
 

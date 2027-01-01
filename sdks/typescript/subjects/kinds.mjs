@@ -2,6 +2,7 @@
 // each kind requires one type of demonstration, `lastro demonstrate` hands the agent kinds, required demonstrations
 // and the repository's guides, refuses an incomplete answer and waits for the required ones before a feature's global
 // demonstration; plus the facts that keep the three SDKs and the docs in step. The models are in docs/models/M-ik_*.json.
+import "./commands.mjs";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

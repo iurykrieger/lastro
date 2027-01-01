@@ -1,0 +1,5 @@
+{
+  "name": "tests_of_commands",
+  "module": "./sdks/typescript/subjects/tests.mjs",
+  "export": "testsOfCommands"
+}

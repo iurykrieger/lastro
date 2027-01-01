@@ -2,6 +2,7 @@
 // proposals built through the SDK (extract, review, approve, derive, prove, apply), the CLI's `status` on throwaway
 // workspaces, the shared fixture the Go and .NET SDKs check, and the UI tests that keep the graph and the boards.
 // The models are in .lastro/models/.
+import "./commands.mjs";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

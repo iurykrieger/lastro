@@ -2,6 +2,7 @@
 // the reports, apply with waived regressions and the waiver itself, as subjects Lastro can prove. Each export takes a
 // model's inputs (docs/models/M-<name>.json) and runs the real SDK and CLI (dist/, so build it first with
 // `npm run build -w lastro`) to produce the model's outputs.
+import "./commands.mjs";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

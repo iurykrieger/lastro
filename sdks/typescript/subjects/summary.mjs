@@ -1,6 +1,7 @@
 // The proposal's summary and the problem it states (summary-instead-of-receipt) as subjects Lastro can prove. Each
 // export takes a model's inputs (docs/models/M-su_*.json) and runs the real SDK and CLI (dist/, so build it first with
 // `npm run build -w lastro`) to produce the model's outputs.
+import "./commands.mjs";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

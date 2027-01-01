@@ -1,6 +1,7 @@
 // Carrying a proposal between machines (carry-proposal-between-machines) as subjects Lastro can prove: each export
 // takes a model's inputs (docs/models/M-bundle_*.json), builds a workspace in a temporary folder and runs the real
 // `lastro export` and `lastro import` through the CLI's main (dist/, so build it first with `npm run build -w lastro`).
+import "./commands.mjs";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

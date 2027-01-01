@@ -1,11 +1,12 @@
-// Runs the code under proof for the engine: one JSON message per line in, one answer per line out.
+// Runs the code under proof for the engine: one JSON message per line in, one answer per line out. What the code prints
+// goes to the same place, before its answer: that is how the engine knows which input it was for.
 import { createInterface } from "node:readline";
 import { pathToFileURL } from "node:url";
 
 const out = process.stdout.write.bind(process.stdout);
-// What the code prints goes to stderr: stdout belongs to the answers.
-process.stdout.write = process.stderr.write.bind(process.stderr);
-const say = (lastro, rest) => out("\n" + JSON.stringify({ lastro, ...rest }) + "\n");
+process.stderr.write = out;
+// The next input waits until this answer is out, so that nothing it prints gets ahead.
+const say = (lastro, rest) => new Promise((done) => out("\n" + JSON.stringify({ lastro, ...rest }) + "\n", done));
 const message = (e) => (e instanceof Error ? e.message : String(e));
 
 let code;
@@ -14,10 +15,10 @@ for await (const line of createInterface({ input: process.stdin })) {
   try {
     if (m.lastro === "open") {
       code = (await import(pathToFileURL(m.module).href))[m.export];
-      say(typeof code === "function" ? "ready" : "missing");
-    } else say("answer", { output: (await code(m.input)) ?? null });
+      await say(typeof code === "function" ? "ready" : "missing");
+    } else await say("answer", { output: (await code(m.input)) ?? null });
   } catch (e) {
-    say(e instanceof Error && e.name === "LastroSetupError" ? "setup" : "error", { message: message(e) });
+    await say(e instanceof Error && e.name === "LastroSetupError" ? "setup" : "error", { message: message(e) });
   }
 }
 process.exit(0);

@@ -125,7 +125,7 @@ fn workspace(ws: &Workspace, method: &str, a: &Args) -> Fail<J> {
         "stages" => ws.stages(a.j(0)).into(),
         "runs" => ws.runs(a.j(0)).into(),
         "appendRun" => {
-            ws.append_run(a.j(0), a.j(1))?;
+            ws.append_run(a.j(0), a.j(1), &[])?;
             ws.runs(a.j(0)).pop().into()
         }
         "demonstrationSet" => ws.demonstrations(a.j(0))?,

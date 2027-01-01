@@ -7,19 +7,24 @@
 //! {"lastro": "setup", "message": ...}     the code cannot run on this machine
 //! ```
 //!
+//! What the code prints, on stdout or stderr, comes in the same pipe: whatever is there before an answer was printed for
+//! that input.
+//!
 //! Any program can be the code (`--cmd`): it reads the bare input, one per line, and writes the bare output; to say it
-//! failed it writes one of the last two lines. A recorded table (`--table`) needs no program at all.
+//! failed it writes one of the last two lines. What it writes to stderr goes to the terminal: nothing says which input it
+//! was for. A recorded table (`--table`) needs no program at all.
 
 use super::{env, program, read_json, resolve, text};
-use crate::js::{canonical, json, Get, J};
+use crate::js::{canonical, json, Get, Set, J};
 use crate::lsl::Env;
 use crate::oracle::Row;
 use crate::pipeline::Fail;
 use std::collections::HashMap;
-use std::io::{BufRead, BufReader, Write};
+use std::io::{BufRead, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
-use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
+use std::process::{Child, ChildStdin, Command, Stdio};
 use std::sync::{Arc, Mutex};
+use std::sync::mpsc::{sync_channel, Receiver, RecvTimeoutError};
 use std::time::{Duration, Instant};
 
 /// Set for the code under proof: a Lastro run inside it does not split the machine again by default.
@@ -102,10 +107,62 @@ fn table(path: &Path) -> Fail<HashMap<String, J>> {
     Ok(read_json(path)?.as_array().ok_or_else(|| format!("{}: a recorded table is a list of {{input, output}}", path.display()))?.iter().map(|r| (canonical(r.at("input")), r.clone())).collect())
 }
 
+/// Characters kept of what the code printed for one input.
+const PRINTED: usize = 20_000;
+
+/// What the code printed since its last answer.
+#[derive(Default)]
+struct Printed {
+    text: String,
+    chars: usize,
+}
+
+impl Printed {
+    fn push(&mut self, s: &str) {
+        self.chars += s.chars().count();
+        // Enough bytes for more characters than are kept, whatever they are.
+        if self.text.len() <= 4 * PRINTED {
+            self.text.push_str(s);
+        }
+    }
+
+    /// Each of our runners starts its answer on a line of its own: that line break is not the code's.
+    fn end(&mut self) {
+        self.chars = self.chars.saturating_sub(1);
+        if self.text.ends_with('\n') {
+            self.text.pop();
+        }
+    }
+
+    /// `printed`, and `cut` with how many characters there were when it is not all of them.
+    fn onto(mut self, row: J) -> J {
+        if self.chars == 0 {
+            return row;
+        }
+        if self.chars > PRINTED {
+            let end = self.text.char_indices().nth(PRINTED).map_or(self.text.len(), |x| x.0);
+            self.text.truncate(end);
+        }
+        row.with("printed", self.text).with_if(self.chars > PRINTED, "cut", self.chars)
+    }
+}
+
+/// The lines of a pipe, read as they come.
+fn lines(from: Box<dyn Read + Send>) -> Receiver<Vec<u8>> {
+    let (to, lines) = sync_channel(1024);
+    std::thread::spawn(move || {
+        let mut from = BufReader::new(from);
+        let mut line = vec![];
+        while from.read_until(b'\n', &mut line).is_ok_and(|n| n > 0) && to.send(std::mem::take(&mut line)).is_ok() {}
+    });
+    lines
+}
+
 struct Process {
     child: Child,
     input: Option<ChildStdin>,
-    output: BufReader<ChildStdout>,
+    output: Receiver<Vec<u8>>,
+    printed: Printed,
     /// It runs a program of Lastro's, whose answers are marked; otherwise a line is the output itself.
     ours: bool,
     opened: String,
@@ -114,31 +171,58 @@ struct Process {
 
 impl Process {
     fn start(mut c: Command, ours: bool) -> Fail<Process> {
-        c.env(INSIDE, "1").stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::inherit());
         let name = c.get_program().to_string_lossy().into_owned();
-        let mut child = c.spawn().map_err(|e| format!("cannot start {name} to run the code under proof: {e}"))?;
-        let (input, output) = (child.stdin.take(), BufReader::new(child.stdout.take().expect("piped")));
-        Ok(Process { child, input, output, ours, opened: String::new(), answered: false })
+        let failed = |e: std::io::Error| format!("cannot start {name} to run the code under proof: {e}");
+        c.env(INSIDE, "1").stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::inherit());
+        let mut all = None;
+        if ours {
+            let (from, to) = std::io::pipe().map_err(failed)?;
+            c.stdout(to.try_clone().map_err(failed)?).stderr(to);
+            all = Some(from);
+        }
+        let mut child = c.spawn().map_err(failed)?;
+        // Its end of the pipe closes here, so that the pipe ends with the process.
+        drop(c);
+        let input = child.stdin.take();
+        let output: Box<dyn Read + Send> = match all {
+            Some(from) => Box::new(from),
+            None => Box::new(child.stdout.take().expect("piped")),
+        };
+        Ok(Process { child, input, output: lines(output), printed: Printed::default(), ours, opened: String::new(), answered: false })
     }
 
-    /// The next answer; None when the process ended.
+    /// The next line; None when the process ended. Something it started may still hold the pipe, which then has no end.
+    fn line(&mut self) -> Option<Vec<u8>> {
+        loop {
+            let gone = !matches!(self.child.try_wait(), Ok(None));
+            match self.output.recv_timeout(Duration::from_millis(200)) {
+                Ok(line) => return Some(line),
+                Err(RecvTimeoutError::Timeout) if !gone => {}
+                Err(_) => return None,
+            }
+        }
+    }
+
+    /// The next answer; None when the process ended. What came before it is in `printed`.
     fn read(&mut self) -> Option<J> {
         loop {
-            let mut line = vec![];
-            if self.output.read_until(b'\n', &mut line).unwrap_or(0) == 0 {
-                return None;
-            }
-            let line = String::from_utf8_lossy(&line);
-            let line = line.trim();
-            if line.is_empty() {
+            let line = self.line()?;
+            let raw = String::from_utf8_lossy(&line);
+            let line = raw.trim();
+            if line.is_empty() && !self.ours {
                 continue;
             }
-            let v: Option<J> = serde_json::from_str(line).ok();
+            let v: Option<J> = if line.starts_with('{') { serde_json::from_str(line).ok() } else { None };
             match v {
-                Some(v) if v.has("lastro") => return Some(v),
-                // Something the code started wrote straight to the terminal.
-                _ if self.ours => eprintln!("{line}"),
-                Some(v) if v.is_object() || v.is_null() => return Some(json!({ "lastro": "answer", "output": v })),
+                Some(v) if ["ready", "missing", "answer", "error", "setup"].contains(&v.s("lastro")) => {
+                    self.printed.end();
+                    return Some(v);
+                }
+                // A process the code left running wrote in the middle of it: waiting would never end.
+                _ if self.ours && line.starts_with("{\"lastro\":\"answer\"") => return Some(json!({ "lastro": "setup", "message": "something the code left running wrote over its answer" })),
+                _ if self.ours => self.printed.push(&raw),
+                Some(v) => return Some(json!({ "lastro": "answer", "output": v })),
+                None if line == "null" => return Some(json!({ "lastro": "answer", "output": null })),
                 _ => return Some(json!({ "lastro": "error", "message": format!("the code answered {line}, which is not a JSON object") })),
             }
         }
@@ -260,16 +344,18 @@ impl Runners {
             Some("ready") => p.opened = what,
             Some("missing") => return Err(c.absent()),
             Some(_) => return Err(format!("{}: {}", c.label, said.map(|s| s.s("message").to_string()).unwrap_or_default())),
-            None => return Err(format!("the process that loads {} ended before it answered", c.label)),
+            None => return Err(format!("the process that loads {} ended before it answered\n{}", c.label, p.printed.text).trim_end().into()),
         }
+        p.printed = Printed::default();
         Ok(p)
     }
 
-    /// Runs the code on each input. It stops at the first one that says the code cannot run on this machine.
+    /// Runs the code on each input: `{input, output | error | setup, printed?, cut?, ms}`. It stops at the first one that says the code cannot run on this machine.
     pub fn run(&mut self, c: &Code, inputs: &[Env], ran: &(dyn Fn() + Sync)) -> Fail<Vec<J>> {
-        let row = |input: &Env, a: &J| match a.s("lastro") {
-            "answer" => json!({ "input": input, "output": a.at("output") }),
-            kind => json!({ "input": input, kind: a["message"] }),
+        let row = |input: &Env, a: &J, printed: Printed, took: Duration| match a.s("lastro") {
+            "answer" => printed.onto(json!({ "input": input, "output": a.at("output") })).with("ms", ms(took)),
+            "setup" => json!({ "input": input, "setup": a["message"] }),
+            kind => printed.onto(json!({ "input": input, kind: a["message"] })).with("ms", ms(took)),
         };
         if let How::Table(t) = &c.how {
             let of = |i: &Env| {
@@ -295,7 +381,7 @@ impl Runners {
                     }
                     pipe
                 });
-                let mut stopped = false;
+                let (mut stopped, mut since) = (false, Instant::now());
                 for i in left {
                     let Some(a) = p.read() else {
                         stopped = true;
@@ -303,7 +389,8 @@ impl Runners {
                     };
                     p.answered = true;
                     ran();
-                    out.push(row(i, &a));
+                    out.push(row(i, &a, std::mem::take(&mut p.printed), since.elapsed()));
+                    since = Instant::now();
                     if a.s("lastro") == "setup" {
                         stopped = true;
                         let _ = p.child.kill();
@@ -317,18 +404,23 @@ impl Runners {
                 break;
             }
             // Gone, or no use: the next input starts another process.
-            let gone = self.0.remove(&c.process()).expect("open");
+            let mut gone = self.0.remove(&c.process()).expect("open");
             if out.last().is_some_and(|r| r.has("setup")) {
                 break;
             }
             let why = format!("the process running {} ended before it answered", c.label);
             if !gone.answered {
-                return Err(why);
+                return Err(format!("{why}\n{}", gone.printed.text).trim_end().into());
             }
-            out.push(json!({ "input": inputs[out.len()], "error": why }));
+            out.push(std::mem::take(&mut gone.printed).onto(json!({ "input": inputs[out.len()], "error": why })));
         }
         Ok(out)
     }
+}
+
+/// Milliseconds, to the hundredth.
+fn ms(d: Duration) -> f64 {
+    (d.as_secs_f64() * 100_000.0).round() / 100.0
 }
 
 /// Rows as the engine takes them.
@@ -347,12 +439,15 @@ mod tests {
     #[test]
     fn node_answers_throws_and_dies() {
         let dir = std::env::temp_dir().join(format!("lastro-runner-{}", std::process::id()));
-        super::super::write(&dir.join("m.mjs"), "export const f = ({ n }) => { console.log('noise'); if (n === 2) throw new Error('two'); if (n === 3) process.exit(1); return { y: n * 2 }; }; export const s = () => { throw Object.assign(new Error('no gh'), { name: 'LastroSetupError' }); };").unwrap();
+        super::super::write(&dir.join("m.mjs"), "import { spawn } from 'node:child_process'; export const f = ({ n }) => { console.log('noise'); if (n === 2) throw new Error('two'); if (n === 3) { spawn(process.execPath, ['-e', 'setTimeout(() => {}, 9000)'], { stdio: 'inherit' }); process.exit(1); } return { y: n * 2 }; }; export const s = () => { throw Object.assign(new Error('no gh'), { name: 'LastroSetupError' }); };").unwrap();
         let code = |export: &str| Code::of(&dir, &json!({ "module": "./m.mjs", "export": export })).unwrap();
         let mut r = Runners::default();
+        let start = Instant::now();
         let got = r.run(&code("f"), &(1..=4).map(input).collect::<Vec<_>>(), &|| {}).unwrap();
         assert_eq!((got[0]["output"]["y"].as_i64(), got[1].s("error"), got[3]["output"]["y"].as_i64()), (Some(2), "two", Some(8)));
-        assert!(got[2].s("error").contains("ended before it answered"));
+        assert!(got.iter().all(|r| r.s("printed").starts_with("noise\n")) && got[0].s("printed") == "noise\n" && got[0].at("ms").is_number());
+        // What it left running holds its pipe, and is not waited for.
+        assert!(got[2].s("error").contains("ended before it answered") && start.elapsed() < Duration::from_secs(8));
         assert_eq!(r.run(&code("s"), &[input(1), input(2)], &|| {}).unwrap(), [json!({ "input": { "n": 1 }, "setup": "no gh" })]);
         assert!(r.run(&code("g"), &[input(1)], &|| {}).unwrap_err().contains("has no function export \"g\""));
         let _ = std::fs::remove_dir_all(&dir);

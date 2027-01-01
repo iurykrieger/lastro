@@ -1,6 +1,7 @@
 // The decision cores of proposal/v1 as subjects Lastro can prove: each export takes a model's inputs and runs the real
 // SDK (dist/, so build it first with `npm run build -w lastro`) to produce the model's outputs. The models are in
 // .lastro/models/; the proofs of P-001 name them and these subjects.
+import "./commands.mjs";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

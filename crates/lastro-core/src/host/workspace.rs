@@ -14,6 +14,7 @@
 //! .lastro/proposals/<slug>.json                  a proposal's record: intents, review, proofs
 //! .lastro/proposals/<slug>.summary.md            its summary, for the pull request
 //! .lastro/proposals/<slug>.runs.jsonl            every prove run, one JSON line each
+//! .lastro/tests/<slug>/<run>.jsonl               the tests of a prove run: one JSON line per model and subject
 //! .lastro/proposals/<slug>.stages.jsonl          every change of stage, one JSON line each
 //! .lastro/proposals/<slug>.demonstrations.json   its demonstrations and the steps tried
 //! .lastro/demonstrations/setup.json              the repository's demonstration tools and their status
@@ -645,6 +646,7 @@ impl Workspace {
     pub fn replace_files(&self, p: &J, files: &[File]) -> Fail<()> {
         self.adopt(p)?;
         RECORDS.iter().chain(&[".receipt.md"]).for_each(|ext| remove(&self.record(p, ext)));
+        remove(&self.tests_of(p));
         ["", "P-"].iter().for_each(|old| remove(&self.file(&format!("docs/{old}{}", p.s("slug")))));
         files.iter().try_for_each(|f| write(&self.file(&f.path), &f.bytes))?;
         write(&self.document(p), summary::document(p))
@@ -666,16 +668,40 @@ impl Workspace {
         l
     }
 
-    /// Logs a prove run with its time and commit: times live only here, never in hashed files.
-    pub fn append_run(&self, p: &J, run: &J) -> Fail<()> {
+    /// Logs a prove run with its time and commit, and keeps its tests: times live only here, never in hashed files.
+    pub fn append_run(&self, p: &J, run: &J, tests: &[J]) -> Fail<()> {
         let commit = git(&self.root, &["rev-parse", "HEAD"]).map(|c| c.trim().to_string());
         let dirty = commit.is_some() && git(&self.root, &["status", "--porcelain"]).is_some_and(|s| !s.trim().is_empty());
-        let mut r = json!({ "run": self.runs(p).len() + 1, "at": now() }).with_if(commit.is_some(), "commit", commit).with_if(dirty, "dirty", true);
+        let n = self.runs(p).len() + 1;
+        let mut r = json!({ "run": n, "at": now() }).with_if(commit.is_some(), "commit", commit).with_if(dirty, "dirty", true);
         for k in ["ok", "outcomes", "regressions", "notRun", "replacedStillPass", "unproved"] {
             r.put(k, run[k].clone());
         }
         self.adopt(p)?;
+        if !tests.is_empty() {
+            write(&self.tests_of(p).join(format!("{n}.jsonl")), tests.iter().map(|t| compact(t) + "\n").collect::<String>())?;
+        }
         append(&self.record(p, ".runs.jsonl"), &compact(&r))
+    }
+
+    fn tests_of(&self, p: &J) -> PathBuf {
+        self.file(&format!("tests/{}", p.s("slug")))
+    }
+
+    /// The recorded tests of one proof in a run, with the others of its model and subject: null when the run has none of
+    /// it, None when the run recorded nothing.
+    pub fn tests(&self, p: &J, run: u64, proof: &str) -> Option<J> {
+        let all = read_text(&self.tests_of(p).join(format!("{run}.jsonl"))).ok()?;
+        let slug = format!("\"slug\":{}", J::from(proof));
+        let of = |l: &str| serde_json::from_str::<J>(l).ok().filter(|t| t.list("proofs").iter().any(|x| x.s("slug") == proof));
+        // Only the line that can have it is read whole: a run may hold many megabytes.
+        Some(all.lines().filter(|l| l.contains(&slug)).find_map(of).unwrap_or(J::Null))
+    }
+
+    /// Once the proposal is applied only the last run keeps its tests.
+    pub fn keep_last_tests(&self, p: &J) {
+        let (dir, last) = (self.tests_of(p), format!("{}.jsonl", self.runs(p).len()));
+        names(&dir).iter().filter(|n| **n != last).for_each(|n| remove(&dir.join(n)));
     }
 
     /// Writes a proposal's summary and says where.

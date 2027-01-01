@@ -7,7 +7,7 @@ use super::{env, names, now, read, read_json, write};
 use crate::choose::TOOLS;
 use crate::js::{canonical, hash_of, json, sha256_hex, Get, Map, Set, J};
 use crate::oracle::Oracle;
-use crate::pipeline::prove::{outcome, shown_inputs, work, Listed, Pair};
+use crate::pipeline::prove::{outcome, work, Listed, Pair};
 use crate::pipeline::Fail;
 use crate::tools;
 use crate::verify::Options;
@@ -37,7 +37,7 @@ pub struct Setup<'a> {
     pub code: BTreeMap<String, Code>,
     pub jobs: usize,
     pub root: PathBuf,
-    /// Where results are kept to reuse.
+    /// Where results are kept to reuse: this index, and one file with the tests of each pair in the folder of its name.
     pub store: PathBuf,
     pub fresh: bool,
     /// Called with the number of runs of the code, every hundred of them.
@@ -49,9 +49,17 @@ pub struct Setup<'a> {
 /// What the code answered in a run, by subject and by input (as canonical text).
 pub type Answers = HashMap<String, HashMap<String, J>>;
 
-/// Runs the proofs: `(outcomes in the order of the list, charts by model, what the code answered)`. `draw` asks for the
-/// diagram of each state machine the proposal's own proofs check.
-pub fn run(set: &[Listed], s: &Setup, draw: bool) -> Fail<(Vec<J>, J, Answers)> {
+/// What a run gives: the outcomes in the order of the list, the charts by model, what the code answered, and the tests of
+/// each pair, `{proofs: [{slug, check}], model, subject, reusedFrom?, rows}`.
+pub struct Ran {
+    pub outcomes: Vec<J>,
+    pub charts: J,
+    pub answers: Answers,
+    pub tests: Vec<J>,
+}
+
+/// Runs the proofs. `draw` asks for the diagram of each state machine the proposal's own proofs check.
+pub fn run(set: &[Listed], s: &Setup, draw: bool) -> Fail<Ran> {
     let work = work(set, s.models, &s.code.keys().cloned().collect::<Vec<_>>());
     let mut outcomes: Vec<(usize, J)> = work.known.iter().map(|(i, r)| (*i, outcome(set[*i], r, &J::Null))).collect();
     outcomes.extend(work.driven.iter().map(|&i| (i, outcome(set[i], &(s.drive)(set[i].0), &J::Null))));
@@ -86,8 +94,8 @@ pub fn run(set: &[Listed], s: &Setup, draw: bool) -> Fail<(Vec<J>, J, Answers)> 
     }
     let results: Vec<J> = results.into_iter().map(|r| r.expect("every pair ran")).collect();
     store.keep(&list, &todo, &results)?;
-    let (mut charts, mut answers) = (json!({}), Answers::new());
-    for (p, r) in work.pairs.iter().zip(&results) {
+    let (mut charts, mut answers, mut tests) = (json!({}), Answers::new(), vec![]);
+    for ((p, t), r) in work.pairs.iter().zip(&list).zip(results) {
         for x in r.list("outcomes") {
             let i = *p.proofs.iter().find(|&&i| set[i].0["slug"] == x["proof"]).expect("a proof of the pair");
             outcomes.push((i, outcome(set[i], x, r.at("reusedFrom"))));
@@ -97,9 +105,13 @@ pub fn run(set: &[Listed], s: &Setup, draw: bool) -> Fail<(Vec<J>, J, Answers)> 
         }
         let table = answers.entry(p.subject.clone()).or_default();
         table.extend(r.list("rows").iter().map(|x| (canonical(x.at("input")), x.clone())));
+        // One that could not run on this machine is no test.
+        let rows: J = r.list("rows").iter().filter(|x| !x.has("setup")).cloned().collect();
+        let proofs: Vec<J> = t.proofs.iter().map(|x| json!({ "slug": x["slug"], "check": x["check"] })).collect();
+        tests.push(json!({ "proofs": proofs, "model": t.model, "subject": p.subject }).with_if(r.has("reusedFrom"), "reusedFrom", r.at("reusedFrom").clone()).with("rows", rows));
     }
     outcomes.sort_by_key(|x| x.0);
-    Ok((outcomes.into_iter().map(|x| x.1).collect(), charts, answers))
+    Ok(Ran { outcomes: outcomes.into_iter().map(|x| x.1).collect(), charts, answers, tests })
 }
 
 struct Todo<'a> {
@@ -263,6 +275,11 @@ impl<'a> Store<'a> {
         Some(hash_of(&json!({ "engine": self.engine, "subject": subject, "sources": sources, "model": t.model, "proofs": proofs, "drawn": t.drawn })))
     }
 
+    /// The file with the tests of a pair's kept result.
+    fn tests(&self, pair: &str) -> PathBuf {
+        self.s.store.with_extension("").join(format!("{}.json", &sha256_hex(pair.as_bytes())[..16]))
+    }
+
     fn find(&mut self, t: &Todo) -> Option<J> {
         let key = self.key(t);
         self.keys.insert(t.name.clone(), key.clone());
@@ -270,8 +287,10 @@ impl<'a> Store<'a> {
         if key.is_none() || kept.at("key").as_str() != key.as_deref() {
             return None;
         }
+        // Written before the index, for the same key: without them the pair runs again.
+        let tests = read_json(&self.tests(&t.name)).ok().filter(|x| x["key"] == kept["key"])?;
         let outcomes: Vec<J> = kept.list("outcomes").iter().map(|x| x.clone().with("passed", true)).collect();
-        Some(json!({ "outcomes": outcomes, "rows": kept["rows"], "reusedFrom": kept["at"] }).with_if(kept.has("chart"), "chart", kept.at("chart").clone()))
+        Some(json!({ "outcomes": outcomes, "rows": tests["rows"], "reusedFrom": kept["at"] }).with_if(kept.has("chart"), "chart", kept.at("chart").clone()))
     }
 
     fn keep(&mut self, list: &[Todo], ran: &[usize], results: &[J]) -> Fail<()> {
@@ -282,12 +301,13 @@ impl<'a> Store<'a> {
             let key = self.keys.get(&t.name).cloned().flatten();
             if key.is_some() && outcomes.len() == t.proofs.len() && outcomes.iter().all(|x| x.filled("passed")) {
                 let short = |x: &J| json!({ "proof": x["proof"], "verdict": x["verdict"] }).with_if(x.filled("note"), "note", x.at("note").clone());
-                let shown: std::collections::HashSet<String> = shown_inputs(t.model, &t.proofs).unwrap_or_default().into_iter().collect();
-                let rows: Vec<&J> = r.list("rows").iter().filter(|x| shown.contains(&canonical(x.at("input")))).collect();
-                let kept = json!({ "key": key, "at": now(), "outcomes": outcomes.iter().map(short).collect::<Vec<_>>(), "rows": rows }).with_if(r.has("chart"), "chart", r.at("chart").clone());
+                write(&self.tests(&t.name), json!({ "key": key, "rows": r["rows"] }).to_string() + "\n")?;
+                let kept = json!({ "key": key, "at": now(), "outcomes": outcomes.iter().map(short).collect::<Vec<_>>() }).with_if(r.has("chart"), "chart", r.at("chart").clone());
                 self.pairs.insert(t.name.clone(), kept);
             } else if self.pairs.shift_remove(&t.name).is_none() {
                 continue;
+            } else {
+                let _ = std::fs::remove_file(self.tests(&t.name));
             }
             changed = true;
         }
@@ -295,7 +315,7 @@ impl<'a> Store<'a> {
             return Ok(());
         }
         let tmp = self.s.store.with_extension(format!("json.{}.tmp", std::process::id()));
-        write(&tmp, json!({ "lastro": "reuse/v1", "pairs": self.pairs }).to_string() + "\n")?;
+        write(&tmp, json!({ "lastro": "reuse/v2", "pairs": self.pairs }).to_string() + "\n")?;
         std::fs::rename(&tmp, &self.s.store).map_err(|e| format!("{}: {e}", self.s.store.display()))
     }
 }

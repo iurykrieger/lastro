@@ -2,6 +2,7 @@
 // as subjects Lastro can prove: each export takes a model's inputs (docs/models/M-<name>.json) and runs the real CLI
 // (dist/src/cli.js, in process) or workspace on a throwaway repository, or reads this repository's own files. Build
 // first with `npm run build -w lastro`.
+import "./commands.mjs";
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

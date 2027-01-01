@@ -344,11 +344,3 @@ pub fn features_after(features: &[J], outcomes: Vec<J>) -> J {
 pub fn reused(outcomes: &[J]) -> Vec<J> {
     outcomes.iter().filter(|x| x.filled("reusedFrom")).map(|x| json!({ "proof": x["proof"], "at": x["reusedFrom"] })).collect()
 }
-
-/// The inputs a pair's snapshots show, as canonical texts: a kept result keeps the code's answers for them.
-pub fn shown_inputs(model: &J, proofs: &[&J]) -> Option<Vec<String>> {
-    let m: crate::verify::Model = serde_json::from_value(model.clone()).ok()?;
-    let given = |x: &&&J| x.at("check").s("kind") == "scenario";
-    let scenarios: Vec<Env> = proofs.iter().filter(given).filter_map(|x| serde_json::from_value(x["check"]["input"].clone()).ok()).collect();
-    Some(super::snapshots::example_inputs(&m, &scenarios).0.iter().map(|e| canonical(&json!(e))).collect())
-}

@@ -1,0 +1,5 @@
+{
+  "name": "tests_results",
+  "module": "./sdks/typescript/subjects/tests.mjs",
+  "export": "testsResults"
+}

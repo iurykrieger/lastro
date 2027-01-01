@@ -2,6 +2,7 @@
 // time, and a pair in which nothing changed is reused, as subjects Lastro can prove. Each export takes a model's inputs
 // (docs/models/M-<name>.json) and runs the real SDK and CLIs (dist/, so build it first with `npm run build -w lastro`)
 // on a throwaway workspace whose code notes every run in a log.
+import "./commands.mjs";
 import { execFile } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

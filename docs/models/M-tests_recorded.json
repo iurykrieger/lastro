@@ -1,0 +1,58 @@
+{
+  "name": "tests_recorded",
+  "inputs": {
+    "kind": {
+      "type": "enum",
+      "values": [
+        "clause",
+        "scenario",
+        "machine"
+      ]
+    },
+    "role": {
+      "type": "enum",
+      "values": [
+        "proposal",
+        "regression"
+      ]
+    },
+    "code": {
+      "type": "enum",
+      "values": [
+        "right",
+        "wrong",
+        "throws",
+        "prints"
+      ]
+    }
+  },
+  "outputs": {
+    "every": {
+      "type": "bool",
+      "label": "one test per input the code ran on, no more"
+    },
+    "exact": {
+      "type": "bool",
+      "label": "input and output as the code received and returned them"
+    },
+    "error": {
+      "type": "bool",
+      "label": "a test has an error, the code's own message"
+    },
+    "printed": {
+      "type": "bool",
+      "label": "each test has what the code printed for its input, and nothing else"
+    },
+    "timed": {
+      "type": "bool",
+      "label": "every test says its milliseconds"
+    },
+    "sameVerdict": {
+      "type": "bool",
+      "label": "verdict, counterexample and note as when nothing is recorded"
+    },
+    "outOfGit": {
+      "type": "bool"
+    }
+  }
+}

@@ -1,6 +1,7 @@
 // The project's language (P-013, F-079) as subjects Lastro can prove: each export takes a model's inputs and runs the
 // real CLI (dist/src/cli.js, in process, so build it first with `npm run build -w lastro`) on a throwaway workspace,
 // answering the LLM steps by handoff. The models are in docs/models/.
+import "./commands.mjs";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

@@ -1,6 +1,7 @@
 // avisar-quando-a-revisao-termina as subjects Lastro can prove: the real wait (scripts/wake.mjs) and hooks on a
 // throwaway repository, with the review written to the proposal's file as the app and the CLI write it, and the review
 // server's reading of the wait. The models are in docs/models/M-wake_*.json.
+import "../../../sdks/typescript/subjects/commands.mjs";
 import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

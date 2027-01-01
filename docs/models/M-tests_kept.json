@@ -1,0 +1,25 @@
+{
+  "name": "tests_kept",
+  "inputs": {
+    "runs": {
+      "type": "int",
+      "min": 1,
+      "max": 4
+    },
+    "applied": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "kept": {
+      "type": "int",
+      "min": 0,
+      "max": 4,
+      "label": "runs whose tests are on disk"
+    },
+    "last": {
+      "type": "bool",
+      "label": "the last run's tests are there"
+    }
+  }
+}

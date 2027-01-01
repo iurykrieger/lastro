@@ -47,11 +47,11 @@ fn mark(app: &AppHandle, marked: bool) {
 fn dotted(rgba: &[u8], w: u32, h: u32) -> Vec<u8> {
     let (mut out, r) = (rgba.to_vec(), w as f32 * 0.26);
     let (cx, cy) = (w as f32 - r, r);
-    for (i, px) in out.chunks_exact_mut(4).enumerate().take((w * h) as usize) {
+    for (i, px) in out.as_chunks_mut::<4>().0.iter_mut().enumerate().take((w * h) as usize) {
         let (x, y) = ((i as u32 % w) as f32 + 0.5, (i as u32 / w) as f32 + 0.5);
         let d = (x - cx).hypot(y - cy);
         if d <= r {
-            px.copy_from_slice(if d <= r * 0.75 { &[201, 42, 42, 255] } else { &[255, 255, 255, 255] });
+            *px = if d <= r * 0.75 { [201, 42, 42, 255] } else { [255, 255, 255, 255] };
         }
     }
     out

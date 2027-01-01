@@ -1,4 +1,4 @@
-// P-avisar-quando-a-revisao-termina: whether a conversation waits for the review, live, in the side menu and in Reviewers.
+// avisar-quando-a-revisao-termina: whether a conversation waits for the review, live, in the side menu and in Reviewers.
 import { spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -11,7 +11,7 @@ test.beforeEach(() => resetWorkspace());
 function wake(state: { pid?: number; told?: string }) {
   const at = new Date().toISOString();
   mkdirSync(join(WORK_DIR, "plugin"), { recursive: true });
-  writeFileSync(join(WORK_DIR, "plugin", "wake.json"), JSON.stringify({ ...(state.pid ? { waiter: { session: "s", pid: state.pid, token: "t", at, proposals: ["P-002"] } } : {}), told: state.told ? { "P-002": state.told } : {} }));
+  writeFileSync(join(WORK_DIR, "plugin", "wake.json"), JSON.stringify({ ...(state.pid ? { waiter: { session: "s", pid: state.pid, token: "t", at, proposals: ["raise-free-shipping-threshold"] } } : {}), told: state.told ? { "raise-free-shipping-threshold": state.told } : {} }));
 }
 /** The pid of a process that already ended. */
 const deadPid = () => spawnSync(process.execPath, ["-e", "0"]).pid;
@@ -29,12 +29,12 @@ async function threeStates(page: Page, box: string) {
 }
 
 test("the side menu shows, live, whether a conversation waits, the agent was told or nobody waits", async ({ page }) => {
-  await page.goto("#/proposals/P-002/features");
+  await page.goto("#/proposals/raise-free-shipping-threshold/features");
   await threeStates(page, "reviewed-count");
 });
 
 test("Reviewers, in the Conversation, shows the same situations", async ({ page }) => {
-  await page.goto("#/proposals/P-002/conversation");
+  await page.goto("#/proposals/raise-free-shipping-threshold/conversation");
   await threeStates(page, "review-box");
 });
 
@@ -43,7 +43,7 @@ test("a page left open learns that the wait's process died, which writes no file
   const waiter = spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"]);
   wake({ pid: waiter.pid });
   await projectLanguage(page, "pt-BR");
-  await page.goto("#/proposals/P-002/features");
+  await page.goto("#/proposals/raise-free-shipping-threshold/features");
   const line = page.getByTestId("reviewed-count").getByTestId("wake-state");
   await expect(line).toHaveText("Uma conversa está esperando a sua revisão");
   waiter.kill();

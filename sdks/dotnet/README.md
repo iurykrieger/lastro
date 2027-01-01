@@ -52,7 +52,7 @@ Feedback.AgentFeedback(proof);                         // failures with countere
 Proposals (the flow the CLI runs) are in `Proposals`, with the same rules and hashes as the TypeScript SDK:
 
 ```csharp
-var p = await Proposals.ExtractAsync(ask, new ProposeInput("P-001", prose, "ana", features, new ProposalPolicy()));
+var p = await Proposals.ExtractAsync(ask, new ProposeInput("free-shipping", prose, "ana", features, new ProposalPolicy()));
 p = Proposals.Review(p, "ana").Answer("D1", 1).ApproveAll().Done();
 p = Proposals.Approve(p, features);                                      // bound to the features' baseline
 p = await Proposals.DeriveAsync(ask, p, features, new ProofSetup(models, ["shipping_fee"]));
@@ -68,7 +68,7 @@ The SDK is a thin layer over the engine, the `lastro` program in Rust: `$LASTRO_
 for the platform, then the `target/` of a Cargo workspace above the app's directory. Without it every call stops with an
 `EngineException` that says why.
 
-In your own tests, `Proposals.CheckProofAsync("F-charge-shipping", Fee)` checks a proof, or all of a feature's, and throws
+In your own tests, `Proposals.CheckProofAsync("charge-shipping", Fee)` checks a proof, or all of a feature's, and throws
 with the counterexample; `VerifyOptions.Cases` gives it the test cases you already have.
 
 ## CLI
@@ -76,13 +76,13 @@ with the counterexample; `VerifyOptions.Cases` gives it the test cases you alrea
 ```sh
 dotnet tool install --global --add-source ./nupkg Lastro.Cli   # after `dotnet pack`
 lastro init --model model.json --subject ./bin/MyApp.dll#MyApp.Shipping.Fee --approvals 1
-lastro propose prose.md --as ana             # a proposal (P-001) and its intents, against .lastro/features/
-lastro review P-001 --as ana approve-all     # or amend / reject / answer / comment / reply / resolve / rewrite / recombine
-lastro demonstrate P-001                     # the calling agent builds each intent's demonstrations (always a handoff)
-lastro derive P-001                          # the proofs of the approved intents
-lastro prove P-001                           # its proofs plus every feature's (regression); appends to runs.jsonl
-lastro feedback P-001
-lastro apply P-001                           # attach the proofs to their features
+lastro propose prose.md --as ana             # a proposal (P1) and its intents, against docs/features/
+lastro review P1 --as ana approve-all     # or amend / reject / answer / comment / reply / resolve / rewrite / recombine
+lastro demonstrate P1                     # the calling agent builds each intent's demonstrations (always a handoff)
+lastro derive P1                          # the proofs of the approved intents
+lastro prove P1                           # its proofs plus every feature's (regression); appends to runs.jsonl
+lastro feedback P1
+lastro apply P1                           # attach the proofs to their features
 lastro regress                               # every feature's proofs alone
 ```
 

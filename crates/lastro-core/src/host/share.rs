@@ -7,6 +7,7 @@ use super::{relative, write};
 use crate::js::{compact, json, Get, Set, J};
 use crate::pipeline::catalog::feature_diff;
 use crate::pipeline::proposal::{affects_of, stage};
+use crate::pipeline::ids::{self, short};
 use crate::pipeline::{refuse, Fail};
 use std::path::Path;
 
@@ -64,11 +65,7 @@ pub fn base(local: &str, outside: Option<&str>) -> Fail<Base> {
 /// The link that opens a proposal, or one of its intents, in the review app.
 pub fn link(b: &Base, p: &J, it: Option<&J>) -> String {
     let intent = it.map(|i| format!("/features/{}/{}", component(i.s("feature")), component(short(i.s("id"))))).unwrap_or_default();
-    format!("{}#/proposals/{}{intent}", b.url, component(p.s("id")))
-}
-
-fn short(id: &str) -> &str {
-    id.rsplit('.').next().unwrap_or(id)
+    format!("{}#/proposals/{}{intent}", b.url, component(p.s("slug")))
 }
 
 // Its words ---------------------------------------------------------------------------------------------------------
@@ -155,7 +152,7 @@ pub fn summaries(p: &J, refs: &[String], b: &Base, language: &str) -> Fail<Vec<J
     let w = Words(language == "pt-BR");
     let mut its: Vec<&J> = vec![];
     for r in refs {
-        let it = p.list("intents").iter().find(|i| i.s("id") == r || short(i.s("id")) == r || i.s("slug") == r).ok_or_else(|| format!("Unknown intent {r}"))?;
+        let it = ids::intent(p, r).ok_or_else(|| format!("Unknown intent {r}"))?;
         if !its.iter().any(|x| x["id"] == it["id"]) {
             its.push(it);
         }
@@ -224,7 +221,7 @@ fn files_of(root: &Path, dir: &Path, d: &J, n: usize, draw: &mut Option<&mut Dra
 /// Without `draw` no image is drawn, and `why` says so.
 pub fn document(ws: &Workspace, p: &J, b: &Base, mut draw: Option<&mut Draw>, why: Option<String>) -> Fail<J> {
     let w = Words(ws.language().s("texts") == "pt-BR");
-    let dir = ws.file(&format!("share/{}", p.s("id")));
+    let dir = ws.file(&format!("share/{}", p.s("slug")));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     let mut missed = 0;

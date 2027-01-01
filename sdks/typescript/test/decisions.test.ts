@@ -1,4 +1,4 @@
-// P-one-intent-per-decision: every input of the decision models, through the subjects, and what a reviewer takes off the list.
+// one-intent-per-decision: every input of the decision models, through the subjects, and what a reviewer takes off the list.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { affectsOf } from "../src/index.js";
@@ -19,11 +19,11 @@ test("an intent lists each feature once, and two intents never change the same s
 
 test("a feature taken off the list stays off when the same prose is extracted again", () => {
   const c = s.parityCase();
-  assert.deepEqual(affectsOf(c.dropped.intents[0]).map((a) => a.feature), ["F-cart", "F-checkout"]);
-  assert.deepEqual(c.dropped.features.map((f: { feature: string }) => f.feature), ["F-cart", "F-checkout"]);
+  assert.deepEqual(affectsOf(c.dropped.intents[0]).map((a) => a.feature), ["cart", "checkout"]);
+  assert.deepEqual(c.dropped.features.map((f: { feature: string }) => f.feature), ["cart", "checkout"]);
   assert.equal(c.carried.intents[0].status, "amended");
-  assert.deepEqual(affectsOf(c.carried.intents[0]).map((a) => a.feature), ["F-cart", "F-checkout"]);
-  assert.deepEqual(c.carried.features.map((f: { feature: string }) => f.feature), ["F-cart", "F-checkout"]);
+  assert.deepEqual(affectsOf(c.carried.intents[0]).map((a) => a.feature), ["cart", "checkout"]);
+  assert.deepEqual(c.carried.features.map((f: { feature: string }) => f.feature), ["cart", "checkout"]);
 });
 
 test("a changed list sends the intent back and keeps the one the reviewer approved", () => {

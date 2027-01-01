@@ -1,0 +1,25 @@
+{
+  "id": "PRF592",
+  "slug": "old-hash-unchanged",
+  "name": "Sem renome, sem campo",
+  "description": "Uma alteração sem renome não tem a chave renamedFrom, então o hash não muda.",
+  "intent": "show-feature-renames-in-review.I3",
+  "model": "rename_checks",
+  "subject": "rename_checks",
+  "check": {
+    "kind": "scenario",
+    "input": {
+      "check": "old-hash-unchanged"
+    },
+    "expect": {
+      "var": "out.holds"
+    }
+  },
+  "because": [
+    "uma proposta sem nome anterior omite o campo e mantém o hash que tinha"
+  ],
+  "status": "passed",
+  "verdict": "evidenced",
+  "evidence": "empirical",
+  "language": "pt-BR"
+}

@@ -73,13 +73,15 @@ export interface DrivenStep {
 
 /** A deterministic check of one intent. After it passes, it belongs to its feature as a regression test. */
 export interface ProofEntry {
-  id: string; // "P-007.PF-05"
+  /** A letter and a number, given when it is first written; no reference and no hash has it. */
+  id?: string; // "PRF412"
   slug: string;
   name: string;
   description: string;
-  /** The intent it checks; absent on a proof derived straight from its feature (`F-012.PF-01`). */
-  intent?: string; // "P-007.I-03"
-  feature: string; // "F-012"
+  /** The intent it checks; absent on a proof derived straight from its feature. */
+  intent?: string; // "review-from-the-chat.I3"
+  /** The slug of its feature. */
+  feature: string;
   model: string;
   subject: string;
   check: ProofCheck;
@@ -103,7 +105,8 @@ export interface ProofEntry {
 
 /** One thing the application does, as the code implements it, with the proofs that keep it working. */
 export interface Feature {
-  id: string; // "F-012"
+  /** A letter and a number, given when it is first written; no reference and no hash has it. */
+  id?: string; // "F81"
   slug: string;
   name: string;
   description: string;
@@ -143,7 +146,7 @@ export interface IntentAffect {
  * Read them all with `affectsOf`.
  */
 export interface ProposalIntent extends IntentAffect {
-  id: string; // "P-007.I-03"
+  id: string; // "review-from-the-chat.I3": the proposal's slug and its place
   slug: string;
   name: string;
   description: string;
@@ -235,7 +238,7 @@ export interface ThreadComment {
 
 export interface Thread {
   id: string; // "T1"
-  /** An intent id, a proof id, or "prose". */
+  /** An intent's id, a proof's slug, or "prose". */
   on: string;
   by: string;
   comments: ThreadComment[];
@@ -253,7 +256,7 @@ export interface Waiver {
   at: string;
 }
 
-/** draft: iterated without review until `lastro propose` extracts it (P-iterate-on-drafts-and-amend-until-merged). */
+/** draft: iterated without review until `lastro propose` extracts it (iterate-on-drafts-and-amend-until-merged). */
 export type ProposalStatus = "draft" | "open" | "changes-requested" | "approved" | "proving" | "proved" | "applied" | "closed";
 
 /** One proof's outcome in the last run. */
@@ -297,7 +300,8 @@ export interface ProblemStatement {
 
 export interface Proposal {
   lastro: "proposal/v1";
-  id: string; // "P-007"
+  /** A letter and a number, given when it is first written; no reference and no hash has it. */
+  id?: string; // "P12"
   slug: string;
   name: string;
   description: string;
@@ -341,6 +345,8 @@ export interface Proposal {
   chatAnswers?: ChatAnswer[];
   /** Where its document was published (`lastro share --at`): updated there, never published twice. Outside the reviewed core. */
   document?: { url: string };
+  /** The branch it is worked on, when it is not the main one. Outside the reviewed core. */
+  branch?: string;
   /** The pull requests that carry its work, in stack order (`lastro link`). Outside the reviewed core. */
   pullRequests?: PullRequestLink[];
   /** Every extraction since it left draft, oldest first. Outside the reviewed core. */
@@ -372,17 +378,20 @@ export const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 export const pad = (n: number, width: number) => String(n).padStart(width, "0");
 
-/** A feature's id: its type prefix and its slug (`F-extract-intents`). Ids carry no number. */
-export const featureIdOf = (slug: string) => `F-${slug}`;
-/** A proposal's id: `P-<proposal-slug>`. */
-export const proposalIdOf = (slug: string) => `P-${slug}`;
-/** A proof's id: its slug and the feature it guards, `P-<proof-slug>.F-<feature-slug>`. */
-export const proofIdOf = (slug: string, feature: string) => `P-${slug}.${feature}`;
-/** The slug inside a prefixed id (`F-extract-intents` -> `extract-intents`). */
-export const slugOfId = (id: string) => id.replace(/^[A-Z]-/, "");
+/** What has an id and a slug. */
+export type ItemKind = "proposal" | "feature" | "proof";
 
-/** A proof's file name in its feature's proofs/: `<proof-id>.json`. */
-export const fileNameOf = (e: { id: string }) => `${e.id}.json`;
+/** Whether the text is an id: `P12`, `F81`, `PRF412`. */
+export const isId = (text: string): boolean => call("isId", text);
+
+/** The item a person names by its slug, its id in any case, or its old prefixed id (`P-<slug>`, `F-<slug>`). */
+export const itemOf = <T extends { id?: string; slug: string }>(items: T[], kind: ItemKind, text: string): T | undefined => call<T | null>("itemOf", items, kind, text) ?? undefined;
+
+/** A proposal written before ids had numbers, as it is written now, with its approval as valid as it was. */
+export const modernProposal = (p: Proposal): Proposal => call("modernProposal", p);
+
+/** A proof's file name in its feature's proofs/: `<slug>.json`. */
+export const fileNameOf = (e: { slug: string }) => `${e.slug}.json`;
 
 /** A feature's passed proofs: its regression tests. Pending and failed ones (derived from its description) are not. */
 export const passedProofs = (u: Pick<Feature, "proofs">): ProofEntry[] => u.proofs.filter((x) => x.status === "passed");
@@ -450,8 +459,8 @@ export interface LinksOut {
 }
 
 export interface ProposeInput {
-  /** The proposal's id; without one, `P-<slug>` from the answer's slug. */
-  id?: string;
+  /** The proposal's slug; without one, the answer's. */
+  slug?: string;
   prose: string;
   submittedBy: string;
   features: Feature[];
@@ -473,11 +482,6 @@ export function proposalFromExtraction(input: ProposeInput, out: ProposeOut): Pr
 export function warned(warnings: string[] | undefined, x: { proposal: Proposal; warnings: string[] }): Proposal {
   warnings?.push(...x.warnings);
   return x.proposal;
-}
-
-/** The slug of the feature an intent changes (ids of added features are reserved again on every extraction; slugs are stable). */
-export function featureSlugOf(p: Proposal, feature: string): string {
-  return call("featureSlugOf", p, feature);
 }
 
 /**
@@ -769,7 +773,7 @@ export interface DriveRunner {
   run(proof: ProofEntry & { check: Extract<ProofCheck, { kind: "driven" | "property" }> }): Promise<DrivenOutcome>;
 }
 
-/** The machine clause a machine proof checks, named by the proof's id. */
+/** The machine clause a machine proof checks, named by the proof's slug. */
 export function machineClauseOf(pr: ProofEntry): MachineClause {
   return call("machineClauseOf", pr);
 }
@@ -805,10 +809,10 @@ export async function runWork(work: Work, o: RunOptions, draw = false): Promise<
     const model = o.models[pair.model]!;
     const code = o.subjects[pair.subject]!;
     const proofs = pair.proofs.map((i) => work.proofs[i]!);
-    const drawn = draw ? proofs.filter((x) => x.role === "proposal" && x.proof.check.kind === "machine").map((x) => x.proof.id) : [];
+    const drawn = draw ? proofs.filter((x) => x.role === "proposal" && x.proof.check.kind === "machine").map((x) => x.proof.slug) : [];
     const request = { model, proofs: proofs.map((x) => x.proof), drawn, options: engineOptions(o.verify ?? {}) };
     const r = await runEngine<{ outcomes: (DrivenOutcome & { proof: string })[]; chart?: string }>({ pair: request }, isMachine(model) ? async (x) => (await code(x)) || null : code);
-    for (const x of r.outcomes) keep(pair.proofs[proofs.findIndex((p) => p.proof.id === x.proof)]!, x);
+    for (const x of r.outcomes) keep(pair.proofs[proofs.findIndex((p) => p.proof.slug === x.proof)]!, x);
     if (r.chart) charts[pair.model] ??= r.chart;
   }
   return { outcomes, charts };

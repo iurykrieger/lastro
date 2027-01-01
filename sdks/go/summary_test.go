@@ -38,7 +38,7 @@ func TestSummaryMatchesTheTypeScriptFixture(t *testing.T) {
 }
 
 func TestCorrectingTheProblemKeepsTheReview(t *testing.T) {
-	p := lastro.Proposal{ID: "P-x", Status: "applied", Hash: "h", Problem: &lastro.ProblemStatement{Text: "It was long."}}
+	p := lastro.Proposal{Slug: "x", Status: "applied", Hash: "h", Problem: &lastro.ProblemStatement{Text: "It was long."}}
 	next, err := lastro.CorrectProblem(p, "ana", " Nobody read it. ")
 	if err != nil {
 		t.Fatal(err)
@@ -46,7 +46,7 @@ func TestCorrectingTheProblemKeepsTheReview(t *testing.T) {
 	if *next.Problem != (lastro.ProblemStatement{Text: "Nobody read it.", Original: "It was long.", By: "ana"}) || next.Hash != "h" || next.Status != "applied" {
 		t.Fatalf("%+v", next)
 	}
-	unread, err := lastro.CorrectProblem(lastro.Proposal{ID: "P-x"}, "ana", "Mine.")
+	unread, err := lastro.CorrectProblem(lastro.Proposal{Slug: "x"}, "ana", "Mine.")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -57,7 +57,7 @@ func TestCorrectingTheProblemKeepsTheReview(t *testing.T) {
 		t.Fatal("the extraction is not asked to repeat the reading it corrected")
 	}
 	for _, reading := range []struct{ text, want string }{{"it  WAS long.", "Nobody read it."}, {"", "Nobody read it."}, {"Another.", "Another."}} {
-		fresh := lastro.Proposal{ID: "P-x", Status: "open"}
+		fresh := lastro.Proposal{Slug: "x", Status: "open"}
 		if reading.text != "" {
 			fresh.Problem = &lastro.ProblemStatement{Text: reading.text}
 		}

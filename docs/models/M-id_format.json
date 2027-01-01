@@ -1,0 +1,27 @@
+{
+  "name": "id_format",
+  "inputs": {
+    "text": {
+      "type": "enum",
+      "values": [
+        "P12",
+        "F81",
+        "PRF412",
+        "P1",
+        "P-12",
+        "P012",
+        "P0",
+        "PRFX1",
+        "12",
+        "P",
+        "P12.I1",
+        "review-from-the-chat"
+      ]
+    }
+  },
+  "outputs": {
+    "isId": {
+      "type": "bool"
+    }
+  }
+}

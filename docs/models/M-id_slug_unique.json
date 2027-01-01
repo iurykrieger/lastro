@@ -1,0 +1,26 @@
+{
+  "name": "id_slug_unique",
+  "inputs": {
+    "kind": {
+      "type": "enum",
+      "values": [
+        "proposal",
+        "feature",
+        "proof"
+      ]
+    },
+    "taken": {
+      "type": "enum",
+      "values": [
+        "free",
+        "same-kind",
+        "other-kind"
+      ]
+    }
+  },
+  "outputs": {
+    "accepted": {
+      "type": "bool"
+    }
+  }
+}

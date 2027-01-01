@@ -1,0 +1,36 @@
+{
+  "name": "id_lookup",
+  "inputs": {
+    "sdk": {
+      "type": "enum",
+      "values": [
+        "typescript",
+        "dotnet",
+        "go"
+      ]
+    },
+    "kind": {
+      "type": "enum",
+      "values": [
+        "proposal",
+        "feature",
+        "proof"
+      ]
+    },
+    "form": {
+      "type": "enum",
+      "values": [
+        "id",
+        "id-lower",
+        "slug",
+        "old-prefixed",
+        "unknown"
+      ]
+    }
+  },
+  "outputs": {
+    "found": {
+      "type": "bool"
+    }
+  }
+}

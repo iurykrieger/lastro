@@ -2,8 +2,8 @@
 
 use super::catalog::SURFACE_KINDS;
 use super::notation::{any, condition_count, conditions, fields, parse};
-use super::proposal::{affect_of, affects_of, anchor, decision_problems, feature_slug, forward_intents, is_approved, list_as, passed_proofs, proof_id, supersedes_of, with_status};
-use super::{refuse, Fail};
+use super::proposal::{affect_of, affects_of, anchor, decision_problems, forward_intents, is_approved, list_as, passed_proofs, supersedes_of, with_status};
+use super::{ids as names, refuse, Fail};
 use crate::js::{is_slug, json, trim, unique, Get, Set, J};
 use crate::lsl;
 use crate::machine::{MachineClause, MachineModel};
@@ -164,7 +164,7 @@ fn proof_of(pid: &str, d: &J, intent: &J, feature: Option<&str>, text: &str, mod
     let feature = feature?;
     let quotes = because(pid, d.list("because"), &check, text, problems);
     Some(
-        json!({ "id": pid, "slug": d["slug"], "name": d["name"], "description": d["description"] })
+        json!({ "slug": pid, "name": d["name"], "description": d["description"] })
             .with_if(!intent.is_null(), "intent", intent.clone())
             .with("feature", feature)
             .with("model", d["model"].clone())
@@ -183,13 +183,14 @@ fn proof_of(pid: &str, d: &J, intent: &J, feature: Option<&str>, text: &str, mod
 /// intent replaces), the proposal goes back to review: the broken proof is added to what its intent replaces, and that
 /// intent needs approval again. Derivation never retires a proof by itself.
 pub fn proofs_from(p: &J, features: &[J], models: &J, subjects: &[String], out: &J, options: &Options) -> Fail<J> {
-    let id = p.s("id");
+    let id = p.s("slug");
     if !is_approved(p) {
         return refuse(&[format!("{id} is not approved")]);
     }
     let mut problems = vec![];
+    let owner_of = |proof: &str| features.iter().find(|f| f.list("proofs").iter().any(|x| x.s("slug") == proof)).map(|f| f.s("slug"));
     let forward = forward_intents(p);
-    let find = |i: &str| forward.iter().copied().find(|x| x.s("id") == i);
+    let find = |i: &str| names::intent(p, i).filter(|x| forward.iter().any(|y| y["id"] == x["id"]));
     let mut ids: Vec<String> = vec![];
     let mut proofs: Vec<J> = vec![];
     for (n, d) in out.list("proofs").iter().enumerate() {
@@ -197,9 +198,9 @@ pub fn proofs_from(p: &J, features: &[J], models: &J, subjects: &[String], out: 
         let it = find(d.s("intent"));
         let at = it.and_then(|it| match named {
             "" => (!it.has("also")).then_some(it),
-            f => affects_of(it).into_iter().find(|a| a.s("feature") == f || feature_slug(p, a.s("feature")) == f),
+            f => affects_of(it).into_iter().find(|a| a.s("feature") == f),
         });
-        let pid = at.map_or_else(|| format!("{id}.proof-{}", n + 1), |a| proof_id(slug, a.s("feature")));
+        let pid = if slug.is_empty() { format!("proof {}", n + 1) } else { slug.to_string() };
         match (it, at) {
             (None, _) => problems.push(format!("{pid}: intent {} is not an approved or amended intent of {id}", d.s("intent"))),
             (Some(it), None) if !named.is_empty() => problems.push(format!("{pid}: {} does not affect {named}", it.s("id"))),
@@ -207,26 +208,23 @@ pub fn proofs_from(p: &J, features: &[J], models: &J, subjects: &[String], out: 
             _ => {}
         }
         if !is_slug(slug) {
-            problems.push(format!("{pid}: slug \"{slug}\" is not kebab-case"));
+            problems.push(format!("{pid}: the slug is not kebab-case"));
         }
         if ids.contains(&pid) {
-            problems.push(format!("{pid}: duplicate proof slug \"{slug}\" on {}", at.map_or("", |a| a.s("feature"))));
+            problems.push(format!("{pid}: two proofs have this slug"));
         }
         ids.push(pid.clone());
-        // A slug is unique inside its feature: it may only be the one of a proof this proposal replaces.
+        // No other proof has the slug, in any feature: it may only be the one of a proof this proposal replaces.
         let gone = d.strs("replaces");
         let listed = |a: &J, proof: &str| a.list("replaces").iter().any(|r| r.s("proof") == proof);
-        if let Some((a, owner)) = at.and_then(|a| features.iter().find(|f| f["id"] == a["feature"]).map(|f| (a, f))) {
-            if owner.list("proofs").iter().any(|x| x.s("id") == pid) && !listed(a, &pid) && !gone.contains(&pid) {
-                problems.push(format!("{pid}: {} already has a proof with slug \"{slug}\"", owner.s("id")));
-            }
+        if let Some(owner) = owner_of(&pid).filter(|_| !gone.contains(&pid) && !supersedes_of(p).contains(&pid)) {
+            problems.push(format!("{pid}: {owner} already has a proof with this slug"));
         }
         problems.extend(gone.iter().filter(|r| !it.is_some_and(|it| affects_of(it).iter().any(|a| listed(a, r)))).map(|r| format!("{pid}: replaces {r}, which its intent does not list")));
         let it = it.unwrap_or(&J::Null);
         proofs.extend(proof_of(&pid, d, it.at("id"), at.map(|a| a.s("feature")), it.s("description"), models, subjects, &mut problems));
     }
 
-    let owner_of = |proof: &str| features.iter().find(|f| f.list("proofs").iter().any(|x| x.s("id") == proof)).map(|f| f.s("id"));
     let mut raised: Vec<(J, String)> = vec![];
     for d in out.list("decisions") {
         let (slug, breaks) = (d.s("slug"), d.s("breaks"));
@@ -309,28 +307,28 @@ pub fn plan_of(proofs: &[&J], model: &J) -> Fail<Option<Plan>> {
     let of = |kind: &str| proofs.iter().filter(|x| x.at("check").s("kind") == kind).copied().collect::<Vec<_>>();
     let clause = |x: &&J| {
         let c = x.at("check");
-        json!({ "id": x["id"], "intentIds": [x["id"]], "description": x["description"], "requires": c.at("requires"), "ensures": c["ensures"], "lean": x.at("lean") })
+        json!({ "id": x["slug"], "intentIds": [x["slug"]], "description": x["description"], "requires": c.at("requires"), "ensures": c["ensures"], "lean": x.at("lean") })
     };
     let clauses: Vec<J> = of("clause").iter().map(clause).collect();
-    let scenarios: Vec<J> = of("scenario").iter().map(|x| json!({ "id": x["id"], "intentIds": [x["id"]], "input": x["check"]["input"], "expect": x["check"]["expect"] })).collect();
+    let scenarios: Vec<J> = of("scenario").iter().map(|x| json!({ "id": x["slug"], "intentIds": [x["slug"]], "input": x["check"]["input"], "expect": x["check"]["expect"] })).collect();
     if clauses.is_empty() && scenarios.is_empty() {
         return Ok(None);
     }
     serde_json::from_value(json!({ "model": model, "clauses": clauses, "scenarios": scenarios })).map(Some).map_err(|e| format!("model {}: {e}", model.s("name")))
 }
 
-/// Without ids, every feature with no passed proof; with ids, those features, refusing any that already has passed
+/// The slugs of every feature with no passed proof; with names, of those features, refusing any that already has passed
 /// proofs (they change only through a proposal).
 pub fn feature_targets(features: &[J], ids: &[String]) -> Fail<Vec<String>> {
     if ids.is_empty() {
-        return Ok(features.iter().filter(|f| passed_proofs(f).next().is_none()).map(|f| f.s("id").into()).collect());
+        return Ok(features.iter().filter(|f| passed_proofs(f).next().is_none()).map(|f| f.s("slug").into()).collect());
     }
     let (mut problems, mut out) = (vec![], vec![]);
     for id in ids {
-        match features.iter().find(|f| f.s("id") == id || f.s("slug") == id) {
+        match names::find(features, "feature", id) {
             None => problems.push(format!("no feature {id}")),
-            Some(f) if passed_proofs(f).next().is_some() => problems.push(format!("{} already has proofs; they change only through a proposal", f.s("id"))),
-            Some(f) => out.push(f.s("id").to_string()),
+            Some(f) if passed_proofs(f).next().is_some() => problems.push(format!("{} already has proofs; they change only through a proposal", f.s("slug"))),
+            Some(f) => out.push(f.s("slug").to_string()),
         }
     }
     if problems.is_empty() { Ok(unique(out)) } else { refuse(&problems) }
@@ -340,8 +338,8 @@ pub fn feature_targets(features: &[J], ids: &[String]) -> Fail<Vec<String>> {
 /// failed ones: `{features, derived, unprovable}`. Every target gets a proof or is listed as unprovable, with a reason.
 pub fn proofs_from_features(features: &[J], targets: &[String], models: &J, subjects: &[String], out: &J) -> Fail<J> {
     let mut problems = vec![];
-    let known: Vec<&J> = features.iter().filter(|f| targets.iter().any(|t| t == f.s("id"))).collect();
-    let find = |id: &str| known.iter().copied().find(|f| f.s("id") == id);
+    let known: Vec<&J> = features.iter().filter(|f| targets.iter().any(|t| t == f.s("slug"))).collect();
+    let find = |slug: &str| known.iter().copied().find(|f| f.s("slug") == slug);
     problems.extend(targets.iter().filter(|t| find(t).is_none()).map(|t| format!("no feature {t}")));
     let mut ids: Vec<String> = vec![];
     let mut derived: Vec<J> = vec![];
@@ -351,18 +349,20 @@ pub fn proofs_from_features(features: &[J], targets: &[String], models: &J, subj
             problems.push(format!("proof \"{slug}\": {} is not one of the features to prove ({})", d.s("feature"), declared(targets)));
             continue;
         };
-        let pid = proof_id(slug, f.s("id"));
-        if passed_proofs(f).any(|x| x.s("id") == pid) {
-            problems.push(format!("{pid}: {} already has a proof with slug \"{slug}\"", f.s("id")));
+        let pid = slug.to_string();
+        // The proofs it takes the place of are the target's own that did not pass.
+        let kept = |x: &&J| x.s("slug") == pid && (x["feature"] != f["slug"] || x.s("status") == "passed");
+        if let Some(x) = features.iter().flat_map(|f| f.list("proofs")).find(kept) {
+            problems.push(format!("{pid}: {} already has a proof with this slug", x.s("feature")));
         }
         if !is_slug(slug) {
-            problems.push(format!("{pid}: slug \"{slug}\" is not kebab-case"));
+            problems.push(format!("{pid}: the slug is not kebab-case"));
         }
         if ids.contains(&pid) {
-            problems.push(format!("{pid}: duplicate proof slug \"{slug}\""));
+            problems.push(format!("{pid}: two proofs have this slug"));
         }
         ids.push(pid.clone());
-        derived.extend(proof_of(&pid, d, &J::Null, Some(f.s("id")), f.s("description"), models, subjects, &mut problems));
+        derived.extend(proof_of(&pid, d, &J::Null, Some(f.s("slug")), f.s("description"), models, subjects, &mut problems));
     }
     let mut unprovable: Vec<J> = vec![];
     for x in out.list("unprovable") {
@@ -376,7 +376,7 @@ pub fn proofs_from_features(features: &[J], targets: &[String], models: &J, subj
         }
     }
     for f in &known {
-        let id = f.s("id");
+        let id = f.s("slug");
         let has = out.list("proofs").iter().any(|d| d.s("feature") == id);
         let listed = unprovable.iter().any(|x| x.s("feature") == id);
         if !has && !listed {
@@ -392,16 +392,17 @@ pub fn proofs_from_features(features: &[J], targets: &[String], models: &J, subj
     let changed: Vec<J> = known
         .iter()
         .map(|f| {
-            let proofs: Vec<&J> = passed_proofs(f).chain(derived.iter().filter(|x| x["feature"] == f["id"])).collect();
+            let proofs: Vec<&J> = passed_proofs(f).chain(derived.iter().filter(|x| x["feature"] == f["slug"])).collect();
             (*f).clone().with("proofs", json!(proofs))
         })
         .collect();
     Ok(json!({ "features": changed, "derived": derived, "unprovable": unprovable }))
 }
 
-/// Whether the text is a list of feature ids separated by commas.
+/// Whether the text is a list of features' ids or slugs separated by commas, and not the path of a module.
 pub fn is_feature_list(s: &str) -> bool {
-    !s.is_empty() && s.split(',').all(|x| trim(x).strip_prefix("F-").is_some_and(is_slug))
+    let one = |x: &str| is_slug(x.strip_prefix("F-").unwrap_or(x)) || names::number("feature", x).is_some();
+    !s.is_empty() && s != "true" && s.split(',').all(|x| one(trim(x)))
 }
 
 // Quotes for proofs that have none ----------------------------------------------------------------------------------
@@ -440,13 +441,13 @@ pub fn quotes_from(features: &[J], targets: &[J], out: &J) -> Fail<J> {
     let mut got: Vec<(&str, Vec<String>)> = vec![];
     for x in out.list("proofs") {
         let id = x.s("proof");
-        match targets.iter().find(|t| t["proof"].s("id") == id) {
+        match targets.iter().find(|t| t["proof"].s("slug") == id) {
             None => problems.push(format!("{id}: not one of the proofs to quote")),
             Some(t) if !x.filled("because") => problems.push(format!("{id}.because: needs {} quote(s), got 0", condition_count(t["proof"].at("check")))),
             Some(t) => got.extend(because(id, x.list("because"), t["proof"].at("check"), t.s("text"), &mut problems).map(|b| (id, b))),
         }
     }
-    problems.extend(targets.iter().map(|t| t["proof"].s("id")).filter(|id| !out.list("proofs").iter().any(|x| x.s("proof") == *id)).map(|id| format!("{id}: no quotes returned")));
+    problems.extend(targets.iter().map(|t| t["proof"].s("slug")).filter(|id| !out.list("proofs").iter().any(|x| x.s("proof") == *id)).map(|id| format!("{id}: no quotes returned")));
     if !problems.is_empty() {
         return refuse(&problems);
     }
@@ -454,7 +455,7 @@ pub fn quotes_from(features: &[J], targets: &[J], out: &J) -> Fail<J> {
     changed.retain_mut(|f| {
         let mut any = false;
         for x in list_as(f, "proofs") {
-            if let Some((_, b)) = got.iter().find(|g| g.0 == x.s("id")) {
+            if let Some((_, b)) = got.iter().find(|g| g.0 == x.s("slug")) {
                 x.put("because", b.clone());
                 any = true;
             }

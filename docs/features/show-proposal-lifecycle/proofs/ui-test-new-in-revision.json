@@ -1,0 +1,25 @@
+{
+  "id": "PRF717",
+  "slug": "ui-test-new-in-revision",
+  "name": "Um teste de navegador confere as intents novas nesta revisão",
+  "description": "O teste Playwright \"new-in-revision\" da UI de revisão existe e cobre isso.",
+  "intent": "iterate-on-drafts-and-amend-until-merged.I21",
+  "model": "dm_ui_tests",
+  "subject": "dm_ui_tests",
+  "check": {
+    "kind": "scenario",
+    "input": {
+      "test": "new-in-revision"
+    },
+    "expect": {
+      "var": "out.present"
+    }
+  },
+  "because": [
+    "the intents the latest revision added or changed are marked as new in this revision"
+  ],
+  "status": "passed",
+  "verdict": "evidenced",
+  "evidence": "empirical",
+  "language": "pt-BR"
+}

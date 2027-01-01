@@ -1,0 +1,5 @@
+{
+  "name": "id_columns",
+  "module": "./apps/review/subjects/identifiers.mjs",
+  "export": "columns"
+}

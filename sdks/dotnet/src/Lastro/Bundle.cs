@@ -13,7 +13,7 @@ public static class Bundles
 {
     public const string Format = "bundle/1";
 
-    public static string FileName(string id) => $"{id}.lastro-bundle.json";
+    public static string FileName(string slug) => $"{slug}.lastro-bundle.json";
 
     /// <summary>sha256 over the canonical JSON of every field but <c>sha256</c>.</summary>
     public static string Hash(JsonObject b) =>

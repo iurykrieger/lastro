@@ -1,0 +1,43 @@
+{
+  "id": "PRF632",
+  "slug": "demonstrations-tests",
+  "name": "As demonstrações continuam nos dois lugares",
+  "description": "O teste Playwright verifica a seção no card e na página de cada feature afetada.",
+  "intent": "one-intent-per-decision.I6",
+  "model": "od_ui_tests",
+  "subject": "od_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "demonstrations"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "o card mantém a seção de demonstrações da intent, em abas",
+    "a página de cada feature afetada mantém a sua, com a demonstração global da feature"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

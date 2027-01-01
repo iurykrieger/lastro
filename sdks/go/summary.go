@@ -6,7 +6,7 @@ package lastro
 // SummaryProof is one proof of the summary. Mark is proved (every case), sampled (examples or samples), beyond, failed
 // or not-run.
 type SummaryProof struct {
-	ID             string               `json:"id"`
+	Slug           string               `json:"slug"`
 	Name           string               `json:"name"`
 	Mark           string               `json:"mark"`
 	Counterexample *ProofCounterexample `json:"counterexample,omitempty"`

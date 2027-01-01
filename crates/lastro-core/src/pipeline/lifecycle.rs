@@ -18,9 +18,9 @@ fn plain(c: char) -> char {
     FROM.chars().position(|x| x == c).and_then(|i| TO.chars().nth(i)).unwrap_or(c)
 }
 
-/// The slug of a draft: the file's own name (`P-<slug>.md`), else its heading.
+/// The slug of a draft: the file's own name (`<slug>.md`, or `P-<slug>.md` as it was), else its heading.
 pub fn draft_slug(prose: &str, file: &str) -> String {
-    if let Some(slug) = file.strip_prefix("P-").and_then(|f| f.strip_suffix(".md")).filter(|s| is_slug(s)) {
+    if let Some(slug) = file.strip_suffix(".md").map(|f| f.strip_prefix("P-").unwrap_or(f)).filter(|s| is_slug(s)) {
         return slug.into();
     }
     let title: String = heading(prose).to_lowercase().chars().filter(|c| !('\u{300}'..='\u{36f}').contains(c)).map(plain).collect();
@@ -34,7 +34,7 @@ pub fn draft_slug(prose: &str, file: &str) -> String {
 pub fn draft(prose: &str, slug: &str, submitted_by: &str, features: &[J], policy: &J, previous: &J) -> Fail<J> {
     let title = heading(prose);
     if !previous.is_null() {
-        let (id, status) = (previous.s("id"), previous.s("status"));
+        let (id, status) = (previous.s("slug"), previous.s("status"));
         if status != "draft" {
             return refuse(&[format!("{id} is {status}, not a draft: amend it with `lastro propose`")]);
         }
@@ -42,7 +42,7 @@ pub fn draft(prose: &str, slug: &str, submitted_by: &str, features: &[J], policy
         return Ok(previous.clone().with("prose", prose).with("name", name));
     }
     Ok(json!({
-        "lastro": "proposal/v1", "id": format!("P-{slug}"), "slug": slug, "name": if title.is_empty() { slug } else { title }, "description": "",
+        "lastro": "proposal/v1", "slug": slug, "name": if title.is_empty() { slug } else { title }, "description": "",
         "status": "draft", "submittedBy": submitted_by, "prose": prose, "baseline": baseline_of(features), "intents": [], "features": [],
         "decisions": [], "threads": [], "notPromised": [], "policy": policy, "proofs": [], "supersedes": [],
     }))
@@ -111,7 +111,7 @@ pub struct Unapplied {
 /// Takes back the apply of a proposal: the features it changed or removed return to what they were and the ones it added
 /// go. The proposal is open again, to be extracted again.
 pub fn unapply(p: &J, features: &[J]) -> Fail<Unapplied> {
-    let id = p.s("id");
+    let id = p.s("slug");
     if p.s("status") != "applied" {
         return refuse(&[format!("{id} is {}, not applied", p.s("status"))]);
     }
@@ -124,12 +124,12 @@ pub fn unapply(p: &J, features: &[J]) -> Fail<Unapplied> {
             let feature = c.s("feature");
             match c.s("change") {
                 "add" => {
-                    out.retain(|f| f.s("id") != feature);
+                    out.retain(|f| f.s("slug") != feature);
                     removed.push(feature.into());
                 }
                 "remove" => return refuse(&[format!("{id} removed {feature} before apply kept what it replaced: restore it from git before amending")]),
                 _ => {
-                    if let Some(f) = out.iter_mut().find(|f| f.s("id") == feature) {
+                    if let Some(f) = out.iter_mut().find(|f| f.s("slug") == feature) {
                         if c.has("before") {
                             f.put("description", c["before"].clone());
                         }
@@ -141,14 +141,14 @@ pub fn unapply(p: &J, features: &[J]) -> Fail<Unapplied> {
         }
     } else {
         removed = from.strs("added");
-        out.retain(|f| !removed.iter().any(|r| r == f.s("id")));
+        out.retain(|f| !removed.iter().any(|r| r == f.s("slug")));
         for f in from.list("features") {
-            out.retain(|x| x["id"] != f["id"]);
+            out.retain(|x| x["slug"] != f["slug"]);
             out.push(f.clone());
-            written.push(f.s("id").into());
+            written.push(f.s("slug").into());
         }
     }
-    out.sort_by(|a, b| locale_cmp(a.s("id"), b.s("id")));
+    out.sort_by(|a, b| locale_cmp(a.s("slug"), b.s("slug")));
     let mut proposal = p.clone().with("status", "open");
     proposal.drop_key("appliedFrom");
     Ok(Unapplied { proposal, features: out, written, removed })
@@ -160,8 +160,8 @@ mod tests {
 
     #[test]
     fn a_draft_is_named_by_its_file_or_its_heading() {
-        assert_eq!(draft_slug("x", "P-one-engine.md"), "one-engine");
-        assert_eq!(draft_slug("intro\n\n## Avisar quando a revisão terminar!\n", "x.md"), "avisar-quando-a-revisao-terminar");
+        assert_eq!((draft_slug("x", "one-engine.md"), draft_slug("x", "P-one-engine.md")), ("one-engine".into(), "one-engine".into()));
+        assert_eq!(draft_slug("intro\n\n## Avisar quando a revisão terminar!\n", "My prose.md"), "avisar-quando-a-revisao-terminar");
         assert_eq!(plain('ž'), 'z');
         assert_eq!(plain('ý'), 'y');
     }

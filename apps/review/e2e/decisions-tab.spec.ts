@@ -1,4 +1,4 @@
-// The Decisions tab (P-aba-de-decisoes-e-pendencias): the only place to answer what depends on the reviewer. No test
+// The Decisions tab (aba-de-decisoes-e-pendencias): the only place to answer what depends on the reviewer. No test
 // writes a screenshot.
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -6,28 +6,28 @@ import { expect, test, type Page } from "@playwright/test";
 import type { Proposal } from "@lastro/sdk";
 import { WORK_DIR, resetWorkspace } from "./fixture";
 
-const FILE = join(WORK_DIR, "proposals", "P-002.json");
+const FILE = join(WORK_DIR, "proposals", "raise-free-shipping-threshold.json");
 const change = (edit: (p: Proposal) => void) => {
   const p = JSON.parse(readFileSync(FILE, "utf8")) as Proposal;
   edit(p);
   writeFileSync(FILE, JSON.stringify(p, null, 2));
 };
-/** P-002 with a second decision, on its first intent. */
-const twoDecisions = () => change((p) => p.decisions.push({ ...p.decisions[0]!, id: "D2", name: "Who sees the estimate", question: "Do guests see the shipping estimate?", intents: ["P-002.I-01"] }));
+/** raise-free-shipping-threshold with a second decision, on its first intent. */
+const twoDecisions = () => change((p) => p.decisions.push({ ...p.decisions[0]!, id: "D2", name: "Who sees the estimate", question: "Do guests see the shipping estimate?", intents: ["raise-free-shipping-threshold.I1"] }));
 const tab = (page: Page) => page.getByRole("tab", { name: /^Decisions/ });
 
 test.beforeEach(() => resetWorkspace());
 
 test("tab-and-badge: the Decisions tab comes right after the Conversation, says how many depend on the reviewer and names the intents each one changes", async ({ page }) => {
   twoDecisions();
-  await page.goto("#/proposals/P-002");
+  await page.goto("#/proposals/raise-free-shipping-threshold");
   await expect(tab(page)).toBeVisible();
   const names = await page.getByRole("tab").allInnerTexts();
   expect(names.slice(0, 3).map((n) => n.split(/\s/)[0])).toEqual(["Summary", "Conversation", "Decisions"]);
   await expect(tab(page).getByTestId("tab-waiting")).toHaveText("2 for you");
   await expect(tab(page).getByTestId("tab-waiting")).toHaveAttribute("title", "2 decisions wait for your answer");
   await tab(page).click();
-  await expect(page).toHaveURL(/#\/proposals\/P-002\/decisions$/);
+  await expect(page).toHaveURL(/#\/proposals\/raise-free-shipping-threshold\/decisions$/);
   const header = page.getByTestId("decisions-header");
   await expect(header).toContainText("2 decisions depend on you");
   await expect(header).toContainText("the AI does not choose for you");
@@ -35,13 +35,13 @@ test("tab-and-badge: the Decisions tab comes right after the Conversation, says 
   await expect(page.getByTestId("decision")).toHaveCount(2);
   // Each intent a decision changes is named and opens its own page.
   await page.locator('[data-decision="D2"]').getByTestId("decision-affects").getByRole("link").click();
-  await expect(page.locator('[data-testid="intent-view"][data-intent="P-002.I-01"]')).toBeVisible();
+  await expect(page.locator('[data-testid="intent-view"][data-intent="raise-free-shipping-threshold.I1"]')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
 
 test("answer-and-change: a decision is answered on its card, which then shows the option and who chose it, and lets the answer change", async ({ page }) => {
   twoDecisions();
-  await page.goto("#/proposals/P-002/decisions");
+  await page.goto("#/proposals/raise-free-shipping-threshold/decisions");
   const d = page.locator('[data-testid="decision"][data-decision="D1"]');
   await expect(d.getByTestId("decision-name")).toContainText("Decision D1");
   await expect(d).toContainText("Does the shipping estimate round to whole units?");
@@ -68,22 +68,22 @@ test("answer-and-change: a decision is answered on its card, which then shows th
 
 test("no-decisions: a proposal without decisions has no Decisions tab", async ({ page }) => {
   change((p) => (p.decisions = []));
-  await page.goto("#/proposals/P-002");
+  await page.goto("#/proposals/raise-free-shipping-threshold");
   await expect(page.getByRole("tab", { name: /^Changes/ })).toBeVisible();
   await expect(page.getByRole("tab", { name: /^Decisions/ })).toHaveCount(0);
 });
 
 test("stage-link: the decisions to answer in the sidebar's stage lead to the Decisions tab", async ({ page }) => {
-  await page.goto("#/proposals/P-002/conversation");
+  await page.goto("#/proposals/raise-free-shipping-threshold/conversation");
   await page.getByTestId("review-box").getByRole("link", { name: "1 decision to answer" }).click();
-  await expect(page).toHaveURL(/#\/proposals\/P-002\/decisions\/D1$/);
+  await expect(page).toHaveURL(/#\/proposals\/raise-free-shipping-threshold\/decisions\/D1$/);
   await expect(tab(page)).toHaveAttribute("aria-selected", "true");
   await expect(page.locator('[data-testid="decision"][data-decision="D1"]')).toBeInViewport();
 });
 
 test("decisions-column: from 1280 px up the Decisions tab shows the Conversation's column on the right, and below that only the cards", async ({ page }) => {
   await page.setViewportSize({ width: 1279, height: 900 });
-  await page.goto("#/proposals/P-002/decisions");
+  await page.goto("#/proposals/raise-free-shipping-threshold/decisions");
   await expect(page.getByTestId("decision")).toBeVisible();
   const column = page.getByTestId("conversation-sidebar");
   await expect(column).toBeHidden();

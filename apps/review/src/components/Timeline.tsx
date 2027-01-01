@@ -4,6 +4,7 @@ import { show, type ProofEntry, type ProofOutcome, type Proposal } from "@lastro
 import { Badge } from "@lastro/ui/components/ui/badge";
 import { Button } from "@lastro/ui/components/ui/button";
 import { Empty } from "@/components/bits";
+import { IdPill, Slug } from "@/components/Menu";
 import { Threads } from "@/components/Threads";
 import type { ProofRunRecord } from "@/lib/api-types";
 import { happened } from "@/lib/proofs";
@@ -72,7 +73,7 @@ function groupsOf(p: Proposal, runs: ProofRunRecord[]): Group[] {
     groups.push({
       key: id,
       title: it ? `${shortId(id)} ${it.name}` : id,
-      rows: proofs.map((pf) => ({ key: pf, label: p.proofs.find((x) => x.id === pf)?.name ?? pf, sub: pf, proofs: [pf] })),
+      rows: proofs.map((pf) => ({ key: pf, label: p.proofs.find((x) => x.slug === pf)?.name ?? pf, sub: pf, proofs: [pf] })),
       bar: true,
     });
   }
@@ -182,8 +183,8 @@ function Troubleshooting({ p, id, o, pf }: { p: Proposal; id: string; o: ProofOu
           {t("Comment")}
         </Button>
       </div>
-      {open === "again" && <CommandLine cmd={`lastro prove ${p.id}`} />}
-      {open === "brief" && <CommandLine cmd={`lastro feedback ${p.id}`} />}
+      {open === "again" && <CommandLine cmd={`lastro prove ${p.slug}`} />}
+      {open === "brief" && <CommandLine cmd={`lastro feedback ${p.slug}`} />}
       {open === "comment" && <Threads p={p} on={id} startLabel="Comment on this proof" />}
     </section>
   );
@@ -193,10 +194,11 @@ function ProofDetail({ p, id, runs, at, proofs, onPick }: { p: Proposal; id: str
   const pf = proofs.get(id);
   const o = runs[at]!.outcomes.find((x) => x.proof === id);
   return (
-    <div className="grid gap-3 rounded-lg border bg-card p-4" data-testid="proof-detail">
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 rounded-lg border bg-card p-4" data-testid="proof-detail">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="font-mono text-xs text-muted-foreground">{id}</span>
+        <IdPill id={pf?.id} />
         <span className="font-semibold">{pf?.name ?? id}</span>
+        <Slug slug={id} />
         {o ? <Badge variant={verdictVariant(o)}>{o.verdict}</Badge> : <Badge variant="outline">{t("not in this run")}</Badge>}
         {o && <span className="text-xs text-muted-foreground">{o.role === "proposal" ? `proves ${shortId(o.intent ?? "")}` : o.role === "regression" ? `regression of ${o.feature}` : `superseded (${o.feature})`}</span>}
       </div>
@@ -276,7 +278,7 @@ export function Timeline({ p, runs, proofs }: { p: Proposal; runs: ProofRunRecor
   if (!sorted.length)
     return (
       <Empty>
-        {t("No proof runs yet. Each lastro prove on this proposal is recorded in {file}, and shows up here as the implementation goes.", { file: `${p.id}-${p.slug}.runs.jsonl` })}
+        {t("No proof runs yet. Each lastro prove on this proposal is recorded in {file}, and shows up here as the implementation goes.", { file: `${p.slug}.runs.jsonl` })}
       </Empty>
     );
 
@@ -498,7 +500,7 @@ export function Timeline({ p, runs, proofs }: { p: Proposal; runs: ProofRunRecor
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div className="grid content-start gap-3 rounded-lg border bg-card p-4" data-testid="run-detail">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-3 rounded-lg border bg-card p-4" data-testid="run-detail">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-semibold">Run {run.run}</span>
             <Badge variant={run.ok ? "proved" : "fail"}>{run.ok ? "all passed" : "not proved"}</Badge>
@@ -524,23 +526,23 @@ export function Timeline({ p, runs, proofs }: { p: Proposal; runs: ProofRunRecor
               {flips.map(({ o }) => (
                 <button key={o.proof} type="button" className="flex items-center gap-1.5 text-left hover:underline" onClick={() => setProof(o.proof)}>
                   {o.passed ? <ArrowUp className="size-3.5 text-proved" aria-hidden /> : <ArrowDown className="size-3.5 text-fail" aria-hidden />}
-                  <span className="font-mono text-xs">{o.proof}</span> <span>{o.passed ? "now passes" : `now fails (${o.verdict})`}</span>
+                  <span className="font-medium">{proofs.get(o.proof)?.name ?? o.proof}</span> <span>{o.passed ? "now passes" : `now fails (${o.verdict})`}</span>
                 </button>
               ))}
             </div>
           )}
-          <div className="grid gap-1">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-1">
             <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{t("Outcomes")}</span>
-            <ul className="grid gap-0.5 text-sm">
+            <ul className="grid grid-cols-[minmax(0,1fr)] gap-0.5 text-sm">
               {[...run.outcomes]
                 .sort((a, b) => Number(a.passed) - Number(b.passed))
                 .map((o) => (
                   <li key={o.proof}>
                     <button type="button" onClick={() => setProof(o.proof)} className={cn("flex w-full items-center gap-2 rounded px-1 py-0.5 text-left hover:bg-accent", proof === o.proof && "bg-accent")}>
                       <span className={cn("size-2 shrink-0 rounded-full", cellClass(o))} aria-hidden />
-                      <span className="shrink-0 whitespace-nowrap font-mono text-xs">{o.proof}</span>
-                      <span className="truncate">{proofs.get(o.proof)?.name ?? ""}</span>
-                      <span className="ml-auto text-xs text-muted-foreground">{o.verdict}</span>
+                      <span className="min-w-0 truncate">{proofs.get(o.proof)?.name ?? o.proof}</span>
+                      <span className="hidden min-w-0 truncate font-mono text-xs text-muted-foreground sm:block">{o.proof}</span>
+                      <span className="ml-auto shrink-0 text-xs text-muted-foreground">{o.verdict}</span>
                     </button>
                   </li>
                 ))}

@@ -2,8 +2,8 @@
 //! can be proved and applied on another. It checks its own integrity, not who approved.
 
 use super::proposal::{baseline_of, is_approved};
-use super::{refuse, Fail};
-use crate::js::{canonical, json, sha256_hex, Get, J};
+use super::{ids, refuse, Fail};
+use crate::js::{canonical, compact, json, pretty, sha256_hex, Get, Set, J};
 
 pub const FORMAT: &str = "bundle/1";
 
@@ -13,9 +13,10 @@ pub struct File {
     pub bytes: Vec<u8>,
 }
 
-/// Whether a file of the workspace folder is the proposal's: its record and logs, and its snapshots.
-pub fn is_file_of(id: &str, path: &str) -> bool {
-    [".json", ".runs.jsonl", ".stages.jsonl", ".summary.md"].iter().any(|ext| path == format!("proposals/{id}{ext}")) || path.starts_with(&format!("docs/{id}/"))
+/// Whether a file of the workspace folder is the proposal's: its record and logs, and its snapshots (in a folder with the
+/// old prefix when they were taken before ids had numbers).
+pub fn is_file_of(slug: &str, path: &str) -> bool {
+    [".json", ".runs.jsonl", ".stages.jsonl", ".summary.md"].iter().any(|ext| path == format!("proposals/{slug}{ext}")) || [format!("docs/{slug}/"), format!("docs/P-{slug}/")].iter().any(|dir| path.starts_with(dir))
 }
 
 /// The receipt that bundles from before the summary carry: accepted, and not written.
@@ -42,7 +43,7 @@ pub fn build(p: &J, mut files: Vec<File>) -> Fail<J> {
     }
     files.sort_by(|a, b| a.path.cmp(&b.path));
     let files: Vec<J> = files.iter().map(|f| json!({ "path": f.path, "sha256": sha256_hex(&f.bytes), "base64": encode(&f.bytes) })).collect();
-    let mut b = json!({ "lastro": FORMAT, "proposal": p["id"], "baseline": p["baseline"], "files": files });
+    let mut b = json!({ "lastro": FORMAT, "proposal": p["slug"], "baseline": p["baseline"], "files": files });
     b["sha256"] = hash(&b).into();
     Ok(b)
 }
@@ -106,20 +107,54 @@ pub fn check(b: &J, features: &[J], local: &J, force: bool) -> Fail<(J, Vec<File
         Some(Ok(p)) => p,
     };
     if !proposal.is_null() {
-        if proposal.s("id") != id {
-            problems.push(format!("the bundle names {id} but holds {}", proposal.s("id")));
+        let named = if ids::is_old(&proposal) { proposal.s("id") } else { proposal.s("slug") };
+        if named != id {
+            problems.push(format!("the bundle names {id} but holds {named}"));
         }
-        if proposal.filled("hash") && !is_approved(&proposal) {
+        if proposal.filled("hash") && !is_approved(&ids::modern(proposal.clone())) {
             problems.push(format!("{id}'s approval does not match its review"));
         }
         if proposal["baseline"] != b["baseline"] || baseline_of(features) != b.s("baseline") {
             problems.push(format!("the features changed since {id} was extracted: check out the commit it was reviewed on"));
         }
-        if !local.is_null() && !force && *local != proposal {
+        if !local.is_null() && !force && unnumbered(local) != unnumbered(&ids::modern(proposal.clone())) {
             problems.push(format!("{id} already exists here with other content: import with --force to replace it"));
         }
     }
-    if problems.is_empty() { Ok((proposal, files)) } else { refuse(&problems) }
+    if !problems.is_empty() {
+        return refuse(&problems);
+    }
+    if !ids::is_old(&proposal) {
+        return Ok((proposal, files));
+    }
+    let proposal = ids::modern(proposal);
+    let (old, new) = (format!("proposals/{id}."), format!("proposals/{}.", proposal.s("slug")));
+    for f in files.iter_mut().filter(|f| f.path.starts_with(&old)) {
+        f.path = f.path.replacen(&old, &new, 1);
+        f.bytes = modern_file(&f.path, std::mem::take(&mut f.bytes));
+    }
+    Ok((proposal, files))
+}
+
+fn unnumbered(p: &J) -> J {
+    let mut p = p.clone();
+    p.drop_key("id");
+    p
+}
+
+/// A proposal's record or log from before ids had numbers, as it is written now; any other file as it is.
+pub fn modern_file(path: &str, bytes: Vec<u8>) -> Vec<u8> {
+    let text = String::from_utf8_lossy(&bytes).into_owned();
+    let read = |s: &str| serde_json::from_str::<J>(s).ok();
+    let renamed = |mut v: J| {
+        ids::renamed(&mut v);
+        v
+    };
+    if path.ends_with(".jsonl") {
+        return text.lines().map(|l| read(l).map_or(l.into(), |v| compact(&renamed(v))) + "\n").collect::<String>().into_bytes();
+    }
+    let whole = read(&text).filter(|_| path.ends_with(".json")).map(|v| if v.has("lastro") { ids::modern(v) } else { renamed(v) });
+    whole.map_or(bytes, |v| (pretty(&v) + "\n").into_bytes())
 }
 
 const B64: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
@@ -164,9 +199,9 @@ mod tests {
 
     #[test]
     fn a_bundle_never_writes_outside_the_workspace() {
-        for bad in ["../x", "/etc/x", "C:/x", "a\\b", "docs/P-x/../y", "proposals/P-y.json"] {
-            assert!(path_problem("P-x", bad).is_some(), "{bad}");
+        for bad in ["../x", "/etc/x", "C:/x", "a\\b", "docs/x/../y", "proposals/y.json"] {
+            assert!(path_problem("x", bad).is_some(), "{bad}");
         }
-        assert!(path_problem("P-x", "docs/P-x/F-a/I-01/before/a.png").is_none());
+        assert!(path_problem("x", "docs/x/a/I1/before/a.png").is_none() && path_problem("x", "docs/P-x/F-a/I-01/before/a.png").is_none());
     }
 }

@@ -1,8 +1,10 @@
 import { useEffect, useMemo, type ReactNode } from "react";
-import { Activity, CircleHelp, FileCheck2, FileDiff, FlaskConical, History, MessagesSquare, type LucideIcon } from "lucide-react";
+import { Activity, CircleHelp, FileCheck2, FileDiff, FlaskConical, GitBranch, History, MessagesSquare, type LucideIcon } from "lucide-react";
 import type { Proposal } from "@lastro/sdk";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@lastro/ui/components/ui/tabs";
 import { Empty, ProposalStatusBadge } from "@/components/bits";
+import { IdPill, Slug } from "@/components/Menu";
+import { opened, type Opened } from "@/lib/names";
 import { ChangesTab } from "@/components/ChangesTab";
 import { DecisionsTab } from "@/components/DecisionsTab";
 import { Markdown } from "@/components/Markdown";
@@ -26,12 +28,13 @@ import { plural, t } from "@/lib/i18n";
 export function ProposalPage({ route }: { route: Route }) {
   const { data, reviewer } = useWorkspace();
   const id = route.path[1]!;
-  const p = data?.proposals.find((x) => x.id === id || x.slug === id);
+  const at = useMemo(() => opened(route.path, route.query, data?.proposals ?? [], data?.features ?? []), [route, data]);
+  const p = at.proposal;
   const tab: Tab = tabOf(route.path[2]);
-  const runs = data?.runs?.[p?.id ?? ""] ?? [];
+  const runs = data?.runs?.[p?.slug ?? ""] ?? [];
   const proofs = useMemo(() => proofIndex(data?.features ?? [], data?.proposals), [data]);
   useEffect(() => {
-    if (p) document.title = `${p.id} ${p.name} · Lastro Review`;
+    if (p) document.title = `${p.name} · Lastro Review`;
   }, [p]);
   if (!p)
     return (
@@ -40,9 +43,23 @@ export function ProposalPage({ route }: { route: Route }) {
       </Empty>
     );
   return (
-    <TranslationScope id={`proposal:${p.id}`} proposal={p.id} items={proposalTexts(p, data?.features)}>
-      {p.status === "draft" ? <DraftView p={p} /> : <ProposalView p={p} route={route} tab={tab} runs={runs} proofs={proofs} reviewer={reviewer} />}
+    <TranslationScope id={`proposal:${p.slug}`} proposal={p.slug} items={proposalTexts(p, data?.features)}>
+      {p.status === "draft" ? <DraftView p={p} /> : <ProposalView p={p} at={at} tab={tab} runs={runs} proofs={proofs} reviewer={reviewer} />}
     </TranslationScope>
+  );
+}
+
+/** What names the proposal: its slug, its id, and its branch when that has another name. */
+function Names({ p }: { p: Proposal }) {
+  return (
+    <div className="flex flex-wrap items-center gap-2" data-testid="page-names">
+      <Slug slug={p.slug} large /> <IdPill id={p.id} />
+      {p.branch && p.branch !== p.slug && (
+        <span className="inline-flex min-w-0 items-center gap-1 type-meta" data-testid="proposal-branch">
+          <GitBranch className="size-3.5 shrink-0" aria-hidden /> {t("on branch")} <code className="break-all font-mono">{p.branch}</code>
+        </span>
+      )}
+    </div>
   );
 }
 
@@ -56,11 +73,12 @@ function DraftView({ p }: { p: Proposal }) {
             {t("Proposals")}
           </a>
           <span aria-hidden>/</span>
-          <span className="type-id">{p.id}</span>
+          <span className="type-id">{p.slug}</span>
         </div>
         <h1 className="type-title flex flex-wrap items-center gap-3">
           {p.name} <ProposalStatusBadge status={p.status} />
         </h1>
+        <Names p={p} />
         <p className="measure rounded-lg border border-dashed px-3 py-2 type-body text-muted-foreground" data-testid="draft-note">
           {t("Not ready for review yet: {who} is still iterating on this draft. Its intents come once it is proposed with lastro propose.", { who: p.submittedBy })}
         </p>
@@ -83,17 +101,12 @@ function TabCount({ waiting = 0, total, title }: { waiting?: number; total: numb
   );
 }
 
-function ProposalView({ p, route, tab, runs, proofs, reviewer }: { p: Proposal; route: Route; tab: Tab; runs: ProofRunRecord[]; proofs: ReturnType<typeof proofIndex>; reviewer: string }) {
+function ProposalView({ p, at, tab, runs, proofs, reviewer }: { p: Proposal; at: Opened; tab: Tab; runs: ProofRunRecord[]; proofs: ReturnType<typeof proofIndex>; reviewer: string }) {
   const tx = useTx();
   const mine = p.intents.filter((i) => waitsFor(p, i, reviewer)).length;
   const open = reviewOpen(p);
   const openDecisions = open ? p.decisions.filter((d) => d.chosen === undefined).length : 0;
   const waiting = open ? mine : 0;
-  // Features: #/proposals/P/features/F/I-01 (old: ?feature=F&intent=I). Proofs: #/proposals/P/proofs/I-01/PF.
-  // An intent alone (features/I-01) also works, as old links and the palette give.
-  const bareIntent = route.path[3] && /^(.+\.)?I-\d+$/.test(route.path[3]) ? route.path[3] : undefined;
-  const uc = bareIntent ? undefined : (route.path[3] ?? route.query.get("feature") ?? undefined);
-  const intent = bareIntent ?? route.path[4] ?? route.query.get("intent") ?? undefined;
   const features = plural(p.features.length, "{n} feature", "{n} features");
   const intents = plural(p.intents.length, "{n} intent", "{n} intents");
 
@@ -118,7 +131,7 @@ function ProposalView({ p, route, tab, runs, proofs, reviewer }: { p: Proposal; 
               {t("Proposals")}
             </a>
             <span aria-hidden>/</span>
-            <span className="type-id">{p.id}</span>
+            <span className="type-id">{p.slug}</span>
           </div>
           <h1 className="type-title flex flex-wrap items-center gap-3">
             {tx(p.name)} <ProposalStatusBadge status={p.status} />
@@ -128,6 +141,7 @@ function ProposalView({ p, route, tab, runs, proofs, reviewer }: { p: Proposal; 
               </span>
             )}
           </h1>
+          <Names p={p} />
           <p className="measure type-body text-muted-foreground">{tx(p.description)}</p>
           <TranslateBar />
           <p className="type-meta" data-testid="proposal-summary">
@@ -136,7 +150,7 @@ function ProposalView({ p, route, tab, runs, proofs, reviewer }: { p: Proposal; 
           </p>
         </header>
       </div>
-      <Tabs value={tab} onValueChange={(v) => (location.hash = href(`proposals/${p.id}/${v}`))} className="min-w-0">
+      <Tabs value={tab} onValueChange={(v) => (location.hash = href(`proposals/${p.slug}/${v}`))} className="min-w-0">
         <TabsList className="h-auto flex-wrap">
           {tabsOf({ decisions: p.decisions.length, revisions: p.revisions?.length ?? 0 }).map((v) => {
             const { icon: Icon, label, count } = tabs[v];
@@ -151,20 +165,20 @@ function ProposalView({ p, route, tab, runs, proofs, reviewer }: { p: Proposal; 
           <Summary p={p} />
         </TabsContent>
         <TabsContent value="decisions">
-          <DecisionsTab p={p} at={route.path[3]} />
+          <DecisionsTab p={p} at={at.decision} />
         </TabsContent>
         <TabsContent value="conversation">
           <Conversation p={p} />
         </TabsContent>
         <TabsContent value="features">
           <Pending p={p} />
-          <ChangesTab p={p} uc={uc} intent={intent} proofs={proofs} />
+          <ChangesTab p={p} uc={at.change} intent={at.intent?.id} proofs={proofs} />
         </TabsContent>
         <TabsContent value="proofs">
-          <ProofsTab p={p} intent={route.path[3]} proof={route.path[4]} runs={runs} />
+          <ProofsTab p={p} intent={at.intent?.id} proof={at.proof?.slug} runs={runs} />
         </TabsContent>
         <TabsContent value="runs">
-          <Timeline key={p.id} p={p} runs={runs} proofs={proofs} />
+          <Timeline key={p.slug} p={p} runs={runs} proofs={proofs} />
         </TabsContent>
         <TabsContent value="revisions">
           <Revisions p={p} />

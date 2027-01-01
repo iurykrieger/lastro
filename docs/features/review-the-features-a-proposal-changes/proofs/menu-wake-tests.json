@@ -1,0 +1,46 @@
+{
+  "id": "PRF803",
+  "slug": "menu-wake-tests",
+  "name": "A situação no menu lateral tem seus testes",
+  "description": "Os testes Playwright que checam as três situações no menu lateral da aba Mudanças, e a troca ao vivo, existem.",
+  "intent": "avisar-quando-a-revisao-termina.I4",
+  "model": "wake_ui_tests",
+  "subject": "wake_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "menu"
+        },
+        {
+          "const": "live"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "No menu lateral da aba Mudanças",
+    "o app mostra ao vivo"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

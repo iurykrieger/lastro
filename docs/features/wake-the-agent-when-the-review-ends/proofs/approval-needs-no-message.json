@@ -1,0 +1,75 @@
+{
+  "id": "PRF791",
+  "slug": "approval-needs-no-message",
+  "name": "Uma aprovação no meio não gera mensagem",
+  "description": "O aviso de uma aprovação que não termina a revisão manda o agente não escrever na conversa.",
+  "intent": "avisar-quando-a-revisao-termina.I3",
+  "model": "wake_action",
+  "subject": "wake_action",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "in",
+          "args": [
+            {
+              "var": "in.action"
+            },
+            {
+              "const": "approve"
+            },
+            {
+              "const": "approve-batch"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.last"
+            },
+            {
+              "const": false
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.own"
+            },
+            {
+              "const": false
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.silent"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "uma aprovação",
+    "que não termina a revisão",
+    "O agente só escreve quando há algo a fazer",
+    "não gera mensagem"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

@@ -18,7 +18,7 @@ const EXTRACTION = {
 const PROOFS = {
   decisions: [],
   proofs: [{
-    intent: "P-echo.I-01", slug: "y-is-x", name: "y is x", description: "y is always x.", model: "toy", subject: "toy", kind: "clause",
+    intent: "echo.I1", slug: "y-is-x", name: "y is x", description: "y is always x.", model: "toy", subject: "toy", kind: "clause",
     requires: "", ensures: JSON.stringify({ op: "eq", args: [{ var: "out.y" }, { var: "in.x" }] }), assumptions: [], inputJson: "", expect: "", replaces: [],
   }],
 };
@@ -49,7 +49,7 @@ async function answering(cli, argv, answer) {
   throw new Error("the CLI kept asking");
 }
 
-/** A workspace in `language` (none: no `language` key) with P-echo proposed, approved and its proof derived and run. */
+/** A workspace in `language` (none: no `language` key) with echo proposed, approved and its proof derived and run. */
 async function flow(c, language, seen = {}) {
   await c.cli("init", "--model", join(c.root, "model.json"), "--subject", "./echo.mjs");
   if (language !== "none") await c.cli("config", "language", language);
@@ -59,14 +59,14 @@ async function flow(c, language, seen = {}) {
   };
   const exits = [];
   exits.push((await answering(c.cli, ["propose", join(c.root, "prose.md"), "--as", "ana"], answer)).code);
-  exits.push((await c.cli("review", "P-echo", "--as", "ana", "approve-all")).code);
-  exits.push((await answering(c.cli, ["derive", "P-echo"], answer)).code);
-  const run = await c.cli("prove", "P-echo");
+  exits.push((await c.cli("review", "echo", "--as", "ana", "approve-all")).code);
+  exits.push((await answering(c.cli, ["derive", "echo"], answer)).code);
+  const run = await c.cli("prove", "echo");
   exits.push(run.code);
-  return { exits, run, proposal: readFileSync(join(c.dir, "proposals", "P-echo.json"), "utf8"), seen };
+  return { exits, run, proposal: readFileSync(join(c.dir, "proposals", "echo.json"), "utf8"), seen };
 }
 
-// I-01, I-07: what a stored `language` gives (none: no key in .lastro.yaml).
+// I1, I7: what a stored `language` gives (none: no key in .lastro.yaml).
 export async function languageConfig({ stored }) {
   return withRoot(async (c) => {
     await c.cli("init");
@@ -81,7 +81,7 @@ export async function languageConfig({ stored }) {
   });
 }
 
-// I-01, I-02: writing the language with `init --language` or `config language`.
+// I1, I2: writing the language with `init --language` or `config language`.
 export async function languageWrite({ via, tag }) {
   return withRoot(async (c) => {
     let r;
@@ -105,7 +105,7 @@ export async function languageWrite({ via, tag }) {
   });
 }
 
-// I-06: what the AI steps (extraction and derivation) are asked to write in.
+// I6: what the AI steps (extraction and derivation) are asked to write in.
 export async function languagePrompt({ language, step }) {
   return withRoot(async (c) => {
     const { seen } = await flow(c, language);
@@ -134,7 +134,7 @@ function withoutLanguage(text) {
   return JSON.stringify(p);
 }
 
-// I-08: the same change gives the same files, hashes, verdicts and exit codes in every language.
+// I8: the same change gives the same files, hashes, verdicts and exit codes in every language.
 export async function languageWire({ language }) {
   return withRoot(async (c) => {
     const here = await flow(c, language);
@@ -146,30 +146,30 @@ export async function languageWire({ language }) {
         // P-022: a proposal written in another language records it (on the proposal and its proofs); nothing else differs.
         sameApartFromLanguage: withoutLanguage(here.proposal) === withoutLanguage(base.proposal),
         sameHash: JSON.parse(here.proposal).hash === JSON.parse(base.proposal).hash && !!JSON.parse(base.proposal).hash,
-        sameVerdicts: verdicts(here) === verdicts(base) && verdicts(base).includes("P-y-is-x.F-echo"),
+        sameVerdicts: verdicts(here) === verdicts(base) && verdicts(base).includes("y-is-x"),
         sameExits: JSON.stringify(here.exits) === JSON.stringify(base.exits),
       };
     });
   });
 }
 
-// I-09: changing the language after a proposal was approved.
+// I9: changing the language after a proposal was approved.
 export async function languageSwitch({ from, to }) {
   return withRoot(async (c) => {
     const before = await flow(c, from);
     const changed = await c.cli("config", "language", to);
-    const after = readFileSync(join(c.dir, "proposals", "P-echo.json"), "utf8");
+    const after = readFileSync(join(c.dir, "proposals", "echo.json"), "utf8");
     const status = await c.cli("status");
     const p = JSON.parse(after);
     return {
       switched: changed.code === 0,
       untouched: after === before.proposal,
-      stillApproved: p.intents.every((i) => i.status === "approved") && !!p.hash && JSON.stringify(status.body).includes("P-echo"),
+      stillApproved: p.intents.every((i) => i.status === "approved") && !!p.hash && JSON.stringify(status.body).includes("echo"),
     };
   });
 }
 
-// I-03: the review app's selector writes the language through the review API, for every reviewer of the workspace.
+// I3: the review app's selector writes the language through the review API, for every reviewer of the workspace.
 export async function languageApi({ tag }) {
   return withRoot(async (c) => {
     await c.cli("init");
@@ -186,7 +186,7 @@ export async function languageApi({ tag }) {
   });
 }
 
-// I-05: the CLI's errors in the project's language (none: no `language` key).
+// I5: the CLI's errors in the project's language (none: no `language` key).
 const PT_BR_ERRORS = { "no-proposal": "nenhuma proposta aberta", "unknown-command": "comando desconhecido", "bad-tag": "não é uma tag BCP 47" };
 const EN_ERRORS = { "no-proposal": "no open proposal", "unknown-command": "unknown command", "bad-tag": "is not a BCP 47 tag" };
 export async function languageCliMessages({ language, situation }) {

@@ -1,0 +1,5 @@
+{
+  "name": "id_file_names",
+  "module": "./sdks/typescript/subjects/identifiers.mjs",
+  "export": "fileNames"
+}

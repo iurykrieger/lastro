@@ -36,11 +36,11 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 function extracted(kinds) {
   const out = answer();
   if (kinds !== undefined) out.intents[0].kinds = kinds;
-  return proposalFromExtraction({ id: "P-001", prose: prose(), submittedBy: "ana", features: [], policy: DEFAULT_POLICY }, out);
+  return proposalFromExtraction({ slug: "p-001", prose: prose(), submittedBy: "ana", features: [], policy: DEFAULT_POLICY }, out);
 }
 const approvalHash = (p) => approveProposal(reviewProposal(p, "ana").approveAll().done(), []).hash;
 
-// I-01, I-02: an answer gives the first intent one known kind, several (out of order), an unknown one, an empty list,
+// I1, I2: an answer gives the first intent one known kind, several (out of order), an unknown one, an empty list,
 // or none at all.
 const KINDS_IN = { one: ["logic"], several: ["tests", "ui", "logic"], unknown: ["ui", "pixels"], empty: [], absent: undefined };
 export function extractKinds({ kinds }) {
@@ -54,13 +54,13 @@ export function extractKinds({ kinds }) {
   }
 }
 
-// I-02: the demonstration each intent kind requires, as the SDK computes it for an intent of that kind alone.
+// I2: the demonstration each intent kind requires, as the SDK computes it for an intent of that kind alone.
 export function kindRequires({ kind }) {
   const r = requiredDemonstrations([kind]);
   return { requires: r.length === 1 && r[0] === KIND_REQUIRES[kind] ? r[0] : "none" };
 }
 
-// I-03: an intent's required demonstrations for any set of kinds.
+// I3: an intent's required demonstrations for any set of kinds.
 export function required(input) {
   const r = requiredDemonstrations(INTENT_KINDS.filter((k) => input[k]));
   return { ...Object.fromEntries(DEMONSTRATION_KINDS.map((k) => [k, r.includes(k)])), count: r.length };
@@ -85,18 +85,18 @@ async function demonstrateRequest({ kinds, folder, guides, setup }) {
   }
   mkdirSync(join(dir, folder), { recursive: true });
   for (const [kind, text] of Object.entries(guides)) writeFileSync(join(dir, folder, `D-${kind}.md`), text);
-  r = await main(["demonstrate", "P-shipping-fee", ...(setup ? ["--setup"] : []), ...ws]);
+  r = await main(["demonstrate", "shipping-fee", ...(setup ? ["--setup"] : []), ...ws]);
   return JSON.parse(JSON.parse(readFileSync(r.body.request, "utf8")).user);
 }
 
-// I-04: the request gives each intent its kinds and required demonstrations, and the guide of each required type from
+// I4: the request gives each intent its kinds and required demonstrations, and the guide of each required type from
 // the repository's guides folder. The first intent's kinds are ui and/or logic; the others have none.
 export async function request({ ui, logic, folder, present }) {
   const kinds = [...(ui ? ["ui"] : []), ...(logic ? ["logic"] : [])];
   const dirName = folder === "default" ? "docs/demonstrations" : "guides/demos";
   const texts = present ? { screenshot: "# Screenshot\nPlaywright, 1280x800.", examples: "# Examples\nA table of inputs." } : {};
   const ask = await demonstrateRequest({ kinds, folder: dirName, guides: texts, setup: false });
-  const first = (t) => t.intent === "P-shipping-fee.I-01";
+  const first = (t) => t.intent === "shipping-fee.I1";
   const others = ask.targets.filter((t) => !first(t));
   const one = ask.targets.find(first);
   const guides = ask.guides ?? [];
@@ -108,18 +108,18 @@ export async function request({ ui, logic, folder, present }) {
   };
 }
 
-// I-05: a required screenshot whose guide is present or not, in a build or a --setup round.
+// I5: a required screenshot whose guide is present or not, in a build or a --setup round.
 export async function missingGuide({ present, task }) {
   const ask = await demonstrateRequest({ kinds: ["ui"], folder: "docs/demonstrations", guides: present ? { screenshot: "# Screenshot" } : {}, setup: task === "setup" });
   const g = (ask.guides ?? []).find((x) => x.kind === "screenshot");
   return { missing: g?.missing === true, asksToWrite: /write each guide marked missing/.test(ask.task) && ask.task.includes("docs/demonstrations/D-screenshot.md") };
 }
 
-// I-06: an intent that requires a screenshot (kinds ui) or nothing (no kinds) is answered with a built examples
+// I6: an intent that requires a screenshot (kinds ui) or nothing (no kinds) is answered with a built examples
 // demonstration and a screenshot built, failed with a failing step, failed without one, skipped, or absent.
-const demo = (kind, status, extra = {}) => ({ intent: "P-001.I-01", feature: "F-001", kind, title: "t", status, before: [], after: [], rows: [], tools: [], steps: [], ...extra });
+const demo = (kind, status, extra = {}) => ({ intent: "p-001.I1", feature: "f-001", kind, title: "t", status, before: [], after: [], rows: [], tools: [], steps: [], ...extra });
 const SHOT = {
-  built: demo("screenshot", "built", { after: [".lastro/demonstrations/P-001/checkout.png"] }),
+  built: demo("screenshot", "built", { after: [".lastro/demonstrations/p-001/checkout.png"] }),
   "failed-with-step": demo("screenshot", "failed", { steps: [{ step: "Start the shop", ok: false, missing: "a start command" }] }),
   "failed-without-step": demo("screenshot", "failed", { steps: [{ step: "Read the code", ok: true, missing: "" }] }),
   skipped: demo("screenshot", "skipped"),
@@ -127,32 +127,32 @@ const SHOT = {
 };
 export function refuse({ required: req, answer: a }) {
   const p = extracted(req === "screenshot" ? ["ui"] : undefined);
-  const targets = demonstrateTargets(p, { proposal: p.id, demonstrations: [] }).filter((t) => t.intent === "P-001.I-01");
+  const targets = demonstrateTargets(p, { proposal: p.slug, demonstrations: [] }).filter((t) => t.intent === "p-001.I1");
   const demos = [demo("examples", "built", { rows: [{ input: "subtotal 120", before: "15", after: "0", changed: true }] }), ...(SHOT[a] ? [SHOT[a]] : [])].map((d) => ({ ...d, feature: targets[0].feature }));
   try {
     checkDemonstrations(p, targets, { demonstrations: demos, tools: [] });
     return { accepted: true, namesMissing: false };
   } catch (e) {
-    return { accepted: false, namesMissing: String(e.message).includes("P-001.I-01: no screenshot demonstration, which its kinds require") };
+    return { accepted: false, namesMissing: String(e.message).includes("p-001.I1: no screenshot demonstration, which its kinds require") };
   }
 }
 
-// I-07: a feature of n intents, each of kinds ui (or none), with a built screenshot and/or a built examples
+// I7: a feature of n intents, each of kinds ui (or none), with a built screenshot and/or a built examples
 // demonstration; and maybe its global demonstration already built.
 export function globalTarget({ n, ui1, shot1, other1, ui2, shot2, other2, hasGlobal }) {
   const spec = [
     { ui: ui1, shot: shot1, other: other1 },
     { ui: ui2, shot: shot2, other: other2 },
   ].slice(0, n);
-  const intents = spec.map((s, k) => ({ id: `P-001.I-0${k + 1}`, feature: "F-001", status: "approved", change: "modify", ...(s.ui ? { kinds: ["ui"] } : {}) }));
-  const p = { id: "P-001", intents, features: [{ feature: "F-001", change: "modify", intents: intents.map((i) => i.id) }] };
+  const intents = spec.map((s, k) => ({ id: `p-001.I${k + 1}`, feature: "f-001", status: "approved", change: "modify", ...(s.ui ? { kinds: ["ui"] } : {}) }));
+  const p = { slug: "p-001", intents, features: [{ feature: "f-001", change: "modify", intents: intents.map((i) => i.id) }] };
   const built = (intent, kind) => ({ ...demo(kind, "built"), intent });
   const demonstrations = spec.flatMap((s, k) => [...(s.shot ? [built(intents[k].id, "screenshot")] : []), ...(s.other ? [built(intents[k].id, "examples")] : [])]);
   if (hasGlobal) demonstrations.push({ ...demo("flowchart", "built"), intent: "" });
-  return { target: demonstrateTargets(p, { proposal: p.id, demonstrations }).some((t) => t.intent === "" && t.feature === "F-001") };
+  return { target: demonstrateTargets(p, { proposal: p.slug, demonstrations }).some((t) => t.intent === "" && t.feature === "f-001") };
 }
 
-// I-12 to I-14: the guides folder, the docs and the three SDKs.
+// I12 to I14: the guides folder, the docs and the three SDKs.
 const TABLE = Object.entries(KIND_REQUIRES);
 const LABEL = { screenshot: "Screenshot", recording: "Recording", data: "Data", examples: "Examples", statechart: "State machine", sequence: "Sequence", api: "API contract", terminal: "Terminal" };
 /** The kind -> demonstration pairs a source file states, as `"<kind>": "<demonstration>"`, `["<kind>"] = "<demonstration>"` or `<kind>: "<demonstration>"`. */

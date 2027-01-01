@@ -1,0 +1,43 @@
+{
+  "id": "PRF829",
+  "slug": "verify-legend-pending-and-not-run",
+  "name": "A legenda da skill verify distingue ○ de ⏸",
+  "description": "○ é pendente e ⏸ não pôde rodar nesta máquina.",
+  "intent": "instrucoes-dizem-o-que-o-lastro-faz.I5",
+  "model": "agent_instructions",
+  "subject": "agent_instructions",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.fact"
+        },
+        {
+          "const": "verify-legend"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.holds"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A legenda do quadro na skill verify",
+    "distingue ○ (pendente) de ⏸ (não pôde rodar nesta máquina, um problema de ambiente e não uma falha do código)"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

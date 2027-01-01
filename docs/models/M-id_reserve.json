@@ -1,0 +1,15 @@
+{
+  "name": "id_reserve",
+  "inputs": {
+    "worktrees": {
+      "type": "int",
+      "min": 2,
+      "max": 8
+    }
+  },
+  "outputs": {
+    "distinct": {
+      "type": "bool"
+    }
+  }
+}

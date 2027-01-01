@@ -5,8 +5,8 @@ using static Lastro.Tests.Support;
 namespace Lastro.Tests;
 
 /// <summary>
-/// P-one-intent-per-decision: an intent lists every feature the decision affects. The .NET SDK must build, refuse, review
-/// and carry the same proposals as the TS SDK, with the same texts and hashes, LEGACY_HASH included: the hash of an intent
+/// one-intent-per-decision: an intent lists every feature the decision affects. The .NET SDK must build, refuse, review
+/// and carry the same proposals as the TS SDK, with the same texts and hashes, the legacy hash included: the approval of an intent
 /// on one feature recorded before the list existed.
 /// </summary>
 public class DecisionsTests
@@ -29,7 +29,7 @@ public class DecisionsTests
 
         var open = Extract(c["out"]);
         Same(open, "open");
-        var dropped = Proposals.Review(open, "bia").Amend("I-01", "Prices show two decimals.", drop: ["receipt"]).Approve("I-02").Done();
+        var dropped = Proposals.Review(open, "bia").Amend("I1", "Prices show two decimals.", drop: ["receipt"]).Approve("I2").Done();
         Same(dropped, "dropped");
         Same(Proposals.CarryReview(dropped, Extract(c["out"])), "carried");
         Same(Proposals.CarryReview(LastroJson.FromNode<Proposal>(c["moreFrom"])!, Extract(c["moreOut"])), "more");
@@ -39,7 +39,9 @@ public class DecisionsTests
         Proposal Approve(Proposal p) => Proposals.Approve(Proposals.Review(p, "bia").ApproveAll().Done(), features);
         var frozen = Approve(open);
         Assert.Equal((string?)c["approvedHash"], frozen.Hash);
-        Assert.Equal((string?)c["LEGACY_HASH"], Approve(Extract(c["legacyOut"])).Hash);
+        var legacy = Proposals.Modern(c["legacy"]!);
+        Assert.Equal((string?)c["legacyHash"], legacy.Hash);
+        Assert.True(Proposals.IsApproved(legacy));
 
         var setup = new ProofSetup(new Dictionary<string, Model> { ["toy"] = LastroJson.FromNode<Model>(c["model"])! }, ["toy"]);
         Assert.Equal(Strings(c["partial"]!["problems"]), (await Assert.ThrowsAsync<ProposalException>(() => Proposals.FromDerivationAsync(frozen, features, setup, c["partial"]!["out"]!))).Problems);

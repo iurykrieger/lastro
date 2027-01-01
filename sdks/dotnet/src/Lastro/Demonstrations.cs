@@ -29,10 +29,10 @@ public static class Demonstrations
     public static readonly string[] Statuses = ["built", "failed", "skipped"];
 
     /// <summary>The folder the agent writes a proposal's demonstration files to, relative to the repository root.</summary>
-    public static string Folder(Proposal p) => $".lastro/demonstrations/{p.Id}";
+    public static string Folder(Proposal p) => $".lastro/demonstrations/{p.Slug}";
 
     /// <summary>A proposal with no demonstrations yet.</summary>
-    public static JsonObject EmptySet(Proposal p) => new() { ["proposal"] = p.Id, ["demonstrations"] = new JsonArray() };
+    public static JsonObject EmptySet(Proposal p) => new() { ["proposal"] = p.Slug, ["demonstrations"] = new JsonArray() };
 
     /// <summary>A repository with no demonstration tools yet.</summary>
     public static JsonObject EmptySetup() => new() { ["tools"] = new JsonArray() };

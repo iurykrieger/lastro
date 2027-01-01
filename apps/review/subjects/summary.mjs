@@ -1,4 +1,4 @@
-// The Summary tab (P-summary-instead-of-receipt) as subjects Lastro can prove: the tab each address
+// The Summary tab (summary-instead-of-receipt) as subjects Lastro can prove: the tab each address
 // and each stage open (src/lib/tabs.ts, loaded by Node as it is), and the Playwright tests that keep the tab true. The models are docs/models/M-su_tab.json, M-su_stage.json and M-su_ui_tests.json.
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -21,7 +21,7 @@ const TESTS = {
   "first-tab": [/getByRole\("tab"\)\.first\(\)\)\.toHaveText\(\/Summary\//, /\["receipt", "Summary"\]/, /intent-view/],
   "correct-problem": [/toBeDisabled/, /next\.hash\)\.toBe\(p\.hash\)/, /next\.intents\)\.toEqual\(p\.intents\)/],
   "marks-and-links": [/"data-mark", mark/, /toHaveText\(badge\)/, /proof-detail/],
-  "second-proof": [/IDS\[1\]/, /menu-proof/, /P-003\.PF-02/],
+  "second-proof": [/IDS\[1\]/, /menu-proof/, /shipping-is-not-discounted/],
   "other-changes": [/summary-regressions"\)\)\.toHaveCount\(0\)/, /Waived by bruno/, /"data-status", "failed"/],
   "before-proofs": [/What changes/, /summary-proof"\)\)\.toHaveCount\(0\)/, /toHaveText\("Not proved"\)/],
   "no-problem": [/summary-problem"\)\)\.toHaveCount\(0\)/, /What changed/],

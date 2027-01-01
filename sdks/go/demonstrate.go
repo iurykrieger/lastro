@@ -110,7 +110,7 @@ func DemonstrationGuides(targets []DemonstrateTarget, folder string, read func(p
 }
 
 // DemonstrationFolder is where the agent writes a proposal's files, relative to the repository root.
-func DemonstrationFolder(p Proposal) string { return ".lastro/demonstrations/" + p.ID }
+func DemonstrationFolder(p Proposal) string { return ".lastro/demonstrations/" + p.Slug }
 
 // DemonstrateTargets lists what still needs demonstrating: each live intent with no demonstration yet (or those
 // named in only, to try them again), then each feature's global demonstration once every intent of the feature has

@@ -10,19 +10,19 @@ import { MANIFESTS, bumpFor, nextVersion, release } from "../../../.github/scrip
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const WORKFLOW = join(ROOT, ".github/workflows/release.yml");
 
-// I-01: the labels of the merged pull request choose the bump.
+// I1: the labels of the merged pull request choose the bump.
 export function releaseBump({ major, minor, patch, skip, fromPr }) {
   const labels = [major && "release:major", minor && "release:minor", patch && "release:patch", skip && "release:skip"].filter(Boolean);
   return { bump: bumpFor(labels, fromPr) };
 }
 
-// I-02: the chosen part goes up, the smaller ones reset.
+// I2: the chosen part goes up, the smaller ones reset.
 export function releaseVersion({ major, minor, patch, bump }) {
   const [a, b, c] = nextVersion(`${major}.${minor}.${patch}`, bump).split(".").map(Number);
   return { major: a, minor: b, patch: c };
 }
 
-// I-03, I-05: every manifest gets the same new version, or none changes when the tag exists.
+// I3, I5: every manifest gets the same new version, or none changes when the tag exists.
 export function releaseRun({ bump, tagExists }) {
   const root = mkdtempSync(join(tmpdir(), "lastro-release-"));
   try {
@@ -63,7 +63,7 @@ const STEPS = {
   "fails-before-publishing": /version=\$\(node \.github\/scripts\/release-plugin\.mjs/,
 };
 
-// I-03, I-04, I-05: the steps of the workflow that only GitHub runs.
+// I3, I4, I5: the steps of the workflow that only GitHub runs.
 export function releaseWorkflow({ step }) {
   return { present: STEPS[step].test(readFileSync(WORKFLOW, "utf8")) };
 }

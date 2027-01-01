@@ -5,7 +5,7 @@
  * evidence with whatever the repository offers (reading the code, starting the app, a browser driver...) and answers
  * with what it built and every step it tried. Lastro checks the answer and keeps it under `.lastro/`:
  *
- *   .lastro/proposals/<id>-<slug>.demonstrations.json   the proposal's demonstrations and the steps tried
+ *   .lastro/proposals/<slug>.demonstrations.json   the proposal's demonstrations and the steps tried
  *   .lastro/demonstrations/setup.json                   the repository's demonstration tools and their status
  *   .lastro/demonstrations/<P>/...                      the files the agent built (screenshots, recordings, text)
  */
@@ -37,9 +37,9 @@ export interface ExampleRow {
 }
 
 export interface Demonstration {
-  /** The intent ("P-024.I-05"), or "" for the feature's global demonstration. */
+  /** The intent ("review-from-the-chat.I5"), or "" for the feature's global demonstration. */
   intent: string;
-  /** The feature (feature id) it shows. */
+  /** The feature (its slug) it shows. */
   feature: string;
   kind: DemonstrationKind;
   title: string;
@@ -97,7 +97,7 @@ export interface DemonstrationGuide {
 }
 
 /** The folder the agent writes a proposal's demonstration files to, relative to the repository root. */
-export const demonstrationFolder = (p: { id: string }) => `.lastro/demonstrations/${p.id}`;
+export const demonstrationFolder = (p: { slug: string }) => `.lastro/demonstrations/${p.slug}`;
 
 /**
  * What still needs demonstrating: each live intent with no demonstration yet (or those named in `only`, to try

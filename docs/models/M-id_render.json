@@ -1,0 +1,34 @@
+{
+  "name": "id_render",
+  "inputs": {
+    "kind": {
+      "type": "enum",
+      "values": [
+        "proposal",
+        "feature",
+        "proof"
+      ]
+    },
+    "number": {
+      "type": "int",
+      "min": 1,
+      "max": 120
+    }
+  },
+  "outputs": {
+    "acronym": {
+      "type": "enum",
+      "values": [
+        "P",
+        "F",
+        "PRF",
+        "other"
+      ]
+    },
+    "number": {
+      "type": "int",
+      "min": 0,
+      "max": 120
+    }
+  }
+}

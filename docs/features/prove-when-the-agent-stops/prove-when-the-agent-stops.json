@@ -1,0 +1,13 @@
+{
+  "id": "F22",
+  "slug": "prove-when-the-agent-stops",
+  "name": "Prove the agent's implementation when it stops",
+  "description": "Com uma proposta derivada, o hook Stop do plugin roda o comando de build configurado e lastro prove <proposta> --stream, com os argumentos do campo plugin.prove de .lastro.yaml logo depois da proposta quando o campo existe e sem argumentos extras quando ele falta ou está vazio (o CLI então acha o código sob prova pelos subjects de docs/subjects/); o comando prove do script do plugin segue a mesma regra. Os eventos vão para .lastro/plugin/progress.jsonl depois de um evento de build. Provas que falham ou regressões em outras features (ou um build que falha, ou um prove que o CLI recusa, como quando nada diz o que provar, registrados como um evento result com o erro do CLI) bloqueiam o stop e devolvem as falhas e os contraexemplos ao agente como sua próxima instrução, numeradas contra maxIterations (padrão 5) por proposta; depois disso o stop passa e o usuário assume. Provas que passam, ou um código inalterado cuja última prova passou, encerram o turno. Uma edição de código depois de uma prova a marca como desatualizada em .lastro/plugin/state.json, de modo que o próximo stop prova de novo. Esse bloqueio vale no nível de enforcement `required`: em `warn` o hook prova, mostra as falhas e não bloqueia o agente, e em `none` não roda provas.",
+  "history": [
+    "use-cases-proposals-intents-proofs",
+    "features-replace-use-cases",
+    "essential-config-in-lastro-yaml",
+    "prove-without-prove-arguments"
+  ],
+  "language": "pt-BR"
+}

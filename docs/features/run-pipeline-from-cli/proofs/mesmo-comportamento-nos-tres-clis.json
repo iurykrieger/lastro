@@ -1,0 +1,23 @@
+{
+  "id": "PRF588",
+  "slug": "mesmo-comportamento-nos-tres-clis",
+  "name": "Go e .NET tratam --help como o TypeScript",
+  "description": "Para toda linha de comando com --help ou -h, o CLI sai com o mesmo código, no mesmo formato e com o mesmo comando que o CLI em TypeScript, e um comando que os três têm aparece com as mesmas variantes e os mesmos argumentos.",
+  "intent": "cli-help.I8",
+  "model": "cli_help",
+  "subject": "cli_help",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "var": "out.sameAsTs"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "tratam --help e -h do mesmo jeito: nos mesmos comandos, com a flag nas mesmas posições, com os mesmos códigos de saída e o mesmo formato de saída"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

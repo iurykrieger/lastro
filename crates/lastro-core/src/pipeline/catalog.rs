@@ -42,7 +42,7 @@ pub fn required_demonstrations(kinds: &[String]) -> Vec<&'static str> {
 // Features and what they need ---------------------------------------------------------------------------------------
 
 pub fn surface_problems(f: &J) -> Vec<String> {
-    let id = f.s("id");
+    let id = f.s("slug");
     let mut errs = vec![];
     for (i, s) in f.list("surfaces").iter().enumerate() {
         let at = format!("{id}.surfaces[{i}]");
@@ -56,7 +56,7 @@ pub fn surface_problems(f: &J) -> Vec<String> {
         }
     }
     if f.get("dependsOn").is_some_and(|d| !d.as_array().is_some_and(|l| l.iter().all(J::is_string))) {
-        errs.push(format!("{id}.dependsOn: must be a list of feature ids"));
+        errs.push(format!("{id}.dependsOn: must be a list of feature slugs"));
     }
     errs
 }
@@ -68,18 +68,18 @@ pub fn feature_map(features: &[J], removed: &[String]) -> Fail<J> {
     if !problems.is_empty() {
         return Err(problems.join("; "));
     }
-    let mut live: Vec<&J> = features.iter().filter(|f| !removed.iter().any(|r| r == f.s("id"))).collect();
-    live.sort_by_key(|f| f.s("id"));
-    let ids: Vec<&str> = live.iter().map(|f| f.s("id")).collect();
+    let mut live: Vec<&J> = features.iter().filter(|f| !removed.iter().any(|r| r == f.s("slug"))).collect();
+    live.sort_by_key(|f| f.s("slug"));
+    let ids: Vec<&str> = live.iter().map(|f| f.s("slug")).collect();
     let mut deps: Vec<Vec<String>> = vec![];
     for f in &live {
         let mut own = f.strs("dependsOn");
         own.sort();
         for d in &own {
             if removed.contains(d) {
-                problems.push(format!("{} depends on {d}, which is removed", f.s("id")));
+                problems.push(format!("{} depends on {d}, which is removed", f.s("slug")));
             } else if !ids.contains(&d.as_str()) {
-                problems.push(format!("{} depends on {d}, which does not exist", f.s("id")));
+                problems.push(format!("{} depends on {d}, which does not exist", f.s("slug")));
             }
         }
         own.dedup();
@@ -99,8 +99,8 @@ pub fn feature_map(features: &[J], removed: &[String]) -> Fail<J> {
         .map(|(f, own)| {
             let mut surfaces = f.list("surfaces").to_vec();
             surfaces.sort_by_key(|s| format!("{}\0{}", s.s("kind"), s.s("locator")));
-            let dependents: Vec<&str> = ids.iter().zip(&deps).filter(|(_, d)| d.iter().any(|x| x == f.s("id"))).map(|(i, _)| *i).collect();
-            json!({ "id": f.s("id"), "slug": f.s("slug"), "name": f.s("name"), "surfaces": surfaces, "reachable": f.filled("surfaces"), "dependsOn": own, "dependents": dependents })
+            let dependents: Vec<&str> = ids.iter().zip(&deps).filter(|(_, d)| d.iter().any(|x| x == f.s("slug"))).map(|(i, _)| *i).collect();
+            json!({ "slug": f.s("slug"), "name": f.s("name"), "surfaces": surfaces, "reachable": f.filled("surfaces"), "dependsOn": own, "dependents": dependents }).with_if(f.filled("id"), "id", f.at("id").clone())
         })
         .collect();
     Ok(json!({ "features": list }))
@@ -138,7 +138,7 @@ pub fn affected_by(map: &J, changed: &[String]) -> Vec<String> {
     queue.sort();
     let (mut seen, mut at): (Vec<String>, usize) = (vec![], 0);
     while at < queue.len() {
-        for d in map.list("features").iter().find(|f| f.s("id") == queue[at]).map(|f| f.strs("dependents")).unwrap_or_default() {
+        for d in map.list("features").iter().find(|f| f.s("slug") == queue[at]).map(|f| f.strs("dependents")).unwrap_or_default() {
             if !seen.contains(&d) {
                 seen.push(d.clone());
                 queue.push(d);
@@ -154,7 +154,7 @@ pub fn affected_by(map: &J, changed: &[String]) -> Vec<String> {
 pub fn render_map(map: &J, affected: &[String]) -> String {
     let mut lines = vec![];
     for f in map.list("features") {
-        lines.push(format!("{} {}{}", f.s("id"), f.s("name"), if affected.iter().any(|a| a == f.s("id")) { "  (affected)" } else { "" }));
+        lines.push(format!("{} {}{}", f.s("slug"), f.s("name"), if affected.iter().any(|a| a == f.s("slug")) { "  (affected)" } else { "" }));
         if f.list("surfaces").is_empty() {
             lines.push("  not reachable by the driver: no surface".into());
         }
@@ -427,8 +427,8 @@ mod tests {
 
     #[test]
     fn a_cycle_is_named_from_its_lowest_feature() {
-        let f = |id: &str, d: &str| json!({ "id": id, "dependsOn": [d] });
-        assert_eq!(feature_map(&[f("F-c", "F-b"), f("F-b", "F-a"), f("F-a", "F-c")], &[]).unwrap_err(), "dependency cycle: F-a -> F-c -> F-b -> F-a");
+        let f = |slug: &str, d: &str| json!({ "slug": slug, "dependsOn": [d] });
+        assert_eq!(feature_map(&[f("c", "b"), f("b", "a"), f("a", "c")], &[]).unwrap_err(), "dependency cycle: a -> c -> b -> a");
     }
 
     #[test]

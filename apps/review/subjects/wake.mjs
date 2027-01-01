@@ -1,4 +1,4 @@
-// P-avisar-quando-a-revisao-termina (I-04): the Playwright tests that keep the review situation true, by title and body.
+// avisar-quando-a-revisao-termina (I4): the Playwright tests that keep the review situation true, by title and body.
 // The model is in docs/models/M-wake_ui_tests.json.
 import { existsSync, readFileSync } from "node:fs";
 

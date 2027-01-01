@@ -63,10 +63,11 @@ const occupy = (port) =>
     s.listen(port, "127.0.0.1", () => ok(s));
   });
 
-// I-02: the first free port, counted from 5175, on 127.0.0.1 only. The run counts from a high port, so a review server
+// I2: the first free port, counted from 5175, on 127.0.0.1 only. The run counts from a high port, so a review server
 // already open on this machine does not change the answer, and reports the port as counted from the default one.
 export async function uiPort({ taken }) {
-  const from = 47175 + Math.floor(Math.random() * 100) * 60;
+  // Below 50000, where Windows reserves ranges of ports that nobody can open.
+  const from = 47175 + Math.floor(Math.random() * 47) * 60;
   const blockers = [];
   for (let i = 0; i < taken; i++) blockers.push(await occupy(from + i));
   try {
@@ -77,7 +78,7 @@ export async function uiPort({ taken }) {
   }
 }
 
-// I-02, I-03: `lastro ui` prints the page and the server's pid; a second one reuses the server ui.json names, when it answers.
+// I2, I3: `lastro ui` prints the page and the server's pid; a second one reuses the server ui.json names, when it answers.
 export async function uiReuse({ recorded, answers }) {
   return withWorkspace(async (root, lastro, pids) => {
     if (recorded && answers) {
@@ -101,18 +102,18 @@ export async function uiReuse({ recorded, answers }) {
   });
 }
 
-// I-04: the server stops once it has gone 30 minutes without a request.
+// I4: the server stops once it has gone 30 minutes without a request.
 export function uiIdle({ minutes }) {
   return { stops: native("uiIdle", minutes * 60_000), idleMinutes: native("uiDefaults").idleMs / 60_000 };
 }
 
-// I-01: the lastro package ships the built review app (npm's `files` in sdks/typescript/package.json).
+// I1: the lastro package ships the built review app (npm's `files` in sdks/typescript/package.json).
 export function packageFiles({ file }) {
   const pkg = JSON.parse(readFileSync(join(SDK, "package.json"), "utf8"));
   return { shipped: pkg.files.some((f) => file === f || file.startsWith(`${f}/`)) };
 }
 
-// I-10: the UI records each action with the reviewer's own name (by default LASTRO_REVIEWER), never an agent's.
+// I10: the UI records each action with the reviewer's own name (by default LASTRO_REVIEWER), never an agent's.
 const MODEL = { name: "toy", inputs: { x: { type: "int", min: 0, max: 9 } }, outputs: { y: { type: "int", min: 0, max: 9 } } };
 const EXTRACTION = {
   name: "Echo", slug: "echo", description: "The code echoes its input.", decisions: [], notPromised: [],
@@ -134,7 +135,7 @@ export async function uiReviewer({ name }) {
       const defaultFromEnv = api.snapshot().reviewer === name;
       let recorded = false;
       try {
-        const r = await api.review("P-echo", api.snapshot().reviewer, { type: "approve", intent: "P-echo.I-01" });
+        const r = await api.review("echo", api.snapshot().reviewer, { type: "approve", intent: "echo.I1" });
         recorded = (r.proposal.intents[0].approvals ?? []).includes(name);
       } catch {
         recorded = false;
@@ -147,7 +148,7 @@ export async function uiReviewer({ name }) {
   });
 }
 
-// I-13: the tests that keep this true exist: the plugin's, through the real CLI, and the review app's, against `lastro ui`.
+// I13: the tests that keep this true exist: the plugin's, through the real CLI, and the review app's, against `lastro ui`.
 const TESTS = {
   "plugin-opens-once": [join(REPO, "plugins", "lastro", "test", "plugin.test.mjs"), /test\("a new proposal opens in the review UI once; another command does not open it again, a re-extraction does"/],
   "plugin-system-browser": [join(REPO, "plugins", "lastro", "test", "plugin.test.mjs"), /test\("without a browser of the agent's own, the hook opens the page in the system's browser"/],
@@ -159,7 +160,7 @@ export function uiTests({ test }) {
   return { present: existsSync(file) && pattern.test(readFileSync(file, "utf8")) };
 }
 
-// P-live-update-survives-recreated-folders: the review server's live updates (/api/events) on a real workspace. Each
+// live-update-survives-recreated-folders: the review server's live updates (/api/events) on a real workspace. Each
 // run starts the real server, connects to the event stream, and counts the `change` events and when they arrive.
 async function withLiveServer(f) {
   const root = mkdtempSync(join(tmpdir(), "lastro-ui-live-"));
@@ -202,7 +203,7 @@ export async function uiLiveRewatch({ folder }) {
     }
     await wait(500);
     events.length = 0;
-    writeFileSync(join(proofs, "P-x.F-f.json"), "{}\n");
+    writeFileSync(join(proofs, "x.json"), "{}\n");
     for (let t = 0; t < 20 && !events.length; t++) await wait(100);
     return { changeSent: events.length > 0 };
   });
@@ -210,7 +211,7 @@ export async function uiLiveRewatch({ folder }) {
 
 export async function uiLiveThrottle({ writes }) {
   return withLiveServer(async ({ proposals, events, wait }) => {
-    const file = join(proposals, "P-x.runs.jsonl");
+    const file = join(proposals, "x.runs.jsonl");
     events.length = 0;
     const start = performance.now();
     if (writes === "single") writeFileSync(file, "{}\n");
@@ -224,5 +225,5 @@ export async function uiLiveThrottle({ writes }) {
 }
 
 
-// I-04 of P-dotnet-ui-windows-quotes: with spaces in the folder or in the program's path, a second `lastro ui` reuses the server.
+// I4 of dotnet-ui-windows-quotes: with spaces in the folder or in the program's path, a second `lastro ui` reuses the server.
 export { uiQuotes } from "./packages.mjs";

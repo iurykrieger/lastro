@@ -1,0 +1,38 @@
+{
+  "name": "id_worktree",
+  "inputs": {
+    "branch": {
+      "type": "enum",
+      "values": [
+        "none",
+        "own",
+        "foreign"
+      ]
+    }
+  },
+  "outputs": {
+    "action": {
+      "type": "enum",
+      "values": [
+        "created",
+        "exists",
+        "refused"
+      ]
+    },
+    "branchIsSlug": {
+      "type": "bool"
+    },
+    "folderIsSlug": {
+      "type": "bool"
+    },
+    "fromMain": {
+      "type": "bool"
+    },
+    "saysWhere": {
+      "type": "bool"
+    },
+    "untouched": {
+      "type": "bool"
+    }
+  }
+}

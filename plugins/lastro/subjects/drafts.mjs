@@ -1,5 +1,5 @@
-// The plugin's side of P-iterate-on-drafts-and-amend-until-merged as subjects Lastro can prove: the real handle() from
-// scripts/, on a throwaway repository whose `lastro` CLI is a stub. The stub lists one proposal (P-001, as the fixture
+// The plugin's side of iterate-on-drafts-and-amend-until-merged as subjects Lastro can prove: the real handle() from
+// scripts/, on a throwaway repository whose `lastro` CLI is a stub. The stub lists one proposal (change, as the fixture
 // below has it), records every command it gets, and starts the review UI when asked. The models are docs/models/M-dm_*.json.
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -11,18 +11,18 @@ const STUB = `const fs = require("fs");
 const a = process.argv.slice(2);
 fs.appendFileSync(process.env.LASTRO_STUB_LOG, a.filter((x, i) => a[i - 1] !== "--dir" && x !== "--dir").join(" ") + "\\n");
 const p = fs.existsSync(process.env.LASTRO_STUB_P) ? JSON.parse(fs.readFileSync(process.env.LASTRO_STUB_P, "utf8")) : null;
-if (a[0] === "status" && a[1] && !a[1].startsWith("--")) console.log(JSON.stringify({ status: "status", pending: p && !p.hash && p.status !== "draft" ? ["P-001.I-01"] : [] }));
-else if (a[0] === "status") console.log(JSON.stringify({ status: "status", proposals: p ? [{ id: p.id, status: p.status }] : [] }));
-else if (a[0] === "ui") console.log(JSON.stringify({ status: "ui", url: "http://127.0.0.1:5175/#/proposals/P-001", pid: 4242, port: 5175 }));
+if (a[0] === "status" && a[1] && !a[1].startsWith("--")) console.log(JSON.stringify({ status: "status", pending: p && !p.hash && p.status !== "draft" ? ["change.I1"] : [] }));
+else if (a[0] === "status") console.log(JSON.stringify({ status: "status", proposals: p ? [{ id: p.id, slug: p.slug, status: p.status }] : [] }));
+else if (a[0] === "ui") console.log(JSON.stringify({ status: "ui", url: "http://127.0.0.1:5175/#/proposals/change", pid: 4242, port: 5175 }));
 else console.log(JSON.stringify({ status: a[0] }));
 `;
 const GH = `console.log(JSON.stringify({ state: "OPEN" }));`;
 
-const intent = { id: "P-001.I-01", description: "y is x", feature: "F-001", status: "proposed", approvals: [], provability: "formal", source: { quote: "y is x" }, replaces: [] };
+const intent = { id: "change.I1", description: "y is x", feature: "f-001", status: "proposed", approvals: [], provability: "formal", source: { quote: "y is x" }, replaces: [] };
 const base = {
-  id: "P-001", slug: "change", name: "Change", status: "open", policy: { approvals: 1, submitterCanApprove: true }, submittedBy: "ana",
+  id: "P1", slug: "change", name: "Change", status: "open", policy: { approvals: 1, submitterCanApprove: true }, submittedBy: "ana",
   intents: [intent], decisions: [], threads: [], proofs: [], notPromised: [],
-  features: [{ feature: "F-001", slug: "rule", change: "add", name: "Rule", intents: [intent.id] }],
+  features: [{ feature: "f-001", slug: "rule", change: "add", name: "Rule", intents: [intent.id] }],
 };
 
 /** Runs f(env, commands) on a repository holding `proposal` (none: no proposal); commands() lists what the CLI was asked. */
@@ -35,7 +35,7 @@ function withRepo(proposal, plugin, state, f) {
     writeFileSync(join(root, "stub.cjs"), STUB);
     writeFileSync(join(root, "gh.cjs"), GH);
     writeFileSync(join(root, ".lastro.yaml"), yamlOf({ browser: "none", cli: `"${process.execPath}" "${join(root, "stub.cjs")}"`, ...plugin }, { review: { approvals: 1, submitterCanApprove: true } }));
-    const file = join(dir, "proposals", "P-001.json");
+    const file = join(dir, "proposals", "change.json");
     if (proposal) writeFileSync(file, JSON.stringify(proposal));
     if (state) writeFileSync(join(dir, "plugin", "state.json"), JSON.stringify(state));
     const log = join(root, "cli.log");
@@ -52,12 +52,12 @@ function withRepo(proposal, plugin, state, f) {
 // dm_hook: after a lastro command, the review UI starts only for a proposal out of draft, with something new waiting, the UI on.
 export function hook({ draft, fresh, off }) {
   const proposal = { ...base, status: draft ? "draft" : "open", ...(draft ? { intents: [], features: [] } : {}) };
-  const state = fresh ? undefined : { attempts: 0, dirty: false, proposalHash: null, reviewUi: { proposal: "P-001", waiting: waitingItems(proposal), mode: "ui" } };
+  const state = fresh ? undefined : { attempts: 0, dirty: false, proposalHash: null, reviewUi: { proposal: "change", waiting: waitingItems(proposal), mode: "ui" } };
   return withRepo(proposal, off ? { ui: false } : {}, state, ({ root, env, commands }) => {
     const out = handle("PostToolUse", { cwd: root, session_id: "s1", tool_name: "Bash", tool_input: { command: "lastro status" } }, env);
     const context = out.hookSpecificOutput?.additionalContext ?? "";
     return {
-      started: commands().some((c) => c.startsWith("ui P-001")),
+      started: commands().some((c) => c.startsWith("ui change")),
       waits: /wait for the user|, and wait|ask for the open decisions/.test(context),
     };
   });
@@ -88,7 +88,7 @@ export function gate({ state, sealed }) {
           ...base,
           status: state === "draft" ? "draft" : "open",
           ...(state === "draft" ? { intents: [], features: [] } : {}),
-          ...(state === "implementing" || state === "passed" ? { hash: "sha256:approved", proofs: [{ id: "P-001.PF-01", intent: intent.id, description: "y is x" }] } : {}),
+          ...(state === "implementing" || state === "passed" ? { hash: "sha256:approved", proofs: [{ slug: "p-001-pf-01", intent: intent.id, description: "y is x" }] } : {}),
           ...(state === "passed" ? { lastRun: run } : {}),
           pullRequests: [{ url: "https://example.com/pr/1", state: sealed ? "merged" : "open" }],
         };
@@ -120,7 +120,7 @@ export function plan({ tool }) {
     const out = handle("PostToolUse", { cwd: root, tool_name: tool, ...input }, env);
     const context = out.hookSpecificOutput?.additionalContext ?? "";
     return {
-      draft: commands().some((c) => c.startsWith("draft ")) && existsSync(join(root, "docs", "proposals", "P-members-ship-free.md")),
+      draft: commands().some((c) => c.startsWith("draft ")) && existsSync(join(root, "docs", "proposals", "members-ship-free.md")),
       reminder: / propose /.test(context),
     };
   });
@@ -134,6 +134,6 @@ export function autoLink({ cmd }) {
         ? { tool_input: { command: "git push -u origin topic" }, tool_response: { stdout: "https://github.com/acme/app/pull/12\n" } }
         : { tool_input: { command: "gh pr create --draft --title x" }, tool_response: cmd === "gh-pr-create-ok" ? { stdout: "https://github.com/acme/app/pull/12\n", stderr: "" } : { stdout: "", stderr: "GraphQL: error", exit_code: 1 } };
     handle("PostToolUse", { cwd: root, tool_name: "Bash", ...input }, env);
-    return { linked: commands().some((c) => c.startsWith("link P-001 ") && c.includes("https://github.com/acme/app/pull/12")) };
+    return { linked: commands().some((c) => c.startsWith("link change ") && c.includes("https://github.com/acme/app/pull/12")) };
   });
 }

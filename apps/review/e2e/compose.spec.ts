@@ -1,18 +1,18 @@
-// P-compose-demonstrations-by-kind: each kind of demonstration composed as it fits (diagrams drawn by Mermaid, data
+// compose-demonstrations-by-kind: each kind of demonstration composed as it fits (diagrams drawn by Mermaid, data
 // compared by path, CSV as a table, the API header, the terminal, examples in all rows), and the selected intent as one
-// card. The fixture's P-003 holds one demonstration of each composition. No test writes a screenshot.
+// card. The fixture's discount-codes holds one demonstration of each composition. No test writes a screenshot.
 import { expect, test, type Page } from "@playwright/test";
 import { resetWorkspace, projectLanguage } from "./fixture";
 
 test.beforeEach(() => resetWorkspace());
 
-/** P-003's tabs by name: I-01 has record, codes, api and cli; I-02 flow, sequence, states and broken. */
+/** discount-codes's tabs by name: I1 has record, codes, api and cli; I2 flow, sequence, states and broken. */
 const tab = (page: Page, title: string) => page.getByTestId("demo-tab").nth(TITLES.indexOf(title) % 4);
 const view = (page: Page, m: string) => page.getByTestId("demo-modes").locator(`[data-mode="${m}"]`);
 const panel = (page: Page) => page.getByTestId("demo-panel");
 const TITLES = ["record", "codes", "api", "cli", "flow", "sequence", "states", "broken"];
-const I01 = "#/proposals/P-003/features/F-004/I-01";
-const I02 = "#/proposals/P-003/features/F-004/I-02";
+const I01 = "#/proposals/discount-codes/features/discount-codes/I1";
+const I02 = "#/proposals/discount-codes/features/discount-codes/I2";
 
 test("a flowchart, a sequence and a state machine are drawn with their nodes", async ({ page }) => {
   await page.goto(I02);
@@ -129,7 +129,7 @@ test("a terminal sets the command line apart and marks the lines that changed", 
 });
 
 test("examples open on the table, and All rows shows the whole table with the changes marked", async ({ page }) => {
-  await page.goto("#/proposals/P-002/features/F-001/I-01");
+  await page.goto("#/proposals/raise-free-shipping-threshold/features/free-shipping/I1");
   await page.getByTestId("demo-tab").filter({ hasText: "Examples" }).click();
   await expect(page.getByTestId("demo-modes").getByRole("radio")).toHaveText(["Changed rows", "All rows"]);
   const rows = page.getByTestId("compare-rows").locator("tbody tr");
@@ -140,16 +140,16 @@ test("examples open on the table, and All rows shows the whole table with the ch
   await expect(page.getByTestId("demo-panel")).not.toContainText("Nothing on this side");
 });
 
-// The selected intent as one card (I-13 to I-17).
+// The selected intent as one card (I13 to I17).
 const card = (page: Page) => page.getByTestId("intent-view");
 
 test("the selected intent is one card with its name, kinds, id, sentence, demonstrations and review actions, and nothing below it", async ({ page }) => {
-  await page.goto("#/proposals/P-002/features/F-001/I-01");
+  await page.goto("#/proposals/raise-free-shipping-threshold/features/free-shipping/I1");
   const c = card(page);
   await expect(c).toHaveCount(1);
   await expect(c.getByRole("heading", { level: 2 })).toHaveText("Threshold at 150");
   await expect(c.getByTestId("intent-kinds")).toBeVisible();
-  await expect(c.locator("header").getByTestId("id-pill")).toHaveText("I-01");
+  await expect(c.locator("header").getByTestId("id-pill")).toHaveText("I1");
   await expect(c.getByTestId("intent-sentence")).toBeVisible();
   await expect(c.getByTestId("demonstrations").getByTestId("demo-tabs")).toBeVisible();
   // The footer holds the approvals and every action, Next intent included.
@@ -167,7 +167,7 @@ test("the selected intent is one card with its name, kinds, id, sentence, demons
 });
 
 test("the sentence switch opens on Differences and shows the sentence before or after", async ({ page }) => {
-  await page.goto("#/proposals/P-002/features/F-001/I-01");
+  await page.goto("#/proposals/raise-free-shipping-threshold/features/free-shipping/I1");
   const section = card(page).getByTestId("intent-sentence");
   const sw = section.getByTestId("sentence-switch");
   await expect(sw.getByRole("radio")).toHaveText(["Differences", "Before", "After"]);
@@ -185,7 +185,7 @@ test("the sentence switch opens on Differences and shows the sentence before or 
 });
 
 test("the card shows no prose quote, intent description or behavior panel", async ({ page }) => {
-  await page.goto("#/proposals/P-002/features/F-001/I-01");
+  await page.goto("#/proposals/raise-free-shipping-threshold/features/free-shipping/I1");
   const c = card(page);
   await expect(c.getByTestId("intent-sentence")).toBeVisible();
   await expect(page.getByTestId("from-prose")).toHaveCount(0);

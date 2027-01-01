@@ -33,8 +33,8 @@ type LocalFile struct {
 	Bytes []byte
 }
 
-// BundleFileName is P-<slug>.lastro-bundle.json.
-func BundleFileName(id string) string { return id + ".lastro-bundle.json" }
+// BundleFileName is <slug>.lastro-bundle.json.
+func BundleFileName(slug string) string { return slug + ".lastro-bundle.json" }
 
 // BundleHash is the sha256 over the canonical JSON of every field but sha256.
 func BundleHash(b ProposalBundle) string {

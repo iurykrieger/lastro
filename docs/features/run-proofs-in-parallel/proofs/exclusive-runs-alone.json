@@ -1,0 +1,43 @@
+{
+  "id": "PRF774",
+  "slug": "exclusive-runs-alone",
+  "name": "Um sujeito exclusivo roda sozinho",
+  "description": "Com qualquer número de processos, nenhum outro sujeito roda enquanto o exclusivo roda.",
+  "intent": "provar-mais-rapido.I2",
+  "model": "exclusive_alone",
+  "subject": "exclusive_alone",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.exclusive"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.alone"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Um sujeito com exclusive: true roda sozinho.",
+    "Um sujeito com exclusive: true roda sozinho."
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

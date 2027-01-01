@@ -1,0 +1,43 @@
+{
+  "id": "PRF610",
+  "slug": "steady-writes-keep-sending",
+  "name": "Escritas sem parar continuam gerando eventos",
+  "description": "Com uma escrita a cada 30 ms durante 1,5 s, as páginas recebem pelo menos 3 eventos change nesse tempo.",
+  "intent": "live-update-survives-recreated-folders.I2",
+  "model": "ui_live_throttle",
+  "subject": "ui_live_throttle",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.writes"
+        },
+        {
+          "const": "steady"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "ge",
+      "args": [
+        {
+          "var": "out.events"
+        },
+        {
+          "const": 3
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "mesmo quando as mudanças não param",
+    "As páginas recebem o evento change"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

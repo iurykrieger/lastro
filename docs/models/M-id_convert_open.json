@@ -1,0 +1,36 @@
+{
+  "name": "id_convert_open",
+  "inputs": {
+    "sdk": {
+      "type": "enum",
+      "values": [
+        "typescript",
+        "dotnet",
+        "go"
+      ]
+    },
+    "approval": {
+      "type": "enum",
+      "values": [
+        "valid",
+        "stale",
+        "none"
+      ]
+    },
+    "command": {
+      "type": "enum",
+      "values": [
+        "writes",
+        "reads"
+      ]
+    }
+  },
+  "outputs": {
+    "converted": {
+      "type": "bool"
+    },
+    "approvalValid": {
+      "type": "bool"
+    }
+  }
+}

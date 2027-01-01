@@ -1,0 +1,10 @@
+{
+  "id": "F72",
+  "slug": "amend-proposal-until-merged",
+  "name": "Amend a proposal until its pull requests merge",
+  "description": "A proposal is sealed exactly when it has at least one linked pull request, none of them open, and at least one merged. A proposal that is neither closed nor sealed stays mutable: a further change to the same work amends it instead of creating a new proposal, by editing docs/proposals/P-<slug>.md and running lastro propose on it again, which re-extracts it under the same id and carries the review of every intent whose meaning did not change. A sealed proposal refuses a new extraction. Amending a proposal that was already applied first takes its apply back: the features it modified or removed get the descriptions it recorded as before, the features it added are deleted, its id leaves their history, and it returns to review, then derivation, proving and apply. The same in the three SDKs.",
+  "history": [
+    "iterate-on-drafts-and-amend-until-merged"
+  ],
+  "language": "pt-BR"
+}

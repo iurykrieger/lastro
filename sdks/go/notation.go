@@ -47,8 +47,8 @@ func ScenarioLine(c ProofCheck, model *Model) string {
 }
 
 // RenderProof renders one proof in the readable notation.
-func RenderProof(id, modelName string, check ProofCheck, because []string, model *Model) RenderedProof {
-	return rust[RenderedProof]("renderProof", obj{{"id", id}, {"model", modelName}, {"check", check}, {"because", because}}, model)
+func RenderProof(slug, modelName string, check ProofCheck, because []string, model *Model) RenderedProof {
+	return rust[RenderedProof]("renderProof", obj{{"slug", slug}, {"model", modelName}, {"check", check}, {"because", because}}, model)
 }
 
 // Render renders the proof in the readable notation.

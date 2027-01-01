@@ -1,0 +1,65 @@
+{
+  "id": "PRF733",
+  "slug": "o-mesmo-documento-sempre",
+  "name": "Sempre o mesmo documento",
+  "description": "O plugin manda atualizar o endereço já publicado exatamente quando há um documento e algo mudou, em vez de criar outro.",
+  "intent": "review-from-the-chat.I3",
+  "model": "document_post",
+  "subject": "document_post",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.sameDocument"
+        },
+        {
+          "op": "and",
+          "args": [
+            {
+              "op": "not",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.document"
+                    },
+                    {
+                      "const": "none"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "not",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.document"
+                    },
+                    {
+                      "const": "current"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A proposta fica com esse único documento"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

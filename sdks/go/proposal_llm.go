@@ -59,7 +59,7 @@ func DeriveProofs(ctx context.Context, ask AskJSON, p Proposal, features []Featu
 // DeriveFeatureProofsUserPrompt is the user turn of the derive step for established features, built like the TS
 // SDK's deriveFeatureProofsUserPrompt.
 func DeriveFeatureProofsUserPrompt(targets []Feature, features []Feature, setup ProofSetup) string {
-	return rust[AskRequest]("deriveFeatureProofsAsk", idsOf(targets), features, setup.models(), nonNil(setup.Subjects)).User
+	return rust[AskRequest]("deriveFeatureProofsAsk", slugsOf(targets), features, setup.models(), nonNil(setup.Subjects)).User
 }
 
 // DeriveFeatureProofs asks the LLM for proofs of established features (every one with no passed proof, or ids)

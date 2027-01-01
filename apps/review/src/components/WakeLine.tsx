@@ -7,7 +7,7 @@ const DOT = { waiting: "bg-amber-500", told: "bg-proved", none: "bg-muted-foregr
 
 /** Whether the agent hears about this review: a stopped conversation waits, the agent was told, or nobody waits. */
 export function WakeLine({ p }: { p: Proposal }) {
-  const wake = useWorkspace().data?.wake?.[p.id];
+  const wake = useWorkspace().data?.wake?.[p.slug];
   if (!wake || p.status === "draft" || p.status === "applied" || p.status === "closed") return null;
   const text =
     wake.state === "waiting"

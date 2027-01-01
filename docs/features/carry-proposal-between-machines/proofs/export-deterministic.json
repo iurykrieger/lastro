@@ -1,0 +1,39 @@
+{
+  "id": "PRF555",
+  "slug": "export-deterministic",
+  "name": "Pacote determinístico",
+  "description": "Exportar duas vezes, com os arquivos lidos em outra ordem, gera os mesmos bytes.",
+  "intent": "carry-proposal-between-machines.I4",
+  "model": "bundle_export",
+  "subject": "bundle_export",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "implies",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.snapshot"
+            },
+            {
+              "const": "ok"
+            }
+          ]
+        },
+        {
+          "var": "out.deterministic"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "o mesmo conteúdo gera o mesmo pacote byte a byte"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

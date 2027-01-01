@@ -1,0 +1,23 @@
+{
+  "id": "PRF621",
+  "slug": "worktree-routes-match-single-server",
+  "name": "Em /w/<pasta>/ o app e a API respondem como no servidor de um workspace",
+  "description": "Para cada rota (app, workspace, revisão, arquivos, eventos, saúde), a resposta em /w/<pasta>/ é a mesma do servidor de um único workspace sobre o .lastro/ daquela worktree.",
+  "intent": "persistent-review-server.I3",
+  "model": "hub_routes",
+  "subject": "hub_routes",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "var": "out.sameAsSingleServer"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Ali o app e a API funcionam como no servidor de um workspace"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

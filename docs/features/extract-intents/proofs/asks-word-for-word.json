@@ -1,0 +1,26 @@
+{
+  "id": "PRF131",
+  "slug": "asks-word-for-word",
+  "name": "The re-extraction asks to repeat approved wording",
+  "description": "Whenever the request lists reviewed intents, it starts with the rule asking the model to repeat them word for word.",
+  "intent": "keep-approved-intents.I3",
+  "model": "reextraction_request",
+  "subject": "reextraction_request",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "var": "out.listsReviewed"
+    },
+    "ensures": {
+      "var": "out.asksVerbatim"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "an approved or amended intent",
+    "repeat an approved or amended intent word for word"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

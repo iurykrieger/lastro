@@ -145,7 +145,7 @@ mod tests {
     #[test]
     fn a_message_keeps_what_fills_its_holes() {
         assert_eq!(message("pt-BR", "no proposal P-x"), "a proposta P-x não existe");
-        assert_eq!(message("pt-BR", "P-x.I-01 needs 1 more approval(s)"), "P-x.I-01 precisa de mais 1 aprovação(ões)");
+        assert_eq!(message("pt-BR", "x.I1 needs 1 more approval(s)"), "x.I1 precisa de mais 1 aprovação(ões)");
         assert_eq!(message("pt-BR", "something else"), "something else");
         assert_eq!((normalize("PT-br"), normalize("zh-hans-cn")), ("pt-BR".into(), "zh-Hans-CN".into()));
     }

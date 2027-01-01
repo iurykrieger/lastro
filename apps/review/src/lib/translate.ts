@@ -111,8 +111,10 @@ const KEEP = [
   /```[\s\S]*?```/g, // code blocks
   /`[^`\n]+`/g, // code spans (commands, paths, LSL)
   /https?:\/\/\S+/g, // links
-  /\b[PFM]-[a-z0-9]+(?:-[a-z0-9]+)*(?:\.(?:I-\d+|PF-\d+|F-[a-z0-9]+(?:-[a-z0-9]+)*))?(?![\w-])/g, // proposal, feature, model, intent and proof ids (P-<slug>, P-<slug>.I-01, P-<proof>.F-<feature>, and the older numbered ones)
-  /\b(?:I|PF)-\d+\b/g, // short intent and proof ids
+  /\b(?:[A-Z]{1,3}\d+|[a-z0-9]+(?:-[a-z0-9]+)*)\.I\d+\b/g, // an intent of a proposal, by its id or its slug (P12.I1, review-from-the-chat.I1)
+  /\b(?:PRF|[PFI])\d+\b/g, // ids of proposals, features, proofs and intents
+  /\b[PFM]-[a-z0-9]+(?:-[a-z0-9]+)*(?:\.(?:I-\d+|PF-\d+|F-[a-z0-9]+(?:-[a-z0-9]+)*))?(?![\w-])/g, // models, and the ids older texts cite (P-<slug>.I-01)
+  /\b(?:I|PF)-\d+\b/g, // short ids in older texts
   /\b[DT]\d+\b/g, // decisions and threads
 ];
 

@@ -14,7 +14,7 @@ type ProofError struct {
 
 func (e *ProofError) Error() string { return e.Message }
 
-// CheckProof checks a proof (P-<slug>.F-<feature>), or every proof of a feature (F-<slug>), against code, in a test of
+// CheckProof checks a proof (PRF412 or its slug), or every proof of a feature (F81 or its slug), against code, in a test of
 // the application. The error is a *ProofError unless each one is proved or evidenced. dir is the workspace (.lastro);
 // empty is the one of the nearest folder above with a .lastro.yaml. No file of the workspace changes.
 func CheckProof(ctx context.Context, id string, code Subject, dir string, o VerifyOptions) ([]ProofOutcome, error) {

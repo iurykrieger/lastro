@@ -8,7 +8,7 @@
 use super::ask::{ask, Ask};
 use super::catalog::surface_problems;
 use super::proposal::{baseline_of, from_extraction, Extraction};
-use super::{refuse, Fail};
+use super::{ids, refuse, Fail};
 use crate::js::{canonical, compact, hash_of, is_slug, json, locale_cmp, pretty, slice16, trim, unique, Get, Set, J};
 
 pub fn digest_hash(d: &J) -> String {
@@ -110,8 +110,8 @@ pub fn report(digest: &J, out: &J) -> String {
 
 /// What a bootstrap is read against.
 pub struct Survey<'a> {
-    /// The proposal's id, when the caller chose it; else its slug gives it.
-    pub id: Option<&'a str>,
+    /// The proposal's slug, when the caller chose it; else the answer gives it.
+    pub slug: Option<&'a str>,
     pub digest: &'a J,
     pub submitted_by: &'a str,
     pub features: &'a [J],
@@ -158,9 +158,9 @@ pub fn proposal(s: &Survey, out: &J, warnings: &mut Vec<String>) -> Fail<J> {
             problems.push(format!("{at}: slug is not kebab-case"));
         }
         match (f.s("change"), have) {
-            ("add", Some(x)) => problems.push(format!("{at}: already exists as {}; modify it or leave it out", x.s("id"))),
+            ("add", Some(_)) => problems.push(format!("{at}: already exists; modify it or leave it out")),
             ("modify", None) => problems.push(format!("{at}: modify names an unknown feature")),
-            ("modify", Some(x)) if x.filled("proofs") => problems.push(format!("{at}: {} already has proofs; change proven behavior with a proposal, not a bootstrap", x.s("id"))),
+            ("modify", Some(x)) if x.filled("proofs") => problems.push(format!("{at}: already has proofs; change proven behavior with a proposal, not a bootstrap")),
             ("add" | "modify", _) => {}
             _ => problems.push(format!("{at}: a bootstrap only adds or modifies features, not \"{}\"", said(f, "change"))),
         }
@@ -225,7 +225,7 @@ pub fn proposal(s: &Survey, out: &J, warnings: &mut Vec<String>) -> Fail<J> {
         "decisions": out.list("decisions").iter().map(decision).collect::<J>(),
         "notPromised": out.list("notCovered").iter().map(|n| format!("Not covered: {} ({})", n.s("path"), n.s("reason"))).collect::<J>(),
     });
-    let mut p = from_extraction(&Extraction { id: s.id, prose: &prose, submitted_by: s.submitted_by, features: s.features, policy: s.policy, models: &J::Null }, &extracted, warnings)?;
+    let mut p = from_extraction(&Extraction { slug: s.slug, prose: &prose, submitted_by: s.submitted_by, features: s.features, policy: s.policy, models: &J::Null }, &extracted, warnings)?;
     for (i, g) in p.list_mut("intents").iter_mut().zip(all_grounds) {
         i.put("grounds", g);
     }
@@ -316,7 +316,7 @@ pub fn surfaces(digest: &J, excerpts: &[J], features: &[J]) -> Ask {
 
 /// The proposal of its answer: intents that only add surfaces and dependencies, and never change a description.
 pub fn surfaces_proposal(s: &Survey, out: &J) -> Fail<J> {
-    let id = s.id.unwrap_or("P-bootstrap-surfaces");
+    let slug = s.slug.unwrap_or("bootstrap-surfaces");
     let by_slug = |slug: &str| s.features.iter().find(|f| f.s("slug") == slug);
     let (mut problems, mut intents, mut changes) = (vec![], vec![], vec![]);
     for f in out.list("features") {
@@ -326,7 +326,7 @@ pub fn surfaces_proposal(s: &Survey, out: &J) -> Fail<J> {
             continue;
         };
         let refused = if u.filled("surfaces") {
-            format!("{} already has surfaces; change them with a proposal", u.s("id"))
+            "already has surfaces; change them with a proposal".into()
         } else if !trim(f.s("description")).is_empty() && trim(f.s("description")) != trim(u.s("description")) {
             "a surfaces bootstrap never changes a description".into()
         } else if !f.filled("surfaces") && !f.filled("dependsOn") {
@@ -341,26 +341,23 @@ pub fn surfaces_proposal(s: &Survey, out: &J) -> Fail<J> {
         let mut deps = vec![];
         for d in f.strs("dependsOn") {
             match by_slug(&d) {
-                Some(x) => deps.push(x.s("id").to_string()),
-                None => {
-                    problems.push(format!("{at}: depends on unknown feature \"{d}\""));
-                    deps.push(d);
-                }
+                Some(x) => deps.push(x.s("slug").to_string()),
+                None => problems.push(format!("{at}: depends on unknown feature \"{d}\"")),
             }
         }
         let surfaces: J = f.list("surfaces").to_vec().into();
-        problems.extend(surface_problems(&json!({ "id": u["id"], "surfaces": surfaces, "dependsOn": deps })));
+        problems.extend(surface_problems(&json!({ "slug": u["slug"], "surfaces": surfaces, "dependsOn": deps })));
         problems.extend(f.strs("files").iter().filter(|p| !s.digest.list("files").iter().any(|x| x.s("path") == *p)).map(|p| format!("{at}: file {p} is not in the digest")));
-        let iid = format!("{id}.I-{:02}", intents.len() + 1);
+        let iid = ids::intent_id(slug, intents.len() + 1);
         let what = f.list("surfaces").iter().map(|x| format!("{} {} ({})", x.s("kind"), x.s("locator"), x.s("name"))).chain(deps.iter().map(|d| format!("depends on {d}"))).collect::<Vec<_>>().join("; ");
         intents.push(json!({
             "id": iid, "slug": slice16(&format!("surfaces-of-{}", u.s("slug")), 80).trim_end_matches('-'), "name": format!("Surfaces of {}", u.s("name")),
-            "description": format!("{} is reached through: {what}.", u.s("id")), "change": "modify", "feature": u["id"], "provability": "empirical",
+            "description": format!("{} is reached through: {what}.", u.s("name")), "change": "modify", "feature": u["slug"], "provability": "empirical",
             "source": { "quote": "", "start": 0, "end": 0 }, "replaces": [], "status": "proposed", "approvals": [],
             "grounds": { "files": f.strs("files"), "tests": [], "commits": [], "confidence": "medium" },
         }));
         changes.push(
-            json!({ "feature": u["id"], "slug": u["slug"], "change": "modify", "name": u["name"], "before": u["description"], "after": u["description"], "intents": [iid] })
+            json!({ "feature": u["slug"], "slug": u["slug"], "change": "modify", "name": u["name"], "before": u["description"], "after": u["description"], "intents": [iid] })
                 .with_if(f.filled("surfaces"), "surfaces", surfaces)
                 .with_if(!deps.is_empty(), "dependsOn", deps),
         );
@@ -374,7 +371,7 @@ pub fn surfaces_proposal(s: &Survey, out: &J) -> Fail<J> {
     }
     let prose = intents.iter().map(|i| format!("- {}", i.s("description"))).collect::<Vec<_>>().join("\n");
     Ok(json!({
-        "lastro": "proposal/v1", "id": id, "slug": "bootstrap-surfaces", "name": "Bootstrap the feature map",
+        "lastro": "proposal/v1", "slug": slug, "name": "Bootstrap the feature map",
         "description": format!("The surfaces and dependencies of {} feature(s), read from the code. Descriptions are unchanged.", intents.len()),
         "status": "open", "submittedBy": s.submitted_by, "prose": prose, "baseline": baseline_of(s.features), "intents": intents, "features": changes,
         "decisions": [], "threads": [], "notPromised": ["A surfaces bootstrap does not change what any feature does."], "policy": s.policy, "proofs": [], "supersedes": [],
@@ -390,7 +387,7 @@ mod tests {
     fn a_survey_cites_only_what_the_digest_has() {
         let digest = json!({ "head": null, "scope": [], "hash": "h", "files": [{ "path": "a.ts" }], "tests": [], "commits": [{ "sha": "abcdef0123", "subject": "x" }], "totals": { "commits": 1 } });
         let policy = json!({ "approvals": 1 });
-        let s = Survey { id: None, digest: &digest, submitted_by: "me", features: &[], policy: &policy, models: &J::Null, subjects: &J::Null };
+        let s = Survey { slug: None, digest: &digest, submitted_by: "me", features: &[], policy: &policy, models: &J::Null, subjects: &J::Null };
         let behavior = |file: &str| json!({ "slug": "adds", "name": "Adds", "description": "It adds.", "provability": "formal", "beyondProofReason": "", "files": [file], "tests": [], "commits": ["abcdef0"] });
         let out = |file: &str| json!({ "name": "N", "slug": "n", "description": "D", "features": [{ "slug": "sum", "change": "add", "name": "Sum", "description": "It adds.", "confidence": "high", "behaviors": [behavior(file)] }], "models": [{ "name": "m", "json": "{\"name\":\"m\",\"inputs\":{\"a\":{\"type\":\"bool\"}},\"outputs\":{\"b\":{\"type\":\"bool\"}}}" }] });
         let p = proposal(&s, &out("a.ts"), &mut vec![]).unwrap();

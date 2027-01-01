@@ -3,84 +3,84 @@
  "files": {
   ".lastro.yaml": "language: en-US\n",
   "docs/models/M-double.json": "{\n  \"name\": \"double\",\n  \"inputs\": {\n    \"x\": {\n      \"type\": \"int\",\n      \"min\": 0,\n      \"max\": 9\n    }\n  },\n  \"outputs\": {\n    \"y\": {\n      \"type\": \"int\",\n      \"min\": 0,\n      \"max\": 19\n    }\n  }\n}\n",
-  "docs/features/double/F-double.json": "{\n  \"id\": \"F-double\",\n  \"slug\": \"double\",\n  \"name\": \"Double a number (double)\",\n  \"description\": \"y is twice x.\",\n  \"history\": []\n}\n",
-  "docs/features/double/proofs/P-twice.F-double.json": "{\n  \"id\": \"P-twice.F-double\",\n  \"slug\": \"twice\",\n  \"name\": \"Twice\",\n  \"description\": \"y is twice x.\",\n  \"model\": \"double\",\n  \"subject\": \"double\",\n  \"check\": {\n    \"kind\": \"clause\",\n    \"ensures\": {\n      \"op\": \"eq\",\n      \"args\": [\n        {\n          \"var\": \"out.y\"\n        },\n        {\n          \"op\": \"mul\",\n          \"args\": [\n            {\n              \"const\": 2\n            },\n            {\n              \"var\": \"in.x\"\n            }\n          ]\n        }\n      ]\n    },\n    \"assumptions\": []\n  },\n  \"because\": [\n    \"twice\"\n  ],\n  \"status\": \"passed\",\n  \"verdict\": \"proved\",\n  \"evidence\": \"formal\"\n}\n",
+  "docs/features/double/double.json": "{\n  \"id\": \"F1\",\n  \"slug\": \"double\",\n  \"name\": \"Double a number (double)\",\n  \"description\": \"y is twice x.\",\n  \"history\": []\n}\n",
+  "docs/features/double/proofs/twice.json": "{\n  \"id\": \"PRF1\",\n  \"slug\": \"twice\",\n  \"name\": \"Twice\",\n  \"description\": \"y is twice x.\",\n  \"model\": \"double\",\n  \"subject\": \"double\",\n  \"check\": {\n    \"kind\": \"clause\",\n    \"ensures\": {\n      \"op\": \"eq\",\n      \"args\": [\n        {\n          \"var\": \"out.y\"\n        },\n        {\n          \"op\": \"mul\",\n          \"args\": [\n            {\n              \"const\": 2\n            },\n            {\n              \"var\": \"in.x\"\n            }\n          ]\n        }\n      ]\n    },\n    \"assumptions\": []\n  },\n  \"because\": [\n    \"twice\"\n  ],\n  \"status\": \"passed\",\n  \"verdict\": \"proved\",\n  \"evidence\": \"formal\"\n}\n",
   "docs/models/M-wide.json": "{\n  \"name\": \"wide\",\n  \"inputs\": {\n    \"x\": {\n      \"type\": \"int\",\n      \"min\": 0,\n      \"max\": 1000000\n    }\n  },\n  \"outputs\": {\n    \"y\": {\n      \"type\": \"int\",\n      \"min\": 0,\n      \"max\": 2000001\n    }\n  }\n}\n",
-  "docs/features/wide/F-wide.json": "{\n  \"id\": \"F-wide\",\n  \"slug\": \"wide\",\n  \"name\": \"Double a number (wide)\",\n  \"description\": \"y is twice x.\",\n  \"history\": []\n}\n",
-  "docs/features/wide/proofs/P-twice.F-wide.json": "{\n  \"id\": \"P-twice.F-wide\",\n  \"slug\": \"twice\",\n  \"name\": \"Twice\",\n  \"description\": \"y is twice x.\",\n  \"model\": \"wide\",\n  \"subject\": \"wide\",\n  \"check\": {\n    \"kind\": \"clause\",\n    \"ensures\": {\n      \"op\": \"eq\",\n      \"args\": [\n        {\n          \"var\": \"out.y\"\n        },\n        {\n          \"op\": \"mul\",\n          \"args\": [\n            {\n              \"const\": 2\n            },\n            {\n              \"var\": \"in.x\"\n            }\n          ]\n        }\n      ]\n    },\n    \"assumptions\": []\n  },\n  \"because\": [\n    \"twice\"\n  ],\n  \"status\": \"passed\",\n  \"verdict\": \"proved\",\n  \"evidence\": \"formal\"\n}\n",
-  "docs/features/index.json": "{\n  \"features\": [\n    {\n      \"id\": \"F-double\",\n      \"slug\": \"double\",\n      \"name\": \"Double a number (double)\",\n      \"surfaces\": [],\n      \"dependsOn\": []\n    },\n    {\n      \"id\": \"F-wide\",\n      \"slug\": \"wide\",\n      \"name\": \"Double a number (wide)\",\n      \"surfaces\": [],\n      \"dependsOn\": []\n    }\n  ]\n}\n"
+  "docs/features/wide/wide.json": "{\n  \"id\": \"F2\",\n  \"slug\": \"wide\",\n  \"name\": \"Double a number (wide)\",\n  \"description\": \"y is twice x.\",\n  \"history\": []\n}\n",
+  "docs/features/wide/proofs/twice-wide.json": "{\n  \"id\": \"PRF2\",\n  \"slug\": \"twice-wide\",\n  \"name\": \"Twice\",\n  \"description\": \"y is twice x.\",\n  \"model\": \"wide\",\n  \"subject\": \"wide\",\n  \"check\": {\n    \"kind\": \"clause\",\n    \"ensures\": {\n      \"op\": \"eq\",\n      \"args\": [\n        {\n          \"var\": \"out.y\"\n        },\n        {\n          \"op\": \"mul\",\n          \"args\": [\n            {\n              \"const\": 2\n            },\n            {\n              \"var\": \"in.x\"\n            }\n          ]\n        }\n      ]\n    },\n    \"assumptions\": []\n  },\n  \"because\": [\n    \"twice\"\n  ],\n  \"status\": \"passed\",\n  \"verdict\": \"proved\",\n  \"evidence\": \"formal\"\n}\n",
+  "docs/features/index.json": "{\n  \"features\": [\n    {\n      \"id\": \"F1\",\n      \"slug\": \"double\",\n      \"name\": \"Double a number (double)\",\n      \"surfaces\": [],\n      \"dependsOn\": []\n    },\n    {\n      \"id\": \"F2\",\n      \"slug\": \"wide\",\n      \"name\": \"Double a number (wide)\",\n      \"surfaces\": [],\n      \"dependsOn\": []\n    }\n  ]\n}\n"
  },
  "checks": [
   {
    "asks": "proof",
    "result": "proved",
-   "id": "P-twice.F-double",
+   "id": "twice",
    "code": "right"
   },
   {
    "asks": "proof",
    "result": "evidenced",
-   "id": "P-twice.F-wide",
+   "id": "twice-wide",
    "code": "right"
   },
   {
    "asks": "proof",
    "result": "violated",
-   "id": "P-twice.F-double",
+   "id": "twice",
    "code": "bug"
   },
   {
    "asks": "proof",
    "result": "not-run",
-   "id": "P-twice.F-double",
+   "id": "twice",
    "code": "setup"
   },
   {
    "asks": "feature",
    "result": "proved",
-   "id": "F-double",
+   "id": "double",
    "code": "right"
   },
   {
    "asks": "feature",
    "result": "evidenced",
-   "id": "F-wide",
+   "id": "wide",
    "code": "right"
   },
   {
    "asks": "feature",
    "result": "violated",
-   "id": "F-double",
+   "id": "double",
    "code": "bug"
   },
   {
    "asks": "feature",
    "result": "not-run",
-   "id": "F-double",
+   "id": "double",
    "code": "setup"
   },
   {
    "asks": "unknown",
    "result": "proved",
-   "id": "P-nope.F-double",
+   "id": "nope",
    "code": "right"
   },
   {
    "asks": "unknown",
    "result": "evidenced",
-   "id": "P-nope.F-double",
+   "id": "nope",
    "code": "right"
   },
   {
    "asks": "unknown",
    "result": "violated",
-   "id": "P-nope.F-double",
+   "id": "nope",
    "code": "bug"
   },
   {
    "asks": "unknown",
    "result": "not-run",
-   "id": "P-nope.F-double",
+   "id": "nope",
    "code": "setup"
   }
  ]

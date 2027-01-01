@@ -1,0 +1,10 @@
+{
+  "id": "F79",
+  "slug": "run-each-input-once",
+  "name": "Rodar cada entrada uma vez",
+  "description": "Numa execução de prove ou regress, o código sob prova roda uma única vez para cada entrada distinta de um par de modelo e sujeito, e a mesma tabela de entradas e saídas serve a todas as cláusulas, a todos os cenários e à conferência do prover Rust. Para um código que responde sempre igual à mesma entrada, os vereditos, os contraexemplos e as notas são os mesmos de quando cada conferência rodava o código de novo.",
+  "history": [
+    "provar-mais-rapido"
+  ],
+  "language": "pt-BR"
+}

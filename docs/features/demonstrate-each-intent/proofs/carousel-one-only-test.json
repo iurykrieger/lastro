@@ -1,0 +1,43 @@
+{
+  "id": "PRF747",
+  "slug": "carousel-one-only-test",
+  "name": "Uma demonstração só tem teste",
+  "description": "O teste Playwright que vê que, com uma demonstração só, a posição, os botões e as miniaturas não aparecem, existe.",
+  "intent": "demonstrations-carousel.I1",
+  "model": "dc_ui_tests",
+  "subject": "dc_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "one-only"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "As demonstrações do Resumo aparecem uma por vez",
+    "As demonstrações do Resumo aparecem uma por vez"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

@@ -8,27 +8,27 @@ const FEATURE = `{
   "features": [
     ...
     {
-      "id": "F-checkout",
+      "id": "F7",
       "slug": "checkout",
       "name": "Checkout",
       "surfaces": [
         { "kind": "screen", "name": "Checkout page", "locator": "/checkout" },
         { "kind": "api", "name": "Pay", "locator": "POST /pay" }
       ],
-      "dependsOn": ["F-login", "F-cart"]
+      "dependsOn": ["login", "cart"]
     }
   ]
 }`;
 
-const MAP = `$ lastro map P-passwordless-login
+const MAP = `$ lastro map passwordless-login
 {
   "status": "map",
-  "proposal": "P-passwordless-login",
-  "changed": ["F-login"],
-  "affected": ["F-cart", "F-checkout", "F-orders"],
+  "proposal": "passwordless-login",
+  "changed": ["login"],
+  "affected": ["cart", "checkout", "orders"],
   "features": [ ... ],
-  "unreachable": ["F-cart", "F-orders"],
-  "text": "F-login login\\n  surfaces: route Login (/login)\\n  dependents: F-cart, F-checkout\\n..."
+  "unreachable": ["cart", "orders"],
+  "text": "login Login\\n  surfaces: route Login (/login)\\n  dependents: cart, checkout\\n..."
 }`;
 
 export function RuntimeFeatureMap() {
@@ -43,7 +43,7 @@ export function RuntimeFeatureMap() {
       <H2>Surfaces and dependencies</H2>
       <P>
         A surface has a <C>kind</C> (<C>screen</C>, <C>route</C>, <C>command</C> or <C>api</C>), a <C>name</C> in the user's words and a <C>locator</C> the
-        driver understands: a URL path, a CLI command, an HTTP method and path, or a selector. <C>dependsOn</C> lists the ids of the features it needs to work.
+        driver understands: a URL path, a CLI command, an HTTP method and path, or a selector. <C>dependsOn</C> lists the slugs of the features it needs to work.
         Both are optional, and both live in the feature map, <C>docs/features/index.json</C>, next to each feature's id, slug and name; the feature's own{" "}
         <C>F-&lt;slug&gt;.json</C> keeps only its description and history.
       </P>
@@ -313,28 +313,28 @@ export function RuntimeDrivers() {
 // Before and after evidence
 // ---------------------------------------------------------------------------
 
-const TREE = `.lastro/docs/P-checkout-redesign/
-  F-checkout/I-07/before/checkout-1.png
-  F-checkout/I-07/after/checkout-1.png
-  F-checkout/I-07/before/contract-pay.json
-  F-checkout/I-07/after/contract-pay.json
-  F-checkout/I-08/before/examples-shipping.json
-  F-checkout/I-08/after/examples-shipping.json
+const TREE = `.lastro/docs/checkout-redesign/
+  checkout/I7/before/checkout-1.png
+  checkout/I7/after/checkout-1.png
+  checkout/I7/before/contract-pay.json
+  checkout/I7/after/contract-pay.json
+  checkout/I8/before/examples-shipping.json
+  checkout/I8/after/examples-shipping.json
   before/data.json
   after/data.json`;
 
-const PROVE = `$ lastro prove P-checkout-redesign
+const PROVE = `$ lastro prove checkout-redesign
 {
   "status": "waiting-for-review",
-  "signoffsDue": ["P-checkout-redesign.I-07"],
-  "unexpected": [{ "id": "U1", "intent": "P-checkout-redesign.I-08", "input": { "member": false, "subtotal": 99 }, "before": { "fee": 15 }, "after": { "fee": 0 } }],
+  "signoffsDue": ["checkout-redesign.I7"],
+  "unexpected": [{ "id": "U1", "intent": "checkout-redesign.I8", "input": { "member": false, "subtotal": 99 }, "before": { "fee": 15 }, "after": { "fee": 0 } }],
   ...
 }`;
 
-const REVIEW = `$ lastro review P-checkout-redesign --as ana signoff I-07 docs/P-checkout-redesign/F-checkout/I-07/after/checkout-1.png
-$ lastro review P-checkout-redesign --as ana request-changes I-07 "The total moved below the fold"
-$ lastro review P-checkout-redesign --as ana accept U1
-$ lastro review P-checkout-redesign --as ana reference docs/P-checkout-redesign/F-checkout/I-07/after/checkout-1.png`;
+const REVIEW = `$ lastro review checkout-redesign --as ana signoff I7 docs/checkout-redesign/checkout/I7/after/checkout-1.png
+$ lastro review checkout-redesign --as ana request-changes I7 "The total moved below the fold"
+$ lastro review checkout-redesign --as ana accept U1
+$ lastro review checkout-redesign --as ana reference docs/checkout-redesign/checkout/I7/after/checkout-1.png`;
 
 export function RuntimeEvidence() {
   return (
@@ -357,8 +357,8 @@ export function RuntimeEvidence() {
       />
       <P>
         The structural diff lists every field or column added, removed or changed in type, always in the same order; a removal or a type change is marked{" "}
-        <strong>breaking</strong>. The before snapshots are taken at extraction (<C>propose</C>, or <C>lastro snapshot P-checkout-redesign before</C>), the after ones by{" "}
-        <C>prove</C> (or <C>lastro snapshot P-checkout-redesign after</C>).
+        <strong>breaking</strong>. The before snapshots are taken at extraction (<C>propose</C>, or <C>lastro snapshot checkout-redesign before</C>), the after ones by{" "}
+        <C>prove</C> (or <C>lastro snapshot checkout-redesign after</C>).
       </P>
 
       <H2>Where they live</H2>

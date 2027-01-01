@@ -1,0 +1,69 @@
+{
+  "id": "PRF735",
+  "slug": "provas-com-o-resultado",
+  "name": "As provas derivadas aparecem com o resultado",
+  "description": "Sem provas derivadas, o documento não mostra nenhuma; derivada e ainda não rodada, a prova aparece esperando; depois da rodada, aparece como passou ou falhou.",
+  "intent": "review-from-the-chat.I1",
+  "model": "share_document_state",
+  "subject": "share_document_state",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.result"
+        },
+        {
+          "op": "ite",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.proof"
+                },
+                {
+                  "const": "none"
+                }
+              ]
+            },
+            {
+              "const": "absent"
+            },
+            {
+              "op": "ite",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.proof"
+                    },
+                    {
+                      "const": "derived"
+                    }
+                  ]
+                },
+                {
+                  "const": "waiting"
+                },
+                {
+                  "var": "in.proof"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "depois de derivadas, as suas provas com o resultado"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

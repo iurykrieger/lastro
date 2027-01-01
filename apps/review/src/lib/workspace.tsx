@@ -95,8 +95,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           return undefined;
         }
         const res = body as ReviewResult;
-        setData((d) => (d ? { ...d, proposals: d.proposals.map((p) => (p.id === res.proposal.id ? res.proposal : p)) } : d));
-        setFlash(res.note ? { kind: "info", text: res.note } : res.proposal.hash && res.proposal.status === "approved" ? { kind: "ok", text: t("{id} is approved: every intent is reviewed, and its proofs can be derived.", { id: res.proposal.id }) } : undefined);
+        setData((d) => (d ? { ...d, proposals: d.proposals.map((p) => (p.slug === res.proposal.slug ? res.proposal : p)) } : d));
+        setFlash(res.note ? { kind: "info", text: res.note } : res.proposal.hash && res.proposal.status === "approved" ? { kind: "ok", text: t("{name} is approved: every intent is reviewed, and its proofs can be derived.", { name: res.proposal.name }) } : undefined);
         return res.proposal;
       } catch (e) {
         setFlash({ kind: "error", text: (e as Error).message });

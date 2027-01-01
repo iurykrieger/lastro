@@ -1,0 +1,10 @@
+{
+  "id": "F82",
+  "slug": "check-a-proof-in-an-app-test",
+  "name": "Conferir uma prova num teste da aplicação",
+  "description": "Um teste da aplicação, em qualquer framework de testes, chama o SDK de TypeScript, .NET ou Go com o identificador de uma prova, ou de uma feature inteira, e a função que quer conferir. O motor confere a função contra as provas guardadas em docs/features. O teste passa quando toda prova pedida é provada ou evidenciada, e falha com o contraexemplo quando alguma é violada. Uma prova que não pôde rodar faz o teste falhar com o motivo, e um identificador que não existe também. Isso não muda nenhum arquivo do Lastro.",
+  "history": [
+    "motor-unico-em-rust"
+  ],
+  "language": "pt-BR"
+}

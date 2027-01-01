@@ -1,4 +1,4 @@
-// One demonstration drawn for the chat (P-review-from-the-chat): `lastro share` opens this page on the width of a
+// One demonstration drawn for the chat (review-from-the-chat): `lastro share` opens this page on the width of a
 // phone and takes a picture of the card. No menu, tab or button: what can be pressed stays in the review app.
 //   #/share/<P>/<n>            demonstration n of the proposal's set, before and after
 //   #/share/<P>/<n>/<side>     one frame of one side of a recording
@@ -18,7 +18,7 @@ const nothing = <main data-share-ready="false" />;
 export function SharePage({ route }: { route: Route }) {
   const { data } = useWorkspace();
   const [, pid, n, side] = route.path;
-  const p = data?.proposals.find((x) => x.id === pid);
+  const p = data?.proposals.find((x) => x.slug === pid);
   if (!data) return null;
   if (!p) return nothing;
   return <Card p={p} n={Number(n)} side={side === "before" || side === "after" ? side : undefined} />;

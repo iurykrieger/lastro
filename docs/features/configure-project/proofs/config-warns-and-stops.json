@@ -1,0 +1,154 @@
+{
+  "id": "PRF666",
+  "slug": "config-warns-and-stops",
+  "name": "Aviso para chave desconhecida, erro para valor inválido",
+  "description": "Uma chave desconhecida avisa e segue; um valor inválido ou um YAML inválido para com código 2, sem usar o padrão.",
+  "intent": "essential-config-in-lastro-yaml.I2",
+  "model": "config_errors",
+  "subject": "config_errors",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.problem"
+                },
+                {
+                  "const": "unknown-key"
+                }
+              ]
+            },
+            {
+              "op": "and",
+              "args": [
+                {
+                  "var": "out.warned"
+                },
+                {
+                  "var": "out.namesKey"
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "out.exit"
+                    },
+                    {
+                      "const": 0
+                    }
+                  ]
+                },
+                {
+                  "var": "out.ran"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.problem"
+                },
+                {
+                  "const": "bad-value"
+                }
+              ]
+            },
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "out.exit"
+                    },
+                    {
+                      "const": 2
+                    }
+                  ]
+                },
+                {
+                  "var": "out.namesKey"
+                },
+                {
+                  "var": "out.listsValues"
+                },
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "var": "out.ran"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.problem"
+                },
+                {
+                  "const": "bad-yaml"
+                }
+              ]
+            },
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "out.exit"
+                    },
+                    {
+                      "const": 2
+                    }
+                  ]
+                },
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "var": "out.ran"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Uma chave desconhecida gera um aviso com o nome dela e é ignorada.",
+    "faz o comando parar com código 2 e uma mensagem que diz qual é a chave e quais valores ela aceita",
+    "ou um arquivo que não é YAML válido"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

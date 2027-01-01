@@ -1,0 +1,36 @@
+{
+  "id": "PRF580",
+  "slug": "import-idempotent",
+  "name": "Importar de novo não muda nada",
+  "description": "Uma importação aceita, repetida, deixa os arquivos iguais.",
+  "intent": "carry-proposal-between-machines.I12",
+  "model": "bundle_import",
+  "subject": "bundle_import",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "implies",
+      "args": [
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.refused"
+            }
+          ]
+        },
+        {
+          "var": "out.idempotent"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Importar duas vezes o mesmo pacote deixa os arquivos exatamente iguais"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

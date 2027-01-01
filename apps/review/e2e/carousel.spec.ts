@@ -1,5 +1,5 @@
-// The Summary tab's demonstrations as a carousel (P-demonstrations-carousel): one at a time, thumbnails above the title,
-// and a page that stays still. P-002 of the fixture has nine built demonstrations. No test writes a screenshot.
+// The Summary tab's demonstrations as a carousel (demonstrations-carousel): one at a time, thumbnails above the title,
+// and a page that stays still. raise-free-shipping-threshold of the fixture has nine built demonstrations. No test writes a screenshot.
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
@@ -15,7 +15,7 @@ const thumb = (page: Page, title: string) => section(page).getByRole("tab", { na
 const position = (page: Page) => section(page).getByTestId("carousel-position");
 
 async function open(page: Page) {
-  await page.goto("#/proposals/P-002");
+  await page.goto("#/proposals/raise-free-shipping-threshold");
   await expect(section(page)).toBeVisible();
 }
 
@@ -60,12 +60,12 @@ test("thumbnails: one per demonstration above the title; a click opens its demon
 test("icon-thumbnail: a screenshot shows its after picture, and one without a picture its kind's icon and title", async ({ page }) => {
   // The fixture's picture under the name `lastro demonstrate` gives it.
   const set = demonstrations();
-  writeFileSync(join(WORK_DIR, "demonstrations", "I-01-after.png"), "");
-  Object.assign(set.demonstrations[0]!, { after: [".lastro/demonstrations/I-01-after.png"] });
-  writeFileSync(join(WORK_DIR, "proposals", "P-002.demonstrations.json"), JSON.stringify(set));
+  writeFileSync(join(WORK_DIR, "demonstrations", "I1-after.png"), "");
+  Object.assign(set.demonstrations[0]!, { after: [".lastro/demonstrations/I1-after.png"] });
+  writeFileSync(join(WORK_DIR, "proposals", "raise-free-shipping-threshold.demonstrations.json"), JSON.stringify(set));
   await open(page);
   const picture = thumb(page, "Checkout with a total of 120");
-  await expect(picture.locator("img")).toHaveAttribute("src", /I-01-after\.png/);
+  await expect(picture.locator("img")).toHaveAttribute("src", /I1-after\.png/);
   const table = thumb(page, "Fee by order total");
   await expect(table.locator("img")).toHaveCount(0);
   await expect(table.locator("svg")).toBeVisible();
@@ -130,7 +130,7 @@ test("swipe: a finger across the demonstration goes to the next or back, but not
 
 test("one-only: a single demonstration has no position, buttons or thumbnails", async ({ page }) => {
   const set = demonstrations();
-  writeFileSync(join(WORK_DIR, "proposals", "P-002.demonstrations.json"), JSON.stringify({ ...set, demonstrations: set.demonstrations.slice(1, 2) }));
+  writeFileSync(join(WORK_DIR, "proposals", "raise-free-shipping-threshold.demonstrations.json"), JSON.stringify({ ...set, demonstrations: set.demonstrations.slice(1, 2) }));
   await open(page);
   await expect(section(page).getByTestId("demo-title")).toHaveText("Fee by order total");
   await expect(section(page).getByTestId("carousel-thumb")).toHaveCount(0);

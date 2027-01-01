@@ -1,0 +1,46 @@
+{
+  "id": "PRF826",
+  "slug": "quote-prompt-says-its-notation",
+  "name": "O prompt das citações explica a sua notação",
+  "description": "Sem remeter a outros prompts, e igual em Go e .NET.",
+  "intent": "instrucoes-dizem-o-que-o-lastro-faz.I6",
+  "model": "agent_instructions",
+  "subject": "agent_instructions",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.fact"
+        },
+        {
+          "const": "quote-prompt-alone"
+        },
+        {
+          "const": "quote-prompt-every-sdk"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.holds"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "O prompt que liga provas às suas palavras",
+    "descreve a notação das condições sem remeter a outros prompts"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

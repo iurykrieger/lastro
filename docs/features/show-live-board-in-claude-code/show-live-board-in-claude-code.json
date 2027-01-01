@@ -1,0 +1,13 @@
+{
+  "id": "F49",
+  "slug": "show-live-board-in-claude-code",
+  "name": "Show approvals and proofs live beside the chat",
+  "description": "O mod lastro-board do Claude Code (plugins/lastro-board) lê .lastro/ uma vez por segundo quando a sessão começa num repositório com workspace do Lastro: a config, a proposta atual, as features e o progress.jsonl do plugin. A proposta atual é escolhida pela mesma regra do plugin: entre as propostas abertas, na ordem dos arquivos, a última em implementação (aprovada, com provas e cuja última execução não passou) e, sem nenhuma, a última aberta. Ele abre um painel com a review (cada decisão respondida ou não, cada intent com suas aprovações sobre o número da política e as provas que substitui) e as provas (○ pendente, … rodando, ✓ provada, ≈ evidenciada, ✗ violada com seu contraexemplo, ! fraca ou vácua, e as intents além da prova), atualizando cada prova conforme a execução em andamento a reporta. Abrir uma prova mostra sua notação legível abaixo do veredito e do contraexemplo, enquanto a lista mantém uma linha por prova. Mostra um resumo de uma linha acima do prompt e na status line, e um toast quando toda intent é aprovada e quando uma execução de provas termina. /lastro-board abre o painel. Não decide nada e só funciona no Claude Code. Os testes do mod conferem que o quadro mostra a proposta em implementação e não uma posterior em review.",
+  "history": [
+    "use-cases-proposals-intents-proofs",
+    "readable-proof-notation",
+    "features-replace-use-cases",
+    "gate-any-implementing-proposal"
+  ],
+  "language": "pt-BR"
+}

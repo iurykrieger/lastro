@@ -1,4 +1,4 @@
-// P-compose-demonstrations-by-kind as subjects Lastro can prove: the kit's compositions (packages/ui/src/lib/compose.ts,
+// compose-demonstrations-by-kind as subjects Lastro can prove: the kit's compositions (packages/ui/src/lib/compose.ts,
 // run as written by Node's type stripping), the facts of the kit, the review app and the docs read from their files,
 // and the Playwright tests that keep the compositions and the intent card true. The models are in docs/models/.
 import { existsSync, readFileSync, readdirSync } from "node:fs";
@@ -31,13 +31,13 @@ const filesUnder = (...p) => {
   return readdirSync(dir, { recursive: true }).filter((f) => /\.(tsx?|mjs|js)$/.test(f)).map((f) => read(...p, f));
 };
 
-// I-01: the views each kind offers, and the one it opens on.
+// I1: the views each kind offers, and the one it opens on.
 export function views({ kind, view }) {
   const offered = VIEWS[kind] ?? [];
   return { offered: offered.includes(view), first: offered[0] === view };
 }
 
-// I-03: a node or edge in the before, the after or both, marked in the unified drawing.
+// I3: a node or edge in the before, the after or both, marked in the unified drawing.
 export function diagramMarks({ element, inBefore, inAfter }) {
   const file = (has) => `flowchart LR\n  a[Start] --> b[End]\n${has ? (element === "node" ? "  x[Extra]\n" : "  a --> c[Other]\n") : "  c[Other]\n"}`;
   const before = file(inBefore);
@@ -48,7 +48,7 @@ export function diagramMarks({ element, inBefore, inAfter }) {
   return { drawn, mark: m ? m.mark : "none" };
 }
 
-// I-04: what each side of a diagram shows when it is missing, valid or a file Mermaid cannot draw.
+// I4: what each side of a diagram shows when it is missing, valid or a file Mermaid cannot draw.
 export function diagramPanes({ before, after }) {
   const side = (s) => (s === "none" ? {} : s === "valid" ? { text: "flowchart LR\n  a --> b\n" } : { text: "flowchart LR\n  a[x --> {{\n", error: "Parse error" });
   const beforeShows = diagramPane(side(before));
@@ -57,7 +57,7 @@ export function diagramPanes({ before, after }) {
   return { blank: !beforeShows || !afterShows, beforeShows, afterShows };
 }
 
-// I-05: a field compared by its path, with `unchanged` siblings that stay the same folded.
+// I5: a field compared by its path, with `unchanged` siblings that stay the same folded.
 export function jsonDiff({ before, after, unchanged }) {
   const value = { absent: undefined, one: 1, two: 2 };
   const side = (v) => {
@@ -71,7 +71,7 @@ export function jsonDiff({ before, after, unchanged }) {
   return { mark: field ? field.mark : "same", struck: field ? struck(field) : false, hidden: tree.unchanged };
 }
 
-// I-06: a CSV row that stays, has a cell changed, enters or leaves.
+// I6: a CSV row that stays, has a cell changed, enters or leaves.
 export function csvDiff({ row }) {
   const head = "id,name,qty\na,Apple,1\n";
   const before = head + (row === "added" ? "" : "b,Bread,2\n");
@@ -80,7 +80,7 @@ export function csvDiff({ row }) {
   return { rowMarked: r.mark !== "same", cellMarked: r.changedCells.length > 0 };
 }
 
-// I-07: the parts of an API contract's header and its body, each marked when it changed.
+// I7: the parts of an API contract's header and its body, each marked when it changed.
 export function apiHeader({ method, path, status, body }) {
   const before = `GET /orders\n200 application/json\n{"id":1}`;
   const after = `${method ? "POST" : "GET"} ${path ? "/orders/1" : "/orders"}\n${status ? "201" : "200"} application/json\n${body === "changed" ? '{"id":2}' : '{"id":1}'}`;
@@ -88,16 +88,16 @@ export function apiHeader({ method, path, status, body }) {
   return { methodMarked: d.method, pathMarked: d.path, statusMarked: d.status, bodyMark: d.body };
 }
 
-// I-08: a line of a terminal: the command line, one kept, one that entered or one that left.
+// I8: a line of a terminal: the command line, one kept, one that entered or one that left.
 export function terminal({ line }) {
-  const before = "$ lastro apply P-001\nkept line\n" + (line === "removed" ? "gone line\n" : "");
-  const after = "$ lastro apply P-001\nkept line\n" + (line === "added" ? "new line\n" : "");
-  const text = { command: "$ lastro apply P-001", kept: "kept line", added: "new line", removed: "gone line" }[line];
+  const before = "$ lastro apply free-shipping\nkept line\n" + (line === "removed" ? "gone line\n" : "");
+  const after = "$ lastro apply free-shipping\nkept line\n" + (line === "added" ? "new line\n" : "");
+  const text = { command: "$ lastro apply free-shipping", kept: "kept line", added: "new line", removed: "gone line" }[line];
   const l = terminalUnified(before, after).find((x) => x.text === text);
   return { command: l.command, mark: l.mark };
 }
 
-// I-09: a row of an examples table in the Changed rows or All rows view.
+// I9: a row of an examples table in the Changed rows or All rows view.
 export function examples({ view, row }) {
   const rows = [
     { input: "far", before: "1", after: "1", changed: false },
@@ -109,12 +109,12 @@ export function examples({ view, row }) {
   return { shown: !!r, marked: !!r?.marked };
 }
 
-// I-14: the switch of the feature's sentence.
+// I14: the switch of the feature's sentence.
 export function sentence({ mode, change }) {
   return { ...sentenceShows(mode, change), isDefault: SENTENCE_MODES[0] === mode };
 }
 
-// I-02, I-10, I-11, I-13, I-15, I-16: facts of the kit, the review app and the docs, read from their files.
+// I2, I10, I11, I13, I15, I16: facts of the kit, the review app and the docs, read from their files.
 const UI = ["packages", "ui"];
 const DEMO = [...UI, "src", "components", "demo"];
 const diagram = () => read(...DEMO, "diagram.tsx");
@@ -197,7 +197,7 @@ export function facts({ fact }) {
   return { holds: !!FACTS[fact]?.() };
 }
 
-// I-12, I-17: the Playwright tests that keep the compositions and the card true exist, and none writes a screenshot.
+// I12, I17: the Playwright tests that keep the compositions and the card true exist, and none writes a screenshot.
 const SPEC = ["apps", "review", "e2e", "compose.spec.ts"];
 const TESTS = {
   "diagram-nodes": ["a flowchart, a sequence and a state machine are drawn with their nodes", [/Flowchart/, /Sequence/, /State machine/, /diagram/]],

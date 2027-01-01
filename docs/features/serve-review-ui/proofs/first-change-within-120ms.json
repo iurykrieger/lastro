@@ -1,0 +1,25 @@
+{
+  "id": "PRF563",
+  "slug": "first-change-within-120ms",
+  "name": "O primeiro evento sai em até 120 ms",
+  "description": "Para uma escrita, uma rajada ou escritas sem parar, o primeiro evento change chega em até 120 ms depois da primeira mudança observada.",
+  "intent": "live-update-survives-recreated-folders.I2",
+  "model": "ui_live_throttle",
+  "subject": "ui_live_throttle",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "var": "out.firstWithin"
+    },
+    "assumptions": [
+      "Medido no cliente: 120 ms do servidor mais até 150 ms para o fs.watch e a conexão local entregarem o evento."
+    ]
+  },
+  "because": [
+    "As páginas recebem o evento change no máximo 120 ms depois da primeira mudança"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

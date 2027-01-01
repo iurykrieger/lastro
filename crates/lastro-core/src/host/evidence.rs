@@ -37,7 +37,7 @@ pub fn take(p: &J, side: &str, cx: &mut Context) -> Fail<J> {
     let mut runners = Runners::default();
     for (intent, feature) in intents.iter().flat_map(|i| affects_of(i).into_iter().map(|a| (i.s("id"), a.s("feature"))).collect::<Vec<_>>()) {
         let change = p.list("features").iter().find(|c| c.s("feature") == feature).unwrap_or(&J::Null);
-        let f = cx.features.iter().find(|x| x.s("id") == feature).unwrap_or(&J::Null);
+        let f = cx.features.iter().find(|x| x.s("slug") == feature).unwrap_or(&J::Null);
         // A new feature has no before, and a removed one no after.
         if (before && f.is_null()) || (!before && change.s("change") == "remove") {
             continue;
@@ -49,7 +49,7 @@ pub fn take(p: &J, side: &str, cx: &mut Context) -> Fail<J> {
         let io: Vec<(&str, &str)> = io.into_iter().filter(|(m, s)| cx.models.has(m) && !is_machine(&cx.models[*m]) && cx.code.contains_key(*s)).collect();
         let kinds = kinds(surfaces, !io.is_empty(), false);
         let record = |kind: &str| json!({ "intent": intent, "feature": feature, "kind": kind, "side": side });
-        let at = |name: &str| path(p.s("id"), side, name, Some((feature, intent)));
+        let at = |name: &str| path(p.s("slug"), side, name, Some((feature, intent)));
         let driven = |on: [&str; 2]| proofs.iter().filter(move |x| x.at("check").s("kind") == "driven" && on.contains(&x["check"].at("surface").s("kind"))).copied().collect::<Vec<&J>>();
         if kinds.contains(&"screen") {
             for x in driven(["screen", "route"]) {
@@ -105,7 +105,7 @@ pub fn take(p: &J, side: &str, cx: &mut Context) -> Fail<J> {
         if let Some(data) = out.ok().filter(|o| o.status.success()).and_then(|o| serde_json::from_slice::<J>(&o.stdout).ok()) {
             let mut fields = json!({});
             if data.has("tables") { fields = flatten_tables(&data["tables"]) } else { flatten_schema(&data, "", &mut fields) }
-            keep(json!({ "intent": "repository", "kind": "data", "side": side }), path(p.s("id"), side, "data.json", None), file(json!({ "data": data, "fields": fields })));
+            keep(json!({ "intent": "repository", "kind": "data", "side": side }), path(p.s("slug"), side, "data.json", None), file(json!({ "data": data, "fields": fields })));
         }
     }
     for (r, bytes) in &taken {

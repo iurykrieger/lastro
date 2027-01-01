@@ -21,7 +21,7 @@ export function proposalTexts(p: Proposal, features: Feature[] = []): SourceText
   for (const c of p.features) {
     out.push({ text: c.name, from });
     if (c.after) out.push({ text: c.after, from });
-    const u = features.find((x) => x.id === c.feature);
+    const u = features.find((x) => x.slug === c.feature);
     if (u) out.push({ text: u.description, from: lang(u) }, { text: u.name, from: lang(u) });
     if (c.before) out.push({ text: c.before, from: u ? lang(u) : from });
   }

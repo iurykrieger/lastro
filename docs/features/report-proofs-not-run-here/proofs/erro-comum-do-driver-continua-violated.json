@@ -1,0 +1,82 @@
+{
+  "id": "PRF551",
+  "slug": "erro-comum-do-driver-continua-violated",
+  "name": "Erro comum do driver continua violated",
+  "description": "Uma exceção comum do driver deixa a prova violated, sem nota de setup.",
+  "intent": "aplicar-com-regressoes-de-ambiente.I3",
+  "model": "setup_error_run",
+  "subject": "setup_error_run",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.where"
+            },
+            {
+              "const": "driven"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.thrown"
+            },
+            {
+              "const": "plain"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.verdict"
+            },
+            {
+              "const": "violated"
+            }
+          ]
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.setupNote"
+                },
+                {
+                  "const": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "do driver",
+    "Uma exceção comum",
+    "continua violated",
+    "só o erro de setup vira not-run"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

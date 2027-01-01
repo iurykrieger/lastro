@@ -1,4 +1,4 @@
-// How tall a card drawn for the chat may be (P-review-from-the-chat). Pure, so Lastro's subject runs it as written.
+// How tall a card drawn for the chat may be (review-from-the-chat). Pure, so Lastro's subject runs it as written.
 
 /** The most content a card draws, in CSS pixels: a longer one is cut, and says so. */
 export const MAX_HEIGHT = 2400;

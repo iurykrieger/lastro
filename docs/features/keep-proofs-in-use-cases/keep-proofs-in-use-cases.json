@@ -1,0 +1,15 @@
+{
+  "id": "F54",
+  "slug": "keep-proofs-in-use-cases",
+  "name": "Keep proofs as regression tests",
+  "description": "Uma prova que passou pertence à sua feature e fica em `docs/features/<feature-slug>/proofs/P-<proof-slug>.F-<feature-slug>.json`, com o seu slug, nome, descrição, modelo, subject, check, status e veredito, e a proposta e o intent de onde veio, quando veio de um; o nome do arquivo e a pasta dizem a feature. Só as provas que passaram rodam como regressão; uma prova pendente ou que falhou não roda, e as provas de uma proposta ficam no registro local da proposta até o apply. prove(proposal) roda as provas pendentes da proposta e as provas de todas as features, menos as que a proposta substitui, de modo que uma mudança que quebre qualquer feature falha como regressão, tocada ou não; uma prova substituída que ainda passa é anotada, porque o comportamento pode não ter mudado; as falhas voltam para quem implementa pelo feedback. `lastro regress` roda sozinho as provas de todas as features, por exemplo no CI. Uma feature ainda sem provas é relatada como não provada, sem falhar. Os sujeitos das provas do próprio Lastro montam caminhos de arquivo a partir do endereço file: do módulo com a conversão do Node para caminhos, de modo que a regressão roda igual no Windows, no Linux e no macOS, também num repositório em pasta com espaço ou acento; um comando de shell montado com o caminho do CLI leva o caminho entre aspas. Um teste do SDK, que roda em qualquer sistema, falha se algum sujeito do repositório voltar a pegar só a parte do caminho de um endereço file:.",
+  "history": [
+    "use-cases-proposals-intents-proofs",
+    "proofs-folder",
+    "features-replace-use-cases",
+    "keep-each-feature-in-a-folder",
+    "version-only-the-regression-in-docs",
+    "subject-paths-on-windows"
+  ],
+  "language": "pt-BR"
+}

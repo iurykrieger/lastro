@@ -1,0 +1,23 @@
+{
+  "id": "PRF534",
+  "slug": "cli-docs-section",
+  "name": "Seção nas docs do CLI",
+  "description": "A página do CLI tem a seção sobre levar uma proposta entre máquinas, e um teste de UI a confere.",
+  "intent": "carry-proposal-between-machines.I15",
+  "model": "bundle_docs",
+  "subject": "bundle_docs",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "var": "out.present"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A documentação do CLI ganha uma seção sobre levar uma proposta entre máquinas"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

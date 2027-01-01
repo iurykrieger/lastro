@@ -1,0 +1,39 @@
+{
+  "id": "PRF584",
+  "slug": "import-rejects-unsafe-paths",
+  "name": "Importar recusa caminhos inseguros",
+  "description": "Um caminho com `..`, absoluto ou com `\\` é recusado.",
+  "intent": "carry-proposal-between-machines.I8",
+  "model": "bundle_import",
+  "subject": "bundle_import",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "implies",
+      "args": [
+        {
+          "op": "neq",
+          "args": [
+            {
+              "var": "in.path"
+            },
+            {
+              "const": "safe"
+            }
+          ]
+        },
+        {
+          "var": "out.refused"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A importação recusa um pacote com caminho que contenha `..`, seja absoluto ou use `\\`"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

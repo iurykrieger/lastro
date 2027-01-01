@@ -1,0 +1,25 @@
+{
+  "id": "PRF711",
+  "slug": "session-rule-no-review-no-wait",
+  "name": "A regra da sessão: no-review-no-wait",
+  "description": "As regras do SessionStart trazem a regra \"no-review-no-wait\".",
+  "intent": "iterate-on-drafts-and-amend-until-merged.I5",
+  "model": "dm_session_rules",
+  "subject": "dm_session_rules",
+  "check": {
+    "kind": "scenario",
+    "input": {
+      "rule": "no-review-no-wait"
+    },
+    "expect": {
+      "var": "out.present"
+    }
+  },
+  "because": [
+    "opens no review and waits for none"
+  ],
+  "status": "passed",
+  "verdict": "evidenced",
+  "evidence": "empirical",
+  "language": "pt-BR"
+}

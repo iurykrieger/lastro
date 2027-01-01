@@ -1,0 +1,32 @@
+{
+  "id": "PRF708",
+  "slug": "sealed-refuses-extraction",
+  "name": "Proposta selada recusa nova extração",
+  "description": "lastro propose numa proposta selada é recusado.",
+  "intent": "iterate-on-drafts-and-amend-until-merged.I11",
+  "model": "dm_amend",
+  "subject": "dm_amend",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "var": "in.sealed"
+    },
+    "ensures": {
+      "op": "not",
+      "args": [
+        {
+          "var": "out.extracted"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A sealed proposal refuses a new extraction",
+    "A sealed proposal refuses a new extraction"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

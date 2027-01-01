@@ -10,8 +10,8 @@ import { readState, renderBoard, renderReview, yamlOf } from "../scripts/lib.mjs
 const STUB = `const a = process.argv.slice(2);
 const ok = process.env.LASTRO_STUB_OK === "1";
 if (a[0] === "status" && a[1] && !a[1].startsWith("--")) console.log(JSON.stringify({ status: "status", pending: [] }));
-else if (a[0] === "status") console.log(JSON.stringify({ status: "status", proposals: [{ id: "P-001", status: "open" }] }));
-else if (a[0] === "prove") { console.log(JSON.stringify({ event: "start" })); console.log(JSON.stringify({ event: "result", ok, feedback: ok ? "" : "P-001.PF-01 fails" })); process.exitCode = ok ? 0 : 1; }
+else if (a[0] === "status") console.log(JSON.stringify({ status: "status", proposals: [{ slug: "change", status: "open" }] }));
+else if (a[0] === "prove") { console.log(JSON.stringify({ event: "start" })); console.log(JSON.stringify({ event: "result", ok, feedback: ok ? "" : "p-001-pf-01 fails" })); process.exitCode = ok ? 0 : 1; }
 else console.log("{}");
 `;
 
@@ -31,7 +31,7 @@ function withRepo(plugin, f) {
 // F-040: a review recorded through the CLI is the user's: Claude Code asks, and nobody may sign as an agent.
 export function reviewGuard({ harness, as, action }) {
   return withRepo({}, (root) => {
-    const command = `lastro review P-001 --as ${as} ${action} ${action === "approve-all" ? "" : "I-01"}`.trim();
+    const command = `lastro review change --as ${as} ${action} ${action === "approve-all" ? "" : "I1"}`.trim();
     const out = handle("PreToolUse", { cwd: root, tool_name: harness === "claude" ? "Bash" : "shell", tool_input: { command } }, { LASTRO_HARNESS: harness });
     return { decision: out.hookSpecificOutput?.permissionDecision ?? "none" };
   });
@@ -43,12 +43,12 @@ export function stopHook({ derived, lastRun, dirty, proves, buildFails, attempts
   return withRepo(plugin, (root, dir) => {
     const hash = "sha256:approved";
     const proposal = {
-      id: "P-001", slug: "change", name: "Change", status: "open", hash, policy: { approvals: 1, submitterCanApprove: true }, submittedBy: "ana",
+      id: "P1", slug: "change", name: "Change", status: "open", hash, policy: { approvals: 1, submitterCanApprove: true }, submittedBy: "ana",
       intents: [], decisions: [], features: [], notPromised: [],
-      proofs: derived ? [{ id: "P-001.PF-01", description: "y is x", intent: "P-001.I-01" }] : [],
+      proofs: derived ? [{ slug: "p-001-pf-01", description: "y is x", intent: "change.I1" }] : [],
       ...(lastRun === "none" ? {} : { lastRun: { ok: lastRun === "passed", outcomes: [], regressions: [], replacedStillPass: [], unproved: [] } }),
     };
-    writeFileSync(join(dir, "proposals", "P-001.json"), JSON.stringify(proposal));
+    writeFileSync(join(dir, "proposals", "change.json"), JSON.stringify(proposal));
     mkdirSync(join(dir, "plugin"), { recursive: true });
     writeFileSync(join(dir, "plugin", "state.json"), JSON.stringify({ attempts, dirty, proposalHash: hash }));
     process.env.LASTRO_STUB_OK = proves ? "1" : "0";
@@ -67,7 +67,7 @@ export function stopHook({ derived, lastRun, dirty, proves, buildFails, attempts
   });
 }
 
-// P-prove-without-prove-arguments: with "prove" absent, empty or set, the Stop hook calls `lastro prove`, with extra
+// prove-without-prove-arguments: with "prove" absent, empty or set, the Stop hook calls `lastro prove`, with extra
 // arguments only when it is set; with nothing to prove, the CLI's own error goes back to the agent. The stub CLI
 // records its arguments and, like the real one, refuses with exit 2 when neither arguments nor subjects say what to prove.
 const ARGS_STUB = `const fs = require("node:fs");
@@ -79,7 +79,7 @@ if (a[0] === "prove") {
     console.log(JSON.stringify({ event: "result", error: "the code under proof is missing: declare its subjects in docs/subjects/" }));
     process.exitCode = 2;
   } else console.log(JSON.stringify({ event: "result", ok: true, feedback: "" }));
-} else if (a[0] === "status") console.log(JSON.stringify({ status: "status", pending: [], proposals: [{ id: "P-001", status: "open" }] }));
+} else if (a[0] === "status") console.log(JSON.stringify({ status: "status", pending: [], proposals: [{ slug: "change", status: "open" }] }));
 else console.log("{}");
 `;
 
@@ -90,11 +90,11 @@ export function proveArgs({ field, subjects }) {
     writeFileSync(join(root, ".lastro.yaml"), yamlOf({ enabled: true, ...plugin, cli: `"${process.execPath}" "${join(root, "stub.cjs")}"` }, { review: { approvals: 1, submitterCanApprove: true } }));
     const hash = "sha256:approved";
     const proposal = {
-      id: "P-001", slug: "change", name: "Change", status: "open", hash, policy: { approvals: 1, submitterCanApprove: true }, submittedBy: "ana",
+      id: "P1", slug: "change", name: "Change", status: "open", hash, policy: { approvals: 1, submitterCanApprove: true }, submittedBy: "ana",
       intents: [], decisions: [], features: [], notPromised: [],
-      proofs: [{ id: "P-001.PF-01", description: "y is x", intent: "P-001.I-01" }],
+      proofs: [{ slug: "p-001-pf-01", description: "y is x", intent: "change.I1" }],
     };
-    writeFileSync(join(dir, "proposals", "P-001.json"), JSON.stringify(proposal));
+    writeFileSync(join(dir, "proposals", "change.json"), JSON.stringify(proposal));
     mkdirSync(join(dir, "plugin"), { recursive: true });
     writeFileSync(join(dir, "plugin", "state.json"), JSON.stringify({ attempts: 0, dirty: true, proposalHash: hash }));
     const record = join(root, "args.json");
@@ -106,7 +106,7 @@ export function proveArgs({ field, subjects }) {
       const argv = existsSync(record) ? JSON.parse(readFileSync(record, "utf8")) : [];
       const reason = out.reason ?? "";
       return {
-        ran: argv[0] === "prove" && argv[1] === "P-001",
+        ran: argv[0] === "prove" && argv[1] === "change",
         extraArgs: argv.length > 0 && argv.indexOf("--stream") > 2,
         block: out.decision === "block",
         cliError: /the code under proof is missing/.test(reason),
@@ -126,7 +126,7 @@ export function editMarksStale({ path }) {
   return withRepo({}, (root, dir) => {
     mkdirSync(join(dir, "plugin"), { recursive: true });
     writeFileSync(join(dir, "plugin", "state.json"), JSON.stringify({ attempts: 0, dirty: false, proposalHash: null }));
-    const file = { code: join(root, "src", "fee.js"), proposal: join(root, "docs", "proposals", "P-next.md") }[path];
+    const file = { code: join(root, "src", "fee.js"), proposal: join(root, "docs", "proposals", "next.md") }[path];
     handle("PostToolUse", { cwd: root, tool_name: "Edit", tool_input: { file_path: file } }, {});
     return { dirty: readState({ statePath: join(dir, "plugin", "state.json") }).dirty === true };
   });
@@ -139,16 +139,16 @@ export function boardMark({ verdict, beyond }) {
     phase: verdict === "pending" ? "implementing" : passed ? "passed" : "failed",
     ws: { config: { cli: "lastro" } },
     proposal: {
-      id: "P-001", name: "Change", hash: "sha256:h", policy: { approvals: 1 }, features: [], decisions: [],
-      intents: [{ id: "P-001.I-01", status: "approved", description: "y is x", provability: "formal" }, ...(beyond ? [{ id: "P-001.I-02", status: "approved", description: "fast", provability: "beyond-proof", beyondProofReason: "termination-timing" }] : [])],
-      proofs: [{ id: "P-001.PF-01", description: "y is x", intent: "P-001.I-01" }],
+      slug: "change", name: "Change", hash: "sha256:h", policy: { approvals: 1 }, features: [], decisions: [],
+      intents: [{ id: "change.I1", status: "approved", description: "y is x", provability: "formal" }, ...(beyond ? [{ id: "change.I2", status: "approved", description: "fast", provability: "beyond-proof", beyondProofReason: "termination-timing" }] : [])],
+      proofs: [{ slug: "p-001-pf-01", description: "y is x", intent: "change.I1" }],
     },
-    run: verdict === "pending" ? null : { ok: passed, outcomes: [{ proof: "P-001.PF-01", role: "proposal", verdict, passed, ...(verdict === "violated" ? { counterexample: { input: { x: 3 }, output: { y: 4 } } } : {}) }], regressions: [], replacedStillPass: [] },
+    run: verdict === "pending" ? null : { ok: passed, outcomes: [{ proof: "p-001-pf-01", role: "proposal", verdict, passed, ...(verdict === "violated" ? { counterexample: { input: { x: 3 }, output: { y: 4 } } } : {}) }], regressions: [], replacedStillPass: [] },
   };
   const board = renderBoard(s);
-  const line = board.split("\n").find((l) => l.includes("PF-01")) ?? "";
+  const line = board.split("\n").find((l) => l.includes("p-001-pf-01")) ?? "";
   const mark = line.trim().split(" ")[0];
-  return { mark: ["✓", "≈", "✗", "!", "○"].includes(mark) ? mark : "other", counterexample: board.includes('{"x":3}'), beyondListed: /I-02 beyond proof/.test(board), nextStep: /\nNext: /.test(board) };
+  return { mark: ["✓", "≈", "✗", "!", "○"].includes(mark) ? mark : "other", counterexample: board.includes('{"x":3}'), beyondListed: /I2 beyond proof/.test(board), nextStep: /\nNext: /.test(board) };
 }
 
 // F-044: a plan becomes a proposal's prose.
@@ -157,11 +157,11 @@ export function planToProposal({ tool, existing, heading }) {
     // Proposals are named by their slug in docs/proposals/ (P-026): earlier ones are there already.
     const proposals = join(root, "docs", "proposals");
     mkdirSync(proposals, { recursive: true });
-    for (let k = 1; k <= existing; k++) writeFileSync(join(proposals, `P-old-${k}.md`), "Old.\n");
+    for (let k = 1; k <= existing; k++) writeFileSync(join(proposals, `old-${k}.md`), "Old.\n");
     const plan = heading ? "# Faster checkout\n\nMake the checkout faster." : "Make the checkout faster.\nThen ship it.";
     const out = handle("PostToolUse", { cwd: root, tool_name: tool, tool_input: { plan }, tool_response: { plan } }, {});
-    const added = readdirSync(proposals).filter((f) => !/^P-old-\d+\.md$/.test(f));
-    const m = /^P-(.+)\.md$/.exec(added[0] ?? "");
+    const added = readdirSync(proposals).filter((f) => !/^old-\d+\.md$/.test(f));
+    const m = /^(.+)\.md$/.exec(added[0] ?? "");
     const context = out.hookSpecificOutput?.additionalContext ?? "";
     return {
       saved: added.length === 1,
@@ -173,46 +173,46 @@ export function planToProposal({ tool, existing, heading }) {
   });
 }
 
-// P-026 I-16: leaving plan mode saves the plan as docs/proposals/P-<slug>.md, the slug taken from the plan's first
-// heading; when that slug is already another proposal's (taken: how many of P-faster-checkout.md, -2, -3 exist), it
+// P-026 I16: leaving plan mode saves the plan as docs/proposals/<slug>.md, the slug taken from the plan's first
+// heading; when that slug is already another proposal's (taken: how many of faster-checkout.md, -2, -3 exist), it
 // gets the next free suffix, and the earlier proposals are never touched.
 export function planSlug({ taken }) {
   return withRepo({}, (root) => {
     const proposals = join(root, "docs", "proposals");
     mkdirSync(proposals, { recursive: true });
     const names = ["faster-checkout", "faster-checkout-2", "faster-checkout-3"].slice(0, taken);
-    for (const n of names) writeFileSync(join(proposals, `P-${n}.md`), `Earlier ${n}.\n`);
+    for (const n of names) writeFileSync(join(proposals, `${n}.md`), `Earlier ${n}.\n`);
     const plan = "# Faster checkout\n\nMake the checkout faster.";
     handle("PostToolUse", { cwd: root, tool_name: "ExitPlanMode", tool_input: { plan }, tool_response: { plan } }, {});
-    const added = readdirSync(proposals).filter((f) => !names.some((n) => f === `P-${n}.md`));
-    const m = /^P-(.+)\.md$/.exec(added[0] ?? "");
+    const added = readdirSync(proposals).filter((f) => !names.some((n) => f === `${n}.md`));
+    const m = /^(.+)\.md$/.exec(added[0] ?? "");
     return {
       slug: added.length === 1 && m && ["faster-checkout", "faster-checkout-2", "faster-checkout-3", "faster-checkout-4"].includes(m[1]) ? m[1] : "other",
-      kept: names.every((n) => readFileSync(join(proposals, `P-${n}.md`), "utf8") === `Earlier ${n}.\n`),
+      kept: names.every((n) => readFileSync(join(proposals, `${n}.md`), "utf8") === `Earlier ${n}.\n`),
     };
   });
 }
 
-// P-aplicar-com-regressoes-de-ambiente I-14, I-16: the board and the Markdown review show the proofs that did not run
+// aplicar-com-regressoes-de-ambiente I14, I16: the board and the Markdown review show the proofs that did not run
 // apart from the violated ones, each waiver with who gave it, and never a waived proof as passed.
 export function boardNotRun({ regression, waived }) {
   const notRun = regression === "notrun";
-  const out = { proof: "P-old.F-checkout", feature: "F-checkout", role: "regression", verdict: notRun ? "not-run" : "violated", passed: false, ...(notRun ? { note: "subject go is not available" } : { counterexample: { input: { x: 3 }, output: { y: 4 } } }) };
+  const out = { proof: "old", feature: "checkout", role: "regression", verdict: notRun ? "not-run" : "violated", passed: false, ...(notRun ? { note: "subject go is not available" } : { counterexample: { input: { x: 3 }, output: { y: 4 } } }) };
   const proposal = {
-    id: "P-001", name: "Change", hash: "sha256:h", policy: { approvals: 1 }, features: [], decisions: [],
-    intents: [{ id: "P-001.I-01", status: "approved", description: "y is x", provability: "formal" }],
-    proofs: [{ id: "P-001.PF-01", description: "y is x", intent: "P-001.I-01" }],
+    slug: "change", name: "Change", hash: "sha256:h", policy: { approvals: 1 }, features: [], decisions: [],
+    intents: [{ id: "change.I1", status: "approved", description: "y is x", provability: "formal" }],
+    proofs: [{ slug: "p-001-pf-01", description: "y is x", intent: "change.I1" }],
     ...(waived ? { waivers: [{ proof: out.proof, by: "bruno", reason: "roda no CI", at: "2026-12-14T00:00:00.000Z" }] } : {}),
   };
   const s = {
     phase: "failed",
     ws: { config: { cli: "lastro" } },
     proposal,
-    run: { ok: false, outcomes: [{ proof: "P-001.PF-01", role: "proposal", verdict: "proved", passed: true }, out], regressions: [out.proof], replacedStillPass: [] },
+    run: { ok: false, outcomes: [{ proof: "p-001-pf-01", role: "proposal", verdict: "proved", passed: true }, out], regressions: [out.proof], replacedStillPass: [] },
   };
   const board = renderBoard(s);
-  const lines = board.split("\n").filter((l) => l.includes("P-old.F-checkout"));
-  const markdown = renderReview(s).split("\n").filter((l) => l.includes("P-old.F-checkout"));
+  const lines = board.split("\n").filter((l) => l.includes("old"));
+  const markdown = renderReview(s).split("\n").filter((l) => l.includes("old"));
   return {
     pause: lines.some((l) => l.trim().startsWith("⏸") && l.includes("subject go is not available")),
     waivedBy: lines.some((l) => l.trim().startsWith("⏸") && l.includes("waived by bruno")),

@@ -1,0 +1,12 @@
+{
+  "id": "F70",
+  "slug": "configure-project",
+  "name": "Configurar o projeto em .lastro.yaml",
+  "description": "A configuração de um projeto é um arquivo só, `.lastro.yaml`, na raiz, ao lado da pasta `.lastro/` e versionado no git, com apenas o que uma pessoa decide: `language`, `review.approvals`, `review.submitterCanApprove`, `proofs.enforcement`, `docs`, `demonstrations.guides`, `drivers` e `plugin` (as opções do plugin). Todas as chaves são opcionais, e um arquivo vazio vale os padrões: `en-US`, uma aprovação, submitter podendo aprovar, enforcement `required`, documentação em `docs` e guias em `demonstrations` dentro dela. Um número de aprovações menor que 1 vale 1. Uma chave desconhecida gera um aviso com o nome dela e é ignorada. Um valor inválido numa chave conhecida, ou um arquivo que não é YAML válido, faz o comando parar com código 2 e uma mensagem que diz qual é a chave e quais valores ela aceita; nunca é trocado em silêncio pelo padrão. Propor, revisar, derivar, provar e aplicar uma proposta deixam o `.lastro.yaml` como estava, byte a byte. Só escrevem o arquivo `lastro init`, `lastro config` e o seletor de língua do app de revisão, e cada um muda só a chave pedida, mantendo os comentários e o resto do arquivo. Não há comando de migração nem leitura do formato antigo: os comandos leem só o `.lastro.yaml` e `docs/subjects/`, e `.lastro/config.json` e `.lastro/plugin.json` deixam de ser lidos. A chave `proofs.jobs`, também opcional, diz quantos pares de modelo e sujeito rodam ao mesmo tempo; sem ela, vale metade dos núcleos da máquina, no mínimo um.",
+  "history": [
+    "essential-config-in-lastro-yaml",
+    "provar-mais-rapido",
+    "motor-unico-em-rust"
+  ],
+  "language": "pt-BR"
+}

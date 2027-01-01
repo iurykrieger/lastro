@@ -69,9 +69,9 @@ export function gateReason(ws, s, paths) {
   const cli = ws.config.cli;
   const extract = [
     `Before editing ${paths.join(", ")}, Lastro needs the intents of this change, reviewed by the user:`,
-    `1. Write the change you are about to make as prose in docs/proposals/P-<slug>.md: the behavior that must hold after it, from the user's request and your plan (formal or not). No code.`,
-    `2. Run \`${cli} propose docs/proposals/P-<slug>.md\` (exit 3: answer the handoff request with your own model and run it again). It becomes proposal P-<slug>, its intents changing the features in docs/features/.`,
-    `3. The plugin then opens the proposal in the review UI, where the user answers each decision and approves, requests changes or rejects each intent; tell the user and wait. If the UI cannot start, ask them in the chat instead (lastro \`propose\` skill). Then \`${cli} derive <id>\`.`,
+    `1. Write the change you are about to make as prose in docs/proposals/<slug>.md: the behavior that must hold after it, from the user's request and your plan (formal or not). No code.`,
+    `2. Run \`${cli} propose docs/proposals/<slug>.md\` (exit 3: answer the handoff request with your own model and run it again). It becomes a proposal with that slug and a number (P12), its intents changing the features in docs/features/.`,
+    `3. The plugin then opens the proposal in the review UI, where the user answers each decision and approves, requests changes or rejects each intent; tell the user and wait. If the UI cannot start, ask them in the chat instead (lastro \`propose\` skill). Then \`${cli} derive <slug>\`.`,
   ];
   switch (s.phase) {
     case "no-workspace":
@@ -81,16 +81,16 @@ export function gateReason(ws, s, paths) {
         ? extract.join("\n")
         : [...extract, `No feature is recorded yet: if this repository already has code, first record what it does today with \`${cli} scan\` and \`${cli} bootstrap\` (lastro \`bootstrap\` skill), so the change's intents are read against it.`].join("\n");
     case "draft":
-      return `Lastro: ${s.proposal.id} is still a draft, so no code yet. ${nextStep(s)}\n\n${renderLine(s)}`;
+      return `Lastro: ${s.proposal.slug} is still a draft, so no code yet. ${nextStep(s)}\n\n${renderLine(s)}`;
     case "passed":
       if (!isSealed(s.proposal))
         return [
-          `Lastro: every proof of ${s.proposal.id} passes and its pull requests are not merged, so this edit amends it: no new proposal.`,
-          `1. Change its prose in docs/proposals/${s.proposal.id}.md to say the behavior after this edit too.`,
-          `2. Run \`${cli} propose docs/proposals/${s.proposal.id}.md\` again: it is re-extracted under the same id as its next revision, and the review keeps what did not change.`,
-          `3. The user reviews what changed in the review UI; then \`${cli} derive ${s.proposal.id}\`.`,
+          `Lastro: every proof of ${s.proposal.slug} passes and its pull requests are not merged, so this edit amends it: no new proposal.`,
+          `1. Change its prose in docs/proposals/${s.proposal.slug}.md to say the behavior after this edit too.`,
+          `2. Run \`${cli} propose docs/proposals/${s.proposal.slug}.md\` again: it is re-extracted under the same slug and number as its next revision, and the review keeps what did not change.`,
+          `3. The user reviews what changed in the review UI; then \`${cli} derive ${s.proposal.slug}\`.`,
         ].join("\n") + `\n\n${renderLine(s)}`;
-      return [`Lastro: ${s.proposal.id} is sealed (its pull requests are merged), so this edit is a new change.`, ...extract.slice(1)].join("\n") + `\n\n${renderLine(s)}`;
+      return [`Lastro: ${s.proposal.slug} is sealed (its pull requests are merged), so this edit is a new change.`, ...extract.slice(1)].join("\n") + `\n\n${renderLine(s)}`;
     case "review-pending":
       return `Lastro: the review is not done. ${nextStep(s)}\nPending: ${s.pending.join("; ")}.\n\n${renderLine(s)}`;
     default:
@@ -99,8 +99,8 @@ export function gateReason(ws, s, paths) {
 }
 
 /**
- * Saves a plan as the prose of a new proposal, `docs/proposals/P-<slug>.md`, the slug taken from its first heading.
- * `lastro propose` on that file names the proposal `P-<slug>`. An earlier proposal is never overwritten: a taken slug
+ * Saves a plan as the prose of a new proposal, `docs/proposals/<slug>.md`, the slug taken from its first heading.
+ * `lastro propose` on that file names the proposal `<slug>`. An earlier proposal is never overwritten: a taken slug
  * gets a number after it, unless it is a draft, which the plan updates.
  */
 /** Whether a tool's answer says its command was stopped or exited with an error. */
@@ -119,11 +119,11 @@ export function saveProposal(ws, plan) {
   const dir = ws.doc("proposals");
   mkdirSync(dir, { recursive: true });
   // A draft of the same name is the same plan, iterated: it is updated, never numbered.
-  const draftOf = (s) => readProposal(ws, `P-${s}`)?.status === "draft";
-  const taken = (s) => !draftOf(s) && (existsSync(join(dir, `P-${s}.md`)) || existsSync(join(ws.dir, "proposals", `P-${s}.json`)));
+  const draftOf = (s) => readProposal(ws, s)?.status === "draft";
+  const taken = (s) => !draftOf(s) && (readProposal(ws, s) || [`${s}.md`, `P-${s}.md`].some((f) => existsSync(join(dir, f))));
   let free = slug;
   for (let n = 2; taken(free); n++) free = `${slug}-${n}`;
-  const file = join(dir, `P-${free}.md`);
+  const file = join(dir, `${free}.md`);
   writeFileSync(file, plan.trim() + "\n");
   return relative(ws.root, file);
 }
@@ -171,15 +171,15 @@ export function prove(ws, proposal = "") {
   return { ok: body.ok === true, body };
 }
 
-/** `.lastro/plugin/notation.json`: { proposal, proofs: { <proof id>: <notation> } }, from `lastro show`. */
+/** `.lastro/plugin/notation.json`: { proposal, proofs: { <proof slug>: <notation> } }, from `lastro show`. */
 export function writeNotation(ws, proposal) {
   const p = readProposal(ws, proposal);
   const proofs = {};
   for (const x of p?.proofs ?? []) {
-    const text = notationOf({ ws }, x.id);
-    if (text !== undefined) proofs[x.id] = text;
+    const text = notationOf({ ws }, x.slug);
+    if (text !== undefined) proofs[x.slug] = text;
   }
-  writeFileSync(join(ws.dir, "plugin", "notation.json"), JSON.stringify({ proposal: p?.id ?? null, proofs }, null, 2) + "\n");
+  writeFileSync(join(ws.dir, "plugin", "notation.json"), JSON.stringify({ proposal: p?.slug ?? null, proofs }, null, 2) + "\n");
 }
 
 /** What the agent of this session last got from the plugin (kept in .lastro/plugin/state.json). */
@@ -198,7 +198,7 @@ function remember(ws, input, patch) {
 /** The proposal's intents and decisions, without their review state: a new key means a new review to show. */
 function proposalKey(s) {
   const p = s.proposal;
-  return JSON.stringify([p.id, (p.intents ?? []).map((i) => [i.id, i.description]), (p.decisions ?? []).map((d) => d.id)]);
+  return JSON.stringify([p.slug, (p.intents ?? []).map((i) => [i.id, i.description]), (p.decisions ?? []).map((d) => d.id)]);
 }
 
 /** What waits for the reviewer: each open decision and each intent not yet approved or rejected, with its wording. */
@@ -281,7 +281,7 @@ function chatReview(ws, input, s, line, uiError) {
     systemMessage: uiError ? `${renderBoard(s)}\n\nThe review UI could not start: ${uiError}` : renderBoard(s),
     hookSpecificOutput: {
       hookEventName: "PostToolUse",
-      additionalContext: `Show the user this review exactly as written (Markdown), then ask for the open decisions and each intent:\n\n${renderReview(s)}\n\n${reviewerLine(ws)}${why}\n\n${[post, answerRule(ws, s.proposal.id), citeRule(ws, s.proposal.id)].filter(Boolean).join("\n")}`,
+      additionalContext: `Show the user this review exactly as written (Markdown), then ask for the open decisions and each intent:\n\n${renderReview(s)}\n\n${reviewerLine(ws)}${why}\n\n${[post, answerRule(ws, s.proposal.slug), citeRule(ws, s.proposal.slug)].filter(Boolean).join("\n")}`,
     },
   };
 }
@@ -308,7 +308,7 @@ export function handle(event, input, env = process.env) {
         "The application is its features (docs/features/); every change is a proposal whose intents add, change or remove them.",
         "Before you edit any source file, in any mode (plan mode, auto mode, a quick fix), write the change as a proposal and start the user's review: lastro `propose` skill.",
         "While the user is still brainstorming, iterate freely with them: no proposal for each idea and no review yet.",
-        `At most keep the idea as a draft (\`${ws.config.cli} draft docs/proposals/P-<slug>.md\`): prose only, which you update as the discussion moves.`,
+        `At most keep the idea as a draft (\`${ws.config.cli} draft docs/proposals/<slug>.md\`): prose only, which you update as the discussion moves.`,
         "A draft asks for no review and makes nobody wait: never open the review UI or wait for the user on one.",
         `Run \`${ws.config.cli} propose\` only once the plan is formal (the user settled it, or you leave plan mode); while its pull requests are not merged, later changes amend that same proposal.`,
         citeRule(ws),
@@ -382,7 +382,7 @@ export function handle(event, input, env = process.env) {
       }
       if (tool === "update_plan") {
         // Codex's step list: a reminder that the plan goes through Lastro before the first edit.
-        return { hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: `Lastro: before the first source edit of this plan, write the change as prose in docs/proposals/P-<slug>.md, run \`${ws.config.cli} propose\` on it, and start the user's review (lastro \`propose\` skill).` } };
+        return { hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: `Lastro: before the first source edit of this plan, write the change as prose in docs/proposals/<slug>.md, run \`${ws.config.cli} propose\` on it, and start the user's review (lastro \`propose\` skill).` } };
       }
       if (SHELL_TOOLS.includes(tool)) {
         const command = String(input.tool_input?.command ?? "");
@@ -392,30 +392,30 @@ export function handle(event, input, env = process.env) {
           if (!url) return {};
           const s = snapshot(ws);
           if (!s.proposal) return {};
-          const r = runCli(ws, `link ${s.proposal.id} ${shellQuote(url)}`);
-          return r.code === 0 ? { systemMessage: `Lastro: linked ${url} to ${s.proposal.id}.` } : {};
+          const r = runCli(ws, `link ${s.proposal.slug} ${shellQuote(url)}`);
+          return r.code === 0 ? { systemMessage: `Lastro: linked ${url} to ${s.proposal.slug}.` } : {};
         }
         if (!isLastroCommand(command)) return {};
         recordOwn(ws, command);
         const s = snapshot(ws);
         // The document was just written: what is published from now on is this version.
-        const shared = /\bshare\b/.test(command) && !/--(intents|at)\b/.test(command) && !failed(input.tool_response) ? command.match(/\bP-[a-z0-9-]+/)?.[0] : undefined;
+        const shared = /\bshare\b/.test(command) && !/--(intents|at)\b/.test(command) && !failed(input.tool_response) ? command.match(/\bshare\s+["']?([a-z0-9-]+)/i)?.[1] : undefined;
         if (shared && readProposal(ws, shared)) markPosted(ws, input, readProposal(ws, shared), true);
         // systemMessage is shown to the user only; additionalContext is what costs the agent tokens.
         if (s.phase !== "review-pending") {
           // The evidence review is about intents too: the rule goes with it, once per session.
           const due = s.phase === "passed" ? evidenceDue(s.proposal) : { signoffs: [], unexpected: [], changesRequested: [] };
-          const cite = [...due.signoffs, ...due.unexpected, ...due.changesRequested].length > 0 && seen(ws, input).cited !== s.proposal.id;
-          if (cite) remember(ws, input, { cited: s.proposal.id });
-          const context = [cite && nextStep(s), cite && citeRule(ws, s.proposal.id), s.proposal && documentLine(ws, s.proposal, REVIEW_TEXT)].filter(Boolean).join("\n");
+          const cite = [...due.signoffs, ...due.unexpected, ...due.changesRequested].length > 0 && seen(ws, input).cited !== s.proposal.slug;
+          if (cite) remember(ws, input, { cited: s.proposal.slug });
+          const context = [cite && nextStep(s), cite && citeRule(ws, s.proposal.slug), s.proposal && documentLine(ws, s.proposal, REVIEW_TEXT)].filter(Boolean).join("\n");
           return { systemMessage: renderBoard(s), ...(context ? { hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: context } } : {}) };
         }
         const line = renderLine(s);
         // Something new waits for review (a new proposal, a re-extraction, intents sent back): open it in the review UI.
         const waiting = waitingItems(s.proposal);
         const before = readState(ws).reviewUi;
-        const fresh = before?.proposal !== s.proposal.id || waiting.some((k) => !(before.waiting ?? []).includes(k));
-        const keep = (mode) => writeState(ws, { ...readState(ws), reviewUi: { proposal: s.proposal.id, waiting, mode } });
+        const fresh = before?.proposal !== s.proposal.slug || waiting.some((k) => !(before.waiting ?? []).includes(k));
+        const keep = (mode) => writeState(ws, { ...readState(ws), reviewUi: { proposal: s.proposal.slug, waiting, mode } });
         if (ws.config.ui === false) {
           keep("chat");
           return chatReview(ws, input, s, line);
@@ -426,7 +426,7 @@ export function handle(event, input, env = process.env) {
           remember(ws, input, { line });
           return { systemMessage: renderBoard(s), hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: [`${line}. The review is open in the review UI; wait for the user.`, demonstrationsLine(ws, s.proposal), documentLine(ws, s.proposal, REVIEW_TEXT)].filter(Boolean).join("\n") } };
         }
-        const ui = startReviewUi(ws, s.proposal.id);
+        const ui = startReviewUi(ws, s.proposal.slug);
         keep(ui.error ? "chat" : "ui");
         if (ui.error) return chatReview(ws, input, s, line, ui.error);
         remember(ws, input, { line, review: proposalKey(s) });
@@ -440,21 +440,21 @@ export function handle(event, input, env = process.env) {
               : `Ask the user to open ${ui.url} in a browser.`;
         const reviewer = reviewerLine(ws);
         return {
-          systemMessage: `${renderBoard(s)}\n\nReview ${s.proposal.id} in the review UI: ${ui.url}\n${reviewer}`,
+          systemMessage: `${renderBoard(s)}\n\nReview ${s.proposal.slug} in the review UI: ${ui.url}\n${reviewer}`,
           hookSpecificOutput: {
             hookEventName: "PostToolUse",
             additionalContext: [
-              `Lastro started the review UI for ${s.proposal.id}: ${ui.url}`,
+              `Lastro started the review UI for ${s.proposal.slug}: ${ui.url}`,
               reviewer,
               where,
               demonstrationsLine(ws, s.proposal),
-              `Then tell the user in one line that the review of ${s.proposal.id} is open in the review UI, with the address, and wait; name the reviewer above in the same line. The user answers the decisions and the intents in the UI, which records each one as theirs.`,
+              `Then tell the user in one line that the review of ${s.proposal.slug} is open in the review UI, with the address, and wait; name the reviewer above in the same line. The user answers the decisions and the intents in the UI, which records each one as theirs.`,
               documentLine(ws, s.proposal, REVIEW_TEXT),
-              answerRule(ws, s.proposal.id),
-              citeRule(ws, s.proposal.id),
+              answerRule(ws, s.proposal.slug),
+              citeRule(ws, s.proposal.slug),
               harness === "claude"
                 ? "End your turn then: each thing the user does in the review wakes you with a notice of what they did and the next step, so never ask them to say they are done. Until the proofs are derived source edits stay blocked."
-                : `When they say they are done, run \`${ws.config.cli} status ${s.proposal.id}\`: once it is approved, derive the proofs. Until then source edits stay blocked.`,
+                : `When they say they are done, run \`${ws.config.cli} status ${s.proposal.slug}\`: once it is approved, derive the proofs. Until then source edits stay blocked.`,
             ].filter(Boolean).join("\n"),
           },
         };
@@ -475,8 +475,8 @@ export function handle(event, input, env = process.env) {
         writeState(ws, { ...state, proposalHash, attempts: 0 });
         return { systemMessage: renderBoard(s) };
       }
-      const r = prove(ws, s.proposal.id);
-      s = snapshot(ws, s.proposal.id); // the run just proved: once it passes, the next edit looks at the others again
+      const r = prove(ws, s.proposal.slug);
+      s = snapshot(ws, s.proposal.slug); // the run just proved: once it passes, the next edit looks at the others again
       if (r.ok) {
         writeState(ws, { ...readState(ws), proposalHash, attempts: 0 });
         // The run changed what the published document shows: the agent updates it before it stops, asked once.
@@ -504,7 +504,7 @@ export function handle(event, input, env = process.env) {
       }
       writeState(ws, { ...readState(ws), proposalHash, attempts: attempts + 1 });
       const feedback = r.error ?? r.body.feedback;
-      const file = relative(ws.root, ws.file(join("proposals", `${s.proposal.id}.json`)));
+      const file = relative(ws.root, ws.file(join("proposals", `${s.proposal.slug}.json`)));
       return {
         decision: "block",
         reason: `Lastro proofs failed (attempt ${attempts + 1} of ${max}). Read the approved intents and the resulting features in ${file} and fix the code; do not change the proposal or the features. A failing feature proof is a regression: behavior this change must keep.\n\n${feedback}`,
@@ -573,7 +573,7 @@ async function main(argv) {
     return 0;
   }
   if (cmd === "prove") {
-    const r = prove(ws, snapshot(ws).proposal?.id);
+    const r = prove(ws, snapshot(ws).proposal?.slug);
     if (r.error) process.stderr.write(r.error + "\n");
     process.stdout.write(renderBoard(snapshot(ws)) + "\n");
     return r.ok ? 0 : 1;

@@ -23,8 +23,8 @@ export interface SurfacesOut {
 }
 
 export interface SurfacesInput {
-  /** The proposal's id (default `P-bootstrap-surfaces`). */
-  id?: string;
+  /** The proposal's slug (default `bootstrap-surfaces`). */
+  slug?: string;
   submittedBy: string;
   features: Feature[];
   policy: ProposalPolicy;

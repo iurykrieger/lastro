@@ -1,4 +1,4 @@
-// P-aba-de-decisoes-e-pendencias as subjects Lastro can prove: the place and address of the Decisions tab
+// aba-de-decisoes-e-pendencias as subjects Lastro can prove: the place and address of the Decisions tab
 // (src/lib/tabs.ts), the tabs' badges and the strip of what the implementation waits for (src/lib/pending.ts), loaded
 // by Node as they are, and the Playwright tests that keep them true. The models are in docs/models/M-dt_*.json.
 import { existsSync, readFileSync } from "node:fs";
@@ -45,7 +45,7 @@ const TESTS = {
   "stage-link": ["decisions-tab", [/review-box/, /1 decision to answer/, /decisions\\\/D1/]],
   "decisions-column": ["decisions-tab", [/1279/, /1280/, /toBeHidden/, /"Reviewers", "Stage", "Kinds", "Features", "Implementation"/]],
   "changes-badge": ["pending", [/3 for you/, /name: "Approve"/, /2 for you/, /tab-waiting/, /toHaveCount\(0\)/]],
-  "pending-strip": ["pending", [/data-ok/, /features\/F-001\/I-01/, /decisions\/D1/, /conversation/, /ready for the implementation/, /"proving"/, /toHaveCount\(0\)/]],
+  "pending-strip": ["pending", [/data-ok/, /features\/free-shipping\/I1/, /decisions\/D1/, /conversation/, /ready for the implementation/, /"proving"/, /toHaveCount\(0\)/]],
 };
 export function decisionsTabTests({ test }) {
   const [spec, fragments] = TESTS[test];

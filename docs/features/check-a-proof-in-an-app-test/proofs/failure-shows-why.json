@@ -1,0 +1,92 @@
+{
+  "id": "PRF842",
+  "slug": "failure-shows-why",
+  "name": "A falha mostra o motivo",
+  "description": "Uma prova violada mostra o contraexemplo; uma que não rodou, ou um identificador que não existe, mostra o motivo.",
+  "intent": "motor-unico-em-rust.I12",
+  "model": "app_test",
+  "subject": "app_test",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.passes"
+        },
+        {
+          "const": false
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.reason"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.counterexample"
+                },
+                {
+                  "const": true
+                }
+              ]
+            },
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "neq",
+                  "args": [
+                    {
+                      "var": "in.asks"
+                    },
+                    {
+                      "const": "unknown"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.result"
+                    },
+                    {
+                      "const": "violated"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "falha",
+    "Uma prova que não pôde rodar nunca conta como aprovada",
+    "falha com o contraexemplo quando ela é violada"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

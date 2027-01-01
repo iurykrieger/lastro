@@ -7,7 +7,7 @@ import { plural, t } from "@/lib/i18n";
 export function reviewChecks(p: Proposal, reviewer: string) {
   const unsettled = p.intents.filter((i) => !settled(p, i));
   const intents = [...unsettled.filter((i) => waitsFor(p, i, reviewer)), ...unsettled.filter((i) => !waitsFor(p, i, reviewer))];
-  const items = pendingItems(`proposals/${p.id}`, {
+  const items = pendingItems(`proposals/${p.slug}`, {
     intents: intents.map((i) => `${i.feature}/${shortId(i.id)}`),
     decisions: p.decisions.filter((d) => d.chosen === undefined).map((d) => d.id),
     threads: p.threads.filter((x) => !x.resolved).map((x) => x.id),

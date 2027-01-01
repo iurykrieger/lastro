@@ -41,24 +41,24 @@ async function workspace(f) {
   }
 }
 
-const FIRST = { approve: { type: "answer", decision: "D1", option: 0 }, answer: { type: "approve", intent: "P-eco.I-01" }, amend: { type: "answer", decision: "D1", option: 0 } };
+const FIRST = { approve: { type: "answer", decision: "D1", option: 0 }, answer: { type: "approve", intent: "eco.I1" }, amend: { type: "answer", decision: "D1", option: 0 } };
 const LAST = {
-  approve: { type: "approve", intent: "P-eco.I-01" },
+  approve: { type: "approve", intent: "eco.I1" },
   answer: { type: "answer", decision: "D1", option: 0 },
-  amend: { type: "amend", intent: "P-eco.I-01", description: "y é sempre igual a x." },
+  amend: { type: "amend", intent: "eco.I1", description: "y é sempre igual a x." },
 };
 
 /** The proposal after `action` (the last one of two), sent by ana reading it in translation or not. */
 async function reviewed(action, translated) {
   return workspace(async ({ dir, read }) => {
     const api = createReviewApi(dir);
-    await api.review("P-eco", "ana", FIRST[action]);
-    await api.review("P-eco", "ana", LAST[action], translated ? { from: "pt-BR", to: "en-US" } : undefined);
+    await api.review("eco", "ana", FIRST[action]);
+    await api.review("eco", "ana", LAST[action], translated ? { from: "pt-BR", to: "en-US" } : undefined);
     return read();
   });
 }
 
-// I-09: an approval, amendment or answer given while reading a translation is recorded for the original text,
+// I9: an approval, amendment or answer given while reading a translation is recorded for the original text,
 // exactly as without one; the proposal notes the read in translation, outside its hash.
 export async function translatedReview({ action, translated }) {
   const [here, plain] = await Promise.all([reviewed(action, translated), reviewed(action, false)]);
@@ -74,7 +74,7 @@ export async function translatedReview({ action, translated }) {
   };
 }
 
-// I-02, I-03, I-06 (and D4): translation is not part of the framework. No SDK exports a way to translate a text, no
+// I2, I3, I6 (and D4): translation is not part of the framework. No SDK exports a way to translate a text, no
 // CLI has a translate command, and the AI steps are extraction and derivation only.
 const REPO = fileURLToPath(new URL("../../../", import.meta.url));
 const src = (p) => readFileSync(join(REPO, p), "utf8");
@@ -84,7 +84,7 @@ const TRANSLATES = /\b(?:export\s+(?:async\s+)?function|func|public\s+static\s+[
 export async function noTranslateStep({ sdk: which }) {
   if (which === "typescript") {
     const names = Object.keys(sdk).filter((k) => /^translate/i.test(k));
-    const r = await main(["translate", "P-echo", "--dir", join(tmpdir(), "lastro-no-such-workspace")]);
+    const r = await main(["translate", "echo", "--dir", join(tmpdir(), "lastro-no-such-workspace")]);
     const usage = String((await main(["help"])).body.usage ?? (await main(["--help"])).body.usage ?? "");
     const steps = sdk.AI_STEPS.includes("translate") || filesUnder("sdks/typescript/src", ".ts").some((f) => /step:\s*"translate"/.test(src(f)));
     return { translateApi: names.length > 0, translateCommand: r.code !== 2 || /\btranslate\b/.test(usage), translateStep: steps };
@@ -95,12 +95,12 @@ export async function noTranslateStep({ sdk: which }) {
   const said = (...args) => spawnSync(exe, [...pre, ...args, "--dir", join(tmpdir(), "lastro-no-such-workspace")], { encoding: "utf8" }).stdout;
   return {
     translateApi: files.some((f) => TRANSLATES.test(src(f))),
-    translateCommand: !/unknown command/.test(said("translate", "P-echo")) || /\btranslate\b/.test(said("--help")),
+    translateCommand: !/unknown command/.test(said("translate", "echo")) || /\btranslate\b/.test(said("--help")),
     translateStep: sdk.AI_STEPS.includes("translate") || files.some((f) => /Step\s*[:=]\s*"translate"|"translate"\s*=>/.test(src(f))),
   };
 }
 
-// I-05: Lastro records the project's language on each proposal, feature and proof when it writes them; en-US (and a
+// I5: Lastro records the project's language on each proposal, feature and proof when it writes them; en-US (and a
 // project with no language set) records nothing, so everything written before reads as en-US.
 const RECORD_EXTRACTION = {
   name: "Echo", slug: "echo", description: "The code echoes its input.", decisions: [], notPromised: [],
@@ -109,7 +109,7 @@ const RECORD_EXTRACTION = {
 };
 const RECORD_PROOFS = {
   decisions: [],
-  proofs: [{ intent: "P-echo.I-01", slug: "y-is-x", name: "y is x", description: "y is always x.", model: "toy", subject: "toy", kind: "clause", requires: "", ensures: JSON.stringify({ op: "eq", args: [{ var: "out.y" }, { var: "in.x" }] }), assumptions: [], inputJson: "", expect: "", replaces: [] }],
+  proofs: [{ intent: "echo.I1", slug: "y-is-x", name: "y is x", description: "y is always x.", model: "toy", subject: "toy", kind: "clause", requires: "", ensures: JSON.stringify({ op: "eq", args: [{ var: "out.y" }, { var: "in.x" }] }), assumptions: [], inputJson: "", expect: "", replaces: [] }],
 };
 
 export async function languageRecorded({ language, file }) {
@@ -131,16 +131,16 @@ export async function languageRecorded({ language, file }) {
     await cli("init", "--model", join(root, "model.json"), "--subject", "./echo.mjs", "--subject-name", "toy");
     if (language !== "none") await cli("config", "language", language);
     await answering(["propose", join(root, "prose.md"), "--as", "ana"], RECORD_EXTRACTION);
-    await cli("review", "P-echo", "--as", "ana", "approve-all");
-    await answering(["derive", "P-echo"], RECORD_PROOFS);
-    await cli("prove", "P-echo");
-    await cli("apply", "P-echo");
+    await cli("review", "echo", "--as", "ana", "approve-all");
+    await answering(["derive", "echo"], RECORD_PROOFS);
+    await cli("prove", "echo");
+    await cli("apply", "echo");
     const read = (...p) => JSON.parse(readFileSync(join(dir, ...p), "utf8"));
     const feature = join(root, "docs", "features", "echo");
     const value =
-      file === "proposal" ? read("proposals", "P-echo.json").language
+      file === "proposal" ? read("proposals", "echo.json").language
       : file === "proof" ? JSON.parse(readFileSync(join(feature, "proofs", readdirSync(join(feature, "proofs"))[0]), "utf8")).language
-      : JSON.parse(readFileSync(join(feature, "F-echo.json"), "utf8")).language;
+      : JSON.parse(readFileSync(join(feature, "echo.json"), "utf8")).language;
     return { recorded: value ?? "none" };
   } finally {
     rmSync(root, { recursive: true, force: true });

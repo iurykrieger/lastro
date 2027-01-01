@@ -1,0 +1,44 @@
+{
+  "id": "PRF915",
+  "slug": "plugin-lets-the-agent-reply",
+  "name": "O plugin deixa o agente só responder",
+  "description": "O plugin barra um comando de revisão com o nome de um agente se e só se ele não é uma resposta.",
+  "intent": "mudancas-em-feed.I7",
+  "model": "cf_gate",
+  "subject": "cf_gate",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.denied"
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.action"
+                },
+                {
+                  "const": "reply"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A resposta não aprova nada e não resolve a conversa"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

@@ -1,0 +1,115 @@
+{
+  "model": "cf_gate",
+  "subject": "cf_gate",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "action": "reply",
+        "by": "claude"
+      },
+      "after": {
+        "denied": false
+      }
+    },
+    {
+      "input": {
+        "action": "reply",
+        "by": "codex"
+      },
+      "after": {
+        "denied": false
+      }
+    },
+    {
+      "input": {
+        "action": "comment",
+        "by": "claude"
+      },
+      "after": {
+        "denied": true
+      }
+    },
+    {
+      "input": {
+        "action": "comment",
+        "by": "codex"
+      },
+      "after": {
+        "denied": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "by": "claude"
+      },
+      "after": {
+        "denied": true
+      }
+    },
+    {
+      "input": {
+        "action": "approve",
+        "by": "codex"
+      },
+      "after": {
+        "denied": true
+      }
+    },
+    {
+      "input": {
+        "action": "amend",
+        "by": "claude"
+      },
+      "after": {
+        "denied": true
+      }
+    },
+    {
+      "input": {
+        "action": "amend",
+        "by": "codex"
+      },
+      "after": {
+        "denied": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "by": "claude"
+      },
+      "after": {
+        "denied": true
+      }
+    },
+    {
+      "input": {
+        "action": "reject",
+        "by": "codex"
+      },
+      "after": {
+        "denied": true
+      }
+    },
+    {
+      "input": {
+        "action": "resolve",
+        "by": "claude"
+      },
+      "after": {
+        "denied": true
+      }
+    },
+    {
+      "input": {
+        "action": "resolve",
+        "by": "codex"
+      },
+      "after": {
+        "denied": true
+      }
+    }
+  ]
+}

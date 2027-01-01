@@ -1,0 +1,11 @@
+{
+  "model": "cf_agent",
+  "fields": {
+    "in.action": "enum[\"reply\",\"comment\",\"approve\",\"amend\",\"reject\",\"resolve\"]",
+    "in.by": "enum[\"claude\",\"codex\",\"ana\"]",
+    "out.accepted": "bool",
+    "out.approvals": "int[0..1]",
+    "out.named": "bool",
+    "out.resolved": "bool"
+  }
+}

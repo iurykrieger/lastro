@@ -16,7 +16,7 @@
         "test": "card"
       },
       "after": {
-        "present": true
+        "present": false
       }
     },
     {

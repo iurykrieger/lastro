@@ -1,0 +1,43 @@
+{
+  "id": "PRF917",
+  "slug": "agent-reply-tests",
+  "name": "A resposta aparece na conversa do intent",
+  "description": "O teste Playwright que vê a resposta do agente, com o nome dele e o trecho antes e depois, na conversa do intent existe.",
+  "intent": "mudancas-em-feed.I7",
+  "model": "cf_ui_tests",
+  "subject": "cf_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "agent-reply"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "mostra o trecho antes e depois quando muda o texto",
+    "mostra o trecho antes e depois quando muda o texto"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

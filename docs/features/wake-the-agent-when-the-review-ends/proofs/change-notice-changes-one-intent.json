@@ -1,0 +1,83 @@
+{
+  "id": "PRF920",
+  "slug": "change-notice-changes-one-intent",
+  "name": "Num pedido de mudança, mudar só aquele intent",
+  "description": "O aviso de um pedido de mudança, ou de um comentário sem tipo, diz que é pedido, manda mudar só aquele intent e responder na conversa do app.",
+  "intent": "mudancas-em-feed.I7",
+  "model": "cf_notice",
+  "subject": "cf_notice",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.by"
+            },
+            {
+              "const": "reviewer"
+            }
+          ]
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.type"
+                },
+                {
+                  "const": "question"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.woke"
+        },
+        {
+          "var": "out.saysChange"
+        },
+        {
+          "var": "out.changesOnlyThat"
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.onlyAnswer"
+            }
+          ]
+        },
+        {
+          "var": "out.answersInThread"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "O aviso que acorda o agente",
+    "um pedido de mudança",
+    "O aviso que acorda o agente",
+    "diz se o comentário é uma pergunta ou um pedido de mudança",
+    "diz se o comentário é uma pergunta ou um pedido de mudança",
+    "diz se o comentário é uma pergunta ou um pedido de mudança",
+    "O agente responde na própria conversa do app"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

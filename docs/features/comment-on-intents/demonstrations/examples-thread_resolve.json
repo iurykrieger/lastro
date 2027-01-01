@@ -1,0 +1,31 @@
+{
+  "model": "thread_resolve",
+  "subject": "thread_resolve",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "by": "commenter"
+      },
+      "after": {
+        "resolved": true
+      }
+    },
+    {
+      "input": {
+        "by": "submitter"
+      },
+      "after": {
+        "resolved": true
+      }
+    },
+    {
+      "input": {
+        "by": "other"
+      },
+      "after": {
+        "resolved": false
+      }
+    }
+  ]
+}

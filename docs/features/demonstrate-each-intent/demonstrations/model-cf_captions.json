@@ -1,0 +1,12 @@
+{
+  "model": "cf_captions",
+  "fields": {
+    "in.hasAfter": "bool",
+    "in.hasBefore": "bool",
+    "in.kind": "enum[\"screenshot\",\"examples\"]",
+    "in.saysAfter": "bool",
+    "in.saysBefore": "bool",
+    "in.status": "enum[\"built\",\"failed\"]",
+    "out.accepted": "bool"
+  }
+}

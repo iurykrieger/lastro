@@ -1,0 +1,96 @@
+{
+  "id": "PRF906",
+  "slug": "captions-required-by-side",
+  "name": "Sem a frase de um lado que existe, é recusada",
+  "description": "Uma captura de tela construída é aceita se e só se cada lado que existe tem a sua frase.",
+  "intent": "mudancas-em-feed.I5",
+  "model": "cf_captions",
+  "subject": "cf_captions",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.kind"
+            },
+            {
+              "const": "screenshot"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.status"
+            },
+            {
+              "const": "built"
+            }
+          ]
+        },
+        {
+          "op": "or",
+          "args": [
+            {
+              "var": "in.hasBefore"
+            },
+            {
+              "var": "in.hasAfter"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.accepted"
+        },
+        {
+          "op": "and",
+          "args": [
+            {
+              "op": "implies",
+              "args": [
+                {
+                  "var": "in.hasBefore"
+                },
+                {
+                  "var": "in.saysBefore"
+                }
+              ]
+            },
+            {
+              "op": "implies",
+              "args": [
+                {
+                  "var": "in.hasAfter"
+                },
+                {
+                  "var": "in.saysAfter"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Cada demonstração",
+    "ao montar a demonstração",
+    "acima de cada lado",
+    "o Lastro recusa uma nova sem elas"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

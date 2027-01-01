@@ -1,0 +1,48 @@
+{
+  "id": "PRF885",
+  "slug": "feed-scroll-tests",
+  "name": "Todos os intents na mesma página",
+  "description": "O teste Playwright vê todos os intents um abaixo do outro, com espaço largo entre os cartões e sem o botão Próxima intent, existe.",
+  "intent": "mudancas-em-feed.I1",
+  "model": "cf_ui_tests",
+  "subject": "cf_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "feed-scroll"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "mostra todos os intents um abaixo do outro, cada um em um cartão com um espaço largo até o próximo",
+    "mostra todos os intents um abaixo do outro, cada um em um cartão com um espaço largo até o próximo"
+  ],
+  "replaces": [
+    "one-card",
+    "nothing-below",
+    "next-intent-tests"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

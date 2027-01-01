@@ -1,0 +1,73 @@
+{
+  "id": "PRF896",
+  "slug": "comments-tab-tests",
+  "name": "A aba Comentários com Perguntar e Pedir mudança",
+  "description": "Os testes Playwright que abrem a aba, perguntam sem mudar a cor e pedem mudança deixando o intent vermelho existem.",
+  "intent": "mudancas-em-feed.I6",
+  "model": "cf_ui_tests",
+  "subject": "cf_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "or",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.test"
+            },
+            {
+              "const": "comments-tab"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.test"
+            },
+            {
+              "const": "ask"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.test"
+            },
+            {
+              "const": "request-change"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "escolhe entre Perguntar, que não muda nada, e Pedir mudança",
+    "escolhe entre Perguntar, que não muda nada, e Pedir mudança"
+  ],
+  "replaces": [
+    "request-changes-tests"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

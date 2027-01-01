@@ -1,0 +1,106 @@
+{
+  "id": "PRF899",
+  "slug": "recording-views-with-before",
+  "name": "Gravação ganha Só o antes",
+  "description": "Uma demonstração desse tipo oferece exatamente side, before, after, e abre em side.",
+  "intent": "mudancas-em-feed.I4",
+  "model": "cf_views",
+  "subject": "cf_views",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.kind"
+        },
+        {
+          "const": "recording"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.offered"
+            },
+            {
+              "op": "or",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.view"
+                    },
+                    {
+                      "const": "side"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.view"
+                    },
+                    {
+                      "const": "before"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.view"
+                    },
+                    {
+                      "const": "after"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.first"
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.view"
+                },
+                {
+                  "const": "side"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "as visualizações do tipo dela",
+    "incluindo Só o antes",
+    "as visualizações do tipo dela"
+  ],
+  "replaces": [
+    "recording-views"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

@@ -1,0 +1,43 @@
+{
+  "id": "PRF890",
+  "slug": "approve-stays-tests",
+  "name": "Os avisos abaixo do cabeçalho, e aprovar não move a página",
+  "description": "O teste Playwright que vê os avisos logo abaixo do cabeçalho e mede que aprovar não rola a página existe.",
+  "intent": "mudancas-em-feed.I2",
+  "model": "cf_ui_tests",
+  "subject": "cf_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "notices-and-approve"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "ficam logo abaixo dele, e aprovar não move a página",
+    "ficam logo abaixo dele, e aprovar não move a página"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

@@ -1,0 +1,47 @@
+{
+  "id": "PRF891",
+  "slug": "three-tabs-tests",
+  "name": "Três abas, com Demonstrações primeiro",
+  "description": "O teste Playwright que vê as três abas, Demonstrações aberta, e troca a aba de um intent sem mudar a dos outros existe.",
+  "intent": "mudancas-em-feed.I3",
+  "model": "cf_ui_tests",
+  "subject": "cf_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "three-tabs"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Cada intent tem três abas: Demonstrações, que abre primeiro, Features e Comentários",
+    "Cada intent tem três abas: Demonstrações, que abre primeiro, Features e Comentários"
+  ],
+  "replaces": [
+    "demonstrations-tests",
+    "card-dividers"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

@@ -1,0 +1,43 @@
+{
+  "id": "PRF905",
+  "slug": "summary-toolbar-tests",
+  "name": "O Resumo usa a mesma barra",
+  "description": "O teste Playwright que encontra a mesma barra no Resumo e nenhum botão Explorar existe.",
+  "intent": "mudancas-em-feed.I4",
+  "model": "cf_ui_tests",
+  "subject": "cf_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "summary-toolbar"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "O Resumo usa a mesma barra, e o botão Explorar deixa de existir",
+    "O Resumo usa a mesma barra, e o botão Explorar deixa de existir"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

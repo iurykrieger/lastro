@@ -84,3 +84,74 @@ Id: P61
 - **I5** modify `demonstrate-each-intent` (approved): Cada demonstração diz em uma frase curta o que acontece antes e em outra o que acontece depois, acima de cada lado. O agente as escreve ao montar a demonstração, e o Lastro recusa uma nova sem elas. As antigas continuam abrindo sem frases.
 - **I6** modify `review-the-features-a-proposal-changes`, modify `comment-on-intents`, modify `review-a-proposal-like-a-pull-request` (approved): Na aba Comentários o revisor conversa com o agente sobre aquele intent e escolhe entre Perguntar, que não muda nada, e Pedir mudança, que faz o agente alterar só aquele intent e devolvê-lo. O tipo fica gravado, e uma pergunta aberta não deixa o intent vermelho, mas também precisa ser resolvida antes da aprovação da proposta.
 - **I7** modify `wake-the-agent-when-the-review-ends`, modify `comment-on-intents` (approved): O aviso que acorda o agente diz se o comentário é uma pergunta ou um pedido de mudança. O agente responde na própria conversa do app, com o nome dele, e mostra o trecho antes e depois quando muda o texto. A resposta não aprova nada e não resolve a conversa.
+
+## Applied
+
+- modify `review-the-features-a-proposal-changes`
+- modify `demonstrate-each-intent`
+- modify `comment-on-intents`
+- modify `review-a-proposal-like-a-pull-request`
+- modify `wake-the-agent-when-the-review-ends`
+
+Proofs:
+
+- `feed-scroll-tests`
+- `menu-follows-tests`
+- `feature-page-tests`
+- `sticky-header-tests`
+- `more-menu-tests`
+- `approve-stays-tests`
+- `three-tabs-tests`
+- `features-tab-tests`
+- `full-text-tests`
+- `kinds-in-full-text-test`
+- `screenshot-views-with-before`
+- `recording-views-with-before`
+- `diagram-views-with-before`
+- `sequence-views-unified-first`
+- `terminal-views-with-sides`
+- `zoom-for-pictures`
+- `toolbar-tests`
+- `summary-toolbar-tests`
+- `captions-required-by-side`
+- `captions-required-for-examples`
+- `no-captions-when-failed`
+- `captions-tests`
+- `red-dot-for-changes-only`
+- `question-keeps-the-dot`
+- `comments-tab-tests`
+- `thread-keeps-its-type`
+- `untyped-is-a-change`
+- `question-also-blocks-approval`
+- `only-changes-request-changes`
+- `question-notice-only-answers`
+- `change-notice-changes-one-intent`
+- `agent-reply-never-wakes`
+- `agent-replies-by-name`
+- `agent-only-replies`
+- `plugin-lets-the-agent-reply`
+- `reply-shows-the-change`
+- `agent-reply-tests`
+
+Replaced:
+
+- `card-dividers`
+- `card-footer-actions`
+- `card-tests`
+- `changes-tab-tests`
+- `decision-card-tests`
+- `demonstrations-tests`
+- `diagram-views`
+- `feature-marked-tests`
+- `kind-chips-test`
+- `next-intent-tests`
+- `no-repeated-text`
+- `nothing-below`
+- `one-card`
+- `open-thread-requests-changes`
+- `recording-views`
+- `red-dot`
+- `request-changes-tests`
+- `screenshot-views`
+- `terminal-views`
+- `viewer-tests`

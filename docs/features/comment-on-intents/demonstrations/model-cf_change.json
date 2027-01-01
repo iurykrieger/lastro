@@ -1,0 +1,9 @@
+{
+  "model": "cf_change",
+  "fields": {
+    "in.rewritten": "bool",
+    "out.newText": "bool",
+    "out.oldText": "bool",
+    "out.shown": "bool"
+  }
+}

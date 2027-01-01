@@ -310,7 +310,7 @@
       },
       "after": {
         "offered": true,
-        "first": true
+        "first": false
       }
     },
     {
@@ -350,7 +350,7 @@
       },
       "after": {
         "offered": true,
-        "first": false
+        "first": true
       }
     },
     {
@@ -739,7 +739,7 @@
         "view": "after"
       },
       "after": {
-        "offered": false,
+        "offered": true,
         "first": false
       }
     },

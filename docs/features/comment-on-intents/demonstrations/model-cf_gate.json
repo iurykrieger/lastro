@@ -1,0 +1,8 @@
+{
+  "model": "cf_gate",
+  "fields": {
+    "in.action": "enum[\"reply\",\"comment\",\"approve\",\"amend\",\"reject\",\"resolve\"]",
+    "in.by": "enum[\"claude\",\"codex\"]",
+    "out.denied": "bool"
+  }
+}

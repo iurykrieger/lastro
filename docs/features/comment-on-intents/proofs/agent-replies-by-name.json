@@ -1,0 +1,77 @@
+{
+  "id": "PRF913",
+  "slug": "agent-replies-by-name",
+  "name": "O agente responde com o nome dele",
+  "description": "A resposta de um agente é aceita e gravada com o nome dele.",
+  "intent": "mudancas-em-feed.I7",
+  "model": "cf_agent",
+  "subject": "cf_agent",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "or",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.by"
+                },
+                {
+                  "const": "claude"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.by"
+                },
+                {
+                  "const": "codex"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.action"
+            },
+            {
+              "const": "reply"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "var": "out.accepted"
+        },
+        {
+          "var": "out.named"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "O agente",
+    "responde na própria conversa do app",
+    "O agente responde",
+    "com o nome dele"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

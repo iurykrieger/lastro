@@ -72,7 +72,7 @@
         "fact": "one-card"
       },
       "after": {
-        "holds": true
+        "holds": false
       }
     },
     {
@@ -80,7 +80,7 @@
         "fact": "nothing-below"
       },
       "after": {
-        "holds": true
+        "holds": false
       }
     },
     {
@@ -88,7 +88,7 @@
         "fact": "card-dividers"
       },
       "after": {
-        "holds": true
+        "holds": false
       }
     },
     {
@@ -96,7 +96,7 @@
         "fact": "card-footer-actions"
       },
       "after": {
-        "holds": true
+        "holds": false
       }
     },
     {

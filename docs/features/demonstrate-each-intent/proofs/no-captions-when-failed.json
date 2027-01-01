@@ -1,0 +1,43 @@
+{
+  "id": "PRF908",
+  "slug": "no-captions-when-failed",
+  "name": "A que não pôde ser construída não precisa de frases",
+  "description": "Uma demonstração que falhou é aceita com ou sem frases.",
+  "intent": "mudancas-em-feed.I5",
+  "model": "cf_captions",
+  "subject": "cf_captions",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.status"
+        },
+        {
+          "const": "failed"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.accepted"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "ao montar a demonstração",
+    "o Lastro recusa uma nova sem elas"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

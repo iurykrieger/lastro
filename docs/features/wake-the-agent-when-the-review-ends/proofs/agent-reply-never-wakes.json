@@ -1,0 +1,43 @@
+{
+  "id": "PRF921",
+  "slug": "agent-reply-never-wakes",
+  "name": "A resposta do agente não o acorda",
+  "description": "Uma resposta que o próprio agente gravou não gera aviso.",
+  "intent": "mudancas-em-feed.I7",
+  "model": "cf_notice",
+  "subject": "cf_notice",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.by"
+        },
+        {
+          "const": "agent"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.woke"
+        },
+        {
+          "const": false
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "O agente responde",
+    "com o nome dele"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

@@ -1,0 +1,187 @@
+{
+  "model": "cf_notice",
+  "subject": "cf_notice",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "by": "reviewer",
+        "reply": false,
+        "type": "question"
+      },
+      "after": {
+        "woke": true,
+        "saysQuestion": true,
+        "saysChange": false,
+        "onlyAnswer": true,
+        "changesOnlyThat": false,
+        "answersInThread": true
+      }
+    },
+    {
+      "input": {
+        "by": "reviewer",
+        "reply": false,
+        "type": "change"
+      },
+      "after": {
+        "woke": true,
+        "saysQuestion": false,
+        "saysChange": true,
+        "onlyAnswer": false,
+        "changesOnlyThat": true,
+        "answersInThread": true
+      }
+    },
+    {
+      "input": {
+        "by": "reviewer",
+        "reply": false,
+        "type": "none"
+      },
+      "after": {
+        "woke": true,
+        "saysQuestion": false,
+        "saysChange": true,
+        "onlyAnswer": false,
+        "changesOnlyThat": true,
+        "answersInThread": true
+      }
+    },
+    {
+      "input": {
+        "by": "reviewer",
+        "reply": true,
+        "type": "question"
+      },
+      "after": {
+        "woke": true,
+        "saysQuestion": true,
+        "saysChange": false,
+        "onlyAnswer": true,
+        "changesOnlyThat": false,
+        "answersInThread": true
+      }
+    },
+    {
+      "input": {
+        "by": "reviewer",
+        "reply": true,
+        "type": "change"
+      },
+      "after": {
+        "woke": true,
+        "saysQuestion": false,
+        "saysChange": true,
+        "onlyAnswer": false,
+        "changesOnlyThat": true,
+        "answersInThread": true
+      }
+    },
+    {
+      "input": {
+        "by": "reviewer",
+        "reply": true,
+        "type": "none"
+      },
+      "after": {
+        "woke": true,
+        "saysQuestion": false,
+        "saysChange": true,
+        "onlyAnswer": false,
+        "changesOnlyThat": true,
+        "answersInThread": true
+      }
+    },
+    {
+      "input": {
+        "by": "agent",
+        "reply": false,
+        "type": "question"
+      },
+      "after": {
+        "woke": false,
+        "saysQuestion": false,
+        "saysChange": false,
+        "onlyAnswer": false,
+        "changesOnlyThat": false,
+        "answersInThread": false
+      }
+    },
+    {
+      "input": {
+        "by": "agent",
+        "reply": false,
+        "type": "change"
+      },
+      "after": {
+        "woke": false,
+        "saysQuestion": false,
+        "saysChange": false,
+        "onlyAnswer": false,
+        "changesOnlyThat": false,
+        "answersInThread": false
+      }
+    },
+    {
+      "input": {
+        "by": "agent",
+        "reply": false,
+        "type": "none"
+      },
+      "after": {
+        "woke": false,
+        "saysQuestion": false,
+        "saysChange": false,
+        "onlyAnswer": false,
+        "changesOnlyThat": false,
+        "answersInThread": false
+      }
+    },
+    {
+      "input": {
+        "by": "agent",
+        "reply": true,
+        "type": "question"
+      },
+      "after": {
+        "woke": false,
+        "saysQuestion": false,
+        "saysChange": false,
+        "onlyAnswer": false,
+        "changesOnlyThat": false,
+        "answersInThread": false
+      }
+    },
+    {
+      "input": {
+        "by": "agent",
+        "reply": true,
+        "type": "change"
+      },
+      "after": {
+        "woke": false,
+        "saysQuestion": false,
+        "saysChange": false,
+        "onlyAnswer": false,
+        "changesOnlyThat": false,
+        "answersInThread": false
+      }
+    },
+    {
+      "input": {
+        "by": "agent",
+        "reply": true,
+        "type": "none"
+      },
+      "after": {
+        "woke": false,
+        "saysQuestion": false,
+        "saysChange": false,
+        "onlyAnswer": false,
+        "changesOnlyThat": false,
+        "answersInThread": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "id": "PRF986",
+  "slug": "dotnet-build-error-reaches-every-process",
+  "name": "Todos mostram o erro da compilação",
+  "description": "Quando a compilação falha, todo processo que dependia dela falha com o erro dela.",
+  "intent": "compilar-o-dotnet-uma-vez.I1",
+  "model": "once_per_run",
+  "subject": "once_per_run",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.start"
+        },
+        {
+          "const": "fails"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.served"
+            },
+            {
+              "const": 0
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.errors"
+            },
+            {
+              "var": "in.processes"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "os outros esperam e usam o resultado",
+    "os outros esperam e usam o resultado",
+    "os outros esperam e usam o resultado"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

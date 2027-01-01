@@ -1,0 +1,11 @@
+{
+  "model": "once_per_run",
+  "fields": {
+    "in.processes": "int[1..4]",
+    "in.start": "enum[\"clean\",\"built-before\",\"interrupted\",\"fails\"]",
+    "out.builds": "int[0..4]",
+    "out.early": "int[0..4]",
+    "out.errors": "int[0..4]",
+    "out.served": "int[0..4]"
+  }
+}

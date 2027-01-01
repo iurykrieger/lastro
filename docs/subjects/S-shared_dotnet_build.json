@@ -1,0 +1,5 @@
+{
+  "name": "shared_dotnet_build",
+  "module": "./sdks/typescript/subjects/toolchain.mjs",
+  "export": "sharedDotnetBuild"
+}

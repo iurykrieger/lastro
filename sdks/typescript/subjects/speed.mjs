@@ -10,7 +10,7 @@ import * as Lastro from "../dist/src/index.js";
 import { main } from "../dist/src/cli.js";
 import { native, programPath } from "../dist/src/tools.js";
 import { openWorkspace } from "../dist/src/workspace.js";
-import { REPO, otherCli, runTool, setupError } from "./toolchain.mjs";
+import { dotnetTests, otherCli, REPO, setupError } from "./toolchain.mjs";
 
 const op = (o, ...args) => ({ op: o, args });
 const v = (name) => ({ var: name });
@@ -286,20 +286,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
   for await (const line of createInterface({ input: process.stdin })) console.log(JSON.stringify(await toy(JSON.parse(line))));
 `;
 
-let testDll;
-/** The .NET test assembly, which has SpeedExample; built when it is missing. */
-function dotnetToy() {
-  if (testDll) return testDll;
-  const project = join(REPO, "sdks", "dotnet", "tests", "Lastro.Tests");
-  const dll = join(project, "bin", "Debug", "net8.0", "Lastro.Tests.dll");
-  if (!existsSync(dll)) runTool("dotnet", ["build", project]);
-  return (testDll = dll);
-}
-
 /** Runs one case with a CLI and gives what a person sees of it, without dates and paths. */
 async function speedCase(sdk, which) {
   const [exe, pre] = sdk === "ts" ? [process.execPath, [join(REPO, "sdks", "typescript", "dist", "src", "cli.js")]] : otherCli(sdk);
-  const code = sdk === "dotnet" ? [dotnetToy(), "--export", "Lastro.Tests.SpeedExample.Toy"] : sdk === "go" ? ["--cmd", "node src/toy.mjs"] : [];
+  const code = sdk === "dotnet" ? [dotnetTests(), "--export", "Lastro.Tests.SpeedExample.Toy"] : sdk === "go" ? ["--cmd", "node src/toy.mjs"] : [];
   const root = mkdtempSync(join(tmpdir(), "lastro-speed-"));
   try {
     const dir = join(root, ".lastro");

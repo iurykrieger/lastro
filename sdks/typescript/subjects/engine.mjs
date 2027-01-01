@@ -10,7 +10,7 @@ import { crc32 } from "node:zlib";
 import * as Lastro from "../dist/src/index.js";
 import { main } from "../dist/src/cli.js";
 import { openWorkspace } from "../dist/src/workspace.js";
-import { engineProgram, otherCli, REPO, runTool, setupError } from "./toolchain.mjs";
+import { dotnetTests, engineProgram, otherCli, REPO, setupError } from "./toolchain.mjs";
 
 // I7 to I13: the notation, the thin SDKs, the one CLI, the packages and the tests of the application.
 export { appTest, codeRunner, deriveLean, listDomain, lslDivision, lslNewConstructs, lslUnchanged, oldWorkspace, oneCli, prebuiltEngine, testCases, thinSdks, uiWithoutNode } from "./packages.mjs";
@@ -28,16 +28,6 @@ const DOOR = { kind: "machine", name: "door", actors: 2, state: { open: { type: 
 export const clause = (ensures, requires) => ({ kind: "clause", ...(requires ? { requires } : {}), ensures, assumptions: [] });
 export const holds = (name, value = true) => op("eq", v(name), k(value));
 export const proof = (slug, check, model = "toy") => ({ id: `${slug}.checkout`, slug, name: slug, description: `${slug} holds.`, intent: "p-000.I1", feature: "checkout", model, subject: model, check, status: "passed" });
-
-let testDll;
-/** The .NET test assembly, which has EngineExample; built once per run, since it may be older than the engine's host. */
-export function dotnetCode() {
-  if (testDll) return testDll;
-  const project = join(REPO, "sdks", "dotnet", "tests", "Lastro.Tests");
-  const dll = join(project, "bin", "Debug", "net8.0", "Lastro.Tests.dll");
-  if (!existsSync(dll)) runTool("dotnet", ["build", project]);
-  return (testDll = dll);
-}
 
 /** The code under proof in the throwaway workspaces: what the file ENGINE_ROWS recorded, and an error for the rest. */
 const RECORDED = `import { readFileSync } from "node:fs";
@@ -69,7 +59,7 @@ export async function withWorkspace({ sdk, rows, model = "toy", engine = true },
     // One subject: the Go and .NET CLIs prove one per run.
     ws.writeConfig({ models: { [model]: { toy: TOY, door: DOOR }[model] }, subjects: { [model]: { module: "./code.mjs" } } });
     const [exe, pre] = sdk === "typescript" ? [process.execPath, [join(REPO, "sdks", "typescript", "dist", "src", "cli.js")]] : otherCli(sdk);
-    const code = { typescript: [], go: ["--table", join(root, "rows.json")], dotnet: sdk === "dotnet" ? [dotnetCode(), "--export", "Lastro.Tests.EngineExample.Answer"] : [] }[sdk];
+    const code = { typescript: [], go: ["--table", join(root, "rows.json")], dotnet: sdk === "dotnet" ? [dotnetTests(), "--export", "Lastro.Tests.EngineExample.Answer"] : [] }[sdk];
     const { ANTHROPIC_API_KEY: _, ...rest } = process.env;
     const missing = join(root, "no-engine");
     const env = { ...rest, ENGINE_ROWS: join(root, "rows.json"), ...(engine ? { LASTRO_PROGRAM: engineProgram() } : { LASTRO_WASM: missing, LASTRO_PROGRAM: missing }) };

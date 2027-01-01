@@ -1,0 +1,12 @@
+{
+  "model": "tests_printed",
+  "fields": {
+    "in.language": "enum[\"typescript\",\"go\",\"dotnet\"]",
+    "in.length": "enum[\"short\",\"limit\",\"over\"]",
+    "in.to": "enum[\"stdout\",\"stderr\"]",
+    "out.kept": "int[0..20000]",
+    "out.notice": "bool",
+    "out.own": "bool",
+    "out.verdictKept": "bool"
+  }
+}

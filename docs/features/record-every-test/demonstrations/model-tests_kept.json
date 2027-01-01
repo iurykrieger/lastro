@@ -1,0 +1,9 @@
+{
+  "model": "tests_kept",
+  "fields": {
+    "in.applied": "bool",
+    "in.runs": "int[1..4]",
+    "out.kept": "int[0..4]",
+    "out.last": "bool"
+  }
+}

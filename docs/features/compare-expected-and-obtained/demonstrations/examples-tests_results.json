@@ -1,0 +1,295 @@
+{
+  "model": "tests_results",
+  "subject": "tests_results",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "code": "right",
+        "kind": "clause"
+      },
+      "after": {
+        "violated": false,
+        "anyFailed": false,
+        "applies": true,
+        "consistent": true
+      }
+    },
+    {
+      "input": {
+        "code": "right",
+        "kind": "guarded"
+      },
+      "after": {
+        "violated": false,
+        "anyFailed": false,
+        "applies": true,
+        "consistent": true
+      }
+    },
+    {
+      "input": {
+        "code": "right",
+        "kind": "scenario"
+      },
+      "after": {
+        "violated": false,
+        "anyFailed": false,
+        "applies": true,
+        "consistent": true
+      }
+    },
+    {
+      "input": {
+        "code": "right",
+        "kind": "step"
+      },
+      "after": {
+        "violated": false,
+        "anyFailed": false,
+        "applies": true,
+        "consistent": true
+      }
+    },
+    {
+      "input": {
+        "code": "right",
+        "kind": "invariant"
+      },
+      "after": {
+        "violated": false,
+        "anyFailed": false,
+        "applies": true,
+        "consistent": true
+      }
+    },
+    {
+      "input": {
+        "code": "right",
+        "kind": "reach"
+      },
+      "after": {
+        "violated": false,
+        "anyFailed": false,
+        "applies": true,
+        "consistent": true
+      }
+    },
+    {
+      "input": {
+        "code": "wrong",
+        "kind": "clause"
+      },
+      "after": {
+        "violated": true,
+        "anyFailed": true,
+        "applies": true,
+        "consistent": true
+      }
+    },
+    {
+      "input": {
+        "code": "wrong",
+        "kind": "guarded"
+      },
+      "after": {
+        "violated": true,
+        "anyFailed": true,
+        "applies": true,
+        "consistent": true
+      }
+    },
+    {
+      "input": {
+        "code": "wrong",
+        "kind": "scenario"
+      },
+      "after": {
+        "violated": true,
+        "anyFailed": true,
+        "applies": true,
+        "consistent": true
+      }
+    },
+    {
+      "input": {
+        "code": "wrong",
+        "kind": "step"
+      },
+      "after": {
+        "violated": true,
+        "anyFailed": true,
+        "applies": true,
+        "consistent": true
+      }
+    },
+    {
+      "input": {
+        "code": "wrong",
+        "kind": "invariant"
+      },
+      "after": {
+        "violated": true,
+        "anyFailed": true,
+        "applies": true,
+        "consistent": true
+      }
+    },
+    {
+      "input": {
+        "code": "wrong",
+        "kind": "reach"
+      },
+      "after": {
+        "violated": true,
+        "anyFailed": true,
+        "applies": true,
+        "consistent": true
+      }
+    },
+    {
+      "input": {
+        "code": "throws",
+        "kind": "clause"
+      },
+      "after": {
+        "violated": true,
+        "anyFailed": true,
+        "applies": true,
+        "consistent": true
+      }
+    },
+    {
+      "input": {
+        "code": "throws",
+        "kind": "guarded"
+      },
+      "after": {
+        "violated": true,
+        "anyFailed": true,
+        "applies": true,
+        "consistent": true
+      }
+    },
+    {
+      "input": {
+        "code": "throws",
+        "kind": "scenario"
+      },
+      "after": {
+        "violated": true,
+        "anyFailed": true,
+        "applies": true,
+        "consistent": true
+      }
+    },
+    {
+      "input": {
+        "code": "throws",
+        "kind": "step"
+      },
+      "after": {
+        "violated": true,
+        "anyFailed": true,
+        "applies": true,
+        "consistent": true
+      }
+    },
+    {
+      "input": {
+        "code": "throws",
+        "kind": "invariant"
+      },
+      "after": {
+        "violated": true,
+        "anyFailed": true,
+        "applies": true,
+        "consistent": true
+      }
+    },
+    {
+      "input": {
+        "code": "throws",
+        "kind": "reach"
+      },
+      "after": {
+        "violated": true,
+        "anyFailed": true,
+        "applies": true,
+        "consistent": true
+      }
+    },
+    {
+      "input": {
+        "code": "outside",
+        "kind": "clause"
+      },
+      "after": {
+        "violated": true,
+        "anyFailed": true,
+        "applies": true,
+        "consistent": true
+      }
+    },
+    {
+      "input": {
+        "code": "outside",
+        "kind": "guarded"
+      },
+      "after": {
+        "violated": true,
+        "anyFailed": true,
+        "applies": true,
+        "consistent": true
+      }
+    },
+    {
+      "input": {
+        "code": "outside",
+        "kind": "scenario"
+      },
+      "after": {
+        "violated": true,
+        "anyFailed": true,
+        "applies": true,
+        "consistent": true
+      }
+    },
+    {
+      "input": {
+        "code": "outside",
+        "kind": "step"
+      },
+      "after": {
+        "violated": true,
+        "anyFailed": true,
+        "applies": true,
+        "consistent": true
+      }
+    },
+    {
+      "input": {
+        "code": "outside",
+        "kind": "invariant"
+      },
+      "after": {
+        "violated": true,
+        "anyFailed": true,
+        "applies": true,
+        "consistent": true
+      }
+    },
+    {
+      "input": {
+        "code": "outside",
+        "kind": "reach"
+      },
+      "after": {
+        "violated": true,
+        "anyFailed": true,
+        "applies": true,
+        "consistent": true
+      }
+    }
+  ]
+}

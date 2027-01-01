@@ -1,0 +1,31 @@
+{
+  "id": "PRF972",
+  "slug": "recording-changes-no-verdict",
+  "name": "Gravar não muda veredito",
+  "description": "O veredito, o contraexemplo e a nota são os mesmos de uma verificação que não grava nada.",
+  "intent": "gravar-os-testes-de-cada-execucao.I1",
+  "model": "tests_recorded",
+  "subject": "tests_recorded",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.sameVerdict"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Nenhum veredito muda"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

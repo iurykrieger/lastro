@@ -1,0 +1,73 @@
+{
+  "model": "tests_of_commands",
+  "subject": "tests_of_commands",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "cli": "typescript",
+        "command": "answers"
+      },
+      "after": {
+        "command": true,
+        "exit": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "cli": "typescript",
+        "command": "refused"
+      },
+      "after": {
+        "command": true,
+        "exit": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "cli": "go",
+        "command": "answers"
+      },
+      "after": {
+        "command": true,
+        "exit": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "cli": "go",
+        "command": "refused"
+      },
+      "after": {
+        "command": true,
+        "exit": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "cli": "dotnet",
+        "command": "answers"
+      },
+      "after": {
+        "command": true,
+        "exit": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "cli": "dotnet",
+        "command": "refused"
+      },
+      "after": {
+        "command": true,
+        "exit": true,
+        "text": true
+      }
+    }
+  ]
+}

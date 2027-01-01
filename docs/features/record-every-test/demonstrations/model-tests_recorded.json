@@ -1,0 +1,15 @@
+{
+  "model": "tests_recorded",
+  "fields": {
+    "in.code": "enum[\"right\",\"wrong\",\"throws\",\"prints\"]",
+    "in.kind": "enum[\"clause\",\"scenario\",\"machine\"]",
+    "in.role": "enum[\"proposal\",\"regression\"]",
+    "out.error": "bool",
+    "out.every": "bool",
+    "out.exact": "bool",
+    "out.outOfGit": "bool",
+    "out.printed": "bool",
+    "out.sameVerdict": "bool",
+    "out.timed": "bool"
+  }
+}

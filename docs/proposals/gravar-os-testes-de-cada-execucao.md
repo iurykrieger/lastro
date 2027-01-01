@@ -48,3 +48,25 @@ Id: P64
 - **I1** add `record-every-test`, modify `reuse-unchanged-proofs` (approved): Todo `lastro prove` de uma proposta guarda cada teste que rodou: a entrada exata, a saída ou o erro do código, o que ele imprimiu e o tempo. Nas provas da CLI deste repositório, isso inclui o comando, o código de saída e o texto que ele mostrou. Vale para os testes que passam e para os que falham. Uma prova reaproveitada traz os testes da execução original. Hoje só ficam o veredito e o menor contraexemplo. Nenhum veredito muda.
 - **I2** add `compare-expected-and-obtained` (approved): Para cada teste, o motor calcula, a partir da regra e da entrada injetada, o valor esperado de cada linha do `ensures` e o põe ao lado do valor obtido, com o resultado. Hoje o Lastro só diz que a prova falhou, sem dizer qual linha nem que valor ela esperava. A IA não escreve nada disso.
 - **I3** add `read-the-tests-of-a-run`, modify `run-pipeline-from-cli` (approved): `lastro tests <prova>` imprime os testes gravados, com o esperado e o obtido de cada linha. `--run <n>` escolhe a execução e `--failed` deixa só os que não passaram. Assim o agente corrige o código olhando as mesmas saídas que o revisor vê. Hoje não existe comando para isso.
+
+## Applied
+
+- add `record-every-test`
+- modify `reuse-unchanged-proofs`
+- add `compare-expected-and-obtained`
+- add `read-the-tests-of-a-run`
+- modify `run-pipeline-from-cli`
+
+Proofs:
+
+- `every-test-is-recorded`
+- `recording-changes-no-verdict`
+- `printed-text-of-each-input`
+- `command-tests-show-the-command`
+- `tests-kept-until-applied`
+- `reused-proofs-bring-their-tests`
+- `expected-and-obtained-of-each-line`
+- `violated-proof-has-a-failing-test`
+- `tests-command-picks-run-and-failures`
+- `tests-command-prints-each-test`
+- `usage-and-docs-list-tests`

@@ -1,0 +1,1159 @@
+{
+  "model": "tests_command",
+  "subject": "tests_command",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "cli": "typescript",
+        "failed": false,
+        "proof": "proposal",
+        "run": "last"
+      },
+      "after": {
+        "code": 0,
+        "rightRun": true,
+        "onlyFailed": false,
+        "all": true,
+        "complete": true,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "typescript",
+        "failed": false,
+        "proof": "proposal",
+        "run": "first"
+      },
+      "after": {
+        "code": 0,
+        "rightRun": true,
+        "onlyFailed": false,
+        "all": true,
+        "complete": true,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "typescript",
+        "failed": false,
+        "proof": "proposal",
+        "run": "absent"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "typescript",
+        "failed": false,
+        "proof": "proposal",
+        "run": "unrecorded"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cli": "typescript",
+        "failed": false,
+        "proof": "feature",
+        "run": "last"
+      },
+      "after": {
+        "code": 0,
+        "rightRun": true,
+        "onlyFailed": false,
+        "all": true,
+        "complete": true,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "typescript",
+        "failed": false,
+        "proof": "feature",
+        "run": "first"
+      },
+      "after": {
+        "code": 0,
+        "rightRun": true,
+        "onlyFailed": false,
+        "all": true,
+        "complete": true,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "typescript",
+        "failed": false,
+        "proof": "feature",
+        "run": "absent"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "typescript",
+        "failed": false,
+        "proof": "feature",
+        "run": "unrecorded"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cli": "typescript",
+        "failed": false,
+        "proof": "missing",
+        "run": "last"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "typescript",
+        "failed": false,
+        "proof": "missing",
+        "run": "first"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "typescript",
+        "failed": false,
+        "proof": "missing",
+        "run": "absent"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "typescript",
+        "failed": false,
+        "proof": "missing",
+        "run": "unrecorded"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "typescript",
+        "failed": true,
+        "proof": "proposal",
+        "run": "last"
+      },
+      "after": {
+        "code": 0,
+        "rightRun": true,
+        "onlyFailed": true,
+        "all": false,
+        "complete": true,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "typescript",
+        "failed": true,
+        "proof": "proposal",
+        "run": "first"
+      },
+      "after": {
+        "code": 0,
+        "rightRun": true,
+        "onlyFailed": true,
+        "all": false,
+        "complete": true,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "typescript",
+        "failed": true,
+        "proof": "proposal",
+        "run": "absent"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "typescript",
+        "failed": true,
+        "proof": "proposal",
+        "run": "unrecorded"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cli": "typescript",
+        "failed": true,
+        "proof": "feature",
+        "run": "last"
+      },
+      "after": {
+        "code": 0,
+        "rightRun": true,
+        "onlyFailed": true,
+        "all": false,
+        "complete": true,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "typescript",
+        "failed": true,
+        "proof": "feature",
+        "run": "first"
+      },
+      "after": {
+        "code": 0,
+        "rightRun": true,
+        "onlyFailed": true,
+        "all": false,
+        "complete": true,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "typescript",
+        "failed": true,
+        "proof": "feature",
+        "run": "absent"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "typescript",
+        "failed": true,
+        "proof": "feature",
+        "run": "unrecorded"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cli": "typescript",
+        "failed": true,
+        "proof": "missing",
+        "run": "last"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "typescript",
+        "failed": true,
+        "proof": "missing",
+        "run": "first"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "typescript",
+        "failed": true,
+        "proof": "missing",
+        "run": "absent"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "typescript",
+        "failed": true,
+        "proof": "missing",
+        "run": "unrecorded"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "go",
+        "failed": false,
+        "proof": "proposal",
+        "run": "last"
+      },
+      "after": {
+        "code": 0,
+        "rightRun": true,
+        "onlyFailed": false,
+        "all": true,
+        "complete": true,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "go",
+        "failed": false,
+        "proof": "proposal",
+        "run": "first"
+      },
+      "after": {
+        "code": 0,
+        "rightRun": true,
+        "onlyFailed": false,
+        "all": true,
+        "complete": true,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "go",
+        "failed": false,
+        "proof": "proposal",
+        "run": "absent"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "go",
+        "failed": false,
+        "proof": "proposal",
+        "run": "unrecorded"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cli": "go",
+        "failed": false,
+        "proof": "feature",
+        "run": "last"
+      },
+      "after": {
+        "code": 0,
+        "rightRun": true,
+        "onlyFailed": false,
+        "all": true,
+        "complete": true,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "go",
+        "failed": false,
+        "proof": "feature",
+        "run": "first"
+      },
+      "after": {
+        "code": 0,
+        "rightRun": true,
+        "onlyFailed": false,
+        "all": true,
+        "complete": true,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "go",
+        "failed": false,
+        "proof": "feature",
+        "run": "absent"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "go",
+        "failed": false,
+        "proof": "feature",
+        "run": "unrecorded"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cli": "go",
+        "failed": false,
+        "proof": "missing",
+        "run": "last"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "go",
+        "failed": false,
+        "proof": "missing",
+        "run": "first"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "go",
+        "failed": false,
+        "proof": "missing",
+        "run": "absent"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "go",
+        "failed": false,
+        "proof": "missing",
+        "run": "unrecorded"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "go",
+        "failed": true,
+        "proof": "proposal",
+        "run": "last"
+      },
+      "after": {
+        "code": 0,
+        "rightRun": true,
+        "onlyFailed": true,
+        "all": false,
+        "complete": true,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "go",
+        "failed": true,
+        "proof": "proposal",
+        "run": "first"
+      },
+      "after": {
+        "code": 0,
+        "rightRun": true,
+        "onlyFailed": true,
+        "all": false,
+        "complete": true,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "go",
+        "failed": true,
+        "proof": "proposal",
+        "run": "absent"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "go",
+        "failed": true,
+        "proof": "proposal",
+        "run": "unrecorded"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cli": "go",
+        "failed": true,
+        "proof": "feature",
+        "run": "last"
+      },
+      "after": {
+        "code": 0,
+        "rightRun": true,
+        "onlyFailed": true,
+        "all": false,
+        "complete": true,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "go",
+        "failed": true,
+        "proof": "feature",
+        "run": "first"
+      },
+      "after": {
+        "code": 0,
+        "rightRun": true,
+        "onlyFailed": true,
+        "all": false,
+        "complete": true,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "go",
+        "failed": true,
+        "proof": "feature",
+        "run": "absent"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "go",
+        "failed": true,
+        "proof": "feature",
+        "run": "unrecorded"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cli": "go",
+        "failed": true,
+        "proof": "missing",
+        "run": "last"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "go",
+        "failed": true,
+        "proof": "missing",
+        "run": "first"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "go",
+        "failed": true,
+        "proof": "missing",
+        "run": "absent"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "go",
+        "failed": true,
+        "proof": "missing",
+        "run": "unrecorded"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "dotnet",
+        "failed": false,
+        "proof": "proposal",
+        "run": "last"
+      },
+      "after": {
+        "code": 0,
+        "rightRun": true,
+        "onlyFailed": false,
+        "all": true,
+        "complete": true,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "dotnet",
+        "failed": false,
+        "proof": "proposal",
+        "run": "first"
+      },
+      "after": {
+        "code": 0,
+        "rightRun": true,
+        "onlyFailed": false,
+        "all": true,
+        "complete": true,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "dotnet",
+        "failed": false,
+        "proof": "proposal",
+        "run": "absent"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "dotnet",
+        "failed": false,
+        "proof": "proposal",
+        "run": "unrecorded"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cli": "dotnet",
+        "failed": false,
+        "proof": "feature",
+        "run": "last"
+      },
+      "after": {
+        "code": 0,
+        "rightRun": true,
+        "onlyFailed": false,
+        "all": true,
+        "complete": true,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "dotnet",
+        "failed": false,
+        "proof": "feature",
+        "run": "first"
+      },
+      "after": {
+        "code": 0,
+        "rightRun": true,
+        "onlyFailed": false,
+        "all": true,
+        "complete": true,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "dotnet",
+        "failed": false,
+        "proof": "feature",
+        "run": "absent"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "dotnet",
+        "failed": false,
+        "proof": "feature",
+        "run": "unrecorded"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cli": "dotnet",
+        "failed": false,
+        "proof": "missing",
+        "run": "last"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "dotnet",
+        "failed": false,
+        "proof": "missing",
+        "run": "first"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "dotnet",
+        "failed": false,
+        "proof": "missing",
+        "run": "absent"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "dotnet",
+        "failed": false,
+        "proof": "missing",
+        "run": "unrecorded"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "dotnet",
+        "failed": true,
+        "proof": "proposal",
+        "run": "last"
+      },
+      "after": {
+        "code": 0,
+        "rightRun": true,
+        "onlyFailed": true,
+        "all": false,
+        "complete": true,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "dotnet",
+        "failed": true,
+        "proof": "proposal",
+        "run": "first"
+      },
+      "after": {
+        "code": 0,
+        "rightRun": true,
+        "onlyFailed": true,
+        "all": false,
+        "complete": true,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "dotnet",
+        "failed": true,
+        "proof": "proposal",
+        "run": "absent"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "dotnet",
+        "failed": true,
+        "proof": "proposal",
+        "run": "unrecorded"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cli": "dotnet",
+        "failed": true,
+        "proof": "feature",
+        "run": "last"
+      },
+      "after": {
+        "code": 0,
+        "rightRun": true,
+        "onlyFailed": true,
+        "all": false,
+        "complete": true,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "dotnet",
+        "failed": true,
+        "proof": "feature",
+        "run": "first"
+      },
+      "after": {
+        "code": 0,
+        "rightRun": true,
+        "onlyFailed": true,
+        "all": false,
+        "complete": true,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "dotnet",
+        "failed": true,
+        "proof": "feature",
+        "run": "absent"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "dotnet",
+        "failed": true,
+        "proof": "feature",
+        "run": "unrecorded"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": true
+      }
+    },
+    {
+      "input": {
+        "cli": "dotnet",
+        "failed": true,
+        "proof": "missing",
+        "run": "last"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "dotnet",
+        "failed": true,
+        "proof": "missing",
+        "run": "first"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "dotnet",
+        "failed": true,
+        "proof": "missing",
+        "run": "absent"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": false
+      }
+    },
+    {
+      "input": {
+        "cli": "dotnet",
+        "failed": true,
+        "proof": "missing",
+        "run": "unrecorded"
+      },
+      "after": {
+        "code": 1,
+        "rightRun": false,
+        "onlyFailed": false,
+        "all": false,
+        "complete": false,
+        "saysWhy": false
+      }
+    }
+  ]
+}

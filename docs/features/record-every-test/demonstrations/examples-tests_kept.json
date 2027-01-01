@@ -1,0 +1,87 @@
+{
+  "model": "tests_kept",
+  "subject": "tests_kept",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "applied": false,
+        "runs": 1
+      },
+      "after": {
+        "kept": 1,
+        "last": true
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "runs": 2
+      },
+      "after": {
+        "kept": 2,
+        "last": true
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "runs": 3
+      },
+      "after": {
+        "kept": 3,
+        "last": true
+      }
+    },
+    {
+      "input": {
+        "applied": false,
+        "runs": 4
+      },
+      "after": {
+        "kept": 4,
+        "last": true
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "runs": 1
+      },
+      "after": {
+        "kept": 1,
+        "last": true
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "runs": 2
+      },
+      "after": {
+        "kept": 1,
+        "last": true
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "runs": 3
+      },
+      "after": {
+        "kept": 1,
+        "last": true
+      }
+    },
+    {
+      "input": {
+        "applied": true,
+        "runs": 4
+      },
+      "after": {
+        "kept": 1,
+        "last": true
+      }
+    }
+  ]
+}

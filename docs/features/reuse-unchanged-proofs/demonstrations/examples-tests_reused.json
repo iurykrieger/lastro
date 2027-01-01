@@ -1,0 +1,111 @@
+{
+  "model": "tests_reused",
+  "subject": "tests_reused",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "changed": false,
+        "first": "prove",
+        "option": "none"
+      },
+      "after": {
+        "reused": true,
+        "recorded": true,
+        "same": true,
+        "dated": true
+      }
+    },
+    {
+      "input": {
+        "changed": false,
+        "first": "prove",
+        "option": "fresh"
+      },
+      "after": {
+        "reused": false,
+        "recorded": true,
+        "same": false,
+        "dated": false
+      }
+    },
+    {
+      "input": {
+        "changed": false,
+        "first": "regress",
+        "option": "none"
+      },
+      "after": {
+        "reused": true,
+        "recorded": true,
+        "same": true,
+        "dated": true
+      }
+    },
+    {
+      "input": {
+        "changed": false,
+        "first": "regress",
+        "option": "fresh"
+      },
+      "after": {
+        "reused": false,
+        "recorded": true,
+        "same": false,
+        "dated": false
+      }
+    },
+    {
+      "input": {
+        "changed": true,
+        "first": "prove",
+        "option": "none"
+      },
+      "after": {
+        "reused": false,
+        "recorded": true,
+        "same": false,
+        "dated": false
+      }
+    },
+    {
+      "input": {
+        "changed": true,
+        "first": "prove",
+        "option": "fresh"
+      },
+      "after": {
+        "reused": false,
+        "recorded": true,
+        "same": false,
+        "dated": false
+      }
+    },
+    {
+      "input": {
+        "changed": true,
+        "first": "regress",
+        "option": "none"
+      },
+      "after": {
+        "reused": false,
+        "recorded": true,
+        "same": false,
+        "dated": false
+      }
+    },
+    {
+      "input": {
+        "changed": true,
+        "first": "regress",
+        "option": "fresh"
+      },
+      "after": {
+        "reused": false,
+        "recorded": true,
+        "same": false,
+        "dated": false
+      }
+    }
+  ]
+}

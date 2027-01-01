@@ -175,6 +175,17 @@
       "dependsOn": []
     },
     {
+      "id": "F90",
+      "slug": "compare-expected-and-obtained",
+      "name": "Comparar o esperado com o obtido em cada teste",
+      "surfaces": [],
+      "dependsOn": [
+        "record-every-test",
+        "write-specs-in-lsl",
+        "read-proofs-as-rules"
+      ]
+    },
+    {
       "id": "F70",
       "slug": "configure-project",
       "name": "Configurar o projeto em .lastro.yaml",
@@ -485,6 +496,37 @@
       "dependsOn": []
     },
     {
+      "id": "F91",
+      "slug": "read-the-tests-of-a-run",
+      "name": "Ver os testes de uma prova",
+      "surfaces": [
+        {
+          "kind": "command",
+          "name": "Ver os testes de uma prova",
+          "locator": "lastro tests <prova>"
+        }
+      ],
+      "dependsOn": [
+        "record-every-test",
+        "compare-expected-and-obtained"
+      ]
+    },
+    {
+      "id": "F89",
+      "slug": "record-every-test",
+      "name": "Gravar cada teste de uma execução",
+      "surfaces": [
+        {
+          "kind": "command",
+          "name": "Provar uma proposta",
+          "locator": "lastro prove <P>"
+        }
+      ],
+      "dependsOn": [
+        "run-each-input-once"
+      ]
+    },
+    {
       "id": "F24",
       "slug": "record-not-promised",
       "name": "Record what is not promised",
@@ -558,7 +600,8 @@
         }
       ],
       "dependsOn": [
-        "keep-proofs-in-use-cases"
+        "keep-proofs-in-use-cases",
+        "record-every-test"
       ]
     },
     {
@@ -664,7 +707,9 @@
           "locator": "lastro link <proposal> <url>..."
         }
       ],
-      "dependsOn": []
+      "dependsOn": [
+        "read-the-tests-of-a-run"
+      ]
     },
     {
       "id": "F80",

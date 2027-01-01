@@ -1,0 +1,10 @@
+{
+  "model": "tests_of_commands",
+  "fields": {
+    "in.cli": "enum[\"typescript\",\"go\",\"dotnet\"]",
+    "in.command": "enum[\"answers\",\"refused\"]",
+    "out.command": "bool",
+    "out.exit": "bool",
+    "out.text": "bool"
+  }
+}

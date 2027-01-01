@@ -1,0 +1,15 @@
+{
+  "model": "tests_command",
+  "fields": {
+    "in.cli": "enum[\"typescript\",\"go\",\"dotnet\"]",
+    "in.failed": "bool",
+    "in.proof": "enum[\"proposal\",\"feature\",\"missing\"]",
+    "in.run": "enum[\"last\",\"first\",\"absent\",\"unrecorded\"]",
+    "out.all": "bool",
+    "out.code": "int[0..3]",
+    "out.complete": "bool",
+    "out.onlyFailed": "bool",
+    "out.rightRun": "bool",
+    "out.saysWhy": "bool"
+  }
+}

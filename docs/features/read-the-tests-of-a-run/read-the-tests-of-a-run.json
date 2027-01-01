@@ -1,0 +1,10 @@
+{
+  "id": "F91",
+  "slug": "read-the-tests-of-a-run",
+  "name": "Ver os testes de uma prova",
+  "description": "`lastro tests <prova>` imprime os testes gravados de uma prova: a entrada, a saída, o que foi impresso, o tempo e cada linha com o esperado e o obtido. `--run <n>` escolhe a execução, e sem ele vale a última. `--failed` mostra só os testes que não passaram. Uma execução anterior a esta mudança não tem testes gravados, e o comando diz isso em vez de mostrar uma lista vazia. O comando é o mesmo nas CLIs de TypeScript, .NET e Go.",
+  "history": [
+    "gravar-os-testes-de-cada-execucao"
+  ],
+  "language": "pt-BR"
+}

@@ -1,0 +1,10 @@
+{
+  "id": "F89",
+  "slug": "record-every-test",
+  "name": "Gravar cada teste de uma execução",
+  "description": "Todo prove de uma proposta grava cada teste que rodou, das provas da proposta e das provas que as features já tinham. De cada teste ficam a entrada injetada com os valores exatos, a saída do código ou o erro que ele lançou com a mensagem, o que o código imprimiu enquanto respondia àquela entrada (até 20 mil caracteres, com um aviso quando o texto foi cortado) e quanto tempo ele levou, em milissegundos. Os valores são gravados como o código os recebeu e devolveu, sem tradução e sem texto escrito por IA. Numa prova de máquina de estados, cada passo que o código respondeu é um teste, cuja entrada é o estado de partida e o evento. Quando o código sob prova roda um comando, como nas provas da CLI deste repositório, ele imprime o comando, o código de saída e o texto do comando, e assim eles ficam no teste. Uma execução que falha também grava os testes que chegaram a rodar. Gravar não muda nenhum veredito, contraexemplo nem nota. A gravação fica em `.lastro/`, fora do git. Todas as execuções ficam guardadas até a proposta ser aplicada, e depois só a última.",
+  "history": [
+    "gravar-os-testes-de-cada-execucao"
+  ],
+  "language": "pt-BR"
+}

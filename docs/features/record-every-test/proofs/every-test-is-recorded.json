@@ -1,0 +1,104 @@
+{
+  "id": "PRF971",
+  "slug": "every-test-is-recorded",
+  "name": "Cada teste que rodou fica gravado",
+  "description": "Cada entrada em que o código rodou vira um teste, com a entrada e a saída exatas, o erro quando o código lançou um, o que ele imprimiu e o tempo, nas provas da proposta e nas regressões, passando ou falhando.",
+  "intent": "gravar-os-testes-de-cada-execucao.I1",
+  "model": "tests_recorded",
+  "subject": "tests_recorded",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.every"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.exact"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.error"
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.code"
+                },
+                {
+                  "const": "throws"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.printed"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.timed"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.outOfGit"
+            },
+            {
+              "const": true
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "guarda cada teste que rodou",
+    "a entrada exata",
+    "a saída ou o erro do código",
+    "o que ele imprimiu",
+    "o tempo",
+    "Todo `lastro prove` de uma proposta guarda cada teste que rodou"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

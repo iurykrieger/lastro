@@ -1,0 +1,34 @@
+{
+  "model": "tests_usage",
+  "subject": "tests_usage",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "cli": "typescript"
+      },
+      "after": {
+        "usage": true,
+        "docs": true
+      }
+    },
+    {
+      "input": {
+        "cli": "go"
+      },
+      "after": {
+        "usage": true,
+        "docs": true
+      }
+    },
+    {
+      "input": {
+        "cli": "dotnet"
+      },
+      "after": {
+        "usage": true,
+        "docs": true
+      }
+    }
+  ]
+}

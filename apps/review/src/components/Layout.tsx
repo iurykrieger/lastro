@@ -5,7 +5,7 @@ import { Button } from "@lastro/ui/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@lastro/ui/components/ui/dropdown-menu";
 import { t } from "@/lib/i18n";
 import { Person } from "@/components/bits";
-import { href } from "@/lib/router";
+import { listHref } from "@/lib/router";
 import { useWorkspace } from "@/lib/workspace";
 import { cn } from "@/lib/utils";
 
@@ -113,7 +113,7 @@ export function Layout({ section, children }: { section: "proposals" | "features
   const link = (n: (typeof nav)[number], extra?: string) => (
     <a
       key={n.key}
-      href={href(n.key)}
+      href={listHref(n.key)}
       aria-current={section === n.key ? "page" : undefined}
       className={cn("rounded-md px-2.5 py-1.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground", section === n.key && "bg-accent font-medium text-foreground", extra)}
     >
@@ -134,7 +134,7 @@ export function Layout({ section, children }: { section: "proposals" | "features
     <div className="min-h-screen">
       <header ref={header} className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur">
         <div className="flex min-h-14 flex-wrap items-center gap-x-2 gap-y-2 px-4 py-2 sm:h-14 sm:flex-nowrap sm:gap-x-3 sm:py-0 lg:px-6">
-          <a href={href("proposals")} className="flex items-center gap-2 font-semibold">
+          <a href={listHref("proposals")} className="flex items-center gap-2 font-semibold">
             <span className="flex size-6 items-center justify-center rounded bg-brass text-[11px] font-bold text-white" aria-hidden>
               L
             </span>

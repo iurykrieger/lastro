@@ -1,0 +1,5 @@
+{
+  "name": "op_find",
+  "module": "./apps/review/subjects/all.mjs",
+  "export": "opFind"
+}

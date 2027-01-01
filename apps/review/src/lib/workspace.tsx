@@ -3,6 +3,8 @@ import type { Proposal } from "@lastro/sdk";
 import type { ReviewAction, ReviewResult, WorkspaceSnapshot } from "./api-types";
 import { setTextLanguage, t } from "./i18n";
 import { translatedRead } from "./translation";
+import type { Everything } from "./all";
+import { HUB } from "./router";
 
 export interface Flash {
   kind: "ok" | "error" | "info";
@@ -12,6 +14,8 @@ export interface Flash {
 
 interface WorkspaceState {
   data?: WorkspaceSnapshot;
+  /** Every worktree's proposals, on the persistent server. */
+  hub?: Everything;
   error?: string;
   /** Who reviews through this server: the GitHub CLI's account, else git's user.name. The page cannot change it. */
   reviewer: string;
@@ -25,10 +29,15 @@ interface WorkspaceState {
   setLanguage: (tag: string) => Promise<void>;
 }
 
+/** On the persistent server's own page the workspace is the repository: what its list has, and nothing a page of one worktree needs. */
+const asWorkspace = (all: Everything) =>
+  ({ dir: "", models: {}, transcripts: {}, runs: {}, stages: {}, demonstrations: {}, ...all, features: all.features.map((f) => ({ ...f, description: "", proofs: [], history: [] })), proposals: all.proposals.map((p) => ({ description: "", prose: "", proofs: [], threads: [], ...p })) }) as unknown as WorkspaceSnapshot;
+
 const Ctx = createContext<WorkspaceState | null>(null);
 
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<WorkspaceSnapshot>();
+  const [hub, setHub] = useState<Everything>();
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [flash, setFlash] = useState<Flash>();
@@ -44,10 +53,13 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     }
     loading.current = (async () => {
       try {
-        const r = await fetch("api/workspace", { cache: "no-store" });
+        const r = await fetch(HUB === "" ? "api/proposals" : "api/workspace", { cache: "no-store" });
         const body = await r.json();
         if (!r.ok) throw new Error(body.error ?? r.statusText);
-        setData(body as WorkspaceSnapshot);
+        setData(HUB === "" ? asWorkspace(body as Everything) : (body as WorkspaceSnapshot));
+        if (HUB === "") setHub(body as Everything);
+        // The page of a proposal says which worktrees hold it; without the answer it just does not.
+        else if (HUB) void fetch(`${HUB}api/proposals`, { cache: "no-store" }).then(async (all) => all.ok && setHub((await all.json()) as Everything)).catch(() => undefined);
         setError(undefined);
       } catch (e) {
         setError((e as Error).message);
@@ -120,8 +132,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<WorkspaceState>(
-    () => ({ data, error, reviewer, act, busy, flash, dismissFlash: () => setFlash(undefined), reload, setLanguage }),
-    [data, error, reviewer, act, busy, flash, reload, setLanguage],
+    () => ({ data, hub, error, reviewer, act, busy, flash, dismissFlash: () => setFlash(undefined), reload, setLanguage }),
+    [data, hub, error, reviewer, act, busy, flash, reload, setLanguage],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

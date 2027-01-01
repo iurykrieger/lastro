@@ -1,0 +1,5 @@
+{
+  "name": "op_copies",
+  "module": "./sdks/typescript/subjects/hub-list.mjs",
+  "export": "opCopies"
+}

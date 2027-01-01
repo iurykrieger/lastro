@@ -1,0 +1,27 @@
+{
+  "name": "op_worktrees",
+  "inputs": {
+    "config": {
+      "type": "bool"
+    },
+    "records": {
+      "type": "enum",
+      "values": [
+        "none",
+        "open",
+        "closed"
+      ]
+    }
+  },
+  "outputs": {
+    "served": {
+      "type": "bool"
+    },
+    "listed": {
+      "type": "bool"
+    },
+    "appears": {
+      "type": "bool"
+    }
+  }
+}

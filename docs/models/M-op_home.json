@@ -1,0 +1,20 @@
+{
+  "name": "op_home",
+  "inputs": {
+    "page": {
+      "type": "enum",
+      "values": [
+        "home",
+        "worktree"
+      ]
+    }
+  },
+  "outputs": {
+    "app": {
+      "type": "bool"
+    },
+    "worktreeLinks": {
+      "type": "bool"
+    }
+  }
+}

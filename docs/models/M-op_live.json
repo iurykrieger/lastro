@@ -1,0 +1,19 @@
+{
+  "name": "op_live",
+  "inputs": {
+    "change": {
+      "type": "enum",
+      "values": [
+        "none",
+        "proposal",
+        "worktree-created",
+        "worktree-removed"
+      ]
+    }
+  },
+  "outputs": {
+    "told": {
+      "type": "bool"
+    }
+  }
+}

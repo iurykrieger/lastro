@@ -1,0 +1,25 @@
+{
+  "name": "op_find",
+  "inputs": {
+    "field": {
+      "type": "enum",
+      "values": [
+        "name",
+        "number",
+        "worktree-shown",
+        "worktree-hidden"
+      ]
+    },
+    "mine": {
+      "type": "bool"
+    },
+    "waits": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "found": {
+      "type": "bool"
+    }
+  }
+}

@@ -222,8 +222,15 @@ export function PluginReviewApp() {
       <Code lang="bash" title="one address for every worktree of the repository" code={`$ npx lastro ui --hub                         # http://127.0.0.1:5170/, until stopped`} />
       <P>
         <C>lastro ui --hub</C> runs the repository's persistent server in the foreground: on <C>127.0.0.1:5170</C> (or <C>--port N</C>, which fails when taken
-        instead of moving), it never stops by itself and serves every git worktree of the repository that has a <C>.lastro/</C> at <C>/w/&lt;folder&gt;/</C>,
-        reading the worktree list on every request. Its home page lists each worktree's open proposals, newest first. While it answers, <C>lastro ui</C> in any of
+        instead of moving), and it never stops by itself. Its address is the review app over the whole repository: one list with the proposals of every git
+        worktree, one row each, whatever number of worktrees hold a copy. A row shows the newest copy and opens it there; a proposal whose document is not on
+        the main branch yet also says which worktree it is in, with a menu when there are several. The list opens on what is in progress; the done ones (applied
+        on the main branch) are a filter away. <C>Features</C> lists the features of the main branch by how many open proposals change them. Everything updates
+        by itself, and a worktree that cannot be read shows its error without hiding the others.
+      </P>
+      <P>
+        Each worktree that has a <C>.lastro.yaml</C>, or that only keeps proposals in <C>.lastro/</C>, is also served at <C>/w/&lt;folder&gt;/</C>, where you
+        review; two folders with the same name are told apart by more of their path. While it answers, <C>lastro ui</C> in any of
         those worktrees prints the proposal's page there (<C>"hub": true</C>) instead of starting a server of its own. Start it with the machine (a login item, a
         scheduled task) to keep review links working.
       </P>

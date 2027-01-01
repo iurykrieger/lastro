@@ -33,5 +33,11 @@ export function plural(n: number, one: string, many: string): string {
   return t(n === 1 ? one : many, { n });
 }
 
+/** A day, short: "Jan 5", with the year when it is not this one. */
+export function day(iso: string): string {
+  const d = new Date(iso);
+  return d.toLocaleDateString(current, { day: "numeric", month: "short", ...(d.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }) });
+}
+
 /** The kit's bilingual words (`words(en, pt)` in @lastro/ui's demonstration views), in the current language. */
 export const words = (en: string, pt: string): string => (current === "pt-BR" ? pt : en);

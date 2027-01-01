@@ -17,6 +17,7 @@ pub mod reviewer;
 pub mod runner;
 pub mod scan;
 pub mod share;
+pub mod everywhere;
 pub mod ui;
 pub mod wake;
 pub mod workspace;

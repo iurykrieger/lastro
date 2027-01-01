@@ -38,6 +38,15 @@ export function useRoute(): Route {
 export const href = (path: string) => `#/${path.replace(/^\/+/, "")}`;
 
 /**
+ * Where the repository's persistent server is from this page: "" on its own page, which shows every worktree's proposals
+ * (the server marks it), "../../" on a worktree's (`/w/<folder>/`), and undefined on the server of one workspace.
+ */
+export const HUB: string | undefined = document.querySelector('meta[name="lastro-hub"]') ? "" : /^\/w\/[^/]+\/$/.test(location.pathname) ? "../../" : undefined;
+
+/** The list of proposals or of features: on the persistent server, the one of every worktree. */
+export const listHref = (list: "proposals" | "features") => (HUB ?? "") + href(list);
+
+/**
  * Go to a path with a query. A push adds a history entry (the back button undoes it); a replace does not, for text
  * typed into a search field, and still tells every useRoute about the new address.
  */

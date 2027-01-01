@@ -1,0 +1,5 @@
+{
+  "name": "op_ui_tests",
+  "module": "./apps/review/subjects/all.mjs",
+  "export": "opUiTests"
+}

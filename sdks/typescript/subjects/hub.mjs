@@ -20,21 +20,21 @@ function app(root) {
   return dir;
 }
 
-const git = (cwd, ...args) => execFileSync("git", ["-C", cwd, "-c", "user.name=t", "-c", "user.email=t@example.com", ...args], { stdio: "ignore" });
+export const git = (cwd, ...args) => execFileSync("git", ["-C", cwd, "-c", "user.name=t", "-c", "user.email=t@example.com", ...args], { stdio: "ignore" });
 
 /** A throwaway repository: `main` (the main checkout) with a workspace, and worktrees named in `trees` (true: with one). */
-async function withRepo(trees, f) {
+export async function withRepo(trees, f) {
   const root = mkdtempSync(join(tmpdir(), "lastro-hub-"));
   const main_ = join(root, "main");
   mkdirSync(main_);
-  git(main_, "init", "-q");
+  git(main_, "init", "-q", "-b", "main");
   git(main_, "commit", "-q", "--allow-empty", "-m", "start");
   const saved = { app: process.env.LASTRO_REVIEW_APP, idle: process.env.LASTRO_UI_IDLE_MS, hub: process.env.LASTRO_HUB_PORT };
   process.env.LASTRO_REVIEW_APP = app(root);
   process.env.LASTRO_UI_IDLE_MS = "60000";
   const stop = [];
   const add = async (name, workspace = true) => {
-    git(main_, "worktree", "add", "-q", join(root, name));
+    git(main_, "worktree", "add", "-q", "--detach", join(root, name));
     if (workspace) await main(["init", "--dir", join(root, name, ".lastro")]);
     return join(root, name);
   };

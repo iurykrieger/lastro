@@ -8,7 +8,8 @@ import { ProposalPage } from "@/pages/Proposal";
 import { ProposalsPage } from "@/pages/Proposals";
 import { SharePage } from "@/pages/Share";
 import { FeaturePage, FeaturesPage } from "@/pages/Features";
-import { useRoute } from "@/lib/router";
+import { AllFeaturesPage, AllProposalsPage, ElsewherePage } from "@/pages/All";
+import { HUB, useRoute } from "@/lib/router";
 import { WorkspaceProvider, useWorkspace } from "@/lib/workspace";
 import { TranslationProvider } from "@/lib/translation";
 import "./index.css";
@@ -29,6 +30,7 @@ function Pages() {
   let page;
   if (error && !data) page = <Empty>{t("Could not read the workspace: {error}", { error })}</Empty>;
   else if (!data) page = <p className="text-sm text-muted-foreground">{t("Loading the workspace…")}</p>;
+  else if (HUB === "" && (top === "features" || top === "proposals")) page = sub ? <ElsewherePage route={route} /> : top === "features" ? <AllFeaturesPage /> : <AllProposalsPage route={route} />;
   else if (top === "features") page = sub ? <FeaturePage route={route} /> : <FeaturesPage route={route} />;
   else if (top === "proposals") page = sub ? <ProposalPage route={route} /> : <ProposalsPage route={route} />;
   else page = <Empty>{t("There is nothing at this address.")}</Empty>;

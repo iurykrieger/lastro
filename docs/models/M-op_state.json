@@ -1,0 +1,55 @@
+{
+  "name": "op_state",
+  "inputs": {
+    "record": {
+      "type": "enum",
+      "values": [
+        "none",
+        "draft",
+        "open",
+        "changes-requested",
+        "approved",
+        "proving",
+        "proved",
+        "applied",
+        "closed"
+      ]
+    },
+    "main": {
+      "type": "enum",
+      "values": [
+        "absent",
+        "document",
+        "applied"
+      ]
+    }
+  },
+  "outputs": {
+    "state": {
+      "type": "enum",
+      "values": [
+        "none",
+        "open",
+        "done",
+        "closed"
+      ]
+    },
+    "byDefault": {
+      "type": "bool"
+    },
+    "inDone": {
+      "type": "bool"
+    },
+    "inAll": {
+      "type": "bool"
+    },
+    "opens": {
+      "type": "enum",
+      "values": [
+        "nothing",
+        "worktree",
+        "document"
+      ]
+    }
+  }
+}

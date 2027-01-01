@@ -1,0 +1,23 @@
+{
+  "name": "op_light",
+  "inputs": {
+    "field": {
+      "type": "enum",
+      "values": [
+        "name",
+        "status",
+        "intents",
+        "prose",
+        "problem",
+        "proofs",
+        "revisions",
+        "snapshots"
+      ]
+    }
+  },
+  "outputs": {
+    "sent": {
+      "type": "bool"
+    }
+  }
+}

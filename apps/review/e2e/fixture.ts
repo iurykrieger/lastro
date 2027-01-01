@@ -791,23 +791,49 @@ export async function projectLanguage(page: Page, tag: string): Promise<void> {
 
 /** The persistent server's port in the tests (`lastro ui --hub`, persistent-review-server). */
 export const HUB_PORT = 4190;
-/** A git repository of its own for the persistent server: the main checkout and one worktree, each with this workspace. */
+/** A git repository of its own for the persistent server: the main checkout and two worktrees, one with this workspace. */
 export const HUB_REPO = join(dirname(fileURLToPath(import.meta.url)), ".hub", "main");
 export const HUB_WORKTREE = join(HUB_REPO, "..", "side");
+/** A worktree without `.lastro.yaml`: it only keeps proposals, one of its own and the newest copy of another. */
+export const HUB_LOOSE = join(HUB_REPO, "..", "loose");
 
-/** Builds HUB_REPO and HUB_WORKTREE from a fresh copy of the fixture workspace (run after resetWorkspace). */
+const applied = (title: string, id: string) => `# ${title}\n\nWhat it does.\n\n<!-- lastro: generated below from the proposal; edit the prose above -->\n\nId: ${id}\n\n## Intents\n\n- **I1** add \`free-shipping\` (approved): Orders ship for free.\n\n## Applied\n\n- add \`free-shipping\`\n`;
+
+/** Builds the repository from a fresh copy of the fixture workspace (run after resetWorkspace). */
 export function resetHub() {
   rmSync(join(HUB_REPO, ".."), { recursive: true, force: true });
   mkdirSync(HUB_REPO, { recursive: true });
   const git = (cwd: string, ...args: string[]) => execFileSync("git", ["-C", cwd, "-c", "user.name=test", "-c", "user.email=test@example.com", ...args], { stdio: "ignore" });
-  git(HUB_REPO, "init", "-q");
-  git(HUB_REPO, "commit", "-q", "--allow-empty", "-m", "start");
+  git(HUB_REPO, "init", "-q", "-b", "main");
+  // On main: one proposal a worktree still keeps the record of, and one that only main remembers.
+  mkdirSync(join(HUB_REPO, "docs", "proposals"), { recursive: true });
+  writeFileSync(join(HUB_REPO, "docs", "proposals", "free-shipping.md"), applied("Free shipping", "P1"));
+  writeFileSync(join(HUB_REPO, "docs", "proposals", "flat-fee.md"), applied("A flat shipping fee", "P70"));
+  cpSync(join(WORK_DIR, "..", "docs", "features"), join(HUB_REPO, "docs", "features"), { recursive: true });
+  // A feature that no proposal changes.
+  const map = join(HUB_REPO, "docs", "features", "index.json");
+  const index = JSON.parse(readFileSync(map, "utf8"));
+  writeJson(map, { ...index, features: [...index.features, { id: "F90", slug: "gift-wrap", name: "Gift wrap", surfaces: [], dependsOn: [] }] });
+  git(HUB_REPO, "add", "docs");
+  git(HUB_REPO, "commit", "-q", "-m", "start");
   git(HUB_REPO, "worktree", "add", "-q", HUB_WORKTREE);
+  git(HUB_REPO, "worktree", "add", "-q", HUB_LOOSE);
   for (const root of [HUB_REPO, HUB_WORKTREE]) {
     cpSync(WORK_DIR, join(root, ".lastro"), { recursive: true });
     cpSync(join(WORK_DIR, "..", "docs"), join(root, "docs"), { recursive: true });
     cpSync(join(WORK_DIR, "..", ".lastro.yaml"), join(root, ".lastro.yaml"));
   }
+  const raise = readFileSync(join(WORK_DIR, "proposals", "raise-free-shipping-threshold.json"), "utf8");
+  const put = (root: string, slug: string, text: string, at: Date) => {
+    const file = join(root, ".lastro", "proposals", `${slug}.json`);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, text);
+    utimesSync(file, at, at);
+  };
+  put(HUB_REPO, "raise-free-shipping-threshold", raise, new Date("2026-11-10T12:00:00Z"));
+  put(HUB_WORKTREE, "raise-free-shipping-threshold", raise, new Date("2026-11-12T12:00:00Z"));
+  put(HUB_LOOSE, "raise-free-shipping-threshold", raise, new Date("2026-11-11T12:00:00Z"));
+  put(HUB_LOOSE, "tracked-parcels", JSON.stringify({ ...JSON.parse(raise.replaceAll("raise-free-shipping-threshold", "tracked-parcels")), id: "P90", name: "A tracked parcel" }), new Date("2026-11-13T12:00:00Z"));
 }
 
 /** The intent each page was last opened on. */

@@ -1,0 +1,24 @@
+{
+  "name": "op_broken",
+  "inputs": {
+    "broken": {
+      "type": "enum",
+      "values": [
+        "none",
+        "bad-json",
+        "empty-file"
+      ]
+    }
+  },
+  "outputs": {
+    "answers": {
+      "type": "bool"
+    },
+    "others": {
+      "type": "bool"
+    },
+    "named": {
+      "type": "bool"
+    }
+  }
+}

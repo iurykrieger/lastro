@@ -1,0 +1,5 @@
+{
+  "name": "op_live",
+  "module": "./sdks/typescript/subjects/hub-list.mjs",
+  "export": "opLive"
+}

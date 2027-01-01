@@ -1,0 +1,5 @@
+{
+  "name": "op_light",
+  "module": "./sdks/typescript/subjects/hub-list.mjs",
+  "export": "opLight"
+}

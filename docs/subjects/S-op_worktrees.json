@@ -1,0 +1,5 @@
+{
+  "name": "op_worktrees",
+  "module": "./sdks/typescript/subjects/hub-list.mjs",
+  "export": "opWorktrees"
+}

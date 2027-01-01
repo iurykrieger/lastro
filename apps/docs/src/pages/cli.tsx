@@ -114,7 +114,8 @@ export function CliOverview() {
                                                 When the repository's persistent server answers on 5170, it prints
                                                 the page there instead ({ url, pid, hub: true })
   ui --hub [--port N]                           the repository's persistent server, in the foreground: 127.0.0.1:5170,
-                                                every git worktree with a .lastro/ at /w/<folder>/, never idles
+                                                the proposals of every git worktree in one list at /,
+                                                each worktree with a .lastro.yaml or proposals at /w/<folder>/, never idles
 
   <P> is a proposal: its number (P12) or its slug (shipping-fee); without it, the latest open one.
   Features and proofs are cited the same way: F81 or their slug, PRF412 or their slug. Intents are I1, or P12.I1 outside it.

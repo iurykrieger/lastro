@@ -1,0 +1,25 @@
+{
+  "name": "op_ui_tests",
+  "inputs": {
+    "test": {
+      "type": "enum",
+      "values": [
+        "list-rows",
+        "state-filter",
+        "worktree-menu",
+        "page-pill",
+        "search-and-waiting",
+        "features-groups",
+        "live-update",
+        "broken-worktree",
+        "main-document",
+        "old-addresses"
+      ]
+    }
+  },
+  "outputs": {
+    "present": {
+      "type": "bool"
+    }
+  }
+}

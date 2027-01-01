@@ -1,0 +1,19 @@
+{
+  "name": "op_order",
+  "inputs": {
+    "aWaits": {
+      "type": "bool"
+    },
+    "bWaits": {
+      "type": "bool"
+    },
+    "aNewer": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "aFirst": {
+      "type": "bool"
+    }
+  }
+}

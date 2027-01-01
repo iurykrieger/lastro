@@ -6,7 +6,7 @@ test.beforeEach(() => resetWorkspace());
 // The widths are set by each test; the phone project already runs the rest of the suite at its own width.
 test.skip(({ isMobile }) => isMobile, "sets its own window widths");
 
-const CHANGES = "#/proposals/P-002/features";
+const CHANGES = "#/proposals/raise-free-shipping-threshold/features";
 
 async function at(page: Page, width: number, url = CHANGES) {
   await page.setViewportSize({ width, height: 1000 });
@@ -25,7 +25,7 @@ test("the features tab stacks its side menu above the content at 390 px and puts
   await expect(page.getByTestId("column-border")).toHaveCount(0);
   expect(await overflow(page)).toBeLessThanOrEqual(0);
   await page.getByTestId("menu-intent").filter({ hasText: "Threshold at 150" }).getByRole("link").click();
-  await expect(page.getByTestId("intent-view")).toHaveAttribute("data-intent", "P-002.I-01");
+  await expect(page.getByTestId("intent-view")).toHaveAttribute("data-intent", "raise-free-shipping-threshold.I1");
   expect(await overflow(page)).toBeLessThanOrEqual(0);
 
   for (const width of [1280, 1920]) {
@@ -36,41 +36,41 @@ test("the features tab stacks its side menu above the content at 390 px and puts
     // The menu is the narrower column; the first feature is open beside it.
     const [menu, content] = await widths(page);
     expect(menu!).toBeLessThan(content!);
-    await expect(page.getByTestId("feature-view")).toHaveAttribute("data-feature", "F-001");
+    await expect(page.getByTestId("feature-view")).toHaveAttribute("data-feature", "free-shipping");
     expect(await overflow(page), `${width} px`).toBeLessThanOrEqual(0);
   }
 });
 
 test("an intent's view holds its sentence, demonstrations and review; its proofs and evidence are in the Proofs tab", async ({ page }) => {
-  await at(page, 1920, "#/proposals/P-004/features/I-01");
-  const view = page.locator('[data-testid="intent-view"][data-intent="P-004.I-01"]');
+  await at(page, 1920, "#/proposals/order-counter/features/I1");
+  const view = page.locator('[data-testid="intent-view"][data-intent="order-counter.I1"]');
   await expect(view.getByTestId("intent-sentence")).toBeVisible();
   await expect(view.getByTestId("demonstrations")).toBeVisible();
   await expect(view.getByTestId("approvals")).toBeVisible();
   await expect(view.getByTestId("evidence")).toHaveCount(0);
   await expect(view.getByTestId("intent-proofs")).toHaveCount(0);
-  await at(page, 1920, "#/proposals/P-004/proofs/I-01");
-  const overview = page.locator('[data-testid="proofs-intent"][data-intent="P-004.I-01"]');
+  await at(page, 1920, "#/proposals/order-counter/proofs/I1");
+  const overview = page.locator('[data-testid="proofs-intent"][data-intent="order-counter.I1"]');
   await expect(overview.getByTestId("proof-counts")).toBeVisible();
   await expect(overview.getByTestId("proofs-table")).toBeVisible();
   await expect(overview.getByTestId("evidence").getByTestId("evidence-map")).toContainText("Orders page");
-  await expect(overview.getByTestId("evidence-map")).toContainText("Depends on: F-001");
+  await expect(overview.getByTestId("evidence-map")).toContainText("Depends on: free-shipping");
   // Threads and comments on the intent are in its view, while the proposal is in review.
-  await at(page, 1920, "#/proposals/P-002/features/I-01");
+  await at(page, 1920, "#/proposals/raise-free-shipping-threshold/features/I1");
   await expect(page.getByTestId("intent-view").getByRole("button", { name: "Comment" })).toBeVisible();
 });
 
-// P-conversation (I-01, I-09): the review card left the top; it is the Conversation's sidebar, right of the timeline
-// from 1280 px; below that, the strip under the tabs takes its place (P-proposta-sempre-a-vista, e2e/aside.spec.ts).
+// conversation (I1, I9): the review card left the top; it is the Conversation's sidebar, right of the timeline
+// from 1280 px; below that, the strip under the tabs takes its place (proposta-sempre-a-vista, e2e/aside.spec.ts).
 test("the review card is the Conversation's sidebar: beside the timeline when wide, in the strip above it when narrow", async ({ page }) => {
   for (const width of [1280, 1920]) {
-    await at(page, width, "#/proposals/P-002/conversation");
+    await at(page, width, "#/proposals/raise-free-shipping-threshold/conversation");
     const card = (await page.getByTestId("conversation-sidebar").boundingBox())!;
     const timeline = (await page.getByTestId("timeline").boundingBox())!;
     expect(card.x, `${width}`).toBeGreaterThan(timeline.x + timeline.width - 1);
     await expect(page.getByTestId("proposal-header").getByTestId("review-box")).toHaveCount(0);
   }
-  await at(page, 390, "#/proposals/P-002/conversation");
+  await at(page, 390, "#/proposals/raise-free-shipping-threshold/conversation");
   await expect(page.getByTestId("conversation-sidebar")).toBeHidden();
   const card = (await page.getByTestId("proposal-strip").boundingBox())!;
   const timeline = (await page.getByTestId("timeline").boundingBox())!;
@@ -98,12 +98,12 @@ test("pages fill the window's width beside a sidebar on the left, instead of a c
 test("an intent selected in the side menu opens beside it, review works from there, and its dot follows", async ({ page }) => {
   // carol's own server (P-014): the page cannot switch reviewer.
   await at(page, 1280, `http://localhost:${REVIEWER_PORTS.carol}/${CHANGES}`);
-  const entry = page.locator('[data-testid="menu-intent"][data-intent="P-002.I-02"]');
+  const entry = page.locator('[data-testid="menu-intent"][data-intent="raise-free-shipping-threshold.I2"]');
   await expect(entry.getByRole("img")).toHaveAttribute("data-tone", "amber");
   await entry.getByRole("link").click();
-  await expect(page).toHaveURL(/features\/F-001\/I-02$/);
+  await expect(page).toHaveURL(/features\/free-shipping\/I2$/);
   await expect(entry.getByRole("link")).toHaveAttribute("aria-current", "page");
-  const view = page.locator('[data-testid="intent-view"][data-intent="P-002.I-02"]');
+  const view = page.locator('[data-testid="intent-view"][data-intent="raise-free-shipping-threshold.I2"]');
   await view.getByRole("button", { name: "Approve" }).click();
   await expect(view.getByTestId("approvals")).toContainText("1 of 2 approvals");
   // Approved by carol, still waiting for a second reviewer.
@@ -139,9 +139,9 @@ test("the border between the side menu and the content can be dragged, and its w
 });
 
 test("prose keeps a line length of about 75 characters, whatever the column's width", async ({ page }) => {
-  await at(page, 1920, "#/proposals/P-002/conversation");
+  await at(page, 1920, "#/proposals/raise-free-shipping-threshold/conversation");
   const checks = await page.evaluate(() => {
-    // The Conversation's prose uses its card's whole width (P-conversation I-11); the header's description keeps the measure.
+    // The Conversation's prose uses its card's whole width (conversation I11); the header's description keeps the measure.
     const els = [document.querySelector("header .measure")].filter(Boolean) as HTMLElement[];
     return els.map((el) => {
       const probe = document.createElement("span");
@@ -156,7 +156,7 @@ test("prose keeps a line length of about 75 characters, whatever the column's wi
   });
   expect(checks).toHaveLength(1);
   for (const c of checks) expect(c.width).toBeLessThanOrEqual(c.limit + 1);
-  await at(page, 1920, "#/proposals/P-002/features/I-01");
+  await at(page, 1920, "#/proposals/raise-free-shipping-threshold/features/I1");
   // The intent's card: the feature's sentence, read before or after, keeps the same measure.
   await page.getByTestId("intent-view").getByTestId("sentence-switch").getByRole("radio", { name: "After" }).click();
   const intent = await page.getByTestId("intent-view").getByTestId("sentence-text").evaluate((el) => {
@@ -172,7 +172,7 @@ test("the proposals and features lists show their facts as columns of each row",
   await at(page, 1600, "#/proposals");
   const headers = page.getByTestId("proposals-table").getByRole("columnheader");
   await expect(headers).toHaveText(["Id", "Proposal", "Status", "Stage", "Intents settled", "Features", "Open threads", "Submitted by", "Last proof run"]);
-  const row = page.getByTestId("proposal-row").filter({ hasText: "P-002" });
+  const row = page.getByTestId("proposal-row").filter({ hasText: "raise-free-shipping-threshold" });
   const cells = row.getByRole("cell");
   await expect(cells).toHaveCount(9);
   // One line: the cells sit side by side, left to right, none wrapped under the name.
@@ -181,7 +181,7 @@ test("the proposals and features lists show their facts as columns of each row",
   const bottom = Math.min(...boxes.map((b) => b.bottom));
   for (const b of boxes) expect(b.top).toBeLessThan(bottom);
   await expect(row.getByTestId("cell-intents")).toContainText("0/3");
-  await expect(page.getByTestId("proposal-row").filter({ hasText: "P-003" }).getByRole("cell").last().locator("time")).toBeVisible();
+  await expect(page.locator('[data-testid="proposal-row"][data-slug="discount-codes"]').getByRole("cell").last().locator("time")).toBeVisible();
   expect(await overflow(page)).toBeLessThanOrEqual(0);
   // The name keeps room to read.
   expect(boxes[1]!.width).toBeGreaterThan(200);
@@ -192,7 +192,7 @@ test("the proposals and features lists show their facts as columns of each row",
 
   await at(page, 1280, "#/features");
   await expect(page.getByTestId("features-table").getByRole("columnheader")).toHaveText(["Id", "Feature", "Proofs", "Changes in review", "Last changed by"]);
-  const uc = page.getByTestId("feature-row").filter({ hasText: "F-001" });
+  const uc = page.locator('[data-testid="feature-row"][data-slug="free-shipping"]');
   await expect(uc.getByRole("cell")).toHaveCount(5);
   await expect(uc.getByRole("cell").nth(2)).toContainText("proof");
   expect(await overflow(page)).toBeLessThanOrEqual(0);

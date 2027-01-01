@@ -1,0 +1,48 @@
+{
+  "id": "PRF542",
+  "slug": "dispensada-nunca-passa-no-board",
+  "name": "Dispensada nunca passa no board",
+  "description": "O board nunca marca uma prova dispensada como proved ou evidenced.",
+  "intent": "aplicar-com-regressoes-de-ambiente.I14",
+  "model": "board_not_run",
+  "subject": "board_not_run",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.waived"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "ensures": {
+      "op": "not",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.shownPassed"
+            },
+            {
+              "const": true
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Uma prova dispensada",
+    "nunca aparece como proved nem como evidenced"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

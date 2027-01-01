@@ -55,10 +55,10 @@ function ThreadBody({ p, t }: { p: Proposal; t: Thread }) {
       ))}
       {reviewOpen(p) && (
         <div className="grid gap-2">
-          {!t.resolved && <Composer label={tr("Reply")} placeholder={tr("Reply…")} submit={async (text) => !!(await act(p.id, { type: "reply", thread: t.id, text }))} />}
+          {!t.resolved && <Composer label={tr("Reply")} placeholder={tr("Reply…")} submit={async (text) => !!(await act(p.slug, { type: "reply", thread: t.id, text }))} />}
           {!t.resolved && canResolve && (
             <div>
-              <Button size="sm" variant="outline" onClick={() => act(p.id, { type: "resolve", thread: t.id })}>
+              <Button size="sm" variant="outline" onClick={() => act(p.slug, { type: "resolve", thread: t.id })}>
                 <CheckCircle2 aria-hidden /> {tr("Resolve thread")}
               </Button>
             </div>
@@ -98,14 +98,14 @@ export function ThreadView({ p, t, showTarget }: { p: Proposal; t: Thread; showT
 
 /** Where a thread points: the intent, feature or proof it is on, or the proposal's prose. */
 export function threadTarget(p: Proposal, on: string): { label: string; to: string } {
-  if (on === "prose") return { label: tr("the proposal"), to: `proposals/${p.id}/conversation` };
+  if (on === "prose") return { label: tr("the proposal"), to: `proposals/${p.slug}/conversation` };
   const it = p.intents.find((i) => i.id === on);
   if (it) return { label: `${shortId(it.id)} ${it.name}`, to: featurePath(p, it.feature, it.id) };
   const f = p.features.find((c) => c.feature === on);
   if (f) return { label: f.name, to: featurePath(p, f.feature) };
-  const pf = p.proofs.find((x) => x.id === on);
-  if (pf) return { label: pf.name, to: pf.intent ? `proposals/${p.id}/proofs/${shortId(pf.intent)}` : `proposals/${p.id}/proofs` };
-  return { label: on, to: `proposals/${p.id}/conversation` };
+  const pf = p.proofs.find((x) => x.slug === on);
+  if (pf) return { label: pf.name, to: pf.intent ? `proposals/${p.slug}/proofs/${shortId(pf.intent)}` : `proposals/${p.slug}/proofs` };
+  return { label: on, to: `proposals/${p.slug}/conversation` };
 }
 
 /** A thread as a comment card of the Conversation's timeline: who started it, on what (a link), and its comments. */
@@ -138,7 +138,7 @@ export function CommentBox({ p }: { p: Proposal }) {
   const { act, reviewer } = useWorkspace();
   if (!reviewOpen(p)) return <p className="text-sm text-muted-foreground">{tr("The review is closed: no new comments.")}</p>;
   if (!reviewer) return <p className="text-sm text-muted-foreground">{tr("Sign in to comment.")}</p>;
-  return <Composer label={tr("Comment")} placeholder={tr("Comment on the proposal…")} submit={async (text) => !!(await act(p.id, { type: "comment", on: "prose", text }))} />;
+  return <Composer label={tr("Comment")} placeholder={tr("Comment on the proposal…")} submit={async (text) => !!(await act(p.slug, { type: "comment", on: "prose", text }))} />;
 }
 
 /** The threads on one thing (an intent, a feature, the prose), and a button to start one. */
@@ -158,7 +158,7 @@ export function Threads({ p, on, startLabel }: { p: Proposal; on: string; startL
             placeholder={tr("Comment on {target}…", { target: on === "prose" ? tr("the prose") : on })}
             onCancel={() => setComposing(false)}
             submit={async (text) => {
-              const ok = !!(await act(p.id, { type: "comment", on, text }));
+              const ok = !!(await act(p.slug, { type: "comment", on, text }));
               if (ok) setComposing(false);
               return ok;
             }}

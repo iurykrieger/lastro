@@ -1,0 +1,38 @@
+{
+  "id": "PRF507",
+  "slug": "terminal-command-line",
+  "name": "The command line stands out from the output",
+  "description": "Exactly the line that starts with $ is shown as the command.",
+  "intent": "compose-demonstrations-by-kind.I8",
+  "model": "cd_terminal",
+  "subject": "cd_terminal",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "iff",
+      "args": [
+        {
+          "var": "out.command"
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.line"
+            },
+            {
+              "const": "command"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "com a linha de comando destacada da saída"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

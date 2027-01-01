@@ -37,7 +37,7 @@ func TestLanguagePromptAndMessages(t *testing.T) {
 	if !strings.HasPrefix(seen, "S\n\nLanguage: ") || !strings.Contains(seen, "pt-BR") {
 		t.Fatalf("prompt: %q", seen)
 	}
-	if got := LocalizeMessage("pt-BR", "P-013.I-01 needs 1 more approval(s) from someone other than the submitter"); got != "P-013.I-01 precisa de mais 1 aprovação(ões) de alguém que não seja o autor" {
+	if got := LocalizeMessage("pt-BR", "p-013.I1 needs 1 more approval(s) from someone other than the submitter"); got != "p-013.I1 precisa de mais 1 aprovação(ões) de alguém que não seja o autor" {
 		t.Fatal(got)
 	}
 	if LocalizeMessage("pt-BR", "something new") != "something new" || LocalizeMessage("en-US", "no proposal P-1") != "no proposal P-1" {

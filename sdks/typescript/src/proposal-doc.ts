@@ -1,5 +1,5 @@
 /**
- * A proposal's versioned text, docs/proposals/P-<slug>.md: the prose as written, then a generated part with its
+ * A proposal's versioned text, docs/proposals/<slug>.md: the prose as written, then a generated part with its
  * intents and, once applied, the ids of the features it changed and the proofs it produced. The proposal never copies
  * a feature: the features and their proofs live only in their folders.
  */
@@ -14,7 +14,7 @@ export function proseOf(md: string): string {
   return call("proseOf", md);
 }
 
-/** The Markdown kept for a proposal: its prose, its intents and, once applied, what it changed (by id). */
+/** The Markdown kept for a proposal: its prose, its intents and, once applied, what it changed (by slug). */
 export function proposalMarkdown(p: Proposal): string {
   return call("proposalMarkdown", p);
 }

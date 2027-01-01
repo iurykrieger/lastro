@@ -1,0 +1,25 @@
+{
+  "id": "PRF718",
+  "slug": "ui-test-prose-compare",
+  "name": "Um teste de navegador compara o texto de duas revisões",
+  "description": "O teste Playwright \"prose-compare\" da UI de revisão existe e cobre isso.",
+  "intent": "iterate-on-drafts-and-amend-until-merged.I21",
+  "model": "dm_ui_tests",
+  "subject": "dm_ui_tests",
+  "check": {
+    "kind": "scenario",
+    "input": {
+      "test": "prose-compare"
+    },
+    "expect": {
+      "var": "out.present"
+    }
+  },
+  "because": [
+    "choosing any two revisions shows their prose side by side with the added and removed words marked"
+  ],
+  "status": "passed",
+  "verdict": "evidenced",
+  "evidence": "empirical",
+  "language": "pt-BR"
+}

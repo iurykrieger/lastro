@@ -25,7 +25,7 @@ public class RunProofsTests
         const { outcomes } = await L.runProofs(proofs.map((proof) => ({ proof, role: "proposal" })), { models: { counter }, subjects: { counter: step }, drive: driveRunner(ws, drivers) });
         // As failures, with a reference and a tolerance: the brief words every kind of check.
         Object.assign(proofs[3].check, { tolerance: 0.25 }).steps[0].reference = "pay.png";
-        const feedback = L.proposalFeedback({ id: "P-001", proofs, lastRun: { outcomes: outcomes.map((o) => ({ ...o, passed: false })), unproved: [] } }, []);
+        const feedback = L.proposalFeedback({ slug: "shipping-fee", proofs, lastRun: { outcomes: outcomes.map((o) => ({ ...o, passed: false })), unproved: [] } }, []);
         process.stdout.write(JSON.stringify({ outcomes, feedback }));
         """;
 
@@ -34,7 +34,7 @@ public class RunProofsTests
     private static string Done(int a) => $$"""{"op":"ite","args":[{"op":"eq","args":[{"var":"in.pc_{{a}}"},{"const":"done"}]},{"const":1},{"const":0}]}""";
 
     private static string Pf(string id, string check) =>
-        $$"""{"id":"P-001.PF-{{id}}","slug":"pf-{{id}}","name":"x","description":"x","intent":"P-001.I-01","feature":"F-001","model":"counter","subject":"counter","check":{{check}},"status":"pending"}""";
+        $$"""{"id":"shipping-fee.PF-{{id}}","slug":"pf-{{id}}","name":"x","description":"x","intent":"shipping-fee.I1","feature":"f-001","model":"counter","subject":"counter","check":{{check}},"status":"pending"}""";
 
     private static HttpListener Serve(out string baseUrl)
     {
@@ -121,6 +121,6 @@ public class RunProofsTests
         entries[3].Check.Tolerance = 0.25;
         entries[3].Check.Steps![0]!["reference"] = "pay.png";
         foreach (var o in outcomes) o.Passed = false;
-        Assert.Equal(said["feedback"]!.GetValue<string>(), Proposals.Feedback(new Proposal { Id = "P-001", Proofs = entries, LastRun = new ProposalRun { Outcomes = [.. outcomes] } }, []));
+        Assert.Equal(said["feedback"]!.GetValue<string>(), Proposals.Feedback(new Proposal { Slug = "shipping-fee", Proofs = entries, LastRun = new ProposalRun { Outcomes = [.. outcomes] } }, []));
     }
 }

@@ -1,0 +1,5 @@
+{
+  "name": "id_not_signed",
+  "module": "./sdks/typescript/subjects/identifiers.mjs",
+  "export": "notSigned"
+}

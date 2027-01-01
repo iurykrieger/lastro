@@ -9,14 +9,15 @@ use super::evidence::{self, Context};
 use super::pairs::{self, Answers, Setup};
 use super::runner::Code;
 use super::workspace::{is_open, Workspace};
-use super::{absolute, capture, config, drive, env, now, read_json, read_text, review, reviewer, scan, share, text, ui, write};
+use super::{absolute, capture, config, drive, env, now, read_json, read_text, review, reviewer, scan, share, text, ui, worktree, write};
+use super::numbers::{settle, Numbers};
 use crate::js::{canonical, compact, json, pretty, trim, Get, Set, J};
 use crate::lsl::Env;
 use crate::machine::{Exploration, MachineEvent, MachineRequest};
 use crate::oracle::{Oracle, Row};
 use crate::pipeline::ask::{self as asks, Ask};
 use crate::pipeline::proposal::{self as prop, affects_of, passed_proofs, pending, stage};
-use crate::pipeline::{bundle, catalog, chat, demonstrate, derive, language, lifecycle, notation, prove, summary, survey, Fail};
+use crate::pipeline::{bundle, catalog, chat, demonstrate, derive, ids, language, lifecycle, notation, prove, summary, survey, Fail};
 use crate::tools;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -25,6 +26,9 @@ const USAGE: &str = include_str!("../text/usage.txt");
 
 /// Flags that never take a value.
 const BOOLEAN: [&str; 11] = ["help", "stream", "fresh", "force", "submitter-cannot-approve", "quotes", "json", "surfaces", "serve", "hub", "strict"];
+
+/// The commands that write the workspace: they first settle the numbers another item has on main.
+const WRITES: [&str; 12] = ["draft", "propose", "link", "worktree", "snapshot", "bootstrap", "review", "demonstrate", "derive", "prove", "waive", "apply"];
 
 /// An exit code and the answer.
 type Done = (i32, J);
@@ -153,14 +157,14 @@ pub fn answer(argv: &[String], emit: Emit) -> Done {
     (code, language::body(lang.s("texts"), body))
 }
 
-/// A list of features (`F-a,F-b`) or nothing, against the path of a module.
+/// Whether an argument is the path of a module, not a proposal.
 fn is_module(x: Option<&str>) -> bool {
     x.is_some_and(|x| [".js", ".mjs", ".cjs", ".ts", ".dll", ".go"].iter().any(|e| x.ends_with(e)))
 }
 
 /// Feature proofs that are not regression tests yet, when there are any.
 fn unsettled(features: &[J]) -> Vec<(&'static str, Vec<&str>)> {
-    let with = |status: &str| features.iter().flat_map(|f| f.list("proofs")).filter(|x| x.s("status") == status).map(|x| x.s("id")).collect::<Vec<_>>();
+    let with = |status: &str| features.iter().flat_map(|f| f.list("proofs")).filter(|x| x.s("status") == status).map(|x| x.s("slug")).collect::<Vec<_>>();
     [("pendingProofs", with("pending")), ("failedProofs", with("failed"))].into_iter().filter(|x| !x.1.is_empty()).collect()
 }
 
@@ -176,7 +180,7 @@ fn or_null(x: &J, k: &str) -> J {
 
 /// One proposal as the command line prints it: what a reviewer needs, nothing more.
 fn view(p: &J, features: &[J]) -> J {
-    let proof = |id: &str| features.iter().flat_map(|f| f.list("proofs")).find(|x| x.s("id") == id).map_or(J::Null, |x| x["description"].clone());
+    let proof = |slug: &str| features.iter().flat_map(|f| f.list("proofs")).find(|x| x.s("slug") == slug).map_or(J::Null, |x| x["description"].clone());
     let change = |c: &J| {
         let mut o = json!({ "feature": c["feature"], "slug": c["slug"], "change": c["change"], "name": c["name"] });
         for k in ["renamedFrom", "stale"].into_iter().filter(|k| c.filled(k)) {
@@ -203,13 +207,13 @@ fn view(p: &J, features: &[J]) -> J {
     };
     let thread = |t: &J| json!({ "id": t["id"], "on": t["on"], "by": t["by"], "comments": t["comments"] });
     let mine = |x: &J| {
-        json!({ "id": x["id"], "intent": or_null(x, "intent"), "feature": x["feature"], "kind": x["check"]["kind"], "description": x["description"], "status": x["status"] })
+        json!({ "slug": x["slug"], "intent": or_null(x, "intent"), "feature": x["feature"], "kind": x["check"]["kind"], "description": x["description"], "status": x["status"] })
             .with_if(x.filled("replaces"), "replaces", or_null(x, "replaces"))
     };
     let waiting = pending(p);
     let last = p.list("revisions").last().map(|r| json!({ "added": r["added"], "changed": r["changed"], "removed": r["removed"] }));
     let out = json!({
-        "proposal": { "id": p["id"], "slug": p["slug"], "name": p["name"], "status": p["status"], "stage": stage(p), "submittedBy": p["submittedBy"], "policy": p["policy"], "approved": p.filled("hash") },
+        "proposal": { "id": p["id"], "slug": p["slug"], "name": p["name"], "status": p["status"], "stage": stage(p), "submittedBy": p["submittedBy"], "policy": p["policy"], "approved": p.filled("hash"), "branch": or_null(p, "branch") },
         "features": p.list("features").iter().map(change).collect::<J>(),
         "intents": p.list("intents").iter().map(intent).collect::<J>(),
         "decisions": p.list("decisions").iter().map(decision).collect::<J>(),
@@ -304,12 +308,27 @@ impl Command<'_> {
         }
         // A .lastro.yaml that is not valid stops every command, naming the key and what it accepts.
         ws.project()?;
+        if !WRITES.contains(&command) {
+            return self.answer(command);
+        }
+        if let Some(x) = ws.repeated_proof() {
+            return stop(2, json!({ "error": format!("two features have a proof called {x}, and a proof's slug is unique in the repository now: run `lastro init` to convert it") }));
+        }
+        let told = settle(ws)?;
+        told.iter().for_each(|x| eprintln!("lastro: {} {} is {} now: main has another {} with {}", x.s("kind"), x.s("slug"), x.s("to"), x.s("kind"), x.s("from")));
+        let said = |body: J| body.with_if(!told.is_empty(), "renumbered", told.clone());
+        self.answer(command).map(|(code, body)| (code, said(body))).map_err(|s| Stop::new(s.code, said(s.body)))
+    }
+
+    fn answer(&self, command: &str) -> Result<Done, Stop> {
+        let ws = self.ws;
         match command {
             "init" => self.init(),
             "config" => self.config(),
             "draft" => self.draft(),
             "propose" => self.propose(),
             "link" => self.link(),
+            "worktree" => self.worktree(),
             "map" => self.map(),
             "explore" => self.explore(),
             "snapshot" => self.snapshot(),
@@ -329,7 +348,7 @@ impl Command<'_> {
             "feedback" => {
                 let p = self.proposal(self.args.rest(0))?;
                 let ok = p.at("lastRun").filled("ok");
-                Ok((i32::from(!ok), json!({ "status": "feedback", "proposal": p["id"], "feedback": feedback(&p, &ws.features()?) })))
+                Ok((i32::from(!ok), json!({ "status": "feedback", "proposal": p["slug"], "feedback": feedback(&p, &ws.features()?) })))
             }
             "waive" => self.waive(),
             "apply" => self.apply(),
@@ -379,8 +398,7 @@ impl Command<'_> {
 
     /// Writes a proposal just extracted and says what it holds.
     fn proposed(&self, p: &J, features: &[J], first: J) -> Result<Done, Stop> {
-        self.ws.write_proposal(p)?;
-        let v = view(p, features);
+        let v = view(&self.ws.write_proposal(p)?, features);
         Ok((i32::from(!v.filled("ready")), joined(first, &v)))
     }
 
@@ -503,12 +521,14 @@ impl Command<'_> {
         }
         ws.write_config(&models, &subjects)?;
         ws.init_docs()?;
+        let converted = ws.convert()?;
+        let any = converted.keys().iter().any(|k| converted[k] != 0);
         let after = ws.config()?;
         let installed: Vec<String> = tools::install(&|line| eprintln!("{line}"))?.iter().map(|t| format!("{} {}", t.tool, t.version)).collect();
         Ok((0, json!({
             "status": "initialized", "installed": installed, "dir": text(&ws.dir), "config": text(&ws.config_path()), "docs": text(&ws.doc("")),
             "models": after["models"].keys(), "subjects": after["subjects"].keys(), "review": after["review"], "enforcement": after["enforcement"], "language": ws.language()["language"],
-        })))
+        }).with_if(any, "converted", converted)))
     }
 
     /// The configuration, or one key of it, or that key changed.
@@ -545,7 +565,11 @@ impl Command<'_> {
     /// The prose file named first, whether it is one of `docs/proposals/`, and its name.
     fn prose_file(&self, command: &str) -> Result<(PathBuf, bool, String), Stop> {
         let Some(f) = self.args.rest(0) else { return stop(2, json!({ "error": format!("{command} needs a prose file") })) };
-        let path = absolute(f);
+        let mut path = absolute(f);
+        // A proposal's document as it was called before ids had numbers.
+        if let Some(now) = path.file_name().and_then(|n| n.to_str()?.strip_prefix("P-")).map(|n| path.with_file_name(n)).filter(|p| !path.exists() && p.exists()) {
+            path = now;
+        }
         let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
         let kept = path.parent() == Some(self.ws.doc("proposals").as_path());
         Ok((path, kept, name))
@@ -561,7 +585,7 @@ impl Command<'_> {
         let previous = ws.proposals()?.into_iter().find(|p| p.s("slug") == slug).unwrap_or_default();
         let mut p = lifecycle::draft(prose, &slug, &self.submitter(&previous), &ws.features()?, &cfg["review"], &previous)?;
         language::put(&mut p, &self.tag());
-        ws.write_proposal(&p)?;
+        p = ws.write_proposal(&p)?;
         let doc = text(&ws.document(&p));
         Ok((0, json!({
             "status": if previous.is_null() { "drafted" } else { "draft-updated" }, "file": text(&ws.record(&p, ".json")), "prose": doc,
@@ -574,23 +598,23 @@ impl Command<'_> {
         let (a, ws) = (self.args, self.ws);
         let cfg = ws.config()?;
         let (path, kept, name) = self.prose_file("propose")?;
-        let file = read_text(&path)?;
-        let file = a.flag("section").map_or(Ok(file.clone()), |t| section(&file, t))?;
+        let whole = read_text(&path)?;
+        let file = a.flag("section").map_or(Ok(whole.clone()), |t| section(&whole, t))?;
         let prose = summary::prose_of(&file);
         let mut features = ws.features()?;
-        // A prose file in docs/proposals/ named P-<slug>.md names its proposal: it is extracted again if it exists.
-        let named = name.strip_suffix(".md").filter(|n| kept && n.strip_prefix("P-").is_some_and(crate::js::is_slug));
+        // A prose file in docs/proposals/ named <slug>.md names its proposal: it is extracted again if it exists.
+        let named = name.strip_suffix(".md").map(|n| n.strip_prefix("P-").unwrap_or(n)).filter(|n| kept && crate::js::is_slug(n));
         let all = ws.proposals()?;
         let mut previous = match a.flag("proposal") {
             Some(r) => self.proposal(Some(r))?,
-            None => all.iter().find(|p| Some(p.s("id")) == named).cloned().unwrap_or_default(),
+            None => all.iter().find(|p| Some(p.s("slug")) == named).cloned().unwrap_or_default(),
         };
-        let id = Some(previous.s("id")).filter(|i| !i.is_empty()).or(named).map(String::from);
+        let slug = Some(previous.s("slug")).filter(|i| !i.is_empty()).or(named).map(String::from);
         if lifecycle::is_sealed(&previous) {
-            return stop(1, json!({ "status": "sealed", "error": format!("{} is sealed: its pull requests are merged. Write the next change as a new proposal", previous.s("id")), "pullRequests": previous["pullRequests"] }));
+            return stop(1, json!({ "status": "sealed", "error": format!("{} is sealed: its pull requests are merged. Write the next change as a new proposal", previous.s("slug")), "pullRequests": previous["pullRequests"] }));
         }
         if previous.s("status") == "closed" {
-            return stop(1, json!({ "status": "closed", "error": format!("{} is closed: write the next change as a new proposal", previous.s("id")) }));
+            return stop(1, json!({ "status": "closed", "error": format!("{} is closed: write the next change as a new proposal", previous.s("slug")) }));
         }
         // Amending an applied proposal takes its apply back first, so it is read against the features it changed.
         let mut taken_back = None;
@@ -600,19 +624,22 @@ impl Command<'_> {
             taken_back = Some(json!({ "written": back.written, "removed": back.removed }));
             features = back.features;
             // Written at once: if the extraction waits for an answer, the next run finds it taken back already.
-            ws.write_proposal(&back.proposal)?;
-            previous = back.proposal;
+            previous = ws.write_proposal(&back.proposal)?;
+            // Its document has the new prose, which that next run reads again.
+            if kept {
+                write(&ws.document(&previous), &whole)?;
+            }
         }
-        // Extracting a draft is its first review: nothing of the draft is carried, but its id and slug stay.
+        // Extracting a draft is its first review: nothing of the draft is carried, but its slug and number stay.
         let carried = if previous.s("status") == "draft" { &J::Null } else { &previous };
         let submitter = self.submitter(&previous);
         let models = &cfg["models"];
         let out = self.ask(&asks::propose(prose, &features, carried, models))?;
         let mut warnings = vec![];
-        let input = prop::Extraction { id: id.as_deref(), prose, submitted_by: &submitter, features: &features, policy: &cfg["review"], models };
+        let input = prop::Extraction { slug: slug.as_deref(), prose, submitted_by: &submitter, features: &features, policy: &cfg["review"], models };
         let mut p = prop::from_extraction(&input, &out, &mut warnings)?;
-        let pid = p.s("id").to_string();
-        if previous.is_null() && all.iter().any(|x| x.s("id") == pid) {
+        let pid = p.s("slug").to_string();
+        if previous.is_null() && (all.iter().any(|x| x.s("slug") == pid) || (named.is_none() && ws.document(&p).exists())) {
             return stop(2, json!({ "error": format!("{pid} already exists: a proposal's slug is unique; re-extract it with --proposal {pid} or name this one differently") }));
         }
         if !carried.is_null() {
@@ -622,17 +649,12 @@ impl Command<'_> {
                 p = prop::approve(&p, &features)?;
             }
         }
-        if !previous.is_null() {
-            p.put("slug", previous["slug"].clone());
-        } else if let Some(n) = named {
-            p.put("slug", prop::slug_of_id(n));
-        }
-        for k in ["document", "pullRequests"].into_iter().filter(|k| previous.has(k)) {
+        for k in ["branch", "document", "pullRequests"].into_iter().filter(|k| previous.has(k)) {
             p.put(k, previous[k].clone());
         }
         p = lifecycle::with_revision(&previous, &p, &now());
         language::put(&mut p, &self.tag());
-        ws.write_proposal(&p)?;
+        p = ws.write_proposal(&p)?;
         p = self.take(&cfg, &p, &features, "before", false, None)?;
         let (code, body) = self.proposed(&p, &features, json!({ "status": "proposed", "file": text(&ws.record(&p, ".json")) }))?;
         let body = body.with_if(taken_back.is_some(), "takenBack", taken_back).with_if(!warnings.is_empty(), "warnings", warnings);
@@ -641,7 +663,7 @@ impl Command<'_> {
 
     /// Writes the features that changed and removes the files of the ones that are gone.
     fn write_features(&self, before: &[J], after: &[J], written: &[String], removed: &[String]) -> Fail<()> {
-        let of = |l: &[J], id: &String| l.iter().find(|f| f.s("id") == id).cloned();
+        let of = |l: &[J], slug: &String| l.iter().find(|f| f.s("slug") == slug).cloned();
         removed.iter().filter_map(|id| of(before, id)).try_for_each(|f| self.ws.remove_feature(&f))?;
         written.iter().filter_map(|id| of(after, id)).try_for_each(|f| self.ws.write_feature(&f))
     }
@@ -656,7 +678,15 @@ impl Command<'_> {
         }
         let p = lifecycle::link(&self.proposal(self.args.rest(0))?, urls, state)?;
         self.ws.write_proposal(&p)?;
-        Ok((0, json!({ "status": "linked", "proposal": p["id"], "pullRequests": p["pullRequests"], "sealed": lifecycle::is_sealed(&p) })))
+        Ok((0, json!({ "status": "linked", "proposal": p["slug"], "pullRequests": p["pullRequests"], "sealed": lifecycle::is_sealed(&p) })))
+    }
+
+    /// The branch and the worktree of a proposal, both called by its slug.
+    fn worktree(&self) -> Result<Done, Stop> {
+        let Some(r) = self.args.rest(0) else { return usage_error("worktree needs a proposal") };
+        let p = self.proposal(Some(r))?;
+        let (made, folder, branch) = worktree::open(self.ws, &p)?;
+        Ok((0, json!({ "status": if made { "created" } else { "exists" }, "proposal": p["slug"], "branch": branch, "folder": text(&folder) })))
     }
 
     fn map(&self) -> Result<Done, Stop> {
@@ -665,24 +695,24 @@ impl Command<'_> {
         let ids = |change: Option<&str>| live.iter().filter(|c| change.is_none_or(|k| c.s("change") == k)).map(|c| c.s("feature").to_string()).collect::<Vec<_>>();
         let mut linked = self.ws.features()?;
         for f in &mut linked {
-            if let Some(c) = live.iter().find(|c| c.s("change") == "modify" && c["feature"] == f["id"]) {
+            if let Some(c) = live.iter().find(|c| c.s("change") == "modify" && c["feature"] == f["slug"]) {
                 catalog::put_links(f, c.list("surfaces"), &c.strs("dependsOn"));
             }
         }
-        linked.extend(live.iter().filter(|c| c.s("change") == "add").map(|c| json!({ "id": c["feature"], "slug": c["slug"], "name": c["name"], "surfaces": c.list("surfaces"), "dependsOn": c.list("dependsOn") })));
+        linked.extend(live.iter().filter(|c| c.s("change") == "add").map(|c| json!({ "slug": c["slug"], "name": c["name"], "surfaces": c.list("surfaces"), "dependsOn": c.list("dependsOn") })));
         let map = match catalog::feature_map(&linked, &ids(Some("remove"))) {
             Ok(m) => m,
             Err(e) => {
-                // "...: F-a -> F-b -> F-a": the cycle as a list.
+                // "...: a -> b -> a": the cycle as a list.
                 let cycle: Vec<&str> = e.rsplit(": ").next().unwrap_or("").split(" -> ").collect();
                 return Ok((1, json!({ "status": "invalid-map", "error": e, "cycle": cycle })));
             }
         };
         let affected = if p.is_some() { catalog::affected_by(&map, &ids(None)) } else { vec![] };
-        let unreachable: J = map.list("features").iter().filter(|f| !f.filled("reachable")).map(|f| f["id"].clone()).collect();
+        let unreachable: J = map.list("features").iter().filter(|f| !f.filled("reachable")).map(|f| f["slug"].clone()).collect();
         let mut body = json!({ "status": "map" });
         if let Some(p) = &p {
-            body = joined(body, &json!({ "proposal": p["id"], "changed": ids(None), "affected": affected }));
+            body = joined(body, &json!({ "proposal": p["slug"], "changed": ids(None), "affected": affected }));
         }
         Ok((0, joined(body, &json!({ "features": map["features"], "unreachable": unreachable, "text": catalog::render_map(&map, &affected) }))))
     }
@@ -738,7 +768,7 @@ impl Command<'_> {
         let cfg = self.with_setup(&self.ws.config()?, &before);
         let p = self.take(&cfg, &before, &self.ws.features()?, side, true, None)?;
         self.ws.write_proposal(&p)?;
-        let body = json!({ "status": "snapshots", "proposal": p["id"], "side": side, "snapshots": picked(p.list("snapshots"), |x| x.s("side") == side) });
+        let body = json!({ "status": "snapshots", "proposal": p["slug"], "side": side, "snapshots": picked(p.list("snapshots"), |x| x.s("side") == side) });
         Ok((0, if side == "after" { joined(body, &json!({ "comparisons": p.list("comparisons"), "unexpected": p.list("unexpected") })) } else { body }))
     }
 
@@ -769,7 +799,7 @@ impl Command<'_> {
         }
         let digest = self.digest()?;
         let out = self.ask(&survey::surfaces(&digest, &self.excerpts(&digest)?, &features))?;
-        let s = survey::Survey { id: None, digest: &digest, submitted_by: &self.submitter(&J::Null), features: &features, policy: &cfg["review"], models: &cfg["models"], subjects: &cfg["subjects"] };
+        let s = survey::Survey { slug: None, digest: &digest, submitted_by: &self.submitter(&J::Null), features: &features, policy: &cfg["review"], models: &cfg["models"], subjects: &cfg["subjects"] };
         let p = survey::surfaces_proposal(&s, &out)?;
         let file = text(&self.ws.record(&p, ".json"));
         self.proposed(&p, &features, json!({ "status": "proposed", "file": file }))
@@ -787,10 +817,10 @@ impl Command<'_> {
         let digest = self.digest()?;
         let previous = self.args.flag("proposal").map(|r| self.proposal(Some(r))).transpose()?.unwrap_or_default();
         if !previous.is_null() && !survey::is_bootstrap(&previous) {
-            return stop(2, json!({ "error": format!("{} was written from prose; re-extract it with `lastro propose`", previous.s("id")) }));
+            return stop(2, json!({ "error": format!("{} was written from prose; re-extract it with `lastro propose`", previous.s("slug")) }));
         }
         let out = self.ask(&survey::survey(&digest, &self.excerpts(&digest)?, &features, &cfg["models"]))?;
-        let s = survey::Survey { id: None, digest: &digest, submitted_by: &self.submitter(&previous), features: &features, policy: &cfg["review"], models: &cfg["models"], subjects: &cfg["subjects"] };
+        let s = survey::Survey { slug: None, digest: &digest, submitted_by: &self.submitter(&previous), features: &features, policy: &cfg["review"], models: &cfg["models"], subjects: &cfg["subjects"] };
         let mut p = survey::proposal(&s, &out, &mut vec![])?;
         if !previous.is_null() {
             p = prop::carry_review(&previous, &p);
@@ -816,7 +846,7 @@ impl Command<'_> {
         let one = |p: &J| json!({ "id": p["id"], "slug": p["slug"], "name": p["name"], "status": p["status"], "stage": stage(p), "pending": pending(p).len() });
         let mut body = json!({ "status": "status", "features": features.len(), "proofs": features.iter().map(|f| passed_proofs(f).count()).sum::<usize>() });
         unsettled(&features).into_iter().for_each(|(k, v)| body.put(k, v));
-        let unproved: Vec<&str> = features.iter().filter(|f| passed_proofs(f).next().is_none()).map(|f| f.s("id")).collect();
+        let unproved: Vec<&str> = features.iter().filter(|f| passed_proofs(f).next().is_none()).map(|f| f.s("slug")).collect();
         Ok((i32::from(all.iter().any(is_open)), body.with("unproved", unproved).with("proposals", all.iter().map(one).collect::<J>())))
     }
 
@@ -861,11 +891,11 @@ impl Command<'_> {
             p = next;
             if !current {
                 ws.write_proposal(&p)?;
-                let id = p.s("id");
+                let id = p.s("slug");
                 return stop(1, json!({ "status": "stale", "error": format!("the features changed since {id} was extracted: run `lastro propose <prose-file> --proposal {id}` again") }));
             }
         }
-        ws.write_proposal(&p)?;
+        p = ws.write_proposal(&p)?;
         ws.refresh_summary(&p, &features)?;
         Ok((0, joined(json!({ "status": "reviewed", "reviewer": who }), &view(&p, &features))))
     }
@@ -876,14 +906,14 @@ impl Command<'_> {
         if let Some(url) = a.flag("at") {
             let q = share::record(&p, url)?;
             ws.write_proposal(&q)?;
-            return Ok((0, json!({ "status": "published", "proposal": q["id"], "published": q["document"]["url"] })));
+            return Ok((0, json!({ "status": "published", "proposal": q["slug"], "published": q["document"]["url"] })));
         }
         let local = match ui::running_hub(&ws.dir) {
             Some(h) => format!("http://127.0.0.1:{}/w/{}/", h["port"], share::component(h.s("name"))),
             None => format!("http://127.0.0.1:{}/", ui::ensure(&ws.dir, a.flag("port"), a.flag("idle"))?.0),
         };
         let base = share::base(&local, env("LASTRO_REVIEW_URL").as_deref())?;
-        let head = json!({ "status": "share", "proposal": p["id"], "name": p["name"], "link": { "url": share::link(&base, &p, None), "onlyThisComputer": base.only_here } });
+        let head = json!({ "status": "share", "proposal": p["slug"], "name": p["name"], "link": { "url": share::link(&base, &p, None), "onlyThisComputer": base.only_here } });
         if let Some(l) = a.flag("intents") {
             return Ok((0, head.with("intents", share::summaries(&p, &listed(l), &base, ws.language().s("texts"))?)));
         }
@@ -895,7 +925,7 @@ impl Command<'_> {
                 Ok((server, mut browser)) => {
                     let (port, dir) = (server.port, ws.dir.clone());
                     std::thread::spawn(move || server.serve(&dir, std::time::Duration::ZERO));
-                    let page = |n: usize, side: Option<&str>| format!("http://127.0.0.1:{port}/#/share/{}/{n}{}", share::component(p.s("id")), side.map(|s| format!("/{s}")).unwrap_or_default());
+                    let page = |n: usize, side: Option<&str>| format!("http://127.0.0.1:{port}/#/share/{}/{n}{}", share::component(p.s("slug")), side.map(|s| format!("/{s}")).unwrap_or_default());
                     let mut draw = |n: usize, out: &Path, side: Option<&str>| browser.shot(&page(n, side), out).unwrap_or(false);
                     share::document(ws, &p, &base, Some(&mut draw), None)?
                 }
@@ -914,7 +944,7 @@ impl Command<'_> {
             set = demonstrate::skip(&p, &set, &skip);
             ws.write_demonstration_set(&p, &set)?;
             if !a.on("intents") && !a.on("setup") {
-                return Ok((0, json!({ "status": "skipped", "proposal": p["id"], "demonstrations": demonstrations(&set) })));
+                return Ok((0, json!({ "status": "skipped", "proposal": p["slug"], "demonstrations": demonstrations(&set) })));
             }
         }
         let mut setup = ws.setup()?;
@@ -927,8 +957,8 @@ impl Command<'_> {
             ws.write_setup(&setup)?;
         }
         let failed = set.list("demonstrations").iter().any(|d| d.s("status") == "failed");
-        let body = json!({ "status": if failed { "needs-setup" } else { "demonstrated" }, "proposal": p["id"], "folder": demonstrate::folder(&p), "demonstrations": demonstrations(&set), "tools": setup["tools"] });
-        Ok((i32::from(failed), body.with_if(failed, "next", format!("lastro demonstrate {} --setup", p.s("id")))))
+        let body = json!({ "status": if failed { "needs-setup" } else { "demonstrated" }, "proposal": p["slug"], "folder": demonstrate::folder(&p), "demonstrations": demonstrations(&set), "tools": setup["tools"] });
+        Ok((i32::from(failed), body.with_if(failed, "next", format!("lastro demonstrate {} --setup", p.s("slug")))))
     }
 
     /// Links every established proof with no quotes to the words it checks.
@@ -960,14 +990,14 @@ impl Command<'_> {
         let subjects = Self::subject_names(&cfg);
         let out = self.ask(&asks::derive_features(&targets, &features, &cfg["models"], &subjects))?;
         let mut d = derive::proofs_from_features(&features, &targets, &cfg["models"], &subjects, &out)?;
-        let had: Vec<&str> = features.iter().flat_map(|f| f.list("proofs")).map(|x| x.s("id")).collect();
+        let had: Vec<&str> = features.iter().flat_map(|f| f.list("proofs")).map(|x| x.s("slug")).collect();
         for f in d.list_mut("features") {
             self.in_language(f, &had);
             ws.write_feature(f)?;
         }
         let of = |f: &J| {
-            let proofs: Vec<J> = d.list("derived").iter().filter(|x| x["feature"] == f["id"]).map(|x| json!({ "id": x["id"], "description": x["description"], "kind": x["check"]["kind"] })).collect();
-            (!proofs.is_empty()).then(|| json!({ "id": f["id"], "name": f["name"], "proofs": proofs }))
+            let proofs: Vec<J> = d.list("derived").iter().filter(|x| x["feature"] == f["slug"]).map(|x| json!({ "slug": x["slug"], "description": x["description"], "kind": x["check"]["kind"] })).collect();
+            (!proofs.is_empty()).then(|| json!({ "slug": f["slug"], "name": f["name"], "proofs": proofs }))
         };
         let derived: Vec<J> = d.list("features").iter().filter_map(of).collect();
         Ok((0, json!({ "status": "derived", "features": derived, "unprovable": d["unprovable"], "next": "lastro prove --features" })))
@@ -976,7 +1006,7 @@ impl Command<'_> {
     /// The proofs derived now are written in the project's language; earlier ones keep theirs.
     fn in_language(&self, holder: &mut J, had: &[&str]) {
         let tag = self.tag();
-        prop::list_as(holder, "proofs").filter(|x| !had.contains(&x.s("id"))).for_each(|x| language::put(x, &tag));
+        prop::list_as(holder, "proofs").filter(|x| !had.contains(&x.s("slug"))).for_each(|x| language::put(x, &tag));
     }
 
     fn derive(&self) -> Result<Done, Stop> {
@@ -990,12 +1020,12 @@ impl Command<'_> {
         let subjects = Self::subject_names(&all);
         let out = self.ask(&asks::derive(&p, &features, &all["models"], &subjects))?;
         let mut next = derive::proofs_from(&p, &features, &all["models"], &subjects, &out, &Default::default())?;
-        let had: Vec<&str> = p.list("proofs").iter().map(|x| x.s("id")).collect();
+        let had: Vec<&str> = p.list("proofs").iter().map(|x| x.s("slug")).collect();
         self.in_language(&mut next, &had);
-        ws.write_proposal(&next)?;
+        next = ws.write_proposal(&next)?;
         let v = view(&next, &features);
         if !next.filled("hash") {
-            let id = next.s("id");
+            let id = next.s("slug");
             let note = format!("Derivation raised decisions. Answer them with `lastro review {id} --as <name> answer <D> <option>`, review the intents they reopened, and run `lastro derive {id}` again.");
             return Ok((1, joined(json!({ "status": "back-to-review", "note": note }), &v)));
         }
@@ -1005,8 +1035,8 @@ impl Command<'_> {
     fn prove_features(&self) -> Result<Done, Stop> {
         let ws = self.ws;
         let cfg = ws.config()?;
-        let named = self.args.flag("features").filter(|f| *f != "true" && !derive::is_feature_list(f));
         let features = ws.features()?;
+        let named = self.args.flag("features").filter(|f| *f != "true" && !derive::is_feature_list(f));
         let (outcomes, ..) = self.prove_set(&cfg, named.or(self.args.rest(0)), &prove::feature_set(&features), false)?;
         let after = prove::features_after(&features, outcomes);
         after.list("features").iter().try_for_each(|f| ws.write_feature(f))?;
@@ -1028,10 +1058,10 @@ impl Command<'_> {
         let before = self.proposal(a.rest(0).filter(|_| !module_first))?;
         let cfg = self.with_setup(&ws.config()?, &before);
         let set = prove::listed(&before, &features)?;
-        let own: Vec<&str> = before.list("proofs").iter().map(|x| x.s("id")).collect();
+        let own: Vec<&str> = before.list("proofs").iter().map(|x| x.s("slug")).collect();
         let streaming = a.on("stream");
         if streaming {
-            (self.emit)(json!({ "event": "start", "proposal": before["id"], "proofs": own }));
+            (self.emit)(json!({ "event": "start", "proposal": before["slug"], "proofs": own }));
         }
         let (outcomes, charts, code, answers) = self.prove_set(&cfg, a.rest(usize::from(!module_first)), &set, true)?;
         for o in outcomes.iter().filter(|_| streaming) {
@@ -1043,8 +1073,8 @@ impl Command<'_> {
         }
         let proved = prove::finish(&before, &features, outcomes, charts);
         let p = self.take(&cfg, &proved, &features, "after", false, Some((code, answers)))?;
+        let p = ws.write_proposal(&p)?;
         let run = &p["lastRun"];
-        ws.write_proposal(&p)?;
         ws.append_run(&p, run)?;
         let written = ws.write_summary(&p, &features)?;
         let (due, level, ok) = (prop::due_of(&p), cfg.s("enforcement"), run.filled("ok"));
@@ -1053,7 +1083,7 @@ impl Command<'_> {
             (_, "proved") => "proved",
             _ => "waiting-for-review",
         };
-        let body = joined(json!({ "status": status, "proposal": p["id"], "enforcement": level }), &run_body(run))
+        let body = joined(json!({ "status": status, "proposal": p["slug"], "enforcement": level }), &run_body(run))
             .with_if(!due.signoffs.is_empty(), "signoffsDue", due.signoffs)
             .with_if(!due.unexpected.is_empty(), "unexpected", picked(p.list("unexpected"), |u| due.unexpected.iter().any(|d| d == u.s("id"))))
             .with_if(!due.changes_requested.is_empty(), "changesRequested", due.changes_requested);
@@ -1061,15 +1091,15 @@ impl Command<'_> {
     }
 
     fn show(&self) -> Result<Done, Stop> {
-        let Some(id) = self.args.rest(0) else { return stop(2, json!({ "error": "usage: lastro show <proof-id> [--json]" })) };
+        let Some(id) = self.args.rest(0) else { return stop(2, json!({ "error": "usage: lastro show <proof> [--json]" })) };
         let cfg = self.ws.config_or_empty()?;
         let (features, proposals) = (self.ws.features()?, self.ws.proposals()?);
-        let of = |holder: &J| holder.list("proofs").iter().find(|x| x.s("id") == id).cloned();
-        let established = features.iter().find_map(of).map(|x| (x, cfg["models"].clone()));
+        let of = |holder: &J| ids::find(holder.list("proofs"), "proof", id).cloned();
+        let established = ids::find(features.iter().flat_map(|f| f.list("proofs")), "proof", id).cloned().map(|x| (x, cfg["models"].clone()));
         let found = established.or_else(|| proposals.iter().rev().find_map(|p| Some((of(p)?, self.with_setup(&cfg, p)["models"].clone()))));
         let Some((proof, models)) = found else { return stop(1, json!({ "status": "not-found", "error": format!("no proof {id} in the open proposals or in docs/features") })) };
         let r = notation::render(&proof, models.at(proof.s("model")))?;
-        Ok((0, json!({ "status": "show", "proof": id, "text": r["text"] }).with_if(self.args.on("json"), "lines", or_null(&r, "lines"))))
+        Ok((0, json!({ "status": "show", "proof": proof["slug"], "text": r["text"] }).with_if(self.args.on("json"), "lines", or_null(&r, "lines"))))
     }
 
     fn waive(&self) -> Result<Done, Stop> {
@@ -1078,23 +1108,25 @@ impl Command<'_> {
         let (Some(proof), Some(reason)) = (a.rest(0), given("reason")) else {
             return stop(2, json!({ "error": "usage: lastro waive <proof> --reason <text> [--as <name>] [--proposal <P>]" }));
         };
+        let features = ws.features()?;
+        let proof = &ids::slug_in(features.iter().flat_map(|f| f.list("proofs")), "proof", proof);
         let who = given("as").map_or_else(|| reviewer::find().s("reviewer").to_string(), String::from);
-        let here = |p: &J| is_open(p) && p.at("lastRun").list("outcomes").iter().any(|x| x.s("proof") == proof && x.s("role") == "regression" && x.s("verdict") == "not-run");
+        let here = |p: &J| is_open(p) && p.at("lastRun").list("outcomes").iter().any(|x| x.s("proof") == *proof && x.s("role") == "regression" && x.s("verdict") == "not-run");
         let mut candidates = match a.flag("proposal") {
             Some(r) => vec![self.proposal(Some(r))?],
             None => ws.proposals()?.into_iter().filter(here).collect(),
         };
         if candidates.len() > 1 {
-            let ids: Vec<&str> = candidates.iter().map(|p| p.s("id")).collect();
+            let ids: Vec<&str> = candidates.iter().map(|p| p.s("slug")).collect();
             return stop(2, json!({ "error": format!("{proof} did not run in several proposals ({}): name one with --proposal", ids.join(", ")) }));
         }
         let Some(before) = candidates.pop() else { return stop(2, json!({ "error": format!("no open proposal has {proof} as a regression that did not run: name one with --proposal") })) };
         let p = prop::waive(&before, proof, &who, reason, &now())?;
         ws.write_proposal(&p)?;
-        ws.refresh_summary(&p, &ws.features()?)?;
-        let waiver = p.list("waivers").iter().find(|w| w.s("proof") == proof);
+        ws.refresh_summary(&p, &features)?;
+        let waiver = p.list("waivers").iter().find(|w| w.s("proof") == *proof);
         let blocking: J = prop::blocking(&p).iter().map(|x| x["proof"].clone()).collect();
-        Ok((0, json!({ "status": "waived", "proposal": p["id"], "waiver": waiver, "blocking": blocking })))
+        Ok((0, json!({ "status": "waived", "proposal": p["slug"], "waiver": waiver, "blocking": blocking })))
     }
 
     fn apply(&self) -> Result<Done, Stop> {
@@ -1105,9 +1137,9 @@ impl Command<'_> {
         let level = cfg.s("enforcement");
         let done = prop::apply(&p, &features, level)?;
         self.write_features(&features, &done.features, &done.written, &done.removed)?;
-        for f in done.features.iter().filter(|f| done.written.iter().any(|id| id == f.s("id"))) {
+        for f in done.features.iter().filter(|f| done.written.iter().any(|w| w == f.s("slug"))) {
             // The after demonstrations become the feature's current ones: the before of its next change.
-            let after: Vec<PathBuf> = p.list("snapshots").iter().filter(|x| x["feature"] == f["id"] && x.s("side") == "after").map(|x| ws.file(x.s("path"))).filter(|f| f.exists()).collect();
+            let after: Vec<PathBuf> = p.list("snapshots").iter().filter(|x| x["feature"] == f["slug"] && x.s("side") == "after").map(|x| ws.file(x.s("path"))).filter(|f| f.exists()).collect();
             if !after.is_empty() {
                 ws.write_demonstrations(f, &after)?;
             }
@@ -1119,7 +1151,7 @@ impl Command<'_> {
         }
         ws.write_proposal(&done.proposal)?;
         let written = ws.write_summary(&done.proposal, &features)?;
-        let body = json!({ "status": "applied", "proposal": p["id"], "enforcement": level, "written": done.written, "removed": done.removed, "baseline": prop::baseline_of(&done.features), "unproved": p.at("lastRun").list("unproved") })
+        let body = json!({ "status": "applied", "proposal": p["slug"], "enforcement": level, "written": done.written, "removed": done.removed, "baseline": prop::baseline_of(&done.features), "unproved": p.at("lastRun").list("unproved") })
             .with_if(!done.unpassed.is_empty(), "unpassed", done.unpassed)
             .with_if(setup.is_object(), "config", json!({ "models": setup.at("models").keys(), "subjects": setup.at("subjects").keys() }));
         Ok((0, body.with("summary", written)))
@@ -1128,9 +1160,9 @@ impl Command<'_> {
     fn export(&self) -> Result<Done, Stop> {
         let p = self.proposal(self.args.rest(0))?;
         let b = bundle::build(&p, self.ws.files_of(&p)?)?;
-        let out = absolute(self.args.flag("out").unwrap_or(&format!("{}.lastro-bundle.json", p.s("id"))));
+        let out = absolute(self.args.flag("out").unwrap_or(&format!("{}.lastro-bundle.json", p.s("slug"))));
         write(&out, bundle::text(&b))?;
-        Ok((0, json!({ "status": "exported", "proposal": p["id"], "file": text(&out), "sha256": b["sha256"], "files": b.list("files").len() })))
+        Ok((0, json!({ "status": "exported", "proposal": p["slug"], "file": text(&out), "sha256": b["sha256"], "files": b.list("files").len() })))
     }
 
     fn import(&self) -> Result<Done, Stop> {
@@ -1140,10 +1172,22 @@ impl Command<'_> {
             return stop(2, json!({ "error": format!("no workspace at {}: run `lastro init` first", ws.dir.display()) }));
         }
         let b = read_json(&absolute(path)).map_err(|e| format!("cannot read the bundle {path}: {e}"))?;
-        let local = ws.proposals()?.into_iter().find(|p| p["id"] == *b.at("proposal")).unwrap_or_default();
-        let (p, files) = bundle::check(&b, &ws.features()?, &local, self.args.on("force"))?;
+        let local = ids::find(&ws.proposals()?, "proposal", b.s("proposal")).cloned().unwrap_or_default();
+        let (mut p, files) = bundle::check(&b, &ws.features()?, &local, self.args.on("force"))?;
         ws.replace_files(&p, &files)?;
-        Ok((0, json!({ "status": "imported", "proposal": p["id"], "stage": stage(&p), "files": files.len() }).with_if(!local.is_null(), "replaced", true)))
+        // The number it had on the other computer, unless another proposal has it here.
+        let came = p.s("id").to_string();
+        let mut n = Numbers::open(ws)?;
+        let elsewhere = ws.proposals()?.iter().any(|x| x.s("id") == came && x["slug"] != p["slug"]);
+        if came.is_empty() || elsewhere || n.taken(&came, p.s("slug")) {
+            p.drop_key("id");
+        } else {
+            n.keep(&came, p.s("slug"))?;
+        }
+        drop(n);
+        ws.number_again(&mut p)?;
+        let changed = (!came.is_empty() && p.s("id") != came).then(|| json!([{ "kind": "proposal", "slug": p["slug"], "from": came, "to": p["id"] }]));
+        Ok((0, json!({ "status": "imported", "proposal": p["slug"], "id": p["id"], "stage": stage(&p), "files": files.len() }).with_if(!local.is_null(), "replaced", true).with_if(changed.is_some(), "renumbered", changed)))
     }
 
     fn ui(&self) -> Result<Done, Stop> {
@@ -1164,7 +1208,7 @@ impl Command<'_> {
             Some(r) => Some(self.proposal(Some(r))?),
             None => ws.proposals()?.into_iter().rfind(is_open),
         }
-        .map(|p| p.s("id").to_string());
+        .map(|p| p.s("slug").to_string());
         // The repository's persistent server, when it answers and no port was asked for, has every worktree's page.
         let body = match ui::running_hub(&ws.dir).filter(|_| port.is_none()) {
             Some(h) => {
@@ -1190,8 +1234,8 @@ mod tests {
 
     #[test]
     fn arguments_help_and_sections() {
-        let a = Args::parse(&["prove", "P-x", "--fresh", "m.js", "--jobs", "3", "--stream"].map(String::from));
-        assert_eq!((a.rest(0), a.rest(1), a.flag("jobs"), a.on("fresh")), (Some("P-x"), Some("m.js"), Some("3"), true));
+        let a = Args::parse(&["prove", "x", "--fresh", "m.js", "--jobs", "3", "--stream"].map(String::from));
+        assert_eq!((a.rest(0), a.rest(1), a.flag("jobs"), a.on("fresh")), (Some("x"), Some("m.js"), Some("3"), true));
         assert!(run(&["regress", "--help"]).1.s("usage").contains("regress [<module.js>]") && !run(&["regress", "-h"]).1.s("usage").contains("  whoami"));
         assert_eq!(run(&["nope", "--help"]).0, 2);
         assert_eq!(section("# A\nx\n## B\ny\n# C\nz", " a "), Ok("x\n## B\ny".into()));

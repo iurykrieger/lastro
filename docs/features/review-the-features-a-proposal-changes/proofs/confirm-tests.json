@@ -1,0 +1,43 @@
+{
+  "id": "PRF630",
+  "slug": "confirm-tests",
+  "name": "A confirmação vem antes de gravar",
+  "description": "O teste Playwright \"confirm-then-record\" existe e verifica isso no app.",
+  "intent": "approve-everything-at-once.I1",
+  "model": "aa_ui_tests",
+  "subject": "aa_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "confirm-then-record"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "uma confirmação lista as intents, as provas que elas substituem, as que ficaram de fora e o que ainda falta para a proposta ser aprovada",
+    "só então a aprovação do revisor é gravada"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

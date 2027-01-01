@@ -31,13 +31,13 @@ type Revision struct {
 	Removed []string         `json:"removed"`
 }
 
-// AppliedFrom is what apply replaced: the features as they were, and the ids of those it added.
+// AppliedFrom is what apply replaced: the features as they were, and the slugs of those it added.
 type AppliedFrom struct {
 	Features []Feature `json:"features"`
 	Added    []string  `json:"added"`
 }
 
-// DraftSlug is a draft's slug: the file's own name (P-<slug>.md), else its first heading.
+// DraftSlug is a draft's slug: the file's own name (<slug>.md), else its first heading.
 func DraftSlug(prose, fileName string) string {
 	return rust[string]("draftSlug", prose, fileName)
 }

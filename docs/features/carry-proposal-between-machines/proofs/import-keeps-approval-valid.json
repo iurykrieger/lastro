@@ -1,0 +1,39 @@
+{
+  "id": "PRF581",
+  "slug": "import-keeps-approval-valid",
+  "name": "Importar exige aprovação válida",
+  "description": "Uma proposta aprovada com hash de aprovação forjado é recusada.",
+  "intent": "carry-proposal-between-machines.I9",
+  "model": "bundle_import",
+  "subject": "bundle_import",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "implies",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.approval"
+            },
+            {
+              "const": "forged"
+            }
+          ]
+        },
+        {
+          "var": "out.refused"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A importação recusa uma proposta marcada como aprovada cujo hash de aprovação não bate com o hash da revisão"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

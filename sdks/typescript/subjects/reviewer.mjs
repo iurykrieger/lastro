@@ -96,7 +96,7 @@ const avatarOf = (a) => (a === AVATAR ? "github" : a === "" ? "initials" : "othe
 const ENV = { unset: undefined, empty: " ", Ana: "Ana", claude: "claude" };
 const GIT = { none: "", "Iury K": "Iury K", email: EMAIL, claude: "claude" };
 
-// I-01, I-03, I-05: LASTRO_REVIEWER over the GitHub CLI's login over git's user.name; never an email; agents as given.
+// I1, I3, I5: LASTRO_REVIEWER over the GitHub CLI's login over git's user.name; never an email; agents as given.
 export function reviewerOrder({ env, gh, git }) {
   return withRoot((root) => {
     const m = fakeMachine(root, { gh: gh === "none" ? "signed-out" : { json: { hosts: { "github.com": [{ login: gh, active: true }] } } }, gitName: GIT[git] });
@@ -107,7 +107,7 @@ export function reviewerOrder({ env, gh, git }) {
   });
 }
 
-// I-02, I-05: the active github.com account from `gh auth status`, on any GitHub CLI, and never a token.
+// I2, I5: the active github.com account from `gh auth status`, on any GitHub CLI, and never a token.
 export function ghAccount({ gh }) {
   return withRoot((root) => {
     const m = fakeMachine(root, { gh });
@@ -118,7 +118,7 @@ export function ghAccount({ gh }) {
   });
 }
 
-// P-find-gh-like-the-shell I-01: on Windows, the gh the shell would run, over two folders A then B on PATH.
+// find-gh-like-the-shell I1: on Windows, the gh the shell would run, over two folders A then B on PATH.
 const LAYOUTS = {
   "cmd-then-exe": { A: ["gh.cmd"], B: ["gh.exe"] },
   "custom-pathext": { A: ["gh.exe", "gh.cmd"], B: [], PATHEXT: ".CMD;.EXE" },
@@ -145,7 +145,7 @@ export function ghResolution({ layout }) {
   });
 }
 
-// P-find-gh-like-the-shell I-02: the gh Lastro runs (on Windows a gh.cmd) gets only the fixed arguments of
+// find-gh-like-the-shell I2: the gh Lastro runs (on Windows a gh.cmd) gets only the fixed arguments of
 // `gh auth status`, and is never asked for a token.
 const FIXED = new Set(["auth status --hostname github.com --json hosts", "auth status --hostname github.com"]);
 export function ghCmdArgs({ gh }) {
@@ -174,7 +174,7 @@ const onMachine = (machine, f) =>
     return withProcess({ ...m.vars, LASTRO_REVIEWER: MACHINES[machine].reviewer, LASTRO_REVIEW_APP: process.env.LASTRO_REVIEW_APP }, root, () => f(root, m));
   });
 
-// I-04, I-05, I-07: the review server gives the page the reviewer, its avatar and its source, and nothing else of them.
+// I4, I5, I7: the review server gives the page the reviewer, its avatar and its source, and nothing else of them.
 export function reviewerSnapshot({ machine }) {
   return onMachine(machine, (root) => {
     const lastro = join(root, "work", ".lastro");
@@ -198,7 +198,7 @@ const EXTRACTION = {
   features: [{ slug: "echo", change: "add", name: "Echo", after: "The code returns its input unchanged." }],
 };
 
-// I-04, I-06, I-07: a review action through the server's route is recorded as the reviewer the server found, whatever
+// I4, I6, I7: a review action through the server's route is recorded as the reviewer the server found, whatever
 // name the page sends; refused (400, how to sign in) with no reviewer, and (403) under an agent's name.
 export function reviewerAction({ machine, sends }) {
   return onMachine(machine, async (root) => {
@@ -215,7 +215,7 @@ export function reviewerAction({ machine, sends }) {
     const server = await serve({ dir: lastro });
     try {
       const body = { action: { type: "comment", on: "prose", text: "Looks right." }, ...(sends === "nothing" ? {} : { as: sends }) };
-      const res = await fetch(`http://127.0.0.1:${server.port}/api/proposals/P-echo/review`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      const res = await fetch(`http://127.0.0.1:${server.port}/api/proposals/echo/review`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
       const out = await res.json();
       const by = res.ok ? out.proposal.threads.at(-1)?.by ?? "(none)" : "(refused)";
       return { status: res.status, recordedAs: by, saysSignIn: !res.ok && String(out.error).includes("gh auth login") };
@@ -229,7 +229,7 @@ function cliCommand(cli) {
   return cli === "ts" ? [process.execPath, [CLI]] : otherCli(cli);
 }
 
-// I-09: `whoami` in the TS, Go and .NET CLIs prints the reviewer, its avatar and its source as JSON, as the SDK finds them.
+// I9: `whoami` in the TS, Go and .NET CLIs prints the reviewer, its avatar and its source as JSON, as the SDK finds them.
 export function whoami({ cli, machine }) {
   const [exe, pre] = cliCommand(cli);
   return onMachine(machine, (root) => {
@@ -249,7 +249,7 @@ export function whoami({ cli, machine }) {
   });
 }
 
-// I-04, I-07: the review app's own Playwright tests (apps/review/e2e/reviewer.spec.ts) check the header on each machine.
+// I4, I7: the review app's own Playwright tests (apps/review/e2e/reviewer.spec.ts) check the header on each machine.
 const REVIEWER_SPEC = join(REPO, "apps", "review", "e2e", "reviewer.spec.ts");
 const HEADER_TESTS = {
   // The header shows the GitHub avatar and login, and nothing else: no "Reviewing as", no source, no control.

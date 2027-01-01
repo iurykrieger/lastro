@@ -1,0 +1,5 @@
+{
+  "name": "id_slug_unique",
+  "module": "./sdks/typescript/subjects/identifiers.mjs",
+  "export": "slugUnique"
+}

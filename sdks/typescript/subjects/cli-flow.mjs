@@ -16,7 +16,7 @@ const EXTRACTION = {
 const LSL = JSON.stringify({ op: "eq", args: [{ var: "out.y" }, { var: "in.x" }] });
 const DERIVATION = {
   decisions: [],
-  proofs: [{ intent: "P-echo.I-01", feature: "F-echo", slug: "same", name: "Same", description: "y is x.", model: "echo", subject: "echo", kind: "clause", requires: "", ensures: LSL, assumptions: [], inputJson: "", expect: "", because: ["y is always x"], replaces: [], clauseKind: "", surfaceJson: "", stepsJson: "", actionsJson: "", tolerance: 0 }],
+  proofs: [{ intent: "echo.I1", feature: "echo", slug: "same", name: "Same", description: "y is x.", model: "echo", subject: "echo", kind: "clause", requires: "", ensures: LSL, assumptions: [], inputJson: "", expect: "", because: ["y is always x"], replaces: [], clauseKind: "", surfaceJson: "", stepsJson: "", actionsJson: "", tolerance: 0 }],
 };
 export const COMMANDS = ["init", "propose", "review", "derive", "prove", "regress", "apply", "share"];
 
@@ -54,13 +54,13 @@ export function cliFlow(exe, pre, env = process.env) {
     writeFiles(root, { "model.json": JSON.stringify(MODEL), "echo.md": `${PROSE}\n`, "echo.mjs": "export default ({ x }) => ({ y: x });\n", "app/index.html": "<!doctype html>" });
     run("init", "init", "--model", "model.json", "--subject", "echo.mjs");
     answered("propose", EXTRACTION, "propose", "echo.md", "--as", "ana", "--llm", "handoff");
-    run("review", "review", "P-echo", "--as", "bruno", "approve", "I-01");
+    run("review", "review", "echo", "--as", "bruno", "approve", "I1");
     const approved = filesOf(root);
-    answered("derive", DERIVATION, "derive", "P-echo", "--llm", "handoff");
-    run("prove", "prove", "P-echo", "--fresh");
-    run("apply", "apply", "P-echo");
+    answered("derive", DERIVATION, "derive", "echo", "--llm", "handoff");
+    run("prove", "prove", "echo", "--fresh");
+    run("apply", "apply", "echo");
     run("regress", "regress");
-    run("share", "share", "P-echo", "--intents", "I-01");
+    run("share", "share", "echo", "--intents", "I1");
     return { out, approved };
   } finally {
     try {

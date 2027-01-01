@@ -1,0 +1,43 @@
+{
+  "id": "PRF645",
+  "slug": "names-wrap-tests",
+  "name": "Nomes em até duas linhas",
+  "description": "O teste Playwright verifica que um nome longo ocupa duas linhas, nunca três, e guarda o nome inteiro no título.",
+  "intent": "features-inside-intents-menu.I2",
+  "model": "mn_ui_tests",
+  "subject": "mn_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "two-lines"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "quebram em até duas linhas em vez de serem cortados na primeira",
+    "com o nome inteiro ao passar o mouse"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

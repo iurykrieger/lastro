@@ -1,0 +1,43 @@
+{
+  "id": "PRF629",
+  "slug": "confirm-layout-tests",
+  "name": "A confirmação agrupa por feature e rola só a lista",
+  "description": "O teste Playwright \"scrolls-only-list\" existe e verifica isso no app.",
+  "intent": "approve-everything-at-once.I1",
+  "model": "aa_ui_tests",
+  "subject": "aa_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "scrolls-only-list"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "a confirmação agrupa as intents por feature",
+    "rola só a lista e mostra um aviso só quando há algo a dizer"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

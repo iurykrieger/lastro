@@ -1,5 +1,5 @@
 /**
- * A review given in the chat (P-review-from-the-chat): the reviewer's exact phrase, kept beside the action it recorded.
+ * A review given in the chat (review-from-the-chat): the reviewer's exact phrase, kept beside the action it recorded.
  * A phrase counts only when it cites what the action is about, or when it says it approves everything. Nothing here
  * proves who wrote the phrase. Kept outside the reviewed core, so it never changes the proposal's hash.
  *

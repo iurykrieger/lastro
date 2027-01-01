@@ -1,7 +1,7 @@
 // An intent's demonstrations (P-024, F-104), as `lastro demonstrate` stored them: one tab per demonstration named by
 // its kind, a switch of the views that fit the kind, the canvas viewer, and for one that could not be built the steps
 // tried with the repository's demonstration tools. Each kind is composed by its component of the kit
-// (P-compose-demonstrations-by-kind): this file only picks which one, by the demonstration's kind.
+// (compose-demonstrations-by-kind): this file only picks which one, by the demonstration's kind.
 import { useEffect, useState } from "react";
 import { AlertTriangle, Check, CircleX, Copy, Expand, Wrench, X } from "lucide-react";
 import type { Demonstration, DemonstrationKind, DemonstrationSet, DemonstrationSetup, Proposal, ProposalIntent } from "@lastro/sdk";
@@ -38,7 +38,7 @@ const EXPLORABLE: DemonstrationKind[] = ["screenshot", "flowchart", "sequence", 
 /** A proposal's stored demonstrations and the repository's tools (none: the proposal was never demonstrated). */
 export function useDemonstrations(p: Proposal): { set?: DemonstrationSet; setup: DemonstrationSetup } {
   const { data } = useWorkspace();
-  return { set: data?.demonstrations?.[p.id], setup: data?.demonstrationSetup ?? { tools: [] } };
+  return { set: data?.demonstrations?.[p.slug], setup: data?.demonstrationSetup ?? { tools: [] } };
 }
 
 /** The demonstrations that could not be built for missing tools. */
@@ -146,7 +146,7 @@ export function SetupPanel({ p, set, setup, onClose }: { p: Proposal; set?: Demo
       ) : (
         <p className="text-sm text-muted-foreground">{t("No tool was checked yet.")}</p>
       )}
-      <Command cmd={`lastro demonstrate ${p.id} --setup`} label={t("Ask the agent to set them up:")} />
+      <Command cmd={`lastro demonstrate ${p.slug} --setup`} label={t("Ask the agent to set them up:")} />
     </section>
   );
 }
@@ -189,8 +189,8 @@ function CouldNotBuild({ p, d, set, setup }: { p: Proposal; d: Demonstration; se
         </Button>
       </div>
       {action === "setup" && <SetupPanel p={p} set={set} setup={setup} onClose={() => setAction(undefined)} />}
-      {action === "again" && <Command cmd={`lastro demonstrate ${p.id}${id ? ` --intents ${id}` : ""}`} label={t("Ask the agent to try again:")} />}
-      {action === "skip" && <Command cmd={`lastro demonstrate ${p.id} --skip ${id}`} label={t("Review this intent without it:")} />}
+      {action === "again" && <Command cmd={`lastro demonstrate ${p.slug}${id ? ` --intents ${id}` : ""}`} label={t("Ask the agent to try again:")} />}
+      {action === "skip" && <Command cmd={`lastro demonstrate ${p.slug} --skip ${id}`} label={t("Review this intent without it:")} />}
     </div>
   );
 }
@@ -275,7 +275,7 @@ function NotGenerated({ p, intent, kind }: { p: Proposal; intent: string; kind: 
       </div>
       {asked && (
         <Command
-          cmd={`lastro demonstrate ${p.id} --intents ${shortId(intent)} --setup`}
+          cmd={`lastro demonstrate ${p.slug} --intents ${shortId(intent)} --setup`}
           label={t("Run this in the agent's session:")}
         />
       )}

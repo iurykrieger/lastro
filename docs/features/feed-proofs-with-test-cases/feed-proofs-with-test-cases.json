@@ -1,0 +1,10 @@
+{
+  "id": "F84",
+  "slug": "feed-proofs-with-test-cases",
+  "name": "Usar os casos dos testes nas provas",
+  "description": "A aplicação pode entregar ao Lastro os casos que os seus testes unitários e de integração já usam, e a função que prepara o ambiente de um teste de integração pode ser o código sob prova. Quando o motor confere todas as entradas do domínio, os casos não mudam o resultado. Quando a aplicação pede para conferir só os casos, porque rodar o código é caro demais, a prova que vale em todos fica evidenciada, e nunca provada, e o relatório diz quantos casos foram usados. Um caso que não cabe no modelo é recusado com um erro que diz qual é.",
+  "history": [
+    "motor-unico-em-rust"
+  ],
+  "language": "pt-BR"
+}

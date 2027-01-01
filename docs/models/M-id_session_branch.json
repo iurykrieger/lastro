@@ -1,0 +1,23 @@
+{
+  "name": "id_session_branch",
+  "inputs": {
+    "branch": {
+      "type": "enum",
+      "values": [
+        "tool-name",
+        "another-name"
+      ]
+    }
+  },
+  "outputs": {
+    "renamed": {
+      "type": "bool"
+    },
+    "recorded": {
+      "type": "bool"
+    },
+    "shown": {
+      "type": "bool"
+    }
+  }
+}

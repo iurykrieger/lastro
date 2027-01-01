@@ -1,0 +1,60 @@
+{
+  "id": "PRF635",
+  "slug": "every-feature-proved",
+  "name": "Cada feature afetada precisa de prova",
+  "description": "Uma resposta que deixa sem prova uma feature afetada é recusada, a não ser que a intent esteja além da prova.",
+  "intent": "one-intent-per-decision.I4",
+  "model": "od_derive",
+  "subject": "od_derive",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "lt",
+          "args": [
+            {
+              "var": "in.proved"
+            },
+            {
+              "var": "in.features"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.beyondProof"
+            },
+            {
+              "const": false
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.accepted"
+        },
+        {
+          "const": false
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "uma resposta que deixa sem prova uma feature afetada",
+    "uma intent que não está além da prova",
+    "é recusada"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

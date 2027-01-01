@@ -1,0 +1,105 @@
+{
+  "id": "PRF798",
+  "slug": "every-answer-wakes",
+  "name": "Aprovar, rejeitar, alterar ou responder acorda",
+  "description": "Aprovar, rejeitar ou alterar uma intent, ou responder uma decisão, acorda a conversa mesmo no meio da revisão, com a lista do que falta.",
+  "intent": "avisar-quando-a-revisao-termina.I3",
+  "model": "wake_action",
+  "subject": "wake_action",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "in",
+          "args": [
+            {
+              "var": "in.action"
+            },
+            {
+              "const": "approve"
+            },
+            {
+              "const": "approve-batch"
+            },
+            {
+              "const": "reject"
+            },
+            {
+              "const": "amend"
+            },
+            {
+              "const": "answer"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.own"
+            },
+            {
+              "const": false
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.wakes"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.remaining"
+                },
+                {
+                  "const": true
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.last"
+                },
+                {
+                  "const": false
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Aprovar, rejeitar ou alterar uma intent e responder uma decisão",
+    "sem nenhum botão de aviso",
+    "acordam a conversa na hora",
+    "que não termina a revisão"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

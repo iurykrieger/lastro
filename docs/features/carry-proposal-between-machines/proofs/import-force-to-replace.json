@@ -1,0 +1,154 @@
+{
+  "id": "PRF579",
+  "slug": "import-force-to-replace",
+  "name": "Substituir só com --force",
+  "description": "Uma proposta local diferente bloqueia a importação sem --force; com --force e o resto em ordem, ela é substituída.",
+  "intent": "carry-proposal-between-machines.I11",
+  "model": "bundle_import",
+  "subject": "bundle_import",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.local"
+                    },
+                    {
+                      "const": "different"
+                    }
+                  ]
+                },
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "var": "in.force"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "var": "out.refused"
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.local"
+                    },
+                    {
+                      "const": "different"
+                    }
+                  ]
+                },
+                {
+                  "var": "in.force"
+                },
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "op": "neq",
+                      "args": [
+                        {
+                          "var": "in.tamper"
+                        },
+                        {
+                          "const": "none"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "op": "neq",
+                      "args": [
+                        {
+                          "var": "in.path"
+                        },
+                        {
+                          "const": "safe"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "var": "in.approval"
+                        },
+                        {
+                          "const": "forged"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "op": "not",
+                  "args": [
+                    {
+                      "op": "eq",
+                      "args": [
+                        {
+                          "var": "in.baseline"
+                        },
+                        {
+                          "const": "changed"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "not",
+              "args": [
+                {
+                  "var": "out.refused"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "a importação recusa",
+    "com `--force`, substitui"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

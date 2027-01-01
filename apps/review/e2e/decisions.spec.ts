@@ -1,34 +1,34 @@
-// P-one-intent-per-decision: an intent is one decision with every feature it affects. No test writes a screenshot.
+// one-intent-per-decision: an intent is one decision with every feature it affects. No test writes a screenshot.
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import type { Proposal } from "../../../sdks/typescript/src/index.ts";
 import { WORK_DIR, resetWorkspace } from "./fixture";
 
-const FILE = join(WORK_DIR, "proposals", "P-002.json");
+const FILE = join(WORK_DIR, "proposals", "raise-free-shipping-threshold.json");
 const onDisk = (): Proposal => JSON.parse(readFileSync(FILE, "utf8"));
 const NEW_RULE = "Standard orders whose total is over 150 ship for free; any other standard order pays the flat fee of 9.90.";
 const ESTIMATE = "The estimate uses the threshold of 150.";
 
-/** P-002 with I-01 as a decision on two features: it changes a sentence of F-001 and adds one to F-003, beside I-03. */
+/** raise-free-shipping-threshold with I1 as a decision on two features: it changes a sentence of free-shipping and adds one to F-003, beside I3. */
 test.beforeEach(() => {
   resetWorkspace();
   const p = onDisk();
   const [free, , estimate] = p.intents;
   const [f1, f3] = p.features;
   free!.sentence = { before: f1!.before!, after: NEW_RULE };
-  free!.also = [{ change: "add", feature: "F-003", replaces: [], sentence: { before: "", after: ESTIMATE } }];
+  free!.also = [{ change: "add", feature: "shipping-estimate", replaces: [], sentence: { before: "", after: ESTIMATE } }];
   estimate!.sentence = { before: "", after: f3!.after! };
   f3!.after = `${f3!.after} ${ESTIMATE}`;
-  f3!.intents = ["P-002.I-01", "P-002.I-03"];
+  f3!.intents = ["raise-free-shipping-threshold.I1", "raise-free-shipping-threshold.I3"];
   writeFileSync(FILE, JSON.stringify(p, null, 2));
 });
 
-const ENTRIES = { "P-002.I-01": ["F-001", "F-003"], "P-002.I-02": ["F-001"], "P-002.I-03": ["F-003"] };
+const ENTRIES = { "raise-free-shipping-threshold.I1": ["free-shipping", "shipping-estimate"], "raise-free-shipping-threshold.I2": ["free-shipping"], "raise-free-shipping-threshold.I3": ["shipping-estimate"] };
 
 test("the side menu lists every intent once with the features it affects inside, and no separate list of features", async ({ page }) => {
-  for (const at of ["", "/F-003", "/F-003/I-01"]) {
-    await page.goto(`#/proposals/P-002/features${at}`);
+  for (const at of ["", "/shipping-estimate", "/shipping-estimate/I1"]) {
+    await page.goto(`#/proposals/raise-free-shipping-threshold/features${at}`);
     const entries = page.getByTestId("menu-entry");
     await expect(entries).toHaveCount(3);
     const listed = await entries.evaluateAll((all) => all.map((e) => [e.getAttribute("data-intent"), [...e.querySelectorAll('[data-testid="menu-feature"]')].map((f) => f.getAttribute("data-feature"))]));
@@ -43,15 +43,15 @@ test("the side menu lists every intent once with the features it affects inside,
 });
 
 test("a feature opens its page from inside an intent and is marked in every intent that affects it", async ({ page }) => {
-  await page.goto("#/proposals/P-002/features/F-001/I-01");
+  await page.goto("#/proposals/raise-free-shipping-threshold/features/free-shipping/I1");
   const marked = page.getByTestId("side-menu").locator('[aria-current="page"]');
   await expect(marked).toHaveCount(1);
-  await page.locator('[data-testid="menu-entry"][data-intent="P-002.I-01"] [data-testid="menu-feature"][data-feature="F-003"]').getByRole("link").click();
-  await expect(page).toHaveURL(/#\/proposals\/P-002\/features\/F-003$/);
-  await expect(page.getByTestId("feature-view")).toHaveAttribute("data-feature", "F-003");
+  await page.locator('[data-testid="menu-entry"][data-intent="raise-free-shipping-threshold.I1"] [data-testid="menu-feature"][data-feature="shipping-estimate"]').getByRole("link").click();
+  await expect(page).toHaveURL(/#\/proposals\/raise-free-shipping-threshold\/features\/shipping-estimate$/);
+  await expect(page.getByTestId("feature-view")).toHaveAttribute("data-feature", "shipping-estimate");
   await expect(marked).toHaveCount(2);
-  for (const intent of ["P-002.I-01", "P-002.I-03"]) {
-    await expect(page.locator(`[data-testid="menu-entry"][data-intent="${intent}"] [data-testid="menu-feature"][data-feature="F-003"] a`)).toHaveAttribute("aria-current", "page");
+  for (const intent of ["raise-free-shipping-threshold.I1", "raise-free-shipping-threshold.I3"]) {
+    await expect(page.locator(`[data-testid="menu-entry"][data-intent="${intent}"] [data-testid="menu-feature"][data-feature="shipping-estimate"] a`)).toHaveAttribute("aria-current", "page");
   }
 });
 
@@ -62,7 +62,7 @@ test("a long name in the side menu takes two lines, never three, and keeps the w
   p.intents[0].name = long;
   p.features[0].name = long;
   writeFileSync(FILE, JSON.stringify(p, null, 2));
-  await page.goto("#/proposals/P-002/features/F-003/I-03");
+  await page.goto("#/proposals/raise-free-shipping-threshold/features/shipping-estimate/I3");
   const entry = page.getByTestId("menu-entry").first();
   for (const row of ["menu-intent", "menu-feature"]) {
     const name = entry.getByTestId(row).first().getByTestId("menu-name");
@@ -73,7 +73,7 @@ test("a long name in the side menu takes two lines, never three, and keeps the w
 });
 
 test("an intent's card shows the decision on top, then each affected feature with its sentence, which opens the feature's page", async ({ page }) => {
-  await page.goto("#/proposals/P-002/features/F-001/I-01");
+  await page.goto("#/proposals/raise-free-shipping-threshold/features/free-shipping/I1");
   const card = page.getByTestId("intent-view");
   await expect(card.getByRole("heading").first()).toHaveText("Threshold at 150");
   await expect(page.getByTestId("affects-count")).toHaveText("Affects 2 features");
@@ -87,14 +87,14 @@ test("an intent's card shows the decision on top, then each affected feature wit
   await expect(affected.nth(1)).not.toContainText("Before payment");
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   await affected.nth(1).getByTestId("affected-feature-link").click();
-  await expect(page.getByTestId("feature-view")).toHaveAttribute("data-feature", "F-003");
+  await expect(page.getByTestId("feature-view")).toHaveAttribute("data-feature", "shipping-estimate");
 });
 
 test("the card keeps the intent's demonstrations, and each affected feature's page its own section with the global one", async ({ page }) => {
-  await page.goto("#/proposals/P-002/features/F-001/I-01");
+  await page.goto("#/proposals/raise-free-shipping-threshold/features/free-shipping/I1");
   await expect(page.getByTestId("demonstrations").getByTestId("demo-tab").first()).toBeVisible();
-  for (const feature of ["F-001", "F-003"]) {
-    await page.goto(`#/proposals/P-002/features/${feature}`);
+  for (const feature of ["free-shipping", "shipping-estimate"]) {
+    await page.goto(`#/proposals/raise-free-shipping-threshold/features/${feature}`);
     await expect(page.getByTestId("global-demonstration")).toBeVisible();
     await expect(page.locator('[data-testid="feature-intent"]').filter({ hasText: "Threshold at 150" })).toHaveCount(1);
   }
@@ -102,32 +102,32 @@ test("the card keeps the intent's demonstrations, and each affected feature's pa
 });
 
 test("amending takes a feature off the decision, and approving a feature names the others it changes", async ({ page }) => {
-  await page.goto("#/proposals/P-002/features/F-003");
+  await page.goto("#/proposals/raise-free-shipping-threshold/features/shipping-estimate");
   await page.getByTestId("approve-feature").click();
   await expect(page.getByTestId("approve-group")).toHaveCount(1);
   await expect(page.getByTestId("approve-also")).toHaveText(["Also changes Free shipping over a threshold"]);
   await page.getByTestId("approve-dialog").getByRole("button", { name: "Cancel" }).click();
 
-  await page.goto("#/proposals/P-002/features/F-001/I-01");
+  await page.goto("#/proposals/raise-free-shipping-threshold/features/free-shipping/I1");
   await page.getByTestId("intent-actions").getByRole("button", { name: "Amend" }).click();
   const save = page.getByRole("button", { name: "Save amendment" });
   await expect(save).toBeDisabled();
-  await page.getByTestId("amend-features").locator('[data-feature="F-001"]').uncheck();
-  await page.getByTestId("amend-features").locator('[data-feature="F-003"]').uncheck();
+  await page.getByTestId("amend-features").locator('[data-feature="free-shipping"]').uncheck();
+  await page.getByTestId("amend-features").locator('[data-feature="shipping-estimate"]').uncheck();
   await expect(save).toBeDisabled(); // a decision affects at least one feature
-  await page.getByTestId("amend-features").locator('[data-feature="F-001"]').check();
+  await page.getByTestId("amend-features").locator('[data-feature="free-shipping"]').check();
   await save.click();
   await expect(page.getByTestId("affected-feature")).toHaveCount(1);
   const p = onDisk();
-  expect(p.intents[0]).toMatchObject({ status: "amended", feature: "F-001", dropped: [{ feature: "F-003" }] });
-  expect(p.features.map((c) => [c.feature, c.intents, !!c.stale])).toEqual([["F-001", ["P-002.I-01", "P-002.I-02"], true], ["F-003", ["P-002.I-03"], true]]);
+  expect(p.intents[0]).toMatchObject({ status: "amended", feature: "free-shipping", dropped: [{ feature: "shipping-estimate" }] });
+  expect(p.features.map((c) => [c.feature, c.intents, !!c.stale])).toEqual([["free-shipping", ["raise-free-shipping-threshold.I1", "raise-free-shipping-threshold.I2"], true], ["shipping-estimate", ["raise-free-shipping-threshold.I3"], true]]);
 });
 
 test("an intent back for review because its features changed says which entered and which left", async ({ page }) => {
   const p = onDisk();
   p.intents[0]!.previous = { description: p.intents[0]!.description, feature: "free-shipping", features: ["free-shipping", "checkout-total"], approvals: ["bruno"] };
   writeFileSync(FILE, JSON.stringify(p, null, 2));
-  await page.goto("#/proposals/P-002/features/F-001/I-01");
+  await page.goto("#/proposals/raise-free-shipping-threshold/features/free-shipping/I1");
   await expect(page.getByTestId("previous")).toContainText("only because the features it affects changed");
   await expect(page.getByTestId("previous-features").getByRole("listitem")).toHaveText(["Now also affects: shipping-estimate", "No longer affects: checkout-total"]);
 });

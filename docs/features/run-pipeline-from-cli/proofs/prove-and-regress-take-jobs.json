@@ -1,0 +1,131 @@
+{
+  "id": "PRF780",
+  "slug": "prove-and-regress-take-jobs",
+  "name": "prove e regress aceitam --jobs",
+  "description": "Os dois comandos aceitam um inteiro de 1 para cima e saem com 2 e o valor recebido em qualquer outro caso.",
+  "intent": "provar-mais-rapido.I2",
+  "model": "cli_run_options",
+  "subject": "cli_run_options",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "iff",
+          "args": [
+            {
+              "op": "in",
+              "args": [
+                {
+                  "var": "in.option"
+                },
+                {
+                  "const": "jobs-0"
+                },
+                {
+                  "const": "jobs-1.5"
+                },
+                {
+                  "const": "jobs-x"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.exit"
+                },
+                {
+                  "const": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "op": "in",
+              "args": [
+                {
+                  "var": "in.option"
+                },
+                {
+                  "const": "jobs-0"
+                },
+                {
+                  "const": "jobs-1.5"
+                },
+                {
+                  "const": "jobs-x"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.showsValue"
+                },
+                {
+                  "const": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "not",
+              "args": [
+                {
+                  "op": "in",
+                  "args": [
+                    {
+                      "var": "in.option"
+                    },
+                    {
+                      "const": "jobs-0"
+                    },
+                    {
+                      "const": "jobs-1.5"
+                    },
+                    {
+                      "const": "jobs-x"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.exit"
+                },
+                {
+                  "const": 0
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "o número de --jobs",
+    "o número de --jobs",
+    "o número de --jobs"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

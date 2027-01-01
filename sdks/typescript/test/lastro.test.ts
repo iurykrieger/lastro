@@ -376,7 +376,7 @@ import { join as joinPath } from "node:path";
 import { fileURLToPath as toPath } from "node:url";
 import { main as cli } from "../src/cli.js";
 
-test("cli: --help and -h print the usage, exit 0 and change nothing (P-cli-help)", async () => {
+test("cli: --help and -h print the usage, exit 0 and change nothing (cli-help)", async () => {
   const root = mkdtempSync(joinPath(tmpdir(), "lastro-help-"));
   const dir = joinPath(root, ".lastro");
   await cli(["init", "--dir", dir]);
@@ -389,7 +389,7 @@ test("cli: --help and -h print the usage, exit 0 and change nothing (P-cli-help)
     assert.match(String(all.body.usage), /\n {2}ui \[<P>\]/);
     assert.match(String(all.body.usage), /--help, -h/);
     assert.equal(all.body.command, undefined);
-    for (const argv of [["apply", flag, "P-1"], [flag, "apply", "P-1"], ["apply", "P-1", flag]]) {
+    for (const argv of [["apply", flag, "p-1"], [flag, "apply", "p-1"], ["apply", "p-1", flag]]) {
       const r = await cli([...argv, "--dir", dir]);
       assert.equal(r.code, 0, argv.join(" "));
       assert.equal(r.body.command, "apply");
@@ -417,45 +417,45 @@ test("docs/: Lastro's own features, proofs, models and proposals are well formed
   const lastro = joinPath(repo, ".lastro");
   const kebab = /^[a-z0-9]+(-[a-z0-9]+)*$/;
   const ids = new Set<string>();
-  // Each feature is a folder, <slug>/, holding F-<slug>.json, its proofs in proofs/ and its demonstrations; features are flat.
+  const slugs = new Set<string>();
+  // Each feature is a folder, <slug>/, holding <slug>.json, its proofs in proofs/ and its demonstrations; features are flat.
   const folders = readdirSync(joinPath(docs, "features")).filter((d) => d !== "index.json").sort();
   assert.ok(folders.length > 0);
   for (const old of ["proof", "features", "models"]) assert.equal(existsSync(joinPath(lastro, old)), false, `.lastro/${old}/ is no longer used`);
   const map = JSON.parse(readFile(joinPath(docs, "features", "index.json"), "utf8")) as { features: { id: string; slug: string; name: string; surfaces: unknown[]; dependsOn: string[] }[] };
-  assert.deepEqual(map.features.map((e) => e.slug), folders, "the map lists every feature folder, by id");
+  assert.deepEqual(map.features.map((e) => e.slug), folders, "the map lists every feature folder, by slug");
   for (const d of folders) {
     assert.ok(kebab.test(d), `${d}: folder name must be the feature's slug`);
-    assert.deepEqual(readdirSync(joinPath(docs, "features", d)).filter((x) => x !== "proofs" && x !== "demonstrations"), [`F-${d}.json`], `${d}: holds F-${d}.json, proofs/ and demonstrations/ only`);
-    const u = JSON.parse(readFile(joinPath(docs, "features", d, `F-${d}.json`), "utf8")) as Record<string, unknown>;
+    assert.deepEqual(readdirSync(joinPath(docs, "features", d)).filter((x) => x !== "proofs" && x !== "demonstrations"), [`${d}.json`], `${d}: holds ${d}.json, proofs/ and demonstrations/ only`);
+    const u = JSON.parse(readFile(joinPath(docs, "features", d, `${d}.json`), "utf8")) as Record<string, unknown>;
     assert.ok(knownFeatureFields(u), `${d}: unexpected fields: ${Object.keys(u).join(", ")}`);
-    assert.equal(u.id, `F-${d}`, `${d}: id must be F-<slug>`);
+    assert.match(u.id as string, /^F[1-9]\d*$/, `${d}: a letter and a number`);
     assert.equal(u.slug, d, `${d}: slug must be the folder's name`);
-    ids.add(u.id as string);
+    ids.add(u.slug as string);
     assert.ok(String(u.name).trim() && String(u.description).trim(), `${d}: needs a name and a description`);
     assert.ok(Array.isArray(u.history), `${d}: history is a list`);
-    const entry = map.features.find((e) => e.id === u.id);
+    const entry = map.features.find((e) => e.slug === u.slug);
     assert.ok(entry && entry.slug === d && entry.name === u.name, `${d}: its entry in the map`);
-    // Each proof of the feature has its own file in proofs/, P-<proof-slug>.F-<slug>.json; the folder names its feature.
+    // Each proof of the feature has its own file in proofs/, <proof-slug>.json; the folder names its feature.
     const proofs = joinPath(docs, "features", d, "proofs");
-    const slugs = new Set<string>();
     for (const f of existsSync(proofs) ? readdirSync(proofs) : []) {
       const pr = JSON.parse(readFile(joinPath(proofs, f), "utf8")) as { id: string; slug: string; feature?: string; status: string; check: { kind: string } };
-      assert.equal(f, `${pr.id}.json`, `${d}/${f}: file name must be <proof-id>.json`);
-      assert.equal(pr.id, `P-${pr.slug}.F-${d}`, `${d}/${f}: id must be P-<proof-slug>.F-<feature-slug>`);
+      assert.equal(f, `${pr.slug}.json`, `${d}/${f}: file name must be <proof-slug>.json`);
+      assert.match(pr.id!, /^PRF[1-9]\d*$/, `${d}/${f}: a letter and a number`);
       assert.equal(pr.feature, undefined, `${d}/${f}: the folder names the feature`);
       assert.ok(kebab.test(pr.slug) && !slugs.has(pr.slug), `${d}/${f}: bad or duplicate slug`);
       slugs.add(pr.slug);
       assert.ok(["pending", "passed", "failed"].includes(pr.status) && ["clause", "scenario", "machine", "driven", "property"].includes(pr.check.kind), `${d}/${f}: bad status or check`);
     }
   }
-  for (const e of map.features) for (const dep of e.dependsOn) assert.ok(ids.has(dep), `${e.id} depends on an unknown feature ${dep}`);
+  for (const e of map.features) for (const dep of e.dependsOn) assert.ok(ids.has(dep), `${e.slug} depends on an unknown feature ${dep}`);
   // One model per file, M-<name>.json, named after the model.
   for (const f of readdirSync(joinPath(docs, "models"))) {
     const m = JSON.parse(readFile(joinPath(docs, "models", f), "utf8")) as { name: string };
     assert.equal(f, `M-${m.name}.json`, `models/${f}: file name must be M-<name>.json`);
   }
   // One subject per file, S-<name>.json, named after the subject; nothing of .lastro/ is versioned. The proposals' text
-  // is P-<slug>.md, its prose above the generated part.
+  // is <slug>.md, its prose above the generated part.
   for (const f of readdirSync(joinPath(docs, "subjects"))) {
     const x = JSON.parse(readFile(joinPath(docs, "subjects", f), "utf8")) as { name: string; module: string };
     assert.equal(f, `S-${x.name}.json`, `subjects/${f}: file name must be S-<name>.json`);
@@ -463,7 +463,7 @@ test("docs/: Lastro's own features, proofs, models and proposals are well formed
   }
   assert.deepEqual(readProjectConfig(readFile(joinPath(lastro, "..", ".lastro.yaml"), "utf8")).warnings, [], "the configuration is .lastro.yaml at the root");
   for (const f of readdirSync(joinPath(docs, "proposals")).filter((f) => f.startsWith("P-"))) {
-    assert.match(f, /^P-[a-z0-9]+(-[a-z0-9]+)*\.md$/, `proposals/${f}: file name must be P-<slug>.md`);
+    assert.match(f, /^P-[a-z0-9]+(-[a-z0-9]+)*\.md$/, `proposals/${f}: file name must be <slug>.md`);
     const text = readFile(joinPath(docs, "proposals", f), "utf8");
     if (text.includes(GENERATED_MARK)) assert.ok(proseOf(text).trim().length > 0, `proposals/${f}: has prose above the generated part`);
   }

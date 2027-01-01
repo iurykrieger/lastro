@@ -1,0 +1,31 @@
+{
+  "id": "PRF848",
+  "slug": "new-constructs-read-the-same",
+  "name": "As construções novas têm a mesma notação nos três SDKs",
+  "description": "Cada construção nova aparece com a mesma notação legível em TypeScript, .NET e Go.",
+  "intent": "motor-unico-em-rust.I8",
+  "model": "lsl_new_constructs",
+  "subject": "lsl_new_constructs",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.renderedTheSame"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A LSL ganha divisão inteira, resto e decimais exatos"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

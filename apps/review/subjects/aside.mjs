@@ -1,4 +1,4 @@
-// P-proposta-sempre-a-vista as a subject Lastro can prove: the Playwright tests that keep the proposal's panel in sight
+// proposta-sempre-a-vista as a subject Lastro can prove: the Playwright tests that keep the proposal's panel in sight
 // (the column from 1280 px, the strip and its panel below) exist, with what they check. The model is
 // docs/models/M-as_ui_tests.json.
 import { existsSync, readFileSync } from "node:fs";

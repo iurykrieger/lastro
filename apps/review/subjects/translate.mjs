@@ -83,7 +83,7 @@ function browser(storage) {
 
 function proposal(over = {}) {
   return {
-    id: "P-001",
+    id: "P1",
     slug: "frete",
     name: "Frete grátis",
     description: "Frete grátis acima de 100.",
@@ -94,7 +94,7 @@ function proposal(over = {}) {
     notPromised: [],
     intents: [
       {
-        id: "P-001.I-01",
+        id: "frete.I1",
         slug: "acima-de-100",
         name: "Acima de 100",
         description: "Pedidos acima de 100 não pagam frete.",
@@ -108,12 +108,12 @@ function proposal(over = {}) {
     proofs: [],
     features: [
       {
-        feature: "F-001",
+        feature: "frete",
         slug: "frete",
         change: "add",
         name: "Frete",
         after: "Pedidos acima de 100 não pagam frete.",
-        intents: ["P-001.I-01"],
+        intents: ["frete.I1"],
       },
     ],
     ...over,
@@ -121,12 +121,12 @@ function proposal(over = {}) {
 }
 
 const FEATURE = {
-  id: "F-001",
+  id: "F1",
   slug: "frete",
   name: "Frete",
   description: "Pedidos acima de 100 não pagam frete.",
   language: "pt-BR",
-  history: ["P-001"],
+  history: ["frete"],
   proofs: [],
 };
 const SCOPES = {
@@ -149,7 +149,7 @@ function snapshot(dir) {
   return JSON.stringify(out);
 }
 
-// I-01, I-06, I-08: translating on the fly, in the browser. A page translated once opens translated from the browser's
+// I1, I6, I8: translating on the fly, in the browser. A page translated once opens translated from the browser's
 // storage without the engine; a changed original is translated again; .lastro/ is never written and no text is sent.
 export async function translateCache({ visit, storage, scope }) {
   const root = mkdtempSync(join(tmpdir(), "lastro-translate-subject-"));
@@ -203,18 +203,18 @@ export async function translateCache({ visit, storage, scope }) {
   }
 }
 
-// I-07: what never reaches the engine. Ids, decision and thread names, code and links are swapped for placeholders
+// I7: what never reaches the engine. Ids, decision and thread names, code and links are swapped for placeholders
 // and put back; slugs, quotes copied from the prose and LSL are never among a page's texts.
 const IN_TEXT = {
-  "intent-id": "P-shipping-fee.I-01",
-  "proposal-id": "P-shipping-fee",
-  "feature-id": "F-charge-shipping",
-  "proof-id": "P-free-from-100.F-charge-shipping",
-  "short-id": "I-02",
+  "intent-id": "shipping-fee.I1",
+  "proposal-id": "P12",
+  "feature-id": "F81",
+  "proof-id": "PRF412",
+  "short-id": "I2",
   decision: "D1",
   thread: "T3",
   "code-span": "`lastro prove --features`",
-  "code-block": "```\nlastro apply P-shipping-fee\n```",
+  "code-block": "```\nlastro apply shipping-fee\n```",
   url: "https://example.com/frete?x=1",
 };
 const NEVER_A_TEXT = {
@@ -247,7 +247,7 @@ export async function translateKeeps({ part }) {
   const p = proposal({
     proofs: [
       {
-        id: "P-001.PF-01",
+        id: "PRF11",
         slug: "free",
         name: "Grátis",
         description: "Acima de 100 é grátis.",
@@ -265,7 +265,7 @@ export async function translateKeeps({ part }) {
   return { reachesEngine: reaches, keptAsIs: !reaches };
 }
 
-// I-04, I-09 (the review box), and the engine-less page: what only a browser shows, evidenced by Playwright tests.
+// I4, I9 (the review box), and the engine-less page: what only a browser shows, evidenced by Playwright tests.
 const TESTS = {
   "button-mark-original":
     /test\("the button translates a page written in another language, marks it, keeps ids, and offers the original back"/,
@@ -282,7 +282,7 @@ export function translateUiTests({ test }) {
   };
 }
 
-// I-05: a text is translated only when it was written in another language than the project's, into the project's
+// I5: a text is translated only when it was written in another language than the project's, into the project's
 // language, in either direction; a text already in the project's language has nothing to translate.
 export async function translateNeed({ from, to }) {
   return inBrowser("kept", async () => {

@@ -1,11 +1,11 @@
-// What the review still lacks, on the Changes tab (P-aba-de-decisoes-e-pendencias). No test writes a screenshot.
+// What the review still lacks, on the Changes tab (aba-de-decisoes-e-pendencias). No test writes a screenshot.
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import type { Proposal } from "@lastro/sdk";
 import { WORK_DIR, resetWorkspace } from "./fixture";
 
-const FILE = join(WORK_DIR, "proposals", "P-002.json");
+const FILE = join(WORK_DIR, "proposals", "raise-free-shipping-threshold.json");
 const change = (edit: (p: Proposal) => void) => {
   const p = JSON.parse(readFileSync(FILE, "utf8")) as Proposal;
   edit(p);
@@ -15,11 +15,11 @@ const change = (edit: (p: Proposal) => void) => {
 test.beforeEach(() => resetWorkspace());
 
 test("changes-badge: the Changes tab says how many intents wait for the reader, and counts the features when none does", async ({ page }) => {
-  await page.goto("#/proposals/P-002/features/F-001/I-01");
+  await page.goto("#/proposals/raise-free-shipping-threshold/features/free-shipping/I1");
   const tab = page.getByRole("tab", { name: /^Changes/ });
   await expect(tab.getByTestId("tab-waiting")).toHaveText("3 for you");
   await expect(tab.getByTestId("tab-waiting")).toHaveAttribute("title", "3 intents wait for your review");
-  await page.locator('[data-testid="intent-view"][data-intent="P-002.I-01"]').getByRole("button", { name: "Approve" }).click();
+  await page.locator('[data-testid="intent-view"][data-intent="raise-free-shipping-threshold.I1"]').getByRole("button", { name: "Approve" }).click();
   await expect(tab.getByTestId("tab-waiting")).toHaveText("2 for you");
   // The intents still need a second approval, but no longer this reader's.
   change((p) => p.intents.forEach((i) => Object.assign(i, { status: "approved", approvals: ["dana"] })));
@@ -30,19 +30,19 @@ test("changes-badge: the Changes tab says how many intents wait for the reader, 
 
 test("pending-strip: the strip on top of Changes shows what is done and what is missing, each leading to where it is settled, until the implementation starts", async ({ page }) => {
   change((p) => (p.features[1]!.stale = true));
-  await page.goto("#/proposals/P-002/features");
+  await page.goto("#/proposals/raise-free-shipping-threshold/features");
   const strip = page.getByTestId("pending");
   const item = (id: string) => strip.locator(`[data-check="${id}"]`);
   await expect(strip).toContainText("Before the implementation");
   await expect(item("intents")).toContainText("0 of 3 intents settled");
   for (const [id, address] of [
-    ["intents", "features/F-001/I-01"],
+    ["intents", "features/free-shipping/I1"],
     ["decisions", "decisions/D1"],
     ["threads", "conversation"],
-    ["stale", "features/F-003"],
+    ["stale", "features/shipping-estimate"],
   ] as const) {
     await expect(item(id)).toHaveAttribute("data-ok", "false");
-    await expect(item(id).getByRole("link")).toHaveAttribute("href", new RegExp(`#/proposals/P-002/${address}$`));
+    await expect(item(id).getByRole("link")).toHaveAttribute("href", new RegExp(`#/proposals/raise-free-shipping-threshold/${address}$`));
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 

@@ -1,7 +1,7 @@
 //! Reviews given in the chat: an answer counts only when the person's own words cite the intent or the decision, or say
 //! that they approve everything.
 
-use super::{refuse, Fail};
+use super::{ids, refuse, Fail};
 use crate::js::{json, words, Get, Set, J};
 
 const ALL: [&str; 5] = ["tudo", "todas", "todos", "all", "everything"];
@@ -50,19 +50,18 @@ pub fn approves_everything(phrase: &str) -> bool {
 }
 
 fn named<'a>(p: &'a J, list: &str, r: &str) -> Option<&'a J> {
-    let full = format!("{}.{r}", p.s("id"));
-    p.list(list).iter().find(|x| x.s("id") == r || x.s("id") == full || x.s("slug") == r)
+    if list == "intents" { ids::intent(p, r) } else { p.list(list).iter().find(|x| x.s("id") == r || x.s("slug") == r) }
 }
 
 /// Whether the phrase cites an item of the proposal, by its number or its name.
 pub fn cites_item(p: &J, phrase: &str, r: &str) -> bool {
     let w = phrase_words(phrase);
     let item = named(p, "intents", r).or_else(|| named(p, "decisions", r));
-    let feature = p.list("features").iter().find(|c| c.s("feature") == r || c.s("slug") == r);
+    let feature = ids::find(p.list("features"), "feature", r);
     let id = item.map_or(r, |x| x.s("id"));
-    let last = id.rsplit('.').next().unwrap_or("");
+    let last = ids::short(id);
     let label = LABELS.iter().find(|(l, _)| last.starts_with(l));
-    if let (Some(label), Some(n)) = (label, last.get(1..).map(|x| x.strip_prefix('-').unwrap_or(x)).filter(|x| !x.is_empty()).and_then(number)) {
+    if let (Some(label), Some(n)) = (label, last.get(1..).filter(|x| !x.is_empty()).and_then(number)) {
         if cites(&w, &[*label], Some(n)) {
             return true;
         }
@@ -113,8 +112,8 @@ mod tests {
 
     #[test]
     fn only_the_persons_words_count() {
-        let p = json!({ "id": "P-x", "intents": [{ "id": "P-x.I-03", "slug": "c", "name": "One Rust engine" }], "decisions": [{ "id": "D1", "slug": "d", "name": "How" }] });
-        for (phrase, item, want) in [("aprovo a 3", "I-03", true), ("I-3 ok", "c", true), ("aprovo a i03", "c", true), ("fine, the one rust engine", "c", true), ("aprovo a 13", "c", false), ("decisão 1: a primeira", "D1", true), ("D2", "D1", false)] {
+        let p = json!({ "id": "P4", "slug": "x", "intents": [{ "id": "x.I3", "slug": "c", "name": "One Rust engine" }], "decisions": [{ "id": "D1", "slug": "d", "name": "How" }] });
+        for (phrase, item, want) in [("aprovo a 3", "I3", true), ("I-3 ok", "c", true), ("aprovo a i03", "c", true), ("fine, the one rust engine", "c", true), ("aprovo a 13", "c", false), ("decisão 1: a primeira", "D1", true), ("D2", "D1", false)] {
             assert_eq!(cites_item(&p, phrase, item), want, "{phrase}");
         }
         for (phrase, want) in [("Aprovo tudo", true), ("aprovo tudo menos a última", false), ("intents aprovados", true), ("tudo certo", false), ("approve all, D1 first", false)] {

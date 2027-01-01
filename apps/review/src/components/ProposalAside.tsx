@@ -25,7 +25,7 @@ const kindsOf = (p: Proposal) => [...new Set(p.intents.flatMap((i) => i.kinds ??
 
 function useStages(p: Proposal) {
   const { data } = useWorkspace();
-  return stagesOf(p, data?.stages?.[p.id] ?? [], data?.runs?.[p.id] ?? []);
+  return stagesOf(p, data?.stages?.[p.slug] ?? [], data?.runs?.[p.slug] ?? []);
 }
 
 function KindsSection({ p }: { p: Proposal }) {

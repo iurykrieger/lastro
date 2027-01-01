@@ -1,0 +1,43 @@
+{
+  "id": "PRF608",
+  "slug": "setup-error-is-not-run",
+  "name": "Quando não dá para rodar aqui, a prova não é executada",
+  "description": "O erro de ambiente deixa a prova como não executada, e nunca provada nem violada.",
+  "intent": "motor-unico-em-rust.I2",
+  "model": "engine_bad_run",
+  "subject": "engine_bad_run",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.run"
+        },
+        {
+          "const": "setup"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.verdict"
+        },
+        {
+          "const": "not-run"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Quando o código diz que não pode rodar nesta máquina",
+    "a prova fica como não executada"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

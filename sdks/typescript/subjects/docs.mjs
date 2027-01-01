@@ -47,7 +47,7 @@ const ignored = (root, path) => {
   }
 };
 
-// P-026 I-01, I-09, I-15 and P-essential-config-in-lastro-yaml I-15, I-19: `lastro init` creates docs/ (an empty
+// P-026 I1, I9, I15 and essential-config-in-lastro-yaml I15, I19: `lastro init` creates docs/ (an empty
 // feature map, proposals/, models/, subjects/, demonstrations/) and .lastro.yaml, and puts .lastro/ in .gitignore,
 // keeping the lines a .gitignore already had and adding its own only once, however many times it runs.
 export function docsInit({ gitignore }) {
@@ -61,15 +61,15 @@ export function docsInit({ gitignore }) {
     return {
       docs: existsSync(join(docs, "features", "index.json")) && ["proposals", "models", "subjects", "demonstrations"].every((d) => existsSync(join(docs, d))),
       configTracked: existsSync(join(root, ".lastro.yaml")) && !ignored(root, ".lastro.yaml"),
-      workIgnored: [".lastro/config.json", ".lastro/plugin.json", ".lastro/proposals/P-x.json", ".lastro/proposals/P-x.runs.jsonl", ".lastro/docs/P-x/F-y/I-01/after/ui.png", ".lastro/llm/extract-1.answer.json"].every((p) => ignored(root, p)),
-      docsTracked: !ignored(root, "docs/features/index.json") && !ignored(root, "docs/proposals/P-x.md") && !ignored(root, "docs/subjects/S-x.json"),
+      workIgnored: [".lastro/config.json", ".lastro/plugin.json", ".lastro/proposals/x.json", ".lastro/proposals/x.runs.jsonl", ".lastro/docs/x/y/I1/after/ui.png", ".lastro/llm/extract-1.answer.json"].every((p) => ignored(root, p)),
+      docsTracked: !ignored(root, "docs/features/index.json") && !ignored(root, "docs/proposals/x.md") && !ignored(root, "docs/subjects/S-x.json"),
       keptLines: gitignore === "none" || lines.includes("node_modules/"),
       once: lines.filter((l) => l === ".lastro/").length === 1,
     };
   });
 }
 
-// P-026 I-06: the models are one file each, docs/models/M-<name>.json, and .lastro.yaml keeps none: writing the
+// P-026 I6: the models are one file each, docs/models/M-<name>.json, and .lastro.yaml keeps none: writing the
 // config with models writes their files, and the workspace reads them back from there.
 export function docsModels({ models }) {
   return withRepo((root) => {
@@ -88,7 +88,7 @@ export function docsModels({ models }) {
   });
 }
 
-// P-026 I-07: docs/demonstrations/D-<kind>.md holds one guide per kind, saying how this repository demonstrates it;
+// P-026 I7: docs/demonstrations/D-<kind>.md holds one guide per kind, saying how this repository demonstrates it;
 // the workspace reads a guide by its kind, and a file not named D-<kind>.md is not a guide.
 export function docsGuides({ kind, named }) {
   return withRepo((root) => {
@@ -100,11 +100,11 @@ export function docsGuides({ kind, named }) {
   });
 }
 
-// An approved, proved proposal P-change (one intent that adds coupons or modifies checkout, with the proof
-// P-new.F-<slug> passed and, with demonstrations, an after demonstration of the feature on disk), the way `lastro
+// An approved, proved proposal change (one intent that adds coupons or modifies checkout, with the proof
+// new.<slug> passed and, with demonstrations, an after demonstration of the feature on disk), the way `lastro
 // propose`, `review`, `derive`, `demonstrate` and `prove` leave it in .lastro/proposals/.
 function provedProposal(ws, change, demonstrations) {
-  ws.writeFeature({ id: "F-checkout", slug: "checkout", name: "Checkout", description: "The checkout.", proofs: [], history: [] });
+  ws.writeFeature({ id: "F1", slug: "checkout", name: "Checkout", description: "The checkout.", proofs: [], history: [] });
   const slug = change === "add" ? "coupons" : "checkout";
   const out = {
     name: "Change", slug: "change", description: "A change.", decisions: [], notPromised: [],
@@ -115,10 +115,10 @@ function provedProposal(ws, change, demonstrations) {
   let p = Lastro.proposalFromExtraction({ prose: "Change the checkout.", submittedBy: "ana", features: before, policy: { approvals: 1, submitterCanApprove: true } }, out);
   p = Lastro.approveProposal(Lastro.reviewProposal(p, "ana").approveAll().done(), before);
   const target = p.features[0].feature;
-  p.proofs = [{ id: `P-new.${target}`, slug: "new", name: "New", description: "It holds.", feature: target, intent: p.intents[0].id, model: "toy", subject: "toy", check: { kind: "clause", ensures: ensuresY, assumptions: [] }, status: "passed" }];
+  p.proofs = [{ id: "PRF1", slug: "new", name: "New", description: "It holds.", feature: target, intent: p.intents[0].id, model: "toy", subject: "toy", check: { kind: "clause", ensures: ensuresY, assumptions: [] }, status: "passed" }];
   p.lastRun = { ok: true, outcomes: [], regressions: [], replacedStillPass: [], unproved: [] };
   if (demonstrations) {
-    const path = `docs/${p.id}/${target}/I-01/after/examples-toy.json`;
+    const path = `docs/${p.slug}/${target}/I1/after/examples-toy.json`;
     mkdirSync(join(ws.dir, path, ".."), { recursive: true });
     writeFileSync(join(ws.dir, path), "[]\n");
     p.snapshots = [{ intent: p.intents[0].id, feature: target, kind: "examples", side: "after", path, sha256: "0" }];
@@ -127,10 +127,10 @@ function provedProposal(ws, change, demonstrations) {
   return { p, target };
 }
 
-// P-026 I-02, I-03, I-04, I-05, I-08, I-09, I-11, I-12: `lastro apply` writes the feature as
-// docs/features/<slug>/F-<slug>.json, lists it in the map index.json with its surfaces and dependencies, writes the
-// proof as proofs/P-<proof-slug>.F-<slug>.json, copies the after demonstrations into the feature's demonstrations/,
-// and writes into docs/proposals/P-<slug>.md the ids of what it changed and produced, never the feature's text; the
+// P-026 I2, I3, I4, I5, I8, I9, I11, I12: `lastro apply` writes the feature as
+// docs/features/<slug>/<slug>.json, lists it in the map index.json with its surfaces and dependencies, writes the
+// proof as proofs/<proof-slug>.json, copies the after demonstrations into the feature's demonstrations/,
+// and writes into docs/proposals/<slug>.md the ids of what it changed and produced, never the feature's text; the
 // proposal's record stays in .lastro/proposals/, out of docs/.
 export function docsApply({ change, demonstrations }) {
   return withRepo((root) => {
@@ -139,58 +139,58 @@ export function docsApply({ change, demonstrations }) {
     writeFileSync(join(root, ".lastro.yaml"), "");
     ws.writeConfig({ models: { toy: TOY }, subjects: {} });
     const { p, target } = provedProposal(ws, change, demonstrations);
-    cli(root, "apply", p.id);
-    const slug = target.slice(2);
+    cli(root, "apply", p.slug);
+    const slug = target;
     const folder = join(root, "docs", "features", slug);
-    const feature = existsSync(join(folder, `F-${slug}.json`)) ? readJson(join(folder, `F-${slug}.json`)) : undefined;
-    const entry = readJson(join(root, "docs", "features", "index.json")).features?.find((x) => x.id === target);
-    const md = existsSync(join(root, "docs", "proposals", `${p.id}.md`)) ? readFileSync(join(root, "docs", "proposals", `${p.id}.md`), "utf8") : "";
+    const feature = existsSync(join(folder, `${slug}.json`)) ? readJson(join(folder, `${slug}.json`)) : undefined;
+    const entry = readJson(join(root, "docs", "features", "index.json")).features?.find((x) => x.slug === target);
+    const md = existsSync(join(root, "docs", "proposals", `${p.slug}.md`)) ? readFileSync(join(root, "docs", "proposals", `${p.slug}.md`), "utf8") : "";
     const applied = md.slice(md.indexOf("## Applied"));
     const demos = join(folder, "demonstrations");
     const jsonInDocs = (d) => (existsSync(d) ? readdirSync(d).filter((f) => f.endsWith(".json")).length : 0);
     return {
-      featureFile: !!feature && feature.id === target && feature.slug === slug && feature.description === "AFTER-TEXT of the feature.",
+      featureFile: !!feature && feature.slug === slug && feature.description === "AFTER-TEXT of the feature.",
       indexed: !!entry && entry.slug === slug && Array.isArray(entry.surfaces) && Array.isArray(entry.dependsOn),
-      proofFile: existsSync(join(folder, "proofs", `P-new.${target}.json`)),
-      mdIds: md.includes("## Applied") && applied.includes(`\`${target}\``) && applied.includes(`\`P-new.${target}\``),
+      proofFile: existsSync(join(folder, "proofs", "new.json")),
+      mdIds: md.includes("## Applied") && applied.includes(`\`${target}\``) && applied.includes("`new`"),
       mdCopiesFeature: md.includes("AFTER-TEXT"),
-      recordOutOfDocs: existsSync(join(root, ".lastro", "proposals", `${p.id}.json`)) && jsonInDocs(join(root, "docs", "proposals")) === 0,
+      recordOutOfDocs: existsSync(join(root, ".lastro", "proposals", `${p.slug}.json`)) && jsonInDocs(join(root, "docs", "proposals")) === 0,
       demonstrations: existsSync(demos) ? readdirSync(demos).length : 0,
     };
   });
 }
 
-// P-026 I-08, I-13: `lastro derive --features` takes a feature by its slug (or id) and names each derived proof by
-// its slug and the feature's, P-<proof-slug>.F-<feature-slug>, in the feature's proofs/ folder: no number.
+// P-026 I8, I13: `lastro derive --features` takes a feature by its slug (or id) and names each derived proof by
+// its slug and the feature's, <proof-slug>, in the feature's proofs/ folder: no number.
 export function docsDerive({ by, proofSlug }) {
   return withRepo((root) => {
     const ws = openWorkspace(join(root, ".lastro"));
     writeFileSync(join(root, ".lastro.yaml"), "");
     ws.writeConfig({ models: { toy: TOY }, subjects: {} });
-    ws.writeFeature({ id: "F-checkout", slug: "checkout", name: "Checkout", description: "The checkout.", proofs: [], history: [] });
-    const targets = Lastro.featureTargets(ws.features(), [by === "slug" ? "checkout" : "F-checkout"]);
-    const answer = { proofs: [{ feature: "F-checkout", slug: proofSlug, name: "It holds", description: "It holds.", model: "toy", subject: "toy", kind: "clause", requires: "", ensures: JSON.stringify(ensuresY), assumptions: [], inputJson: "", expect: "" }], unprovable: [] };
-    const d = Lastro.proofsFromFeatures(ws.features(), targets.map((u) => u.id), { models: { toy: TOY }, subjects: ["toy"] }, answer);
+    ws.writeFeature({ id: "F1", slug: "checkout", name: "Checkout", description: "The checkout.", proofs: [], history: [] });
+    const targets = Lastro.featureTargets(ws.features(), [by === "slug" ? "checkout" : "F1"]);
+    const answer = { proofs: [{ feature: "checkout", slug: proofSlug, name: "It holds", description: "It holds.", model: "toy", subject: "toy", kind: "clause", requires: "", ensures: JSON.stringify(ensuresY), assumptions: [], inputJson: "", expect: "" }], unprovable: [] };
+    const d = Lastro.proofsFromFeatures(ws.features(), targets.map((u) => u.slug), { models: { toy: TOY }, subjects: ["toy"] }, answer);
     for (const u of d.features) ws.writeFeature(u);
     const dir = join(root, "docs", "features", "checkout", "proofs");
     const files = existsSync(dir) ? readdirSync(dir) : [];
-    return { named: files.length === 1 && files[0] === `P-${proofSlug}.F-checkout.json`, numbered: files.some((f) => /PF-\d|F-\d{3}/.test(f)) };
+    return { named: files.length === 1 && files[0] === `${proofSlug}.json`, numbered: files.some((f) => /PF-\d|F-\d{3}/.test(f)) };
   });
 }
 
-// P-aceitar-idioma-nas-features-do-repositorio I-01: the rule the test of this repository's docs/ applies to each F-<slug>.json.
+// aceitar-idioma-nas-features-do-repositorio I1: the rule the test of this repository's docs/ applies to each <slug>.json.
 export function featureFileFields({ file }) {
-  const feature = { id: "F-x", slug: "x", name: "X", description: "X.", history: [] };
+  const feature = { id: "F1", slug: "x", name: "X", description: "X.", history: [] };
   if (file === "with-language") feature.language = "pt-BR";
   if (file === "unknown-field") feature.surfaces = [];
   if (file === "missing-field") delete feature.description;
   return { accepted: knownFeatureFields(feature) };
 }
 
-// P-026 I-01, I-04, I-05, I-06, I-08, I-10: this repository's own docs/, migrated once. tracked: of the framework's
+// P-026 I1, I4, I5, I6, I8, I10: this repository's own docs/, migrated once. tracked: of the framework's
 // files, git keeps nothing in .lastro/ (the configuration is .lastro.yaml); index: the map has
 // exactly one entry per feature folder, with surfaces and dependsOn naming existing features; proposals: docs/proposals
-// holds Markdown only, and each one Lastro wrote is P-<slug>.md; models: one M-<name>.json per model and none in
+// holds Markdown only, and each one Lastro wrote is <slug>.md; models: one M-<name>.json per model and none in
 // .lastro.yaml; ids: no feature, proof or proposal id in docs/ is a number any more.
 export function repoDocs({ part }) {
   const docs = join(ROOT, "docs");
@@ -203,11 +203,11 @@ export function repoDocs({ part }) {
     }
     case "index": {
       const map = readJson(join(features, "index.json")).features ?? [];
-      const ids = new Set(map.map((x) => x.id));
+      const ids = new Set(map.map((x) => x.slug));
       return {
         holds:
           map.length === folders.length &&
-          folders.every((d) => map.some((x) => x.id === `F-${d}` && x.slug === d)) &&
+          folders.every((d) => map.some((x) => x.slug === d && /^F[1-9]\d*$/.test(x.id))) &&
           map.every((x) => Array.isArray(x.surfaces) && Array.isArray(x.dependsOn) && x.dependsOn.every((id) => ids.has(id))),
       };
     }
@@ -215,7 +215,7 @@ export function repoDocs({ part }) {
       const dir = join(docs, "proposals");
       const files = readdirSync(dir);
       const written = files.filter((f) => readFileSync(join(dir, f), "utf8").includes(GENERATED_MARK));
-      return { holds: files.every((f) => f.endsWith(".md")) && written.length > 0 && written.every((f) => /^P-[a-z0-9]+(-[a-z0-9]+)*\.md$/.test(f)) };
+      return { holds: files.every((f) => f.endsWith(".md")) && written.length > 0 && written.every((f) => /^[a-z0-9]+(-[a-z0-9]+)*\.md$/.test(f)) };
     }
     case "models": {
       const dir = join(docs, "models");
@@ -230,7 +230,7 @@ export function repoDocs({ part }) {
         key === "replaces" ? false : typeof v === "string" ? numbered.test(v) : Array.isArray(v) ? v.some((x) => bad(x, key)) : v && typeof v === "object" ? Object.entries(v).some(([k, x]) => bad(x, k)) : false;
       const files = [join(features, "index.json")];
       for (const d of folders) {
-        files.push(join(features, d, `F-${d}.json`));
+        files.push(join(features, d, `${d}.json`));
         const pdir = join(features, d, "proofs");
         if (existsSync(pdir)) for (const f of readdirSync(pdir)) files.push(join(pdir, f));
       }

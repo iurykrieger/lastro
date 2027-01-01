@@ -23,7 +23,7 @@ export class ProposalError extends Error {
 
 /** The features' links do not make a map: an unknown feature, a bad surface or a cycle. */
 export class FeatureMapError extends Error {
-  /** The features of the dependency cycle, in cycle order from the smallest id; empty when there is none. */
+  /** The features of the dependency cycle, in cycle order from the smallest slug; empty when there is none. */
   readonly cycle: string[];
   constructor(message: string) {
     super(message);

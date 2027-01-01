@@ -1,4 +1,4 @@
-// The review in the chat (P-review-from-the-chat): whether the proposal's document is still to publish or update,
+// The review in the chat (review-from-the-chat): whether the proposal's document is still to publish or update,
 // and whether an answer the agent records was really written in this conversation.
 //
 // `.lastro/plugin/state.json` keeps, for this machine only, `documents` ({ <proposal>: the version of it last handed
@@ -9,13 +9,12 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { readState, runCli, writeState } from "./lib.mjs";
+import { besideProposal, readState, runCli, shortId, writeState } from "./lib.mjs";
 
 /** The tools that run a shell command, in Claude Code and in Codex. */
 export const SHELL_TOOLS = ["Bash", "PowerShell", "Monitor", "exec_command", "shell"];
 
 const hash = (x) => createHash("sha256").update(x).digest("hex");
-const shortId = (id) => id.slice(id.lastIndexOf(".") + 1);
 
 /** What the reviewer reads of an item: a new hash is a new version. */
 const textKey = (x) => hash(JSON.stringify([x.name, x.description, x.question, x.options, x.change, x.feature, x.replaces, x.sentence, x.also]));
@@ -23,7 +22,7 @@ const textKey = (x) => hash(JSON.stringify([x.name, x.description, x.question, x
 /** Every demonstration of the proposal's intents that is not skipped, or [] with none yet. */
 function demonstrations(ws, p) {
   try {
-    return (JSON.parse(readFileSync(ws.file(join("proposals", `${p.id}.demonstrations.json`)), "utf8")).demonstrations ?? []).filter((d) => d.intent && d.status !== "skipped");
+    return (JSON.parse(readFileSync(besideProposal(ws, p.slug, "demonstrations.json"), "utf8")).demonstrations ?? []).filter((d) => d.intent && d.status !== "skipped");
   } catch {
     return [];
   }
@@ -49,7 +48,7 @@ function documentKey(ws, p) {
       p.name, p.description, p.status, !!p.lastRun,
       (p.decisions ?? []).map((d) => [textKey(d), d.chosen ?? null]),
       p.intents.map((i) => [textKey(i), i.status]),
-      (p.proofs ?? []).map((x) => [x.id, x.name, x.intent, x.status, x.verdict === "not-run"]),
+      (p.proofs ?? []).map((x) => [x.slug, x.name, x.intent, x.status, x.verdict === "not-run"]),
       (p.unexpected ?? []).map((u) => [u.id, u.acceptedBy]),
       contentKey(ws, demonstrations(ws, p).filter((d) => d.status === "built")),
     ]),
@@ -61,7 +60,7 @@ const waits = (p, i) => i.status !== "rejected" && !((i.status === "approved" ||
 /** The version of the proposal's document still to publish, or null: none yet and its demonstrations are not built, or nothing changed. */
 export function documentDue(ws, p) {
   const key = documentKey(ws, p);
-  if (readState(ws).documents?.[p.id] === key) return null;
+  if (readState(ws).documents?.[p.slug] === key) return null;
   if (p.document) return key;
   const demos = demonstrations(ws, p);
   return demos.length && demos.every((d) => d.status === "built") && p.status !== "applied" && p.status !== "closed" ? key : null;
@@ -82,17 +81,17 @@ export function markPosted(ws, input, p, document) {
     posted[id] = { text, demos, at, session };
   };
   for (const i of p.intents.filter((x) => waits(p, x))) mark(i.id, textKey(i), document ? demosKey(ws, p, i.id) : null);
-  for (const d of (p.decisions ?? []).filter((x) => x.chosen === undefined || x.chosen === null)) mark(`${p.id}.${d.id}`, textKey(d), null);
-  writeState(ws, { ...state, posted, ...(document ? { documents: { ...state.documents, [p.id]: documentKey(ws, p) } } : {}) });
+  for (const d of (p.decisions ?? []).filter((x) => x.chosen === undefined || x.chosen === null)) mark(`${p.slug}.${d.id}`, textKey(d), null);
+  writeState(ws, { ...state, posted, ...(document ? { documents: { ...state.documents, [p.slug]: documentKey(ws, p) } } : {}) });
 }
 
 /** What the agent does with the proposal's document, or "" when nothing of it changed. */
 export function documentLine(ws, p, reviewCommand) {
   if (!documentDue(ws, p)) return "";
-  const share = `${ws.config.cli} share ${p.id}`;
-  if (p.document) return `${p.id} changed since its document was published: run \`${share}\` and update the same document, at ${p.document.url}, with what it writes. Never publish a second one.`;
+  const share = `${ws.config.cli} share ${p.slug}`;
+  if (p.document) return `${p.slug} changed since its document was published: run \`${share}\` and update the same document, at ${p.document.url}, with what it writes. Never publish a second one.`;
   return [
-    `The demonstrations of ${p.id} are built: run \`${share}\`, publish the Markdown document it writes, with its images, with your app's document tool, and send its link in this conversation.`,
+    `The demonstrations of ${p.slug} are built: run \`${share}\`, publish the Markdown document it writes, with its images, with your app's document tool, and send its link in this conversation.`,
     `Then record its address with \`${share} --at <url>\`: it is the proposal's only document, updated there from now on. If you already published one, update it instead.`,
     `If your app has no document tool, post the review as text (\`${reviewCommand}\` prints it), with the links the document has.`,
   ].join(" ");
@@ -102,7 +101,7 @@ export function documentLine(ws, p, reviewCommand) {
 function demonstrationsMissing(ws, p) {
   let list = [];
   try {
-    list = JSON.parse(readFileSync(ws.file(join("proposals", `${p.id}.demonstrations.json`)), "utf8")).demonstrations ?? [];
+    list = JSON.parse(readFileSync(besideProposal(ws, p.slug, "demonstrations.json"), "utf8")).demonstrations ?? [];
   } catch {
     /* none yet */
   }
@@ -113,16 +112,16 @@ function demonstrationsMissing(ws, p) {
 export function demonstrationsLine(ws, p) {
   const ids = demonstrationsMissing(ws, p);
   if (!ids.length) return "";
-  return `Before asking the user to review, build the demonstrations of ${ids.join(", ")}: run \`${ws.config.cli} demonstrate ${p.id}\` and answer its request, the before from today's behavior and the after as planned.`;
+  return `Before asking the user to review, build the demonstrations of ${ids.join(", ")}: run \`${ws.config.cli} demonstrate ${p.slug}\` and answer its request, the before from today's behavior and the after as planned.`;
 }
 
 /** The rule for every message that cites an intent. */
-export const citeRule = (ws, id = "<P>") =>
-  `Whenever you cite an intent to the user, say its name, what it changes (before and after) and its link: an id alone, such as I-15, is never enough. \`${ws.config.cli} share ${id} --intents I-15,I-16\` gives that summary ready, in any state; an intent cited several times in a message is summarized once.`;
+export const citeRule = (ws, id = "<proposal>") =>
+  `Whenever you cite an intent to the user, say its name, what it changes (before and after) and its link: an id alone, such as I15, is never enough. \`${ws.config.cli} share ${id} --intents I15,I16\` gives that summary ready, in any state; an intent cited several times in a message is summarized once.`;
 
 /** How an answer given in the conversation is recorded. */
 export const answerRule = (ws, id) =>
-  `The user may also answer here in the conversation. An answer counts only when it cites the intent or the decision, or says it approves everything; praise or a loose "ok" approves nothing, so when in doubt ask. Record it with their exact words: \`${ws.config.cli} review ${id} --as <reviewer> approve I-01 --said "<their exact phrase>"\`.`;
+  `The user may also answer here in the conversation. An answer counts only when it cites the intent or the decision, or says it approves everything; praise or a loose "ok" approves nothing, so when in doubt ask. Record it with their exact words: \`${ws.config.cli} review ${id} --as <reviewer> approve I1 --said "<their exact phrase>"\`.`;
 
 /** Keeps a message this session received; the harness's own blocks are not the user's words. */
 export function recordMessage(ws, input) {
@@ -196,9 +195,9 @@ export function answeredInChat(ws, input, cmd, readProposal) {
   if (!session || state.messages?.session !== session) return false;
   let since = 0;
   for (const t of targets) {
-    const it = p.intents.find((i) => i.id === t || shortId(i.id) === t || i.slug === t);
-    const d = it ? undefined : (p.decisions ?? []).find((x) => x.id === t || x.slug === t);
-    const posted = state.posted?.[it ? it.id : `${p.id}.${d?.id}`];
+    const it = p.intents.find((i) => i.id === t || shortId(i.id) === shortId(t) || i.slug === t);
+    const d = it ? undefined : (p.decisions ?? []).find((x) => x.id === shortId(t) || x.slug === t);
+    const posted = state.posted?.[it ? it.id : `${p.slug}.${d?.id}`];
     if (!posted || posted.session !== session || posted.text !== textKey(it ?? d)) return false;
     if (it && posted.demos !== null && posted.demos !== demosKey(ws, p, it.id)) return false;
     since = Math.max(since, posted.at);

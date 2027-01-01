@@ -1,0 +1,32 @@
+{
+  "name": "id_when",
+  "inputs": {
+    "moment": {
+      "type": "enum",
+      "values": [
+        "proposal-draft",
+        "proposal-created",
+        "plan-draft",
+        "feature-in-review",
+        "proof-in-review",
+        "intent-rejected",
+        "feature-applied",
+        "proof-applied",
+        "derived-proof-written"
+      ]
+    }
+  },
+  "outputs": {
+    "numbered": {
+      "type": "bool"
+    },
+    "markedNew": {
+      "type": "bool"
+    },
+    "spent": {
+      "type": "int",
+      "min": 0,
+      "max": 1
+    }
+  }
+}

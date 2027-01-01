@@ -1,0 +1,94 @@
+{
+  "id": "PRF812",
+  "slug": "writing-ends-the-wait",
+  "name": "Escrever na conversa encerra a espera",
+  "description": "Quando o revisor escreve na conversa que espera, ou ela é fechada, a espera dela acaba.",
+  "intent": "avisar-quando-a-revisao-termina.I1",
+  "model": "wake_waiter",
+  "subject": "wake_waiter",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "or",
+      "args": [
+        {
+          "op": "and",
+          "args": [
+            {
+              "op": "in",
+              "args": [
+                {
+                  "var": "in.after"
+                },
+                {
+                  "const": "a-writes"
+                },
+                {
+                  "const": "a-ends"
+                }
+              ]
+            },
+            {
+              "op": "neq",
+              "args": [
+                {
+                  "var": "in.stops"
+                },
+                {
+                  "const": "a-then-b"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "and",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.after"
+                },
+                {
+                  "const": "b-writes"
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.stops"
+                },
+                {
+                  "const": "a-then-b"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.waiting"
+        },
+        {
+          "const": "none"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "a conversa parada",
+    "Só a conversa que parou por último naquela pasta é avisada"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

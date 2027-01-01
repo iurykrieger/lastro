@@ -1,0 +1,39 @@
+{
+  "id": "PRF384",
+  "slug": "extract-refuses-no-kind",
+  "name": "An intent with no kind is refused",
+  "description": "Extraction refuses an intent that comes with an empty list of kinds.",
+  "intent": "intent-kinds.I1",
+  "model": "ik_extract_kinds",
+  "subject": "ik_extract_kinds",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.kinds"
+        },
+        {
+          "const": "empty"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "not",
+      "args": [
+        {
+          "var": "out.accepted"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "um ou mais kinds",
+    "A extração dá a cada intent um ou mais kinds"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

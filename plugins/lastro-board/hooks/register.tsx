@@ -14,7 +14,7 @@ import type { Files } from './board'
 const PANE = 'lastro-board'
 // Change the tag when Board's fields change: it declines what an earlier version stored.
 const board = atom({ plugin: 'lastro-board', key: 'board' } as const, null, { shape: 'board-4' })
-// The proof whose notation the pane shows under its row, by its short id ("PF-01").
+// The proof whose notation the pane shows under its row, by its slug.
 const openProof = atom({ plugin: 'lastro-board', key: 'openProof' } as const, null as string | null)
 const isHidden = atom({ plugin: 'lastro-board', key: 'isHidden' } as const, false)
 
@@ -48,7 +48,7 @@ async function readFile($: EngineInterface, dir: string, name: string): Promise<
   }
 }
 
-/** The current proposal's file and its stage log: the one currentOf picks among .lastro/proposals/P-*.json. */
+/** The current proposal's file and its stage log: the one currentOf picks among .lastro/proposals/. */
 async function currentProposal($: EngineInterface, dir: string): Promise<{ proposal?: string; stages?: string }> {
   let names: string[]
   try {
@@ -60,7 +60,7 @@ async function currentProposal($: EngineInterface, dir: string): Promise<{ propo
   const files = names.filter(isProposalFile).sort()
   const texts = await Promise.all(files.map(f => readFile($, dir, `proposals/${f}`)))
   const chosen = currentOf(texts.map(parse))
-  const i = chosen ? texts.findIndex(text => parse(text)?.id === chosen.id) : -1
+  const i = chosen ? texts.findIndex(text => parse(text)?.slug === chosen.slug) : -1
   if (i < 0) return {}
   const stages = files[i].replace(/\.json$/, '.stages.jsonl')
   return { proposal: texts[i], stages: names.includes(stages) ? await readFile($, dir, `proposals/${stages}`) : undefined }

@@ -1,4 +1,4 @@
-// P-proposta-sempre-a-vista: a proposal's reviewers, stage, kinds, features and pull requests always in sight. From
+// proposta-sempre-a-vista: a proposal's reviewers, stage, kinds, features and pull requests always in sight. From
 // 1280 px they are a column beside the Summary, the Conversation and the Decisions; below that, a one-line strip on every tab
 // that opens the same sections downwards. No test writes a screenshot.
 import { readFileSync, writeFileSync } from "node:fs";
@@ -13,9 +13,9 @@ test.skip(({ isMobile }) => isMobile, "sets its own window widths");
 
 test.beforeEach(() => {
   resetWorkspace();
-  // P-003 (testing, approved by ana, two pull requests) with two kinds, a revision and an answered decision, so every tab
+  // discount-codes (testing, approved by ana, two pull requests) with two kinds, a revision and an answered decision, so every tab
   // and count exists.
-  const file = join(WORK_DIR, "proposals", "P-003.json");
+  const file = join(WORK_DIR, "proposals", "discount-codes.json");
   const p = JSON.parse(readFileSync(file, "utf8")) as Proposal;
   p.intents[0]!.kinds = ["ui"];
   p.intents[1]!.kinds = ["logic"];
@@ -27,10 +27,10 @@ test.beforeEach(() => {
   writeFileSync(file, JSON.stringify({ ...approveProposal(p, features()), status, proofs, lastRun }));
 });
 
-/** Opens a tab of P-003 at a width, long enough to scroll whatever it holds. */
+/** Opens a tab of discount-codes at a width, long enough to scroll whatever it holds. */
 async function open(page: Page, width: number, tab: string) {
   await page.setViewportSize({ width, height: 800 });
-  await page.goto(`#/proposals/P-003/${tab}`);
+  await page.goto(`#/proposals/discount-codes/${tab}`);
   await expect(page.locator("[role=tabpanel][data-state=active]")).toBeVisible();
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.addStyleTag({ content: "[role=tabpanel][data-state=active] > div { min-height: 2000px }" });
@@ -118,7 +118,7 @@ test("the strip says the stage and its position, the reviewers and the review, t
   await expect(page.getByTestId("strip-features")).toContainText("1 feature");
   await expect(page.getByTestId("strip-prs")).toContainText("2 PRs");
   // In review: how many intents still wait.
-  await page.goto("#/proposals/P-002/features");
+  await page.goto("#/proposals/raise-free-shipping-threshold/features");
   await expect(page.getByTestId("strip-stage")).toHaveText(/In review\s*2\/5/);
   await expect(page.getByTestId("strip-review")).toContainText(/\d+ pending/);
 });
@@ -178,7 +178,7 @@ test("the strip, the Close button, Escape and a press outside close the panel, w
     strip: () => press(page),
     close: () => panel(page).getByRole("button", { name: "Close" }).click(),
     escape: () => page.keyboard.press("Escape"),
-    outside: () => page.mouse.click(400, 780),
+    outside: () => page.mouse.click(4, 780), // the page's margin: in the middle there can be a link
   };
   for (const [name, close] of Object.entries(ways)) {
     await press(page);

@@ -1,0 +1,38 @@
+{
+  "id": "PRF404",
+  "slug": "guides-folder-from-yaml",
+  "name": "Guias lidos da pasta configurada",
+  "description": "A derivação de demonstrações lê os guias da pasta padrão ou da que o .lastro.yaml nomeia.",
+  "intent": "essential-config-in-lastro-yaml.I22",
+  "model": "ik_request",
+  "subject": "ik_request",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "or",
+      "args": [
+        {
+          "var": "in.ui"
+        },
+        {
+          "var": "in.logic"
+        }
+      ]
+    },
+    "ensures": {
+      "var": "out.fromFolder"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A pasta dos guias de demonstração",
+    "configurável na chave `demonstrations.guides` do `.lastro.yaml`"
+  ],
+  "replaces": [
+    "guides-from-the-folder"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

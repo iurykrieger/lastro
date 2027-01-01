@@ -1,0 +1,23 @@
+{
+  "id": "PRF604",
+  "slug": "same-bundle-in-sdks",
+  "name": "O mesmo pacote nos três SDKs",
+  "description": "Os testes de interop do .NET e o cross-check do Go exportam o mesmo pacote que o TS e importam o dele.",
+  "intent": "carry-proposal-between-machines.I14",
+  "model": "bundle_parity",
+  "subject": "bundle_parity",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "var": "out.same"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "exportam o mesmo pacote (mesmo sha256) para a mesma proposta e importam o pacote uns dos outros"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

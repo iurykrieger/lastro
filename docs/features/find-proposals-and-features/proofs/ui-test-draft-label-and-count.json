@@ -1,0 +1,25 @@
+{
+  "id": "PRF715",
+  "slug": "ui-test-draft-label-and-count",
+  "name": "Um teste de navegador confere o rótulo e a contagem de rascunhos",
+  "description": "O teste Playwright \"draft-label-and-count\" da UI de revisão existe e cobre isso.",
+  "intent": "iterate-on-drafts-and-amend-until-merged.I19",
+  "model": "dm_ui_tests",
+  "subject": "dm_ui_tests",
+  "check": {
+    "kind": "scenario",
+    "input": {
+      "test": "draft-label-and-count"
+    },
+    "expect": {
+      "var": "out.present"
+    }
+  },
+  "because": [
+    "the stage filter gains a draft choice with its count"
+  ],
+  "status": "passed",
+  "verdict": "evidenced",
+  "evidence": "empirical",
+  "language": "pt-BR"
+}

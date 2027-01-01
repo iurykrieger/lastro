@@ -1,0 +1,46 @@
+{
+  "id": "PRF613",
+  "slug": "taken-port-fails",
+  "name": "Porta ocupada: falha sem procurar outra",
+  "description": "Com a porta ocupada o servidor persistente não escuta em nenhuma outra porta e falha com uma mensagem que diz que a porta está ocupada.",
+  "intent": "persistent-review-server.I1",
+  "model": "hub_port",
+  "subject": "hub_port",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "not",
+      "args": [
+        {
+          "var": "in.free"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.listens"
+            }
+          ]
+        },
+        {
+          "var": "out.failsSayingTaken"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Com a porta ocupada",
+    "sem procurar outra porta",
+    "ele falha dizendo isso"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

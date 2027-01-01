@@ -93,7 +93,7 @@ export function FeatureTools({ p, c, diff }: { p: Proposal; c: FeatureChange; di
           className="grid gap-2"
           onSubmit={async (e) => {
             e.preventDefault();
-            if (await act(p.id, { type: "rewrite", feature: c.feature, after })) setEditing(false);
+            if (await act(p.slug, { type: "rewrite", feature: c.feature, after })) setEditing(false);
           }}
         >
           <label className="text-xs font-medium" htmlFor={`${c.feature}-after`}>
@@ -119,7 +119,7 @@ export function FeatureTools({ p, c, diff }: { p: Proposal; c: FeatureChange; di
           className="grid gap-2 rounded-md border p-3"
           onSubmit={async (e) => {
             e.preventDefault();
-            if (await act(p.id, { type: "recombine", feature: c.feature, instructions: instructions || undefined })) {
+            if (await act(p.slug, { type: "recombine", feature: c.feature, instructions: instructions || undefined })) {
               setAsking(false);
               setInstructions("");
             }

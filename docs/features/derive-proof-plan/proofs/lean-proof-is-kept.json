@@ -1,0 +1,64 @@
+{
+  "id": "PRF844",
+  "slug": "lean-proof-is-kept",
+  "name": "A demonstração em Lean é guardada com a prova",
+  "description": "A derivação aceita a demonstração escrita pela IA e a guarda junto da prova; quem a confere é o Lean, na hora de provar.",
+  "intent": "motor-unico-em-rust.I5",
+  "model": "derive_lean",
+  "subject": "derive_lean",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.derived"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.keptWithProof"
+                },
+                {
+                  "const": true
+                }
+              ]
+            },
+            {
+              "op": "neq",
+              "args": [
+                {
+                  "var": "in.answer"
+                },
+                {
+                  "const": "without-lean"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "a IA que deriva as provas escreve a demonstração",
+    "a IA que deriva as provas escreve a demonstração"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

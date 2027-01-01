@@ -18,7 +18,7 @@ public class RoundTripTests
             Assert.True(JsonNode.DeepEquals(node, back), $"{path}:\nin  {node.ToJsonString()}\nout {back.ToJsonString()}");
         }
         var docs = Path.Combine(RepoRoot, "docs");
-        var proofs = Directory.GetFiles(Path.Combine(docs, "features"), "P-*.json", SearchOption.AllDirectories);
+        var proofs = Directory.GetDirectories(Path.Combine(docs, "features")).Select(d => Path.Combine(d, "proofs")).Where(Directory.Exists).SelectMany(Directory.GetFiles).ToArray();
         var models = Directory.GetFiles(Path.Combine(docs, "models"), "*.json");
         Assert.True(proofs.Length > 0 && models.Length > 0);
         foreach (var f in proofs) Same<ProofEntry>(f);

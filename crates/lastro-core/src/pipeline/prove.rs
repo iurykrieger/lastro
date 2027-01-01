@@ -3,7 +3,7 @@
 
 use super::derive::{is_machine, machine_clause, plan_of};
 use super::proposal::{forward_intents, is_approved, list_as, live_changes, passed_proofs, with_status};
-use super::{refuse, Fail};
+use super::{ids as names, refuse, Fail};
 use crate::chart;
 use crate::js::{canonical, json, Get, Set, J};
 use crate::lsl::Env;
@@ -17,7 +17,7 @@ pub type Listed<'a> = (&'a J, &'static str);
 /// The proofs of a proposal's run: its own, every feature's (one that fails is a regression) and the ones it replaces,
 /// which run only to note the ones that still pass.
 pub fn listed<'a>(p: &'a J, features: &'a [J]) -> Fail<Vec<Listed<'a>>> {
-    let id = p.s("id");
+    let id = p.s("slug");
     if !is_approved(p) {
         return refuse(&[format!("{id} is not approved")]);
     }
@@ -25,7 +25,7 @@ pub fn listed<'a>(p: &'a J, features: &'a [J]) -> Fail<Vec<Listed<'a>>> {
         return refuse(&[format!("{id} has no proofs: run derive first")]);
     }
     let gone = p.strs("supersedes");
-    let superseded = |x: &J| gone.iter().any(|g| g == x.s("id"));
+    let superseded = |x: &J| gone.iter().any(|g| g == x.s("slug"));
     let removed: Vec<&str> = live_changes(p).iter().filter(|c| c.s("change") == "remove").map(|c| c.s("feature")).collect();
     let existing = || features.iter().flat_map(passed_proofs);
     let mut set: Vec<Listed> = p.list("proofs").iter().map(|x| (x, "proposal")).collect();
@@ -41,7 +41,7 @@ pub fn regressions(features: &[J]) -> Vec<Listed<'_>> {
 
 /// The outcome of one proof in a run.
 pub fn outcome((x, role): Listed, r: &J, reused_from: &J) -> J {
-    json!({ "proof": x["id"], "feature": x["feature"] })
+    json!({ "proof": x["slug"], "feature": x["feature"] })
         .with_if(x.filled("intent"), "intent", x.at("intent").clone())
         .with("role", role)
         .with("verdict", r["verdict"].clone())
@@ -90,12 +90,12 @@ pub fn work(set: &[Listed], models: &J, subjects: &[String]) -> Work {
     w
 }
 
-/// Every proof of a feature, or one, by id: what a test of the application checks.
+/// Every proof of a feature, or one, by id or slug: what a test of the application checks.
 pub fn asked<'a>(id: &str, features: &'a [J]) -> Fail<Vec<Listed<'a>>> {
     let all = |f: &'a J| f.list("proofs").iter().map(|x| (x, "feature"));
-    let set: Vec<Listed> = match features.iter().find(|f| f.s("id") == id) {
+    let set: Vec<Listed> = match names::find(features, "feature", id) {
         Some(f) => all(f).collect(),
-        None => features.iter().flat_map(all).filter(|(x, _)| x.s("id") == id).collect(),
+        None => names::find(features.iter().flat_map(|f| f.list("proofs")), "proof", id).map(|x| (x, "feature")).into_iter().collect(),
     };
     if set.is_empty() { Err(format!("{id} is not a proof of this workspace, nor a feature with proofs")) } else { Ok(set) }
 }
@@ -140,13 +140,13 @@ impl Pair {
         let mut pair = Pair { outcomes: vec![], machine: None, chart: None, plan: None };
         let machine: Vec<&&J> = proofs.iter().filter(|x| x.at("check").s("kind") == "machine").collect();
         if !machine.is_empty() && !is_machine(model) {
-            pair.outcomes = machine.iter().map(|x| not_run(format!("model {name} is not a state machine")).with("proof", x["id"].clone())).collect();
+            pair.outcomes = machine.iter().map(|x| not_run(format!("model {name} is not a state machine")).with("proof", x["slug"].clone())).collect();
         } else if !machine.is_empty() {
             let m: MachineModel = serde_json::from_value(model.clone()).map_err(bad)?;
             let mut clauses: Vec<MachineClause> = vec![];
             for x in machine {
-                let c = machine_clause(x.s("id"), x.at("check")).with_if(x.filled("lean"), "lean", x.at("lean").clone());
-                clauses.push(serde_json::from_value(c).map_err(|e| format!("{}: {e}", x.s("id")))?);
+                let c = machine_clause(x.s("slug"), x.at("check")).with_if(x.filled("lean"), "lean", x.at("lean").clone());
+                clauses.push(serde_json::from_value(c).map_err(|e| format!("{}: {e}", x.s("slug")))?);
             }
             let shown: Vec<MachineClause> = clauses.iter().filter(|c| drawn.contains(&c.id)).cloned().collect();
             pair.chart = (!shown.is_empty()).then(|| (m.clone(), shown));
@@ -267,8 +267,8 @@ fn unproved_after(p: &J, features: &[J]) -> Vec<String> {
     let gone = p.strs("supersedes");
     let changes = live_changes(p);
     let of = |f: &str| p.list("proofs").iter().any(|x| x.s("feature") == f);
-    let change = |f: &J| changes.iter().find(|c| c["feature"] == f["id"]).map_or("", |c| c.s("change"));
-    let kept = features.iter().filter(|f| change(f) != "remove" && !of(f.s("id")) && passed_proofs(f).all(|x| gone.iter().any(|g| g == x.s("id")))).map(|f| f.s("id"));
+    let change = |f: &J| changes.iter().find(|c| c["feature"] == f["slug"]).map_or("", |c| c.s("change"));
+    let kept = features.iter().filter(|f| change(f) != "remove" && !of(f.s("slug")) && passed_proofs(f).all(|x| gone.iter().any(|g| g == x.s("slug")))).map(|f| f.s("slug"));
     let added = changes.iter().filter(|c| c.s("change") == "add" && !of(c.s("feature"))).map(|c| c.s("feature"));
     kept.chain(added).map(String::from).collect()
 }
@@ -288,7 +288,7 @@ pub fn finish(p: &J, features: &[J], outcomes: Vec<J>, charts: J) -> J {
         }
     }
     for x in list_as(&mut next, "proofs") {
-        if let Some(r) = own.iter().find(|r| r["proof"] == x["id"]) {
+        if let Some(r) = own.iter().find(|r| r["proof"] == x["slug"]) {
             settle(x, r);
         }
     }
@@ -305,7 +305,7 @@ pub fn finish(p: &J, features: &[J], outcomes: Vec<J>, charts: J) -> J {
 /// The run of every feature's passed proofs alone.
 pub fn regress(features: &[J], outcomes: Vec<J>) -> J {
     let broken = ids(&outcomes, "regression", false);
-    let unproved: Vec<&str> = features.iter().filter(|f| passed_proofs(f).next().is_none()).map(|f| f.s("id")).collect();
+    let unproved: Vec<&str> = features.iter().filter(|f| passed_proofs(f).next().is_none()).map(|f| f.s("slug")).collect();
     json!({ "ok": broken.is_empty(), "outcomes": outcomes, "regressions": broken, "notRun": not_run_ids(&outcomes), "replacedStillPass": [], "unproved": unproved })
 }
 
@@ -326,14 +326,14 @@ pub fn features_after(features: &[J], outcomes: Vec<J>) -> J {
             continue;
         }
         for x in list_as(f, "proofs").filter(|x| x.s("status") != "passed") {
-            if let Some(r) = outcomes.iter().find(|r| r["proof"] == x["id"]) {
+            if let Some(r) = outcomes.iter().find(|r| r["proof"] == x["slug"]) {
                 settle(x, r);
             }
         }
         changed.push(f.clone());
     }
     let (failed, broken) = (ids(&outcomes, "feature", false), ids(&outcomes, "regression", false));
-    let unproved: Vec<&str> = after.iter().filter(|f| passed_proofs(f).next().is_none()).map(|f| f.s("id")).collect();
+    let unproved: Vec<&str> = after.iter().filter(|f| passed_proofs(f).next().is_none()).map(|f| f.s("slug")).collect();
     let not_run = not_run_ids(&outcomes);
     let run = json!({ "ok": failed.is_empty() && broken.is_empty(), "outcomes": outcomes, "failed": failed, "regressions": broken, "notRun": not_run, "unproved": unproved });
     let run = run.with_if(!failed.is_empty(), "note", FEATURE_NOTE);

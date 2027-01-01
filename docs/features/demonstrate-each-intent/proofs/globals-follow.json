@@ -1,0 +1,43 @@
+{
+  "id": "PRF636",
+  "slug": "globals-follow",
+  "name": "A global vem depois das intents",
+  "description": "Com a demonstração da intent pronta, cada feature afetada recebe a sua global.",
+  "intent": "one-intent-per-decision.I5",
+  "model": "od_demo",
+  "subject": "od_demo",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.built"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.globals"
+        },
+        {
+          "var": "in.features"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "espera pelas intents que a afetam",
+    "a demonstração global de uma feature"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

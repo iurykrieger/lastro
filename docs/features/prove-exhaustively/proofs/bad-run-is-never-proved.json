@@ -1,0 +1,66 @@
+{
+  "id": "PRF247",
+  "slug": "bad-run-is-never-proved",
+  "name": "Uma entrada que falha nunca vira prova",
+  "description": "Em cláusulas, cenários e máquinas de estados, um erro ou uma saída fora do domínio viola a prova, e a nota diz o que aconteceu.",
+  "intent": "motor-unico-em-rust.I2",
+  "model": "engine_bad_run",
+  "subject": "engine_bad_run",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.run"
+        },
+        {
+          "const": "throws"
+        },
+        {
+          "const": "out-of-domain"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.verdict"
+            },
+            {
+              "const": "violated"
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.saysWhat"
+            },
+            {
+              "const": true
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Se o código lança um erro ou devolve uma saída fora do domínio",
+    "a prova é violada",
+    "com essa entrada como contraexemplo"
+  ],
+  "replaces": [
+    "invalid-runs-noted"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

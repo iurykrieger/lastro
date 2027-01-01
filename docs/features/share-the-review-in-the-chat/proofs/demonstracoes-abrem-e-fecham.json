@@ -1,0 +1,23 @@
+{
+  "id": "PRF727",
+  "slug": "demonstracoes-abrem-e-fecham",
+  "name": "As demonstrações abrem e fecham",
+  "description": "Cada demonstração é uma linha com o seu nome, que o leitor abre e fecha, qualquer que seja o tipo.",
+  "intent": "review-from-the-chat.I1",
+  "model": "share_document",
+  "subject": "share_document",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "var": "out.collapsed"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "as demonstrações em imagens que o leitor abre e fecha"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

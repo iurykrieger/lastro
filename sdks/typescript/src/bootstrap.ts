@@ -157,8 +157,8 @@ export interface SurveyOut {
 }
 
 export interface SurveyInput {
-  /** The proposal's id; without one, `P-<slug>` from the survey's slug. */
-  id?: string;
+  /** The proposal's slug; without one, the survey's. */
+  slug?: string;
   digest: RepoDigest;
   submittedBy: string;
   features: Feature[];

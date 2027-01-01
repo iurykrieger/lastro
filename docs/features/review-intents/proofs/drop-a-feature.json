@@ -1,0 +1,68 @@
+{
+  "id": "PRF633",
+  "slug": "drop-a-feature",
+  "name": "Corrigir pode tirar uma feature",
+  "description": "Corrigir a intent tirando uma feature a deixa com as demais.",
+  "intent": "one-intent-per-decision.I2",
+  "model": "od_review",
+  "subject": "od_review",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "in.action"
+            },
+            {
+              "const": "drop"
+            }
+          ]
+        },
+        {
+          "op": "ge",
+          "args": [
+            {
+              "var": "in.features"
+            },
+            {
+              "const": 2
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.affects"
+        },
+        {
+          "op": "sub",
+          "args": [
+            {
+              "var": "in.features"
+            },
+            {
+              "const": 1
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "corrigir pode também tirar uma feature da lista",
+    "uma feature da lista",
+    "tirar uma feature da lista"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

@@ -1,0 +1,23 @@
+{
+  "id": "PRF741",
+  "slug": "servidor-so-em-127-0-0-1",
+  "name": "O servidor atende só em 127.0.0.1",
+  "description": "Com ou sem endereço configurado, o servidor escuta só em 127.0.0.1.",
+  "intent": "review-from-the-chat.I2",
+  "model": "share_links",
+  "subject": "share_links",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "var": "out.loopback"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "O servidor continua atendendo só em 127.0.0.1"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

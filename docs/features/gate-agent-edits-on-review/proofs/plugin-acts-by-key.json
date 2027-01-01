@@ -1,0 +1,132 @@
+{
+  "id": "PRF597",
+  "slug": "plugin-acts-by-key",
+  "name": "O plugin age pela chave plugin",
+  "description": "O plugin só age com a chave plugin sem enabled false, e lê dela as opções com os padrões de antes.",
+  "intent": "essential-config-in-lastro-yaml.I14",
+  "model": "plugin_activation",
+  "subject": "plugin_activation",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.active"
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.pluginKey"
+                },
+                {
+                  "const": "present"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.pluginKey"
+                    },
+                    {
+                      "const": "present"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.maxIterations"
+                    },
+                    {
+                      "const": "absent"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.maxIterations"
+                },
+                {
+                  "const": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.pluginKey"
+                    },
+                    {
+                      "const": "present"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.maxIterations"
+                    },
+                    {
+                      "const": "three"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.maxIterations"
+                },
+                {
+                  "const": 3
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "só age num projeto cujo `.lastro.yaml` tem a chave `plugin`, sem `enabled: false`",
+    "com os mesmos nomes e padrões de antes",
+    "lê dela as suas opções"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

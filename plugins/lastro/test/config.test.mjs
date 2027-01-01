@@ -1,4 +1,4 @@
-// .lastro.yaml in the plugin (P-essential-config-in-lastro-yaml): the enforcement level drives Stop and the gate,
+// .lastro.yaml in the plugin (essential-config-in-lastro-yaml): the enforcement level drives Stop and the gate,
 // and the vendored YAML reader reads the file as the engine does.
 import { test } from "node:test";
 import assert from "node:assert/strict";

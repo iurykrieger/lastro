@@ -1,0 +1,30 @@
+{
+  "name": "id_address",
+  "inputs": {
+    "page": {
+      "type": "enum",
+      "values": [
+        "proposal",
+        "feature",
+        "intent",
+        "proof"
+      ]
+    },
+    "form": {
+      "type": "enum",
+      "values": [
+        "id",
+        "slug",
+        "old-prefixed"
+      ]
+    }
+  },
+  "outputs": {
+    "samePage": {
+      "type": "bool"
+    },
+    "linkUsesSlug": {
+      "type": "bool"
+    }
+  }
+}

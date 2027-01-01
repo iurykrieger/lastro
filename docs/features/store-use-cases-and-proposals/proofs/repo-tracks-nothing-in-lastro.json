@@ -1,0 +1,46 @@
+{
+  "id": "PRF296",
+  "slug": "repo-tracks-nothing-in-lastro",
+  "name": "Nada versionado em .lastro/",
+  "description": "Este repositório está no formato novo: nada versionado em .lastro/.",
+  "intent": "essential-config-in-lastro-yaml.I17",
+  "model": "repo_config",
+  "subject": "repo_config",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.part"
+        },
+        {
+          "const": "lastro-untracked"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.holds"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "nenhum arquivo versionado em `.lastro/`",
+    "nenhum arquivo versionado em `.lastro/`"
+  ],
+  "replaces": [
+    "repo-tracks-only-config-in-lastro"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

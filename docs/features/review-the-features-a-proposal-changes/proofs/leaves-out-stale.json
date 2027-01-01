@@ -1,0 +1,43 @@
+{
+  "id": "PRF641",
+  "slug": "leaves-out-stale",
+  "name": "As de uma feature desatualizada ficam de fora",
+  "description": "Uma intent assim nunca entra na aprovação de uma vez.",
+  "intent": "approve-everything-at-once.I2",
+  "model": "aa_batch",
+  "subject": "aa_batch",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.stale"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.approves"
+        },
+        {
+          "const": false
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "as de uma feature com o texto desatualizado",
+    "deixa de fora"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

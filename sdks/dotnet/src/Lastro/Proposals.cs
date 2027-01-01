@@ -47,7 +47,8 @@ public sealed class ProofCheck
 /// <summary>A deterministic check of one intent. Once it passes and its proposal is applied, it belongs to its feature.</summary>
 public sealed class ProofEntry
 {
-    public string Id { get; set; } = "";
+    /// <summary>A letter and a number (<c>PRF412</c>), given when it is first written; no reference and no hash has it.</summary>
+    public string? Id { get; set; }
     public string Slug { get; set; } = "";
     public string Name { get; set; } = "";
     public string Description { get; set; } = "";
@@ -77,7 +78,8 @@ public sealed class ProofEntry
 /// <summary>One thing the application does, as the code implements it, with the proofs that keep it working.</summary>
 public sealed class Feature
 {
-    public string Id { get; set; } = "";
+    /// <summary>A letter and a number (<c>F81</c>), given when it is first written; no reference and no hash has it.</summary>
+    public string? Id { get; set; }
     public string Slug { get; set; } = "";
     public string Name { get; set; } = "";
     public string Description { get; set; } = "";
@@ -310,7 +312,8 @@ public sealed class ProblemStatement
 public sealed class Proposal
 {
     public string Lastro { get; set; } = "proposal/v1";
-    public string Id { get; set; } = "";
+    /// <summary>A letter and a number (<c>P12</c>), given when it is first written; no reference and no hash has it.</summary>
+    public string? Id { get; set; }
     public string Slug { get; set; } = "";
     public string Name { get; set; } = "";
     public string Description { get; set; } = "";
@@ -354,6 +357,8 @@ public sealed class Proposal
     public List<ChatAnswer>? ChatAnswers { get; set; }
     /// <summary>Where <c>lastro share</c> had its document published, to update it there. Outside the reviewed core.</summary>
     public PublishedDocument? Document { get; set; }
+    /// <summary>The branch it is worked on, when it is not the main one. Outside the reviewed core.</summary>
+    public string? Branch { get; set; }
     /// <summary>The pull requests that carry its work, in stack order (<c>lastro link</c>). Outside the reviewed core.</summary>
     public List<PullRequestLink>? PullRequests { get; set; }
     /// <summary>Every extraction since it left draft, oldest first. Outside the reviewed core.</summary>
@@ -383,8 +388,8 @@ public sealed class ProposalException(IReadOnlyList<string> problems) : Exceptio
 
 /// <summary>The input of a proposal's extraction.</summary>
 /// <remarks><paramref name="Models"/> are the models views may name; <paramref name="Warnings"/>, when given, receives one line per dropped view.</remarks>
-/// <remarks>An empty <paramref name="Id"/> is <c>P-&lt;slug&gt;</c> from the answer's slug.</remarks>
-public sealed record ProposeInput(string Id, string Prose, string SubmittedBy, IReadOnlyList<Feature> Features, ProposalPolicy Policy, Proposal? Previous = null,
+/// <remarks>An empty <paramref name="Slug"/> is the answer's.</remarks>
+public sealed record ProposeInput(string Slug, string Prose, string SubmittedBy, IReadOnlyList<Feature> Features, ProposalPolicy Policy, Proposal? Previous = null,
     IReadOnlyDictionary<string, Model>? Models = null, List<string>? Warnings = null);
 
 /// <summary>What proofs may name: the declared models (in config order) and subjects.</summary>
@@ -401,20 +406,21 @@ public static partial class Proposals
 {
     public static readonly string[] ChangeKinds = ["add", "modify", "remove"];
 
-    /// <summary>A feature's id: its type prefix and its slug (<c>F-extract-intents</c>). Ids carry no number.</summary>
-    public static string FeatureIdOf(string slug) => $"F-{slug}";
+    /// <summary>Whether the text is an id: <c>P12</c>, <c>F81</c>, <c>PRF412</c>.</summary>
+    public static bool IsId(string text) => EngineProcess.Call<bool>("isId", text);
 
-    /// <summary>A proposal's id: <c>P-&lt;proposal-slug&gt;</c>.</summary>
-    public static string ProposalIdOf(string slug) => $"P-{slug}";
+    /// <summary>
+    /// The proposal, feature or proof (the kind) a person names by its slug, its id in any case, or its old prefixed id
+    /// (<c>P-&lt;slug&gt;</c>, <c>F-&lt;slug&gt;</c>); null when there is none.
+    /// </summary>
+    public static T? ItemOf<T>(IReadOnlyList<T> items, string kind, string text) where T : class =>
+        EngineProcess.Call<T?>("itemOf", items, kind, text);
 
-    /// <summary>A proof's id: its slug and the feature it guards, <c>P-&lt;proof-slug&gt;.F-&lt;feature-slug&gt;</c>.</summary>
-    public static string ProofIdOf(string slug, string feature) => $"P-{slug}.{feature}";
+    /// <summary>A proposal written before ids had numbers, as it is written now, its approval as valid as it was.</summary>
+    public static Proposal Modern(JsonNode p) => EngineProcess.Call<Proposal>("modernProposal", p);
 
-    /// <summary>The slug inside a prefixed id (<c>F-extract-intents</c> -> <c>extract-intents</c>).</summary>
-    public static string SlugOfId(string id) => Regex.Replace(id, "^[A-Z]-", "");
-
-    /// <summary>A proof's file name in its feature's proofs/: <c>&lt;proof-id&gt;.json</c>.</summary>
-    public static string FileNameOf(string id) => $"{id}.json";
+    /// <summary>A proof's file name in its feature's proofs/: <c>&lt;slug&gt;.json</c>.</summary>
+    public static string FileNameOf(string slug) => $"{slug}.json";
 
     /// <summary>sha256 over the canonical features without their proofs: what the prose was read against.</summary>
     public static string BaselineOf(IEnumerable<Feature> features) =>
@@ -427,14 +433,10 @@ public static partial class Proposals
     /// <summary>Builds a proposal from the extract step's answer. Throws <see cref="ProposalException"/> with every problem found.</summary>
     public static Proposal FromExtraction(ProposeInput input, JsonNode? answer)
     {
-        var r = EngineProcess.Call<JsonObject>("proposalFromExtraction", new { id = input.Id == "" ? null : input.Id, input.Prose, input.SubmittedBy, input.Features, input.Policy, input.Models }, answer);
+        var r = EngineProcess.Call<JsonObject>("proposalFromExtraction", new { slug = input.Slug == "" ? null : input.Slug, input.Prose, input.SubmittedBy, input.Features, input.Policy, input.Models }, answer);
         input.Warnings?.AddRange(LastroJson.FromNode<List<string>>(r["warnings"]));
         return LastroJson.FromNode<Proposal>(r["proposal"]);
     }
-
-    /// <summary>The slug of the feature an intent changes (ids of added features are reserved again on every extraction; slugs are stable).</summary>
-    public static string FeatureSlugOf(Proposal p, string feature) =>
-        EngineProcess.Call<string>("featureSlugOf", p, feature);
 
     /// <summary>
     /// Carries a previous review over to a fresh extraction of edited prose, like a pull request keeps the

@@ -1,0 +1,49 @@
+{
+  "id": "PRF871",
+  "slug": "decisions-tab-tests",
+  "name": "A aba Decisões tem seus testes",
+  "description": "Existem os testes Playwright da aba com o selo e o topo, da resposta e da sua mudança no cartão, e da ausência da aba sem decisões.",
+  "intent": "aba-de-decisoes-e-pendencias.I1",
+  "model": "dt_ui_tests",
+  "subject": "dt_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "tab-and-badge"
+        },
+        {
+          "const": "answer-and-change"
+        },
+        {
+          "const": "no-decisions"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "traz um cartão por decisão, onde se responde e se muda a resposta",
+    "diz no topo que elas dependem do revisor"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

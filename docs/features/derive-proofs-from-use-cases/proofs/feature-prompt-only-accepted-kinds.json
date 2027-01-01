@@ -1,0 +1,46 @@
+{
+  "id": "PRF815",
+  "slug": "feature-prompt-only-accepted-kinds",
+  "name": "O prompt das features fala só de clause e scenario",
+  "description": "Sem provas de propriedade nem cenários dirigidos, e igual em Go e .NET.",
+  "intent": "instrucoes-dizem-o-que-o-lastro-faz.I6",
+  "model": "agent_instructions",
+  "subject": "agent_instructions",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.fact"
+        },
+        {
+          "const": "feature-prompt-kinds"
+        },
+        {
+          "const": "feature-prompt-every-sdk"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.holds"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "O prompt que deriva provas das features estabelecidas",
+    "fala só dos tipos que a resposta aceita, clause e scenario, sem citar provas de propriedade nem cenários dirigidos"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

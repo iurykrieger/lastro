@@ -1,0 +1,22 @@
+{
+  "id": "PRF767",
+  "slug": "summary-is-local",
+  "name": "O resumo é um arquivo local",
+  "description": "O resumo fica em .lastro/proposals/, ao lado do registro da proposta.",
+  "intent": "summary-instead-of-receipt.I1",
+  "model": "su_files",
+  "subject": "su_files",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "var": "out.local"
+    },
+    "assumptions": []
+  },
+  "because": [
+    "em P-<slug>.summary.md"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

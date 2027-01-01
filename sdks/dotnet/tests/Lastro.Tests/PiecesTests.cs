@@ -38,7 +38,7 @@ public class PiecesTests
         Attempt(pieces, "notation", () => Notation.Render(LastroJson.FromNode<ProofEntry>(f["proof"]), model).Text);
         Attempt(pieces, "instructions", () => LlmPrompts.Instructions("derive"));
         foreach (var (name, c) in f["constructs"]!.AsObject())
-            Attempt(notation, name, () => Notation.Render("P-" + name, "lsl", LastroJson.FromNode<ProofCheck>(c!["check"]), null, LastroJson.FromNode<Model>(c["model"])).Text);
+            Attempt(notation, name, () => Notation.Render(name, "lsl", LastroJson.FromNode<ProofCheck>(c!["check"]), null, LastroJson.FromNode<Model>(c["model"])).Text);
 
         if (Environment.GetEnvironmentVariable("LASTRO_OBSERVE") is { Length: > 0 } to)
         {

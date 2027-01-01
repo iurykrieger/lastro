@@ -1,0 +1,54 @@
+{
+  "id": "PRF602",
+  "slug": "rewrite-without-name-keeps",
+  "name": "Reescrever sem nome não muda nada",
+  "description": "Reescrever só a descrição não muda o nome nem o renamedFrom.",
+  "intent": "show-feature-renames-in-review.I4",
+  "model": "rewrite_rename",
+  "subject": "rewrite_rename",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.newName"
+        },
+        {
+          "const": "none"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.nameChanged"
+            }
+          ]
+        },
+        {
+          "op": "not",
+          "args": [
+            {
+              "var": "out.renamedFrom"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "reescrever só a descrição, sem nome",
+    "não mexe no nome",
+    "nem no renamedFrom"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

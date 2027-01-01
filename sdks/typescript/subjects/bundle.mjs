@@ -1,4 +1,4 @@
-// Carrying a proposal between machines (P-carry-proposal-between-machines) as subjects Lastro can prove: each export
+// Carrying a proposal between machines (carry-proposal-between-machines) as subjects Lastro can prove: each export
 // takes a model's inputs (docs/models/M-bundle_*.json), builds a workspace in a temporary folder and runs the real
 // `lastro export` and `lastro import` through the CLI's main (dist/, so build it first with `npm run build -w lastro`).
 import { spawnSync } from "node:child_process";
@@ -12,8 +12,8 @@ import { sha256Hex } from "../dist/src/sha256.js";
 import { otherCli, runTool } from "./toolchain.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
-const ID = "P-ship";
-const SNAP = `docs/${ID}/F-fee/I-01/before/examples-fee.json`;
+const ID = "ship";
+const SNAP = `docs/${ID}/fee/I1/before/examples-fee.json`;
 
 /** An approved proposal (or an open one) with a snapshot, a last run, its logs and summary, in `<repo>/.lastro`. */
 async function source(approval = "approved", snapshot = "ok") {
@@ -25,11 +25,11 @@ async function source(approval = "approved", snapshot = "ok") {
     intents: [{ slug: "free", name: "Free", description: "Orders over 100 ship free.", change: "add", feature: "fee", provability: "formal", beyondProofReason: "none", quote: "Orders over 100 ship free.", replaces: [] }],
     features: [{ slug: "fee", change: "add", name: "Fee", after: "Orders over 100 ship free." }],
   };
-  let p = Lastro.proposalFromExtraction({ id: ID, prose: "Orders over 100 ship free.", submittedBy: "ana", features: [], policy: { approvals: 1, submitterCanApprove: true } }, out);
+  let p = Lastro.proposalFromExtraction({ slug: ID, prose: "Orders over 100 ship free.", submittedBy: "ana", features: [], policy: { approvals: 1, submitterCanApprove: true } }, out);
   if (approval !== "open") p = Lastro.approveProposal(Lastro.reviewProposal(p, "ana").approveAll().done(), []);
   if (approval === "forged") p = { ...p, hash: "sha256:" + "0".repeat(64) };
   const bytes = Buffer.from('{\r\n  "fee": 0\r\n}\r\n');
-  p = { ...p, snapshots: [{ side: "before", kind: "examples", feature: "F-fee", intent: `${ID}.I-01`, path: SNAP, sha256: sha256Hex(bytes) }], lastRun: { ok: false, outcomes: [], regressions: [], replacedStillPass: [], unproved: [] } };
+  p = { ...p, snapshots: [{ side: "before", kind: "examples", feature: "fee", intent: `${ID}.I1`, path: SNAP, sha256: sha256Hex(bytes) }], lastRun: { ok: false, outcomes: [], regressions: [], replacedStillPass: [], unproved: [] } };
   const put = (rel, content) => {
     mkdirSync(dirname(join(dir, rel)), { recursive: true });
     writeFileSync(join(dir, rel), content);
@@ -68,10 +68,10 @@ export async function bundleExport({ snapshot, stray }) {
       writeFileSync(join(dir, "llm", "extract-1.request.json"), "{}");
     }
     if (stray === "docs") {
-      mkdirSync(join(dir, "docs", "P-other"), { recursive: true });
-      writeFileSync(join(dir, "docs", "P-other", "x.json"), "{}");
+      mkdirSync(join(dir, "docs", "other"), { recursive: true });
+      writeFileSync(join(dir, "docs", "other", "x.json"), "{}");
       mkdirSync(join(repo, "docs", "features", "fee"), { recursive: true });
-      writeFileSync(join(repo, "docs", "proposals", "P-other.md"), "# Other\n");
+      writeFileSync(join(repo, "docs", "proposals", "other.md"), "# Other\n");
     }
     const out1 = join(repo, "a.lastro-bundle.json");
     const r = await main(["export", ID, "--dir", dir, "--out", out1]);
@@ -120,7 +120,7 @@ export async function bundleImport({ tamper, path, approval, baseline, local, fo
     await main(["init", "--dir", to]);
     if (baseline === "changed") {
       mkdirSync(join(target, "docs", "features", "fee"), { recursive: true });
-      writeFileSync(join(target, "docs", "features", "fee", "F-fee.json"), JSON.stringify({ id: "F-fee", slug: "fee", name: "Fee", description: "Shipping costs 10.", history: [] }));
+      writeFileSync(join(target, "docs", "features", "fee", "fee.json"), JSON.stringify({ slug: "fee", name: "Fee", description: "Shipping costs 10.", history: [] }));
     }
     const write = (name, bundle) => {
       const f = join(target, name);

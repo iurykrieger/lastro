@@ -207,7 +207,7 @@ export function behaviorOf(p: Proposal, it: ProposalIntent, features: Feature[],
 
   // A modified feature with a model: the same picture before and after, side by side.
   for (const a of affectsOf(it)) {
-    const u = features.find((x) => x.id === a.feature);
+    const u = features.find((x) => x.slug === a.feature);
     if (a.change !== "modify" || !u || !own.length) continue;
     const retired = new Set(
       p.supersedes.length ? p.supersedes : p.intents.flatMap((i) => (i.status === "approved" || i.status === "amended" ? affectsOf(i).flatMap((x) => x.replaces.map((r) => r.proof)) : [])),
@@ -215,9 +215,9 @@ export function behaviorOf(p: Proposal, it: ProposalIntent, features: Feature[],
     for (const name of byModel.keys()) {
       const before = u.proofs.filter((x) => x.model === name && x.status === "passed").filter(isClause);
       if (!before.length) continue;
-      const after = [...before.filter((x) => !retired.has(x.id)), ...p.proofs.filter((x) => x.feature === u.id && x.model === name).filter(isClause)];
-      draw(`${u.id}:${name}:before`, `${u.name}: before`, models[name], before);
-      draw(`${u.id}:${name}:after`, `${u.name}: after`, models[name], after);
+      const after = [...before.filter((x) => !retired.has(x.slug)), ...p.proofs.filter((x) => x.feature === u.slug && x.model === name).filter(isClause)];
+      draw(`${u.slug}:${name}:before`, `${u.name}: before`, models[name], before);
+      draw(`${u.slug}:${name}:after`, `${u.name}: after`, models[name], after);
     }
   }
 

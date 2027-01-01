@@ -1,0 +1,83 @@
+{
+  "id": "PRF852",
+  "slug": "passes-only-when-proved-or-evidenced",
+  "name": "O teste passa só quando a prova passa",
+  "description": "Nos três SDKs, por prova ou por feature, o teste passa quando tudo é provado ou evidenciado, e nenhum arquivo muda.",
+  "intent": "motor-unico-em-rust.I12",
+  "model": "app_test",
+  "subject": "app_test",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "iff",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.passes"
+                },
+                {
+                  "const": true
+                }
+              ]
+            },
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "neq",
+                  "args": [
+                    {
+                      "var": "in.asks"
+                    },
+                    {
+                      "const": "unknown"
+                    }
+                  ]
+                },
+                {
+                  "op": "in",
+                  "args": [
+                    {
+                      "var": "in.result"
+                    },
+                    {
+                      "const": "proved"
+                    },
+                    {
+                      "const": "evidenced"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.filesChanged"
+            },
+            {
+              "const": false
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Ele passa quando a prova é provada ou evidenciada",
+    "Nenhum arquivo do Lastro muda"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

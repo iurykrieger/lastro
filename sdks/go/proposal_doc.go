@@ -1,6 +1,6 @@
 package lastro
 
-// GeneratedMark is the line that starts the generated part of a proposal's Markdown (docs/proposals/P-<slug>.md).
+// GeneratedMark is the line that starts the generated part of a proposal's Markdown (docs/proposals/<slug>.md).
 // Everything above it is the prose, as written.
 const GeneratedMark = "<!-- lastro: generated below from the proposal; edit the prose above -->"
 

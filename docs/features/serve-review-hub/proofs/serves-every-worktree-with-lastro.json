@@ -1,0 +1,116 @@
+{
+  "id": "PRF607",
+  "slug": "serves-every-worktree-with-lastro",
+  "name": "Atende toda worktree com .lastro/, inclusive as novas",
+  "description": "O servidor persistente atende exatamente o checkout principal e as worktrees com .lastro/, inclusive uma criada depois que ele subiu, e deixa de atender uma removida.",
+  "intent": "persistent-review-server.I2",
+  "model": "hub_worktrees",
+  "subject": "hub_worktrees",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.served"
+            },
+            {
+              "op": "or",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.folder"
+                    },
+                    {
+                      "const": "main-checkout"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.folder"
+                    },
+                    {
+                      "const": "worktree"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.folder"
+                    },
+                    {
+                      "const": "added-after-start"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.folder"
+                },
+                {
+                  "const": "added-after-start"
+                }
+              ]
+            },
+            {
+              "var": "out.served"
+            }
+          ]
+        },
+        {
+          "op": "implies",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.folder"
+                },
+                {
+                  "const": "removed-after-start"
+                }
+              ]
+            },
+            {
+              "op": "not",
+              "args": [
+                {
+                  "var": "out.served"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "atende todas as worktrees git do repositório, o checkout principal incluído, que têm um workspace .lastro/",
+    "uma worktree criada depois aparece sem reiniciar",
+    "uma removida some"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

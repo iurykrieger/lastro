@@ -503,17 +503,17 @@
       }
     ],
     "warnings": [
-      "P-001.I-01: dropped view 9 (\"A pie\"): unknown kind \"pie\"",
-      "P-001.I-01: dropped view 10 (\"Unknown field\"): unknown field \"discount\" in model \"shipping_fee\"",
-      "P-001.I-01: dropped view 11 (\"Unknown block\"): unknown block \"carousel\"",
-      "P-001.I-01: dropped view 12 (\"Bad parent\"): unknown mark \"moved\"; duplicate block id \"x\"; block \"x\" names unknown parent \"y\"; block \"x\" names unknown parent \"x\"",
-      "P-001.I-01: dropped view 13 (\"Dangling edge\"): edge cart -> paid names unknown node \"paid\"",
-      "P-001.I-01: dropped view 14 (\"h\"): a heatmap needs exactly 3 fields",
-      "P-001.I-01: dropped view 15 (\"l\"): row 1 has 1 values for 2 fields",
-      "P-001.I-01: dropped view 16 (\"Other model\"): unknown model \"billing\"",
-      "P-001.I-01: dropped view 17: a view needs a title; duplicate field; a field needs a name",
-      "P-001.I-01: dropped view 18 (\"Empty\"): a graph needs nodes",
-      "P-001.I-01: dropped view 19 (\"No fields\"): a table needs at least 1 field"
+      "shipping-fee.I1: dropped view 9 (\"A pie\"): unknown kind \"pie\"",
+      "shipping-fee.I1: dropped view 10 (\"Unknown field\"): unknown field \"discount\" in model \"shipping_fee\"",
+      "shipping-fee.I1: dropped view 11 (\"Unknown block\"): unknown block \"carousel\"",
+      "shipping-fee.I1: dropped view 12 (\"Bad parent\"): unknown mark \"moved\"; duplicate block id \"x\"; block \"x\" names unknown parent \"y\"; block \"x\" names unknown parent \"x\"",
+      "shipping-fee.I1: dropped view 13 (\"Dangling edge\"): edge cart -> paid names unknown node \"paid\"",
+      "shipping-fee.I1: dropped view 14 (\"h\"): a heatmap needs exactly 3 fields",
+      "shipping-fee.I1: dropped view 15 (\"l\"): row 1 has 1 values for 2 fields",
+      "shipping-fee.I1: dropped view 16 (\"Other model\"): unknown model \"billing\"",
+      "shipping-fee.I1: dropped view 17: a view needs a title; duplicate field; a field needs a name",
+      "shipping-fee.I1: dropped view 18 (\"Empty\"): a graph needs nodes",
+      "shipping-fee.I1: dropped view 19 (\"No fields\"): a table needs at least 1 field"
     ],
     "hash": "sha256:30db97e59b6fff107c320ffd1a209caea0fd98c56f1e155a1965a602bf356873"
   }

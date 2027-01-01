@@ -1,0 +1,42 @@
+{
+  "name": "id_in_proposal",
+  "inputs": {
+    "what": {
+      "type": "enum",
+      "values": [
+        "intent",
+        "decision"
+      ]
+    },
+    "position": {
+      "type": "int",
+      "min": 1,
+      "max": 12
+    },
+    "place": {
+      "type": "enum",
+      "values": [
+        "inside",
+        "outside"
+      ]
+    }
+  },
+  "outputs": {
+    "letter": {
+      "type": "enum",
+      "values": [
+        "I",
+        "D",
+        "other"
+      ]
+    },
+    "number": {
+      "type": "int",
+      "min": 0,
+      "max": 12
+    },
+    "citesProposal": {
+      "type": "bool"
+    }
+  }
+}

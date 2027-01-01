@@ -1,0 +1,42 @@
+{
+  "id": "PRF752",
+  "slug": "correct-in-the-app-tests",
+  "name": "Corrigir no app tem teste",
+  "description": "O teste Playwright que corrige a frase na aba Resumo e confere que as aprovações não mudam existe.",
+  "intent": "summary-instead-of-receipt.I4",
+  "model": "su_ui_tests",
+  "subject": "su_ui_tests",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "in",
+      "args": [
+        {
+          "var": "in.test"
+        },
+        {
+          "const": "correct-problem"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.present"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "O revisor corrige a frase do problema no app",
+    "O revisor corrige a frase do problema no app"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal"
+}

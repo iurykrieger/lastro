@@ -26,20 +26,20 @@ const surface = (k, kind = "route") => ({ kind, name: `place ${k}`, locator: `/p
 const POLICY = { approvals: 1, submitterCanApprove: true };
 
 // ---------------------------------------------------------------------------
-// Feature map (I-01 .. I-06)
+// Feature map (I1 .. I6)
 // ---------------------------------------------------------------------------
 
-// I-01: a feature file may carry surfaces and dependsOn; both are optional.
+// I1: a feature file may carry surfaces and dependsOn; both are optional.
 export function featureSurfaces({ kind, hasName, hasLocator, surfaces, hasDependsOn }) {
   const list = Array.from({ length: surfaces }, (_, k) => ({ kind, ...(hasName ? { name: "the chat list" } : {}), ...(hasLocator ? { locator: `/chats/${k}` } : {}) }));
-  const f = feature("F-001", "open-chat", { ...(surfaces ? { surfaces: list } : {}), ...(hasDependsOn ? { dependsOn: ["F-002"] } : {}) });
-  const [rejected, map] = refused(() => Lastro.featureMap([f, feature("F-002", "sign-in")]));
+  const f = feature("f-001", "open-chat", { ...(surfaces ? { surfaces: list } : {}), ...(hasDependsOn ? { dependsOn: ["f-002"] } : {}) });
+  const [rejected, map] = refused(() => Lastro.featureMap([f, feature("f-002", "sign-in")]));
   return { accepted: !rejected, reachable: !rejected && map.features[0].reachable };
 }
 
-// I-02: an add takes the proposed surfaces; a modify keeps the existing ones and only adds or removes what it names.
+// I2: an add takes the proposed surfaces; a modify keeps the existing ones and only adds or removes what it names.
 export function extractSurfaces({ change, existing, adds, removes, proposedOnAdd }) {
-  const cases = [feature("F-001", "checkout", existing ? { surfaces: Array.from({ length: existing }, (_, k) => surface(`e${k}`)) } : {})];
+  const cases = [feature("f-001", "checkout", existing ? { surfaces: Array.from({ length: existing }, (_, k) => surface(`e${k}`)) } : {})];
   const isAdd = change === "add";
   const links = isAdd
     ? { addSurfaces: Array.from({ length: proposedOnAdd }, (_, k) => surface(`n${k}`)), removeSurfaces: [], addDependsOn: [], removeDependsOn: [] }
@@ -50,19 +50,19 @@ export function extractSurfaces({ change, existing, adds, removes, proposedOnAdd
     intents: [{ slug: "the-change", name: "The change", description: "It changes.", change, feature: slug, provability: "formal", beyondProofReason: "none", quote: "Change the checkout.", replaces: [] }],
     features: [{ slug, change, name: "Checkout", after: "The new checkout.", links }],
   };
-  const [rejected, p] = refused(() => Lastro.proposalFromExtraction({ id: "P-001", prose: PROSE, submittedBy: "ana", features: cases, policy: POLICY }, out));
+  const [rejected, p] = refused(() => Lastro.proposalFromExtraction({ slug: "p-001", prose: PROSE, submittedBy: "ana", features: cases, policy: POLICY }, out));
   return { accepted: !rejected, after: rejected ? 0 : (p.features[0].surfaces ?? []).length };
 }
 
-// I-03, I-04, I-05: the map, its errors and the affected features (A, B, C: ab = A depends on B).
+// I3, I4, I5: the map, its errors and the affected features (A, B, C: ab = A depends on B).
 export function featureMap({ ab, bc, ca, aUnknown, bRemoved, changed, aSurface }) {
-  const ids = { a: "F-001", b: "F-002", c: "F-003" };
+  const ids = { a: "f-001", b: "f-002", c: "f-003" };
   const features = [
-    feature("F-001", "a", { dependsOn: [...(ab ? ["F-002"] : []), ...(aUnknown ? ["F-099"] : [])], ...(aSurface ? { surfaces: [surface("a")] } : {}) }),
-    feature("F-002", "b", { dependsOn: bc ? ["F-003"] : [] }),
-    feature("F-003", "c", { dependsOn: ca ? ["F-001"] : [] }),
+    feature("f-001", "a", { dependsOn: [...(ab ? ["f-002"] : []), ...(aUnknown ? ["f-099"] : [])], ...(aSurface ? { surfaces: [surface("a")] } : {}) }),
+    feature("f-002", "b", { dependsOn: bc ? ["f-003"] : [] }),
+    feature("f-003", "c", { dependsOn: ca ? ["f-001"] : [] }),
   ];
-  const removed = bRemoved ? ["F-002"] : [];
+  const removed = bRemoved ? ["f-002"] : [];
   const [rejected, r] = refused(() => Lastro.featureMap(features, removed));
   const again = refused(() => Lastro.featureMap([...features].reverse(), removed));
   const same = rejected ? again[0] && again[1].message === r.message : !again[0] && Lastro.renderFeatureMap(again[1]) === Lastro.renderFeatureMap(r);
@@ -70,19 +70,19 @@ export function featureMap({ ab, bc, ca, aUnknown, bRemoved, changed, aSurface }
   const affected = changed === "none" ? [] : Lastro.affectedBy(r, [ids[changed]]);
   return {
     ok: true, cycle: false, named: 0, same,
-    affectedA: affected.includes("F-001"), affectedB: affected.includes("F-002"), affectedC: affected.includes("F-003"),
-    aReachable: r.features.find((f) => f.id === "F-001").reachable,
+    affectedA: affected.includes("f-001"), affectedB: affected.includes("f-002"), affectedC: affected.includes("f-003"),
+    aReachable: r.features.find((f) => f.slug === "f-001").reachable,
   };
 }
 
-// I-06: bootstrap --surfaces proposes for features without surfaces, only adds, and is reviewed like any proposal.
+// I6: bootstrap --surfaces proposes for features without surfaces, only adds, and is reviewed like any proposal.
 export function bootstrapSurfaces({ hasSurfaces, touchesDescription, addsSurface }) {
-  const cases = [feature("F-001", "checkout", hasSurfaces ? { surfaces: [surface("x")] } : {}), feature("F-002", "coupons")];
+  const cases = [feature("f-001", "checkout", hasSurfaces ? { surfaces: [surface("x")] } : {}), feature("f-002", "coupons")];
   const digest = { head: null, hash: "sha256:x", scope: [], files: [{ path: "src/coupons.ts", role: "source", lines: 1, symbols: [] }], tests: [], commits: [], manifests: [], areas: [], totals: {}, truncated: {} };
   const out = { features: [{ slug: "coupons", surfaces: addsSurface ? [surface("c")] : [], dependsOn: [], files: ["src/coupons.ts"], ...(touchesDescription ? { description: "Coupons do something else." } : {}) }] };
-  const [rejected, p] = refused(() => Lastro.proposalFromSurfaces({ id: "P-002", submittedBy: "ana", features: cases, policy: POLICY, digest }, out));
+  const [rejected, p] = refused(() => Lastro.proposalFromSurfaces({ slug: "p-002", submittedBy: "ana", features: cases, policy: POLICY, digest }, out));
   return {
-    proposed: Lastro.featuresWithoutSurfaces(cases).some((u) => u.id === "F-001"),
+    proposed: Lastro.featuresWithoutSurfaces(cases).some((u) => u.slug === "f-001"),
     accepted: !rejected,
     descriptionKept: rejected || p.features.every((c) => c.after === c.before),
     reviewed: rejected || (p.status === "open" && !p.hash),
@@ -90,7 +90,7 @@ export function bootstrapSurfaces({ hasSurfaces, touchesDescription, addsSurface
 }
 
 // ---------------------------------------------------------------------------
-// Formal coverage (I-08)
+// Formal coverage (I8)
 // ---------------------------------------------------------------------------
 
 export function formalCoverage({ formal, evidenced, beyond }) {
@@ -99,12 +99,12 @@ export function formalCoverage({ formal, evidenced, beyond }) {
   const outcomes = [];
   const add = (n, kind) => {
     for (let k = 0; k < n; k++) {
-      const id = `P-001.I-${String(intents.length + 1).padStart(2, "0")}`;
-      intents.push({ id, slug: `i${intents.length + 1}`, name: id, description: id, change: "add", feature: "F-001", provability: kind === "beyond" ? "beyond-proof" : "formal", ...(kind === "beyond" ? { beyondProofReason: "human-judgment" } : {}), source: { quote: "", start: 0, end: 0 }, replaces: [], status: "approved", approvals: ["ana"] });
+      const id = `p-001.I${String(intents.length + 1).padStart(2, "0")}`;
+      intents.push({ id, slug: `i${intents.length + 1}`, name: id, description: id, change: "add", feature: "f-001", provability: kind === "beyond" ? "beyond-proof" : "formal", ...(kind === "beyond" ? { beyondProofReason: "human-judgment" } : {}), source: { quote: "", start: 0, end: 0 }, replaces: [], status: "approved", approvals: ["ana"] });
       if (kind === "beyond") continue;
-      const pid = `P-001.PF-${String(proofs.length + 1).padStart(2, "0")}`;
-      proofs.push({ id: pid, slug: `p${proofs.length + 1}`, name: pid, description: pid, intent: id, feature: "F-001", model: "toy", subject: "toy", check: { kind: "clause", ensures: { const: true }, assumptions: [] }, status: "passed" });
-      outcomes.push({ proof: pid, feature: "F-001", intent: id, role: "proposal", verdict: kind === "formal" ? "proved" : "evidenced", passed: true, ...(kind === "formal" ? {} : { note: "sampled: more than 100,000 points" }) });
+      const pid = `p-001.PF-${String(proofs.length + 1).padStart(2, "0")}`;
+      proofs.push({ id: pid, slug: `p${proofs.length + 1}`, name: pid, description: pid, intent: id, feature: "f-001", model: "toy", subject: "toy", check: { kind: "clause", ensures: { const: true }, assumptions: [] }, status: "passed" });
+      outcomes.push({ proof: pid, feature: "f-001", intent: id, role: "proposal", verdict: kind === "formal" ? "proved" : "evidenced", passed: true, ...(kind === "formal" ? {} : { note: "sampled: more than 100,000 points" }) });
     }
   };
   add(formal, "formal");
@@ -116,10 +116,10 @@ export function formalCoverage({ formal, evidenced, beyond }) {
 }
 
 // ---------------------------------------------------------------------------
-// State machines (I-09 .. I-16)
+// State machines (I9 .. I16)
 // ---------------------------------------------------------------------------
 
-// I-09: a state-machine model is accepted when it is finite.
+// I9: a state-machine model is accepted when it is finite.
 export function smModel({ stateFinite, initialInDomain, eventsFinite, actors }) {
   const m = {
     name: "door", kind: "machine",
@@ -148,14 +148,14 @@ const counterStep = (atomic) => (x) => {
 const doneCount = (actors) =>
   Array.from({ length: actors }, (_, k) => ({ op: "ite", args: [{ op: "eq", args: [{ var: `in.pc_${k + 1}` }, { const: "done" }] }, { const: 1 }, { const: 0 }] })).reduce((a, b) => ({ op: "add", args: [a, b] }));
 
-// I-10: the actors' events interleave in every order, so the lost update between two of them is found.
+// I10: the actors' events interleave in every order, so the lost update between two of them is found.
 export async function smInterleave({ actors, atomic }) {
   const inv = { id: "C1", kind: "invariant", holds: { op: "eq", args: [{ var: "in.n" }, doneCount(actors)] } };
   const r = (await Lastro.exploreMachine(COUNTER(actors), counterStep(atomic), [inv])).clauses[0];
   return { violated: r.verdict === "violated", cexActors: new Set((r.path ?? []).map((e) => e.actor)).size };
 }
 
-// I-15: the statechart has one region per actor, labelled transitions, forbidden states and the counterexample path.
+// I15: the statechart has one region per actor, labelled transitions, forbidden states and the counterexample path.
 export async function statechart({ actors, forbids, cex }) {
   const m = { name: "switch", kind: "machine", actors, state: {}, local: { on: { type: "bool" } }, initial: { on: false }, events: { flip: {} } };
   const step = (x) => ({ on: !x.on });
@@ -172,10 +172,10 @@ export async function statechart({ actors, forbids, cex }) {
 }
 
 // ---------------------------------------------------------------------------
-// Drivers and driven scenarios (I-17 .. I-20, I-38)
+// Drivers and driven scenarios (I17 .. I20, I38)
 // ---------------------------------------------------------------------------
 
-// I-18: no SDK depends on a browser or a device, and the docs show each driver setup.
+// I18: no SDK depends on a browser or a device, and the docs show each driver setup.
 const BROWSERS = /puppeteer|playwright|selenium|webdriverio|chromedp|appium|Selenium\.WebDriver|Microsoft\.Playwright/i;
 export function shippedDrivers({ sdk, setup }) {
   const manifest = { typescript: "sdks/typescript/package.json", go: "sdks/go/go.mod", dotnet: "sdks/dotnet/src/Lastro/Lastro.csproj" }[sdk];
@@ -239,7 +239,7 @@ for await (const line of createInterface({ input: process.stdin })) {
   return "node driver.mjs";
 }
 
-// I-19, I-20: a driven step passes when its output matches and its screenshot stays within tolerance; a driver that
+// I19, I20: a driven step passes when its output matches and its screenshot stays within tolerance; a driver that
 // fails to start or times out fails the scenario with its error.
 export async function drivenScenario({ step, matches, pixelShare, tolerance, hasReference, driver }) {
   const kind = { screen: "screen", api: "api", function: "command" }[step];
@@ -261,46 +261,46 @@ export async function drivenScenario({ step, matches, pixelShare, tolerance, has
 }
 
 const drivenProof = (reference) => ({
-  id: "P-001.PF-01", slug: "send-a-message", name: "Send", description: "Send", intent: "P-001.I-01", feature: "F-001", model: "", subject: "",
+  id: "PRF11", slug: "send-a-message", name: "Send", description: "Send", intent: "p-001.I1", feature: "f-001", model: "", subject: "",
   check: { kind: "driven", surface: { kind: "screen", locator: "/chats" }, steps: [{ input: { click: "#send" }, expect: { text: "sent" }, ...(reference ? { reference } : {}) }] },
   status: "passed",
 });
 
-// I-38: a signed-off after screenshot becomes that step's reference.
+// I38: a signed-off after screenshot becomes that step's reference.
 export function referenceScreenshot({ signedOff, hadReference }) {
-  const after = "docs/P-001/F-001/I-01/after/send-a-message-1.png";
+  const after = "docs/p-001/f-001/I1/after/send-a-message-1.png";
   const out = {
     name: "Chat", slug: "chat", description: "Chat.", decisions: [], notPromised: [],
     intents: [{ slug: "send", name: "Send", description: "Send a message.", change: "add", feature: "chat", provability: "empirical", beyondProofReason: "none", quote: "Add the shipping rule.", replaces: [] }],
     features: [{ slug: "chat", change: "add", name: "Chat", after: "Chat.", links: { addSurfaces: [], removeSurfaces: [], addDependsOn: [], removeDependsOn: [] } }],
   };
-  let p = Lastro.proposalFromExtraction({ id: "P-001", prose: PROSE, submittedBy: "ana", features: [], policy: POLICY }, out);
+  let p = Lastro.proposalFromExtraction({ slug: "p-001", prose: PROSE, submittedBy: "ana", features: [], policy: POLICY }, out);
   p = Lastro.approveProposal(Lastro.reviewProposal(p, "ana").approveAll().done(), []);
-  p.proofs = [drivenProof(hadReference ? "docs/P-001/F-001/I-01/reference/old-1.png" : undefined)];
+  p.proofs = [drivenProof(hadReference ? "docs/p-001/f-001/I1/reference/old-1.png" : undefined)];
   p.lastRun = { ok: true, outcomes: [], regressions: [], replacedStillPass: [], unproved: [] };
-  p.snapshots = [{ intent: "P-001.I-01", feature: "F-001", kind: "screen", side: "after", path: after, sha256: "x" }];
+  p.snapshots = [{ intent: "p-001.I1", feature: "f-001", kind: "screen", side: "after", path: after, sha256: "x" }];
   if (signedOff) p = Lastro.reviewProposal(p, "bruno").reference(after).done();
   return { referenceIsAfter: p.proofs[0].check.steps[0].reference === after.replace("/after/", "/reference/") };
 }
 
 // ---------------------------------------------------------------------------
-// Snapshots, unexpected changes and sign-offs (I-24 .. I-35, I-37)
+// Snapshots, unexpected changes and sign-offs (I24 .. I35, I37)
 // ---------------------------------------------------------------------------
 
-// I-24 .. I-27: the kinds of snapshot a feature gets and the side each moment takes.
+// I24 .. I27: the kinds of snapshot a feature gets and the side each moment takes.
 export function snapshotKinds({ surface: kind, hasModel, hasData, phase }) {
   const kinds = Lastro.snapshotKinds({ surfaces: kind === "none" ? [] : [{ kind, name: "it", locator: "/it" }], hasModel, hasData });
   return { screen: kinds.includes("screen"), contract: kinds.includes("contract"), data: kinds.includes("data"), examples: kinds.includes("examples"), side: Lastro.sideOf(phase) };
 }
 
-// I-28: the structural diff of a contract or a data structure.
+// I28: the structural diff of a contract or a data structure.
 export function structuralDiff({ before, after }) {
   const flat = (t) => (t === "absent" ? {} : { "body.total": t });
   const d = Lastro.structuralDiff(flat(before), flat(after));
   return { change: d.length ? d[0].change : "none", breaking: d.some((x) => x.breaking) };
 }
 
-// I-29, I-30: the examples, the changed rows and the unexpected changes, which block until accepted.
+// I29, I30: the examples, the changed rows and the unexpected changes, which block until accepted.
 export function examplesCompare({ points, changed, clauseApplies, acceptances, required }) {
   const model = { name: "fee", inputs: { x: { type: "int", min: 0, max: points === "small" ? 999 : 1000 } }, outputs: { y: { type: "int" } } };
   const { inputs, wholeSpace } = Lastro.exampleInputs(model);
@@ -308,13 +308,13 @@ export function examplesCompare({ points, changed, clauseApplies, acceptances, r
   const rows = [{ input: inputs[0], before: { y: 0 }, after: { y: 0 } }, row];
   const listed = Lastro.changedRows(rows).some((r) => r.input === row.input);
   const clause = clauseApplies ? { requires: { op: "eq", args: [{ var: "in.x" }, { const: row.input.x }] } } : { requires: { op: "lt", args: [{ var: "in.x" }, { const: 0 }] } };
-  const unexpected = Lastro.unexpectedChanges(rows, [clause], "P-001.I-01");
+  const unexpected = Lastro.unexpectedChanges(rows, [clause], "p-001.I1");
   unexpected.forEach((u) => (u.acceptedBy = ["ana", "bruno", "carla"].slice(0, acceptances)));
   const due = Lastro.reviewDue([], [], unexpected, required);
   return { wholeSpace, listed, unexpected: unexpected.length > 0, blocks: due.unexpected.length > 0 };
 }
 
-// I-31: snapshots land under .lastro/docs/<proposal>/<feature>/<intent>/<side>/ (or repository/), are not ignored by
+// I31: snapshots land under .lastro/docs/<proposal>/<feature>/<intent>/<side>/ (or repository/), are not ignored by
 // git, and the proposal records each file's SHA-256.
 export async function snapshotFiles({ scope, side, file }) {
   const dir = mkdtempSync(join(tmpdir(), "lastro-snap-"));
@@ -324,13 +324,13 @@ export async function snapshotFiles({ scope, side, file }) {
     const ws = openWorkspace(join(dir, ".lastro"));
     mkdirSync(ws.dir, { recursive: true });
     ws.initDocs();
-    const u = feature("F-001", "chat", { surfaces: [{ kind: "screen", name: "chat", locator: "/chat" }, { kind: "api", name: "chat api", locator: "/api/chat" }] });
+    const u = feature("f-001", "chat", { surfaces: [{ kind: "screen", name: "chat", locator: "/chat" }, { kind: "api", name: "chat api", locator: "/api/chat" }] });
     u.proofs = [
-      { ...drivenProof(), status: "passed", intent: undefined, feature: "F-001" },
-      { ...drivenProof(), id: "F-001.PF-02", slug: "chat-api", check: { kind: "driven", surface: { kind: "api", locator: "/api/chat" }, steps: [{ input: { method: "GET", path: "/api/chat" }, expect: {} }] }, intent: undefined },
+      { ...drivenProof(), status: "passed", intent: undefined, feature: "f-001" },
+      { ...drivenProof(), id: "PRF12", slug: "chat-api", check: { kind: "driven", surface: { kind: "api", locator: "/api/chat" }, steps: [{ input: { method: "GET", path: "/api/chat" }, expect: {} }] }, intent: undefined },
     ];
     const p = {
-      id: "P-001", intents: [{ id: "P-001.I-01", feature: "F-001", status: "approved" }], features: [{ feature: "F-001", change: "modify", intents: ["P-001.I-01"] }], proofs: [],
+      slug: "p-001", intents: [{ id: "p-001.I1", feature: "f-001", status: "approved" }], features: [{ feature: "f-001", change: "modify", intents: ["p-001.I1"] }], proofs: [],
     };
     const line = lineDriver(dir, { screen: { text: "ok" }, api: { status: 200, body: { id: 1 } } }, png(4, 1));
     writeFileSync(join(dir, "tables.mjs"), "console.log(JSON.stringify({ tables: { chats: { id: 'int' } } }))");
@@ -342,7 +342,7 @@ export async function snapshotFiles({ scope, side, file }) {
     // The repository has no screen, so it has no PNG: nothing there can break the layout or the hashes.
     const expected = !(scope === "repository" && file === "png");
     if (!recs.length) return expected ? { layoutOk: false, ignored: true, hashRecorded: false, hashMatches: false } : { layoutOk: true, ignored: false, hashRecorded: true, hashMatches: true };
-    const pattern = scope === "repository" ? new RegExp(`^docs/P-001/repository/${side}/[^/]+$`) : new RegExp(`^docs/P-001/F-001/I-01/${side}/[^/]+$`);
+    const pattern = scope === "repository" ? new RegExp(`^docs/p-001/repository/${side}/[^/]+$`) : new RegExp(`^docs/p-001/f-001/I1/${side}/[^/]+$`);
     let ignored = false;
     for (const s of recs) {
       try {
@@ -364,7 +364,7 @@ export async function snapshotFiles({ scope, side, file }) {
   }
 }
 
-// I-33: after a passing run the proposal is proved only once the sign-offs and acceptances are in.
+// I33: after a passing run the proposal is proved only once the sign-offs and acceptances are in.
 export function provedGate({ runOk, allPassed, judgment, signoffs, changesRequested, unexpected, acceptances, required }) {
   const out = {
     name: "Chat", slug: "chat", description: "Chat.", decisions: [], notPromised: [],
@@ -374,43 +374,43 @@ export function provedGate({ runOk, allPassed, judgment, signoffs, changesReques
     ],
     features: [{ slug: "chat", change: "add", name: "Chat", after: "Chat.", links: { addSurfaces: [], removeSurfaces: [], addDependsOn: [], removeDependsOn: [] } }],
   };
-  let p = Lastro.proposalFromExtraction({ id: "P-001", prose: PROSE, submittedBy: "ana", features: [], policy: { approvals: required, submitterCanApprove: true } }, out);
+  let p = Lastro.proposalFromExtraction({ slug: "p-001", prose: PROSE, submittedBy: "ana", features: [], policy: { approvals: required, submitterCanApprove: true } }, out);
   for (const who of ["ana", "bruno", "carla"].slice(0, required)) p = Lastro.reviewProposal(p, who).approveAll().done();
   p = Lastro.approveProposal(p, []);
   p.proofs = [{ ...drivenProof(), check: { kind: "clause", ensures: { const: true }, assumptions: [] }, status: allPassed ? "passed" : "failed" }];
   p.lastRun = { ok: runOk, outcomes: [], regressions: [], replacedStillPass: [], unproved: [] };
-  if (unexpected) p.unexpected = [{ id: "U1", intent: "P-001.I-01", input: { x: 1 }, before: { y: 1 }, after: { y: 2 }, acceptedBy: [] }];
+  if (unexpected) p.unexpected = [{ id: "U1", intent: "p-001.I1", input: { x: 1 }, before: { y: 1 }, after: { y: 2 }, acceptedBy: [] }];
   let r = Lastro.reviewProposal(p, "ana");
   for (const who of ["ana", "bruno", "carla"].slice(0, acceptances)) if (unexpected) r = Lastro.reviewProposal(r.done(), who).accept("U1");
   p = r.done();
   if (judgment) {
-    for (const who of ["ana", "bruno", "carla"].slice(0, signoffs)) p = Lastro.reviewProposal(p, who).signOff("I-02").done();
-    if (changesRequested) p = Lastro.reviewProposal(p, "davi").requestChanges("I-02", "the bubble is cut").done();
+    for (const who of ["ana", "bruno", "carla"].slice(0, signoffs)) p = Lastro.reviewProposal(p, who).signOff("I2").done();
+    if (changesRequested) p = Lastro.reviewProposal(p, "davi").requestChanges("I2", "the bubble is cut").done();
   }
   return { status: Lastro.withStatus(p).status };
 }
 
-// I-34: what the review app shows for one intent.
+// I34: what the review app shows for one intent.
 export function reviewEvidence({ phase, kind, machine, violated }) {
   const p = {
-    id: "P-001",
-    intents: [{ id: "P-001.I-01", feature: "F-001", status: "approved" }],
-    features: [{ feature: "F-001", slug: "chat", change: "modify", name: "Chat", intents: ["P-001.I-01"], surfaces: [{ kind: "route", name: "chat", locator: "/chat" }] }],
-    proofs: [{ id: "P-001.PF-01", intent: "P-001.I-01", feature: "F-001", model: machine ? "door" : "toy", subject: "s", check: machine ? { kind: "machine", clause: "invariant", ensures: { const: true } } : { kind: "clause", ensures: { const: true }, assumptions: [] }, status: "pending" }],
+    slug: "p-001",
+    intents: [{ id: "p-001.I1", feature: "f-001", status: "approved" }],
+    features: [{ feature: "f-001", slug: "chat", change: "modify", name: "Chat", intents: ["p-001.I1"], surfaces: [{ kind: "route", name: "chat", locator: "/chat" }] }],
+    proofs: [{ slug: "send-a-message", intent: "p-001.I1", feature: "f-001", model: machine ? "door" : "toy", subject: "s", check: machine ? { kind: "machine", clause: "invariant", ensures: { const: true } } : { kind: "clause", ensures: { const: true }, assumptions: [] }, status: "pending" }],
     snapshots: [
-      { intent: "P-001.I-01", feature: "F-001", kind, side: "before", path: `docs/P-001/F-001/I-01/before/x`, sha256: "a" },
-      ...(phase === "proved" ? [{ intent: "P-001.I-01", feature: "F-001", kind, side: "after", path: `docs/P-001/F-001/I-01/after/x`, sha256: "b" }] : []),
+      { intent: "p-001.I1", feature: "f-001", kind, side: "before", path: `docs/p-001/f-001/I1/before/x`, sha256: "a" },
+      ...(phase === "proved" ? [{ intent: "p-001.I1", feature: "f-001", kind, side: "after", path: `docs/p-001/f-001/I1/after/x`, sha256: "b" }] : []),
     ],
-    ...(phase === "proved" ? { comparisons: [{ intent: "P-001.I-01", feature: "F-001", kind, name: "x" }] } : {}),
+    ...(phase === "proved" ? { comparisons: [{ intent: "p-001.I1", feature: "f-001", kind, name: "x" }] } : {}),
     // During review a run may already exist (a failed one, before the after snapshots are taken again).
     ...(phase === "proved" || violated
       ? {
-          lastRun: { ok: !violated, outcomes: [{ proof: "P-001.PF-01", feature: "F-001", intent: "P-001.I-01", role: "proposal", verdict: violated ? "violated" : "proved", passed: !violated, ...(violated ? { counterexample: { input: { x: 1 }, output: { y: 2 } } } : {}) }], regressions: [], replacedStillPass: [], unproved: [] },
+          lastRun: { ok: !violated, outcomes: [{ proof: "send-a-message", feature: "f-001", intent: "p-001.I1", role: "proposal", verdict: violated ? "violated" : "proved", passed: !violated, ...(violated ? { counterexample: { input: { x: 1 }, output: { y: 2 } } } : {}) }], regressions: [], replacedStillPass: [], unproved: [] },
         }
       : {}),
     ...(machine ? { statecharts: { door: "stateDiagram-v2\n" } } : {}),
   };
-  const e = Lastro.intentEvidence(p, "I-01", [feature("F-001", "chat")]);
+  const e = Lastro.intentEvidence(p, "I1", [feature("f-001", "chat")]);
   return {
     mapShown: !!e.map,
     statechart: e.statecharts.length > 0,
@@ -421,7 +421,7 @@ export function reviewEvidence({ phase, kind, machine, violated }) {
   };
 }
 
-// I-35: the evidence sections, which the proposal's text no longer carries.
+// I35: the evidence sections, which the proposal's text no longer carries.
 export function receiptEvidence({ affected, machine, snapshots, unexpected, signoff }) {
   const out = {
     name: "Chat", slug: "chat", description: "Chat.", decisions: [], notPromised: [],
@@ -431,15 +431,15 @@ export function receiptEvidence({ affected, machine, snapshots, unexpected, sign
     ],
     features: [{ slug: "chat", change: "modify", name: "Chat", after: "Chat, changed.", links: { addSurfaces: [{ kind: "route", name: "chat", locator: "/chat" }], removeSurfaces: [], addDependsOn: [], removeDependsOn: [] } }],
   };
-  const cases = [feature("F-001", "chat"), feature("F-002", "inbox", affected ? { dependsOn: ["F-001"] } : {})];
-  let p = Lastro.proposalFromExtraction({ id: "P-001", prose: PROSE, submittedBy: "ana", features: cases, policy: POLICY }, out);
+  const cases = [feature("f-001", "chat"), feature("f-002", "inbox", affected ? { dependsOn: ["f-001"] } : {})];
+  let p = Lastro.proposalFromExtraction({ slug: "p-001", prose: PROSE, submittedBy: "ana", features: cases, policy: POLICY }, out);
   p = Lastro.approveProposal(Lastro.reviewProposal(p, "ana").approveAll().done(), cases);
-  p.proofs = [{ ...drivenProof(), feature: "F-001", check: { kind: "clause", ensures: { const: true }, assumptions: [] } }];
-  p.lastRun = { ok: true, outcomes: [{ proof: "P-001.PF-01", feature: "F-001", intent: "P-001.I-01", role: "proposal", verdict: "proved", passed: true }], regressions: [], replacedStillPass: [], unproved: [] };
+  p.proofs = [{ ...drivenProof(), feature: "f-001", check: { kind: "clause", ensures: { const: true }, assumptions: [] } }];
+  p.lastRun = { ok: true, outcomes: [{ proof: "send-a-message", feature: "f-001", intent: "p-001.I1", role: "proposal", verdict: "proved", passed: true }], regressions: [], replacedStillPass: [], unproved: [] };
   if (machine) p.statecharts = { door: "stateDiagram-v2\n  [*] --> closed\n" };
-  if (snapshots) p.snapshots = [{ intent: "P-001.I-01", feature: "F-001", kind: "examples", side: "after", path: "docs/P-001/F-001/I-01/after/examples-fee.json", sha256: "ab".repeat(32) }];
-  if (unexpected !== "none") p.unexpected = [{ id: "U1", intent: "P-001.I-01", input: { x: 1 }, before: { y: 1 }, after: { y: 2 }, acceptedBy: unexpected === "accepted" ? ["bruno"] : [] }];
-  if (signoff) p = Lastro.reviewProposal(p, "bruno").signOff("I-02").done();
+  if (snapshots) p.snapshots = [{ intent: "p-001.I1", feature: "f-001", kind: "examples", side: "after", path: "docs/p-001/f-001/I1/after/examples-fee.json", sha256: "ab".repeat(32) }];
+  if (unexpected !== "none") p.unexpected = [{ id: "U1", intent: "p-001.I1", input: { x: 1 }, before: { y: 1 }, after: { y: 2 }, acceptedBy: unexpected === "accepted" ? ["bruno"] : [] }];
+  if (signoff) p = Lastro.reviewProposal(p, "bruno").signOff("I2").done();
   const text = Lastro.renderProposalSummary(p, cases);
   return {
     mapSection: /## Feature map[\s\S]*Affected: F-002/.test(text),
@@ -451,10 +451,10 @@ export function receiptEvidence({ affected, machine, snapshots, unexpected, sign
 }
 
 // ---------------------------------------------------------------------------
-// The ports, and the plugin's review (I-36, I-37)
+// The ports, and the plugin's review (I36, I37)
 // ---------------------------------------------------------------------------
 
-// I-36: the Go and .NET SDKs give byte-identical artifacts. Each is compared by the SDK's own cross-check against the
+// I36: the Go and .NET SDKs give byte-identical artifacts. Each is compared by the SDK's own cross-check against the
 // TS SDK (built from this checkout): the feature map and the structural diff by the map/snapshot helpers check, the
 // statechart and the machine verdicts by exploring the same machines, the verdicts and the snapshot hashes by one
 // workspace shared by both CLIs (same prove bodies, same receipts with the same SHA-256).
@@ -483,26 +483,26 @@ export function sdkParity({ sdk, artifact }) {
   if (run.error) throw run.error;
   return { same: true };
 }
-// I-37: the plugin's review screen.
+// I37: the plugin's review screen.
 export async function pluginReviewEvidence({ snapshots, unexpected, signoffDue }) {
   const { renderReview } = await import("../../../plugins/lastro/scripts/lib.mjs");
   const p = {
-    id: "P-001", name: "Chat", hash: "sha256:x", policy: { approvals: 1, submitterCanApprove: true }, submittedBy: "ana", decisions: [], threads: [],
+    slug: "p-001", name: "Chat", hash: "sha256:x", policy: { approvals: 1, submitterCanApprove: true }, submittedBy: "ana", decisions: [], threads: [],
     intents: [
-      { id: "P-001.I-01", description: "Send a message.", status: "approved", approvals: ["ana"], provability: "formal", source: { quote: "send" } },
-      { id: "P-001.I-02", description: "It looks right.", status: "approved", approvals: ["ana"], provability: "beyond-proof", beyondProofReason: "human-judgment", source: { quote: "look" } },
+      { id: "p-001.I1", description: "Send a message.", status: "approved", approvals: ["ana"], provability: "formal", source: { quote: "send" } },
+      { id: "p-001.I2", description: "It looks right.", status: "approved", approvals: ["ana"], provability: "beyond-proof", beyondProofReason: "human-judgment", source: { quote: "look" } },
     ],
-    features: [{ feature: "F-001", slug: "chat", change: "modify", name: "Chat", intents: ["P-001.I-01", "P-001.I-02"] }],
+    features: [{ feature: "f-001", slug: "chat", change: "modify", name: "Chat", intents: ["p-001.I1", "p-001.I2"] }],
     proofs: [],
     lastRun: { ok: true, outcomes: [], regressions: [], replacedStillPass: [], unproved: [] },
-    ...(snapshots ? { snapshots: [{ intent: "P-001.I-02", feature: "F-001", kind: "screen", side: "after", path: "docs/P-001/F-001/I-02/after/chat-1.png", sha256: "a" }] } : {}),
-    ...(unexpected ? { unexpected: [{ id: "U1", intent: "P-001.I-01", input: { x: 1 }, before: { y: 1 }, after: { y: 2 }, acceptedBy: [] }] } : {}),
-    signoffs: signoffDue ? [] : [{ intent: "P-001.I-02", by: "bob", verdict: "signed-off" }],
+    ...(snapshots ? { snapshots: [{ intent: "p-001.I2", feature: "f-001", kind: "screen", side: "after", path: "docs/p-001/f-001/I2/after/chat-1.png", sha256: "a" }] } : {}),
+    ...(unexpected ? { unexpected: [{ id: "U1", intent: "p-001.I1", input: { x: 1 }, before: { y: 1 }, after: { y: 2 }, acceptedBy: [] }] } : {}),
+    signoffs: signoffDue ? [] : [{ intent: "p-001.I2", by: "bob", verdict: "signed-off" }],
   };
   const text = renderReview({ phase: "passed", proposal: p, features: [] });
   return {
-    listsPaths: text.includes("docs/P-001/F-001/I-02/after/chat-1.png"),
+    listsPaths: text.includes("docs/p-001/f-001/I2/after/chat-1.png"),
     listsUnexpected: /\*\*Unexpected changes\*\*[\s\S]*\*\*U1\*\*/.test(text),
-    listsSignoffs: /\*\*Sign-offs due\*\*[\s\S]*\*\*I-02\*\*/.test(text),
+    listsSignoffs: /\*\*Sign-offs due\*\*[\s\S]*\*\*I2\*\*/.test(text),
   };
 }

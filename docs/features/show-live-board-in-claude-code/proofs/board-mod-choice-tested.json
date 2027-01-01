@@ -1,0 +1,25 @@
+{
+  "id": "PRF526",
+  "slug": "board-mod-choice-tested",
+  "name": "O teste do mod confere a proposta mostrada",
+  "description": "Os testes do mod lastro-board têm o teste que confere que o quadro mostra a proposta em implementação e não a outra.",
+  "intent": "gate-any-implementing-proposal.I5",
+  "model": "current_proposal_tests",
+  "subject": "current_proposal_tests",
+  "check": {
+    "kind": "scenario",
+    "input": {
+      "test": "board-mod-choice"
+    },
+    "expect": {
+      "var": "out.present"
+    }
+  },
+  "because": [
+    "O mod lastro-board do Claude Code mostra a última proposta aberta em implementação e, sem nenhuma, a última proposta aberta"
+  ],
+  "status": "passed",
+  "verdict": "evidenced",
+  "evidence": "empirical",
+  "language": "pt-BR"
+}

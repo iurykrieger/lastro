@@ -1,0 +1,48 @@
+{
+  "id": "PRF790",
+  "slug": "any-server-or-command-line",
+  "name": "Vale para o app e a linha de comando, sem porta",
+  "description": "Uma ação gravada pela API do app ou pela linha de comando acorda a conversa, e a espera não abre porta.",
+  "intent": "avisar-quando-a-revisao-termina.I5",
+  "model": "wake_source",
+  "subject": "wake_source",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.wakes"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.ports"
+            },
+            {
+              "const": 0
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A espera vale para qualquer servidor do app e para a linha de comando",
+    "não abre porta"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

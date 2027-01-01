@@ -1,4 +1,4 @@
-// The Summary tab's demonstrations carousel (P-demonstrations-carousel) as a subject Lastro can prove: the Playwright
+// The Summary tab's demonstrations carousel (demonstrations-carousel) as a subject Lastro can prove: the Playwright
 // tests that keep it true. The model is docs/models/M-dc_ui_tests.json.
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -8,7 +8,7 @@ const SPEC = fileURLToPath(new URL("../e2e/carousel.spec.ts", import.meta.url));
 // What each test checks, besides its title.
 const TESTS = {
   thumbnails: [/thumbs\(page\)\)\.toHaveCount\(9\)/, /aria-selected/, /demo-title/, /toBeInViewport/, /"title", /],
-  "icon-thumbnail": [/locator\("img"\)/, /locator\("svg"\)/, /I-01-after\.png/],
+  "icon-thumbnail": [/locator\("img"\)/, /locator\("svg"\)/, /I1-after\.png/],
   buttons: [/"1 \/ 9"/, /carousel-next/, /carousel-previous/, /toBeDisabled/],
   "arrow-keys": [/ArrowRight/, /ArrowLeft/],
   swipe: [/swipe\(/, /data-mode="slider"/],

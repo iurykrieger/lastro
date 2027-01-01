@@ -39,7 +39,7 @@ const op = (o: string, ...args: Expr[]): Expr => ({ op: o, args }) as Expr;
 
 const FREE: Expr = op("iff", op("eq", v("out.fee"), c(0)), op("or", v("in.member"), op("ge", v("in.subtotal"), c(100))));
 const clause = (ensures: Expr, requires?: Expr, because?: string[]): ProofEntry => ({
-  id: "P-001.PF-01", slug: "free", name: "Free", description: "Free shipping.", intent: "P-001.I-01", feature: "F-001", model: "shipping", subject: "shipping",
+  id: "PRF11", slug: "free", name: "Free", description: "Free shipping.", intent: "p-001.I1", feature: "fee", model: "shipping", subject: "shipping",
   check: { kind: "clause", ...(requires ? { requires } : {}), ensures, assumptions: [] }, ...(because ? { because } : {}), status: "pending",
 });
 
@@ -47,7 +47,7 @@ test("a clause renders as a when block and an ensures block, one condition per l
   const pr = clause(op("and", op("gt", v("out.fee"), c(0)), op("lt", v("out.fee"), c(50))), op("and", op("not", v("in.member")), op("lt", v("in.subtotal"), c(100))));
   assert.equal(
     renderProof(pr, MODEL).text,
-    ["proof P-001.PF-01 on shipping", "when", "  not input.member", "  and input.subtotal < 100", "ensures", "  output.fee > 0", "  and output.fee < 50"].join("\n"),
+    ["proof free on shipping", "when", "  not input.member", "  and input.subtotal < 100", "ensures", "  output.fee > 0", "  and output.fee < 50"].join("\n"),
   );
   assert.equal(conditionCount(pr.check), 4);
 });
@@ -85,7 +85,7 @@ test("labels print in place of names, and never change a hash or a verdict", () 
 test("each quote prints as a comment above its condition, and the map points at the condition line", () => {
   const pr = clause(op("and", op("ge", v("out.fee"), c(0)), op("le", v("out.fee"), c(50))), undefined, ["never   negative", "at most 50"]);
   const r = renderProof(pr, MODEL);
-  assert.equal(r.text, ["proof P-001.PF-01 on shipping", "ensures", '  -- "never negative"', "  output.fee >= 0", '  -- "at most 50"', "  and output.fee <= 50"].join("\n"));
+  assert.equal(r.text, ["proof free on shipping", "ensures", '  -- "never negative"', "  output.fee >= 0", '  -- "at most 50"', "  and output.fee <= 50"].join("\n"));
   assert.deepEqual(r.lines, [{ line: 4, quote: "never   negative" }, { line: 6, quote: "at most 50" }]);
   // A proof with no quotes renders without comments.
   assert.ok(!renderProof(clause(FREE), MODEL).text.includes("--"));
@@ -94,40 +94,40 @@ test("each quote prints as a comment above its condition, and the map points at 
 test("a scenario renders as given (inputs sorted) and expect, with its one quote on top", () => {
   const pr: ProofEntry = { ...clause(FREE), check: { kind: "scenario", input: { tier: "gold", subtotal: 120, member: false }, expect: op("eq", v("out.fee"), c(0)) }, because: ["orders of 100 or more ship free"] };
   const r = renderProof(pr, MODEL);
-  assert.equal(r.text, ["proof P-001.PF-01 on shipping", '-- "orders of 100 or more ship free"', "given", "  input.member = false", "  input.subtotal = 120", '  input.tier = "gold"', "expect", "  output.fee = 0"].join("\n"));
+  assert.equal(r.text, ["proof free on shipping", '-- "orders of 100 or more ship free"', "given", "  input.member = false", "  input.subtotal = 120", '  input.tier = "gold"', "expect", "  output.fee = 0"].join("\n"));
   assert.deepEqual(r.lines, [{ line: 3, quote: "orders of 100 or more ship free" }]);
 });
 
-const UC: Feature = { id: "F-001", slug: "fee", name: "Fee", description: "Members ship free. Orders of 100 or more ship free too.", proofs: [], history: [] };
+const UC: Feature = { id: "F1", slug: "fee", name: "Fee", description: "Members ship free. Orders of 100 or more ship free too.", proofs: [], history: [] };
 const ans = (because: string[]): FeatureDeriveOut["proofs"][number] => ({
-  feature: "F-001", slug: "free", name: "Free", description: "Free.", model: "shipping", subject: "shipping", kind: "clause", requires: "", ensures: JSON.stringify(FREE), assumptions: [], inputJson: "", expect: "", because,
+  feature: "fee", slug: "free", name: "Free", description: "Free.", model: "shipping", subject: "shipping", kind: "clause", requires: "", ensures: JSON.stringify(FREE), assumptions: [], inputJson: "", expect: "", because,
 });
 const setup = { models: { shipping: MODEL }, subjects: ["shipping"] };
 
 test("derive keeps quotes found in the text (as written there), and rejects a wrong count or a quote not in it", () => {
-  const ok = proofsFromFeatures([UC], ["F-001"], setup, { proofs: [ans(["members  SHIP free"])], unprovable: [] });
+  const ok = proofsFromFeatures([UC], ["fee"], setup, { proofs: [ans(["members  SHIP free"])], unprovable: [] });
   assert.deepEqual(ok.derived[0]!.because, ["Members ship free"]);
-  assert.throws(() => proofsFromFeatures([UC], ["F-001"], setup, { proofs: [ans(["Members ship free", "extra"])], unprovable: [] }), (e: unknown) => e instanceof ProposalError && /needs 1 quote/.test(e.problems[0]!));
-  assert.throws(() => proofsFromFeatures([UC], ["F-001"], setup, { proofs: [ans(["Everyone ships free"])], unprovable: [] }), (e: unknown) => e instanceof ProposalError && /is not in the text/.test(e.problems[0]!));
+  assert.throws(() => proofsFromFeatures([UC], ["fee"], setup, { proofs: [ans(["Members ship free", "extra"])], unprovable: [] }), (e: unknown) => e instanceof ProposalError && /needs 1 quote/.test(e.problems[0]!));
+  assert.throws(() => proofsFromFeatures([UC], ["fee"], setup, { proofs: [ans(["Everyone ships free"])], unprovable: [] }), (e: unknown) => e instanceof ProposalError && /is not in the text/.test(e.problems[0]!));
   // An answer from before quotes existed derives a proof without them.
   const { because: _b, ...old } = ans([]);
-  assert.equal(proofsFromFeatures([UC], ["F-001"], setup, { proofs: [old as FeatureDeriveOut["proofs"][number]], unprovable: [] }).derived[0]!.because, undefined);
+  assert.equal(proofsFromFeatures([UC], ["fee"], setup, { proofs: [old as FeatureDeriveOut["proofs"][number]], unprovable: [] }).derived[0]!.because, undefined);
 });
 
 test("derive --quotes: only proofs with no quotes, quoted from their intent (else the feature), and only because changes", () => {
-  const quoted = { ...clause(FREE, undefined, ["x"]), id: "F-001.PF-01" };
-  const bare = { ...clause(FREE), id: "F-001.PF-02", intent: "P-001.I-01", status: "passed" as const };
-  const own = { ...clause(FREE), id: "F-001.PF-03", intent: undefined, status: "passed" as const };
+  const quoted = { ...clause(FREE, undefined, ["x"]), slug: "fee-1-1" };
+  const bare = { ...clause(FREE), slug: "fee-1-2", intent: "p-001.I1", status: "passed" as const };
+  const own = { ...clause(FREE), slug: "fee-1-3", intent: undefined, status: "passed" as const };
   const cases = [{ ...UC, proofs: [quoted, bare, own] }];
-  const proposals = [{ intents: [{ id: "P-001.I-01", description: "Gold members never pay shipping." }] }] as never;
+  const proposals = [{ intents: [{ id: "p-001.I1", description: "Gold members never pay shipping." }] }] as never;
   const targets = quoteTargets(cases, proposals);
-  assert.deepEqual(targets.map((t) => [t.proof.id, t.text]), [["F-001.PF-02", "Gold members never pay shipping."], ["F-001.PF-03", UC.description]]);
-  const out = quotesFromAnswer(cases, targets, { proofs: [{ proof: "F-001.PF-02", because: ["never pay shipping"] }, { proof: "F-001.PF-03", because: ["ship free too"] }] });
-  assert.deepEqual(out.quoted, ["F-001.PF-02", "F-001.PF-03"]);
+  assert.deepEqual(targets.map((t) => [t.proof.slug, t.text]), [["fee-1-2", "Gold members never pay shipping."], ["fee-1-3", UC.description]]);
+  const out = quotesFromAnswer(cases, targets, { proofs: [{ proof: "fee-1-2", because: ["never pay shipping"] }, { proof: "fee-1-3", because: ["ship free too"] }] });
+  assert.deepEqual(out.quoted, ["fee-1-2", "fee-1-3"]);
   const after = out.features[0]!.proofs;
   assert.deepEqual(after.map((x) => x.because), [["x"], ["never pay shipping"], ["ship free too"]]);
   assert.deepEqual(after.map((x) => x.check), cases[0]!.proofs.map((x) => x.check));
-  assert.throws(() => quotesFromAnswer(cases, targets, { proofs: [{ proof: "F-001.PF-02", because: ["nope"] }] }), (e: unknown) => e instanceof ProposalError && e.problems.length === 2);
+  assert.throws(() => quotesFromAnswer(cases, targets, { proofs: [{ proof: "fee-1-2", because: ["nope"] }] }), (e: unknown) => e instanceof ProposalError && e.problems.length === 2);
 });
 
 test("the verdict does not depend on labels", async () => {
@@ -147,14 +147,14 @@ test("lastro show prints the notation, from a feature's proofs/ or a proposal; -
   mkdirSync(join(dir, ".lastro"), { recursive: true });
   writeFileSync(join(dir, ".lastro.yaml"), "");
   ws.writeConfig({ models: { shipping: LABELED }, subjects: {} });
-  ws.writeFeature({ ...UC, proofs: [{ ...clause(FREE, undefined, ["Members ship free"]), id: "F-001.PF-01", intent: undefined, status: "passed" }] });
-  const out = await cli(["show", "F-001.PF-01", "--dir", join(dir, ".lastro")]);
+  ws.writeFeature({ ...UC, proofs: [{ ...clause(FREE, undefined, ["Members ship free"]), slug: "fee-1-1", intent: undefined, status: "passed" }] });
+  const out = await cli(["show", "fee-1-1", "--dir", join(dir, ".lastro")]);
   assert.equal(out.code, 0);
-  assert.equal(out.body.text, ["proof F-001.PF-01 on shipping", "ensures", '  -- "Members ship free"', '  output "shipping fee" = 0 exactly when input.member or input "order subtotal" >= 100'].join("\n"));
+  assert.equal(out.body.text, ["proof fee-1-1 on shipping", "ensures", '  -- "Members ship free"', '  output "shipping fee" = 0 exactly when input.member or input "order subtotal" >= 100'].join("\n"));
   assert.equal(out.body.lines, undefined);
-  const json = await cli(["show", "F-001.PF-01", "--json", "--dir", join(dir, ".lastro")]);
+  const json = await cli(["show", "fee-1-1", "--json", "--dir", join(dir, ".lastro")]);
   assert.deepEqual(json.body.lines, [{ line: 4, quote: "Members ship free" }]);
-  const missing = await cli(["show", "F-009.PF-01", "--dir", join(dir, ".lastro")]);
+  const missing = await cli(["show", "fee-9-1", "--dir", join(dir, ".lastro")]);
   assert.equal(missing.code, 1);
   assert.ok(readFileSync(join(dir, "docs", "models", "M-shipping.json"), "utf8").includes("order subtotal"));
 });

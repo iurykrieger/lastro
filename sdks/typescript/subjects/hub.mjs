@@ -1,4 +1,4 @@
-// The repository's persistent review server (`lastro ui --hub`, P-persistent-review-server) as subjects Lastro can
+// The repository's persistent review server (`lastro ui --hub`, persistent-review-server) as subjects Lastro can
 // prove: the real server and the real CLI, on throwaway git repositories with worktrees, with a
 // stand-in for the built review app. The models are in docs/models/.
 import { execFileSync } from "node:child_process";
@@ -65,7 +65,7 @@ async function hub(r, root = r.main) {
   return s;
 }
 
-// I-01: the fixed port (5170 by default), on 127.0.0.1 only; a taken port fails saying so, and it never stops by itself.
+// I1: the fixed port (5170 by default), on 127.0.0.1 only; a taken port fails saying so, and it never stops by itself.
 export async function hubPort_({ free }) {
   return withRepo({}, async (r) => {
     const port = await freePort();
@@ -87,7 +87,7 @@ export async function hubPort_({ free }) {
 }
 export { hubPort_ as hubPort };
 
-// I-02, I-03: which folders the persistent server serves, read again on every request.
+// I2, I3: which folders the persistent server serves, read again on every request.
 export async function hubWorktrees({ folder }) {
   return withRepo({ wt: true, bare: false, gone: true }, async (r) => {
     const s = await hub(r);
@@ -100,11 +100,11 @@ export async function hubWorktrees({ folder }) {
   });
 }
 
-// I-03: a worktree's routes on the persistent server answer as the server of that one workspace does.
+// I3: a worktree's routes on the persistent server answer as the server of that one workspace does.
 const ROUTES = {
   app: ["GET", ""],
   workspace: ["GET", "api/workspace"],
-  review: ["POST", "api/proposals/P-none/review", JSON.stringify({ action: { type: "approve", intent: "P-none.I-01" } })],
+  review: ["POST", "api/proposals/none/review", JSON.stringify({ action: { type: "approve", intent: "none.I1" } })],
   files: ["GET", "api/files?path=config.json"],
   events: ["GET", "api/events"],
   health: ["GET", "api/health"],
@@ -129,8 +129,8 @@ export async function hubRoutes({ route }) {
   });
 }
 
-// I-04: the home page lists the open proposals (neither applied nor closed), each linked, newest first.
-const proposal = (id, status) => ({ lastro: "proposal/v1", id, slug: id.slice(2).toLowerCase(), name: `Proposal ${id}`, status, intents: [], features: [], decisions: [], threads: [], notPromised: [], proofs: [] });
+// I4: the home page lists the open proposals (neither applied nor closed), each linked, newest first.
+const proposal = (id, status) => ({ lastro: "proposal/v1", id: "P1", slug: id, name: `Proposal ${id}`, status, intents: [], features: [], decisions: [], threads: [], notPromised: [], proofs: [] });
 export async function hubHome({ status }) {
   return withRepo({}, async (r) => {
     const dir = join(r.main, ".lastro", "proposals");
@@ -140,21 +140,21 @@ export async function hubHome({ status }) {
       writeFileSync(f, JSON.stringify(proposal(id, st)));
       utimesSync(f, seconds, seconds);
     };
-    put("P-TARGET", status, 1_000_000);
-    put("P-OLDER", "open", 2_000_000);
-    put("P-NEWER", "open", 3_000_000);
+    put("target", status, 1_000_000);
+    put("older", "open", 2_000_000);
+    put("newer", "open", 3_000_000);
     const s = await hub(r);
     const html = await (await fetch(`http://127.0.0.1:${s.port}/`)).text();
     const name = basename(r.main);
     return {
-      listed: html.includes(">P-TARGET<"),
-      linksToPage: html.includes(`href="w/${name}/#/proposals/P-TARGET"`),
-      newestFirst: html.indexOf(">P-NEWER<") >= 0 && html.indexOf(">P-NEWER<") < html.indexOf(">P-OLDER<"),
+      listed: html.includes(">target<"),
+      linksToPage: html.includes(`href="w/${name}/#/proposals/target"`),
+      newestFirst: html.indexOf(">newer<") >= 0 && html.indexOf(">newer<") < html.indexOf(">older<"),
     };
   });
 }
 
-// I-05: `lastro ui` prints the page on the persistent server exactly when it answers for this repository.
+// I5: `lastro ui` prints the page on the persistent server exactly when it answers for this repository.
 export async function uiHubFirst({ hubUp, sameRepo }) {
   return withRepo({ wt: true }, async (r) => {
     let port = await freePort();
@@ -181,7 +181,7 @@ export async function uiHubFirst({ hubUp, sameRepo }) {
   });
 }
 
-// I-03, I-04: the review app's UI tests that keep this true exist.
+// I3, I4: the review app's UI tests that keep this true exist.
 const SPEC = join(REPO, "apps", "review", "e2e", "hub.spec.ts");
 const TESTS = {
   "home-lists-open-proposals": /test\("the persistent server's home lists every worktree's open proposals, each linked to its page"/,

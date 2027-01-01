@@ -5,19 +5,19 @@
 use super::ask::{ask, Ask};
 use super::catalog::{required_demonstrations, DEMONSTRATION_KINDS};
 use super::proposal::affect_of;
-use super::Fail;
+use super::{ids, Fail};
 use crate::js::{json, locale_cmp, pretty, Get, Set, J};
 
 const STATUSES: [&str; 3] = ["built", "failed", "skipped"];
 
 /// The folder the agent writes a proposal's files to, from the repository's root.
 pub fn folder(p: &J) -> String {
-    format!(".lastro/demonstrations/{}", p.s("id"))
+    format!(".lastro/demonstrations/{}", p.s("slug"))
 }
 
-/// `I-02` as the proposal's `P-x.I-02`.
+/// `I2` as the proposal's `<slug>.I2`.
 fn whole(p: &J, id: &str) -> String {
-    if id.is_empty() || id.contains('.') { id.into() } else { format!("{}.{id}", p.s("id")) }
+    ids::intent(p, id).map_or(id, |i| i.s("id")).into()
 }
 
 fn also(i: &J) -> J {
@@ -81,7 +81,7 @@ pub fn request(p: &J, targets: &[J], tools: &J, setup: bool, guides: &[J]) -> As
         json!({ "id": i["id"], "feature": i["feature"] }).with_if(i.has("also"), "also", also(i)).with("change", i["change"].clone()).with("name", i["name"].clone()).with("description", i["description"].clone())
     };
     let user = json!({
-        "task": task, "proposal": { "id": p["id"], "name": p["name"] }, "folder": folder(p), "targets": targets,
+        "task": task, "proposal": { "slug": p["slug"], "name": p["name"] }, "folder": folder(p), "targets": targets,
         "features": p.list("features").iter().filter(|c| targets.iter().any(|t| on(t, c.s("feature")))).map(case).collect::<J>(),
         "intents": p.list("intents").iter().filter(shown).map(intent).collect::<J>(), "tools": tools["tools"],
     })

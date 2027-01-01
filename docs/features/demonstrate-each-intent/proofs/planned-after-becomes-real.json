@@ -1,0 +1,43 @@
+{
+  "id": "PRF822",
+  "slug": "planned-after-becomes-real",
+  "name": "O depois previsto vira o real",
+  "description": "A skill propose manda trocar o depois previsto pelo resultado real quando a implementação termina.",
+  "intent": "instrucoes-dizem-o-que-o-lastro-faz.I1",
+  "model": "agent_instructions",
+  "subject": "agent_instructions",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "in.fact"
+        },
+        {
+          "const": "propose-planned-then-real"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.holds"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A skill propose traz esse passo",
+    "trocado pelo resultado real quando a implementação termina"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

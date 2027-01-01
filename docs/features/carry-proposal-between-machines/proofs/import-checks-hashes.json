@@ -1,0 +1,39 @@
+{
+  "id": "PRF578",
+  "slug": "import-checks-hashes",
+  "name": "Importar confere os hashes",
+  "description": "Um pacote com o sha256 do conjunto ou de um arquivo alterado é recusado.",
+  "intent": "carry-proposal-between-machines.I7",
+  "model": "bundle_import",
+  "subject": "bundle_import",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "implies",
+      "args": [
+        {
+          "op": "neq",
+          "args": [
+            {
+              "var": "in.tamper"
+            },
+            {
+              "const": "none"
+            }
+          ]
+        },
+        {
+          "var": "out.refused"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "A importação recusa um pacote cujo sha256 do conjunto ou de qualquer arquivo não bate com o conteúdo"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

@@ -1,0 +1,25 @@
+{
+  "id": "PRF720",
+  "slug": "ui-test-revisions-panel",
+  "name": "Um teste de navegador confere o painel de revisões",
+  "description": "O teste Playwright \"revisions-panel\" da UI de revisão existe e cobre isso.",
+  "intent": "iterate-on-drafts-and-amend-until-merged.I21",
+  "model": "dm_ui_tests",
+  "subject": "dm_ui_tests",
+  "check": {
+    "kind": "scenario",
+    "input": {
+      "test": "revisions-panel"
+    },
+    "expect": {
+      "var": "out.present"
+    }
+  },
+  "because": [
+    "a revisions panel listing each revision with its date, submitter and the intents it added, changed and removed"
+  ],
+  "status": "passed",
+  "verdict": "evidenced",
+  "evidence": "empirical",
+  "language": "pt-BR"
+}

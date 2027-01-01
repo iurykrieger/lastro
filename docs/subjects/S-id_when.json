@@ -1,0 +1,5 @@
+{
+  "name": "id_when",
+  "module": "./sdks/typescript/subjects/identifiers.mjs",
+  "export": "when"
+}

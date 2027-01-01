@@ -1,0 +1,25 @@
+{
+  "id": "PRF716",
+  "slug": "ui-test-draft-page",
+  "name": "Um teste de navegador confere a página de um rascunho",
+  "description": "O teste Playwright \"draft-page\" da UI de revisão existe e cobre isso.",
+  "intent": "iterate-on-drafts-and-amend-until-merged.I20",
+  "model": "dm_ui_tests",
+  "subject": "dm_ui_tests",
+  "check": {
+    "kind": "scenario",
+    "input": {
+      "test": "draft-page"
+    },
+    "expect": {
+      "var": "out.present"
+    }
+  },
+  "because": [
+    "says it is not ready for review yet, with no approve, amend, reject or answer action"
+  ],
+  "status": "passed",
+  "verdict": "evidenced",
+  "evidence": "empirical",
+  "language": "pt-BR"
+}

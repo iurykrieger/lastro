@@ -1,0 +1,5 @@
+{
+  "name": "id_sort",
+  "module": "./apps/review/subjects/identifiers.mjs",
+  "export": "sortById"
+}

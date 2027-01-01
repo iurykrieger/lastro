@@ -14,10 +14,10 @@ const c = (x) => ({ const: x });
 const op = (o, ...args) => ({ op: o, args });
 const all = (parts) => (parts.length === 1 ? parts[0] : op("and", ...parts));
 const MODEL = { name: "m", inputs: { a: { type: "bool" }, b: { type: "bool" }, x: { type: "int", min: 0, max: 9 }, z: { type: "int", min: 0, max: 9 } }, outputs: { y: { type: "int", min: 0, max: 9 } } };
-const clause = (requires, ensures, because) => ({ id: "P-001.PF-01", model: "m", check: { kind: "clause", ...(requires ? { requires } : {}), ensures, assumptions: [] }, ...(because ? { because } : {}) });
+const clause = (requires, ensures, because) => ({ slug: "p-001-pf-01", model: "m", check: { kind: "clause", ...(requires ? { requires } : {}), ensures, assumptions: [] }, ...(because ? { because } : {}) });
 const lines = (text) => text.split("\n");
 
-// I-01, I-09: a clause's blocks, one condition per line, and a comment line above each quoted condition.
+// I1, I9: a clause's blocks, one condition per line, and a comment line above each quoted condition.
 export function notationLayout({ hasRequires, requiresParts, ensuresParts, quoted }) {
   const req = Array.from({ length: requiresParts }, (_, i) => op("gt", v("in.x"), c(i)));
   const ens = Array.from({ length: ensuresParts }, (_, i) => op("lt", v("out.y"), c(9 - i)));
@@ -25,7 +25,7 @@ export function notationLayout({ hasRequires, requiresParts, ensuresParts, quote
   const because = quoted ? Array.from({ length: n }, (_, i) => `quote ${i}`) : undefined;
   const ls = lines(Lastro.renderProof(clause(hasRequires ? all(req) : undefined, all(ens), because), MODEL).text);
   return {
-    header: ls[0] === "proof P-001.PF-01 on m",
+    header: ls[0] === "proof p-001-pf-01 on m",
     whenLine: ls.includes("when"),
     ensuresLine: ls.includes("ensures") && (!ls.includes("when") || ls.indexOf("when") < ls.indexOf("ensures")),
     conditionLines: ls.filter((l) => l.startsWith("  ") && !l.startsWith("  -- ")).length,
@@ -33,11 +33,11 @@ export function notationLayout({ hasRequires, requiresParts, ensuresParts, quote
   };
 }
 
-// I-02: a scenario prints given, one input field per line (sorted), then expect.
+// I2: a scenario prints given, one input field per line (sorted), then expect.
 export function notationScenario({ fields, quoted }) {
   const names = ["z", "x", "b", "a"].slice(0, fields);
   const input = Object.fromEntries(names.map((k) => [k, k === "a" || k === "b" ? true : 3]));
-  const ls = lines(Lastro.renderProof({ id: "P-001.PF-01", model: "m", check: { kind: "scenario", input, expect: op("eq", v("out.y"), c(1)) }, ...(quoted ? { because: ["the example"] } : {}) }, MODEL).text);
+  const ls = lines(Lastro.renderProof({ slug: "p-001-pf-01", model: "m", check: { kind: "scenario", input, expect: op("eq", v("out.y"), c(1)) }, ...(quoted ? { because: ["the example"] } : {}) }, MODEL).text);
   const given = ls.indexOf("given");
   const expect = ls.indexOf("expect");
   const fieldLines = given < 0 || expect < 0 ? [] : ls.slice(given + 1, expect);
@@ -50,7 +50,7 @@ export function notationScenario({ fields, quoted }) {
   };
 }
 
-// I-03: how each operator, a def call and a variable print. The forms are the ones the intent lists.
+// I3: how each operator, a def call and a variable print. The forms are the ones the intent lists.
 const FORMS = [
   ["and", "input.a and input.b"],
   ["or", "input.a or input.b"],
@@ -99,7 +99,7 @@ export function notationOperator({ op: name }) {
   return { form: FORMS.find(([, shown]) => shown === text)?.[0] ?? "none" };
 }
 
-// I-04: a label prints in place of the name, and changes neither the plan hash nor the verdict.
+// I4: a label prints in place of the name, and changes neither the plan hash nor the verdict.
 export async function labelEffect({ labeled, where }) {
   const model = (l) => ({
     name: "m",
@@ -120,14 +120,14 @@ export async function labelEffect({ labeled, where }) {
   };
 }
 
-// I-07, I-08: derive keeps `because` quotes found verbatim in the text and rejects the others. An answer with no
+// I7, I8: derive keeps `because` quotes found verbatim in the text and rejects the others. An answer with no
 // `because` (from before quotes existed) derives proofs without them.
 const TEXT = "Members ship free when the order is paid.";
 const PROSE = "Members ship free when the order is paid.";
 const intentOut = { slug: "members-free", name: "Members free", description: TEXT, change: "add", feature: "members-free", provability: "formal", beyondProofReason: "none", quote: PROSE, replaces: [] };
 function approvedProposal() {
   const p = Lastro.proposalFromExtraction(
-    { id: "P-001", prose: PROSE, submittedBy: "ana", features: [], policy: { approvals: 1, submitterCanApprove: true } },
+    { slug: "p-001", prose: PROSE, submittedBy: "ana", features: [], policy: { approvals: 1, submitterCanApprove: true } },
     { name: "Members", slug: "members", description: "Members.", intents: [intentOut], features: [{ slug: "members-free", change: "add", name: "Members free", after: TEXT }], decisions: [], notPromised: [] },
   );
   return Lastro.approveProposal(Lastro.reviewProposal(p, "ana").approveAll().done(), []);
@@ -144,8 +144,8 @@ export function becauseCheck({ source, quote, count }) {
       const out = Lastro.proofsFromDerivation(p, [], setup, { proofs: [{ intent: p.intents[0].id, ...shape, replaces: [] }], decisions: [] });
       return { accepted: true, quotesKept: JSON.stringify(out.proofs[0].because) === JSON.stringify(because) };
     }
-    const uc = { id: "F-001", slug: "members-free", name: "Members free", description: TEXT, proofs: [], history: [] };
-    const out = Lastro.proofsFromFeatures([uc], ["F-001"], setup, { proofs: [{ feature: "F-001", ...shape }], unprovable: [] });
+    const uc = { id: "F1", slug: "members-free", name: "Members free", description: TEXT, proofs: [], history: [] };
+    const out = Lastro.proofsFromFeatures([uc], ["members-free"], setup, { proofs: [{ feature: "members-free", ...shape }], unprovable: [] });
     return { accepted: true, quotesKept: JSON.stringify(out.derived[0].because) === JSON.stringify(because) };
   } catch (e) {
     if (e instanceof Lastro.ProposalError) return { accepted: false, quotesKept: false };
@@ -153,7 +153,7 @@ export function becauseCheck({ source, quote, count }) {
   }
 }
 
-// I-14: lastro show prints one proof from a feature's proofs/ or a proposal; --json adds the map; an unknown id exits 1.
+// I14: lastro show prints one proof from a feature's proofs/ or a proposal; --json adds the map; an unknown id exits 1.
 export async function showCommand({ where, json }) {
   const { main } = await import("../dist/src/cli.js");
   const { openWorkspace } = await import("../dist/src/workspace.js");
@@ -164,14 +164,14 @@ export async function showCommand({ where, json }) {
   mkdirSync(join(dir, "..", "docs", "models"), { recursive: true });
   writeFileSync(join(dir, "..", "docs", "models", "M-toy.json"), JSON.stringify(toy));
   const ws = openWorkspace(dir);
-  const proof = (id, intent) => ({ id, slug: "free", name: "Free", description: "Members ship free.", ...(intent ? { intent } : {}), feature: "F-001", model: "toy", subject: "toy", check: { kind: "clause", requires: v("in.member"), ensures: op("eq", v("out.fee"), c(0)), assumptions: [] }, because: ["Members", "ship free"], status: "passed" });
-  if (where === "established") ws.writeFeature({ id: "F-001", slug: "members-free", name: "Members free", description: TEXT, proofs: [proof("F-001.PF-01")], history: [] });
+  const proof = (id, intent) => ({ id, slug: id, name: "Free", description: "Members ship free.", ...(intent ? { intent } : {}), feature: "members-free", model: "toy", subject: "toy", check: { kind: "clause", requires: v("in.member"), ensures: op("eq", v("out.fee"), c(0)), assumptions: [] }, because: ["Members", "ship free"], status: "passed" });
+  if (where === "established") ws.writeFeature({ id: "F1", slug: "members-free", name: "Members free", description: TEXT, proofs: [proof("free")], history: [] });
   if (where === "proposal") {
     const p = approvedProposal();
-    p.proofs = [{ ...proof("P-001.PF-01", p.intents[0].id), status: "pending" }];
+    p.proofs = [{ ...proof("p-001-pf-01", p.intents[0].id), status: "pending" }];
     ws.writeProposal(p);
   }
-  const id = where === "established" ? "F-001.PF-01" : "P-001.PF-01";
+  const id = where === "established" ? "free" : "p-001-pf-01";
   const r = await main(["show", id, ...(json ? ["--json"] : []), "--dir", dir]);
   const expected = Lastro.renderProof(proof(id), toy);
   return {
@@ -181,15 +181,15 @@ export async function showCommand({ where, json }) {
   };
 }
 
-// I-05, I-16: what each prompt carries. Prompts keep the symbol notation (show); only derive asks for quotes.
+// I5, I16: what each prompt carries. Prompts keep the symbol notation (show); only derive asks for quotes.
 export function promptNotation({ step }) {
-  const proof = { id: "F-001.PF-01", slug: "free", name: "Free", description: "Members ship free.", feature: "F-001", model: "toy", subject: "toy", check: { kind: "clause", requires: v("in.member"), ensures: op("eq", v("out.fee"), c(0)), assumptions: [] }, status: "passed" };
-  const uc = { id: "F-001", slug: "members-free", name: "Members free", description: TEXT, proofs: [proof], history: [] };
+  const proof = { id: "PRF11", slug: "free", name: "Free", description: "Members ship free.", feature: "members-free", model: "toy", subject: "toy", check: { kind: "clause", requires: v("in.member"), ensures: op("eq", v("out.fee"), c(0)), assumptions: [] }, status: "passed" };
+  const uc = { id: "F1", slug: "members-free", name: "Members free", description: TEXT, proofs: [proof], history: [] };
   const toy = { name: "toy", inputs: { member: { type: "bool" } }, outputs: { fee: { type: "int", min: 0, max: 5 } } };
   const p = approvedProposal();
   const prompt =
     step === "extract" ? Lastro.instructions("propose").system + Lastro.proposeUserPrompt(PROSE, [uc])
-    : step === "derive" ? Lastro.instructions("derive").system + Lastro.deriveProofsUserPrompt({ ...p, intents: p.intents.map((i) => ({ ...i, feature: "F-001", change: "modify" })), features: [{ feature: "F-001", slug: "members-free", change: "modify", name: "Members free", before: TEXT, after: TEXT, intents: [p.intents[0].id] }] }, [uc], { toy }, ["toy"])
+    : step === "derive" ? Lastro.instructions("derive").system + Lastro.deriveProofsUserPrompt({ ...p, intents: p.intents.map((i) => ({ ...i, feature: "members-free", change: "modify" })), features: [{ feature: "members-free", slug: "members-free", change: "modify", name: "Members free", before: TEXT, after: TEXT, intents: [p.intents[0].id] }] }, [uc], { toy }, ["toy"])
     : step === "derive-features" ? Lastro.instructions("derive-features").system + Lastro.deriveFeatureProofsUserPrompt([uc], [uc], { toy }, ["toy"])
     : Lastro.instructions("quotes").system + Lastro.quoteProofsUserPrompt(Lastro.quoteTargets([uc], []), { toy });
   return {
@@ -198,10 +198,10 @@ export function promptNotation({ step }) {
   };
 }
 
-// I-06: the Go and .NET CLIs print the same notation as the TypeScript one, for a proof of this repository.
+// I6: the Go and .NET CLIs print the same notation as the TypeScript one, for a proof of this repository.
 export function sdkParity({ cli }) {
   const root = REPO;
-  const id = "P-free.F-fee";
+  const id = "free";
   const repo = mkdtempSync(join(tmpdir(), "lastro-parity-"));
   const dir = join(repo, ".lastro");
   mkdirSync(dir, { recursive: true });
@@ -212,9 +212,9 @@ export function sdkParity({ cli }) {
   writeFileSync(join(repo, "docs", "models", "M-shipping.json"), JSON.stringify(model));
   const folder = join(repo, "docs", "features", "fee");
   mkdirSync(join(folder, "proofs"), { recursive: true });
-  writeFileSync(join(folder, "F-fee.json"), JSON.stringify({ id: "F-fee", slug: "fee", name: "Fee", description: "Gold members never pay.", history: [] }));
+  writeFileSync(join(folder, "fee.json"), JSON.stringify({ id: "F1", slug: "fee", name: "Fee", description: "Gold members never pay.", history: [] }));
   const check = { kind: "clause", requires: op("and", op("in", v("in.tier"), c("gold")), op("or", v("in.member"), op("ge", v("in.subtotal"), c(100.5)))), ensures: op("eq", v("out.fee"), op("ite", v("in.member"), c(0), op("sub", c(25), op("sub", c(2), c(1))))), assumptions: [] };
-  writeFileSync(join(folder, "proofs", `${id}.json`), JSON.stringify({ id, slug: "free", name: "Free", description: "Free.", model: "shipping", subject: "shipping", check, because: ["Gold", "members", "never pay"], status: "passed" }));
+  writeFileSync(join(folder, "proofs", `${id}.json`), JSON.stringify({ id: "PRF1", slug: id, name: "Free", description: "Free.", model: "shipping", subject: "shipping", check, because: ["Gold", "members", "never pay"], status: "passed" }));
   const ts = spawnSync(process.execPath, [join(root, "sdks/typescript/dist/src/cli.js"), "show", id, "--dir", dir], { encoding: "utf8" });
   const other =
     cli === "go"
@@ -223,7 +223,7 @@ export function sdkParity({ cli }) {
   return { same: ts.status === 0 && ts.stdout.length > 0 && other === ts.stdout };
 }
 
-// I-10: the review app finds each condition's quote in the intent's text to highlight it (apps/review/src/lib/quote.ts),
+// I10: the review app finds each condition's quote in the intent's text to highlight it (apps/review/src/lib/quote.ts),
 // for the quotes renderProof maps to condition lines, however the text wraps.
 export async function reviewQuote({ spacing, present }) {
   const { quoteRange } = await import("../../../apps/review/src/lib/quote.ts");
@@ -234,7 +234,7 @@ export async function reviewQuote({ spacing, present }) {
   return { highlighted: !!at && intent.slice(at.start, at.end).replace(/\s+/g, " ") === quote };
 }
 
-// I-12: the plugin's review in the chat shows the notation of the proofs an intent replaces and, once derived, of the
+// I12: the plugin's review in the chat shows the notation of the proofs an intent replaces and, once derived, of the
 // proposal's proofs (the real renderReview, which asks the CLI: `lastro show <id> --json`).
 export async function pluginReviewNotation({ replaces, derived }) {
   const { renderReview } = await import("../../../plugins/lastro/scripts/lib.mjs");
@@ -246,34 +246,34 @@ export async function pluginReviewNotation({ replaces, derived }) {
   mkdirSync(join(dir, "..", "docs", "models"), { recursive: true });
   writeFileSync(join(dir, "..", "docs", "models", "M-toy.json"), JSON.stringify(toy));
   const check = { kind: "clause", requires: v("in.member"), ensures: op("eq", v("out.fee"), c(0)), assumptions: [] };
-  const old = { id: "F-001.PF-01", slug: "old", name: "Old", description: "Members ship free.", feature: "F-001", model: "toy", subject: "toy", check, status: "passed" };
+  const old = { id: "PRF11", slug: "old", name: "Old", description: "Members ship free.", feature: "members-free", model: "toy", subject: "toy", check, status: "passed" };
   const { openWorkspace } = await import("../dist/src/workspace.js");
-  openWorkspace(dir).writeFeature({ id: "F-001", slug: "members-free", name: "Members free", description: TEXT, proofs: [old], history: [] });
+  openWorkspace(dir).writeFeature({ id: "F1", slug: "members-free", name: "Members free", description: TEXT, proofs: [old], history: [] });
   const p = approvedProposal();
-  p.intents[0].replaces = replaces ? [{ proof: old.id, reason: "members now pay 1" }] : [];
-  p.proofs = derived ? [{ ...old, id: "P-001.PF-01", intent: p.intents[0].id, status: "pending", because: ["Members", "ship free"] }] : [];
+  p.intents[0].replaces = replaces ? [{ proof: old.slug, reason: "members now pay 1" }] : [];
+  p.proofs = derived ? [{ ...old, slug: "p-001-pf-01", intent: p.intents[0].id, status: "pending", because: ["Members", "ship free"] }] : [];
   openWorkspace(dir).writeProposal(p);
   const cli = `node "${fileURLToPath(new URL("../dist/src/cli.js", import.meta.url))}"`;
   const ws = { root, dir, config: { cli }, file: (f) => join(dir, f) };
-  const features = [{ id: "F-001", slug: "members-free", name: "Members free", description: TEXT, proofs: [old], history: [] }];
+  const features = [{ id: "F1", slug: "members-free", name: "Members free", description: TEXT, proofs: [old], history: [] }];
   const md = renderReview({ ws, proposal: p, features, pending: [] });
   const block = (id) => md.includes(`proof ${id} on toy`) && md.includes("```");
-  return { showsReplaced: block(old.id), showsDerived: md.includes("**Derived proofs**") && block("P-001.PF-01") };
+  return { showsReplaced: block(old.slug), showsDerived: md.includes("**Derived proofs**") && block("p-001-pf-01") };
 }
 
-// I-13: the Lastro pane carries each proof's notation, written by the plugin when it proves, for the current proposal
+// I13: the Lastro pane carries each proof's notation, written by the plugin when it proves, for the current proposal
 // only (plugins/lastro-board/hooks/board.ts); the board keeps one row per proof.
 export async function boardNotation({ written, sameProposal }) {
   const { readBoard } = await import("../../../plugins/lastro-board/hooks/board.ts");
   const p = approvedProposal();
   const check = { kind: "clause", requires: v("in.member"), ensures: op("eq", v("out.fee"), c(0)), assumptions: [] };
-  p.proofs = ["P-001.PF-01", "P-001.PF-02"].map((id) => ({ id, slug: id.slice(-5).toLowerCase(), name: id, description: "Members ship free.", intent: p.intents[0].id, feature: "F-001", model: "toy", subject: "toy", check, status: "pending" }));
-  const notation = written ? JSON.stringify({ proposal: sameProposal ? "P-001" : "P-002", proofs: { "P-001.PF-01": "proof P-001.PF-01 on toy\nwhen\n  input.member\nensures\n  output.fee = 0" } }) : undefined;
+  p.proofs = ["p-001-pf-01", "p-001-pf-02"].map((id) => ({ id: `PRF${id.slice(-1)}`, slug: id, name: id, description: "Members ship free.", intent: p.intents[0].id, feature: "members-free", model: "toy", subject: "toy", check, status: "pending" }));
+  const notation = written ? JSON.stringify({ proposal: sameProposal ? "p-001" : "p-002", proofs: { "p-001-pf-01": "proof p-001-pf-01 on toy\nwhen\n  input.member\nensures\n  output.fee = 0" } }) : undefined;
   const board = readBoard({ config: JSON.stringify({ models: {} }), proposal: JSON.stringify(p), notation });
-  return { opensNotation: board.proofs[0].notation?.startsWith("proof P-001.PF-01 on toy") === true, oneRowPerProof: board.proofs.length === 2 && board.proofs[1].notation === undefined };
+  return { opensNotation: board.proofs[0].notation?.startsWith("proof p-001-pf-01 on toy") === true, oneRowPerProof: board.proofs.length === 2 && board.proofs[1].notation === undefined };
 }
 
-// I-15: the docs page on reading proofs is in the sidebar, and its examples are what the SDK renders.
+// I15: the docs page on reading proofs is in the sidebar, and its examples are what the SDK renders.
 export async function docsNotation({ page }) {
   const { NAV } = await import("../../../apps/docs/src/content/nav.ts");
   const N = await import("../../../apps/docs/src/content/notation.ts");

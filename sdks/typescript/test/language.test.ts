@@ -41,7 +41,7 @@ test("the prompts name the language, and en-US prompts stay byte-identical", asy
 
 test("the CLI's messages come in pt-BR, holes and all, and unknown messages stay as they are", () => {
   assert.equal(localizeMessage("pt-BR", "no proposal P-099"), "a proposta P-099 não existe");
-  assert.equal(localizeMessage("pt-BR", "P-013.I-01 needs 1 more approval(s) from someone other than the submitter"), "P-013.I-01 precisa de mais 1 aprovação(ões) de alguém que não seja o autor");
+  assert.equal(localizeMessage("pt-BR", "p-013.I1 needs 1 more approval(s) from someone other than the submitter"), "p-013.I1 precisa de mais 1 aprovação(ões) de alguém que não seja o autor");
   assert.equal(localizeMessage("pt-BR", "something new"), "something new");
   assert.equal(localizeMessage("en-US", "no proposal P-099"), "no proposal P-099");
 });
@@ -102,7 +102,7 @@ test("a read in translation is noted once per reviewer and language pair, outsid
     decisions: [],
     notPromised: [],
   });
-  let p = await extractProposal(ask, { id: "P-001", prose: "Every order pays 15.", submittedBy: "ana", features: [], policy: { approvals: 1, submitterCanApprove: true } });
+  let p = await extractProposal(ask, { slug: "p-001", prose: "Every order pays 15.", submittedBy: "ana", features: [], policy: { approvals: 1, submitterCanApprove: true } });
   p = approveProposal(reviewProposal(withLanguage(p, "pt-BR"), "ana").approveAll().done(), []);
   const hash = p.hash;
   let read = recordTranslatedRead(p, { by: "ana", from: "pt-br", to: "en-us" });

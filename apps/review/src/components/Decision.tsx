@@ -20,7 +20,7 @@ export function DecisionLine({ p, d }: { p: Proposal; d: ProposalDecision }) {
   const chosen = d.chosen === undefined ? undefined : d.options[d.chosen];
   return (
     <a
-      href={href(`proposals/${p.id}/decisions/${d.id}`)}
+      href={href(`proposals/${p.slug}/decisions/${d.id}`)}
       className={cn("group flex items-start gap-3 rounded-xl border px-4 py-3 hover:bg-accent", chosen ? "bg-card" : "border-evidence/50 bg-evidence-soft/40")}
       data-testid="decision-line"
       data-decision={d.id}
@@ -70,7 +70,7 @@ export function DecisionView({ p, d, at }: { p: Proposal; d: ProposalDecision; a
           {d.intents.map((id, k) => (
             <span key={id}>
               {k > 0 && ", "}
-              <a className="underline decoration-border underline-offset-4 hover:text-foreground" href={href(`proposals/${p.id}/features/${shortId(id)}`)}>
+              <a className="underline decoration-border underline-offset-4 hover:text-foreground" href={href(`proposals/${p.slug}/features/${shortId(id)}`)}>
                 {tx(p.intents.find((i) => i.id === id)?.name ?? shortId(id))}
               </a>
             </span>
@@ -100,7 +100,7 @@ export function DecisionView({ p, d, at }: { p: Proposal; d: ProposalDecision; a
           className="mt-3 grid gap-3"
           onSubmit={async (e) => {
             e.preventDefault();
-            if (await act(p.id, { type: "answer", decision: d.id, option: Number(choice) })) setEditing(false);
+            if (await act(p.slug, { type: "answer", decision: d.id, option: Number(choice) })) setEditing(false);
           }}
         >
           <RadioGroup value={choice} onValueChange={setChoice} aria-label={d.question}>

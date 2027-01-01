@@ -1,0 +1,96 @@
+{
+  "id": "PRF544",
+  "slug": "dispensar-no-app-de-revisao",
+  "name": "Dispensar no app de revisão",
+  "description": "O app lista a regressão exatamente quando ela é not-run e grava a dispensa como do revisor exatamente quando é not-run e o revisor é uma pessoa.",
+  "intent": "aplicar-com-regressoes-de-ambiente.I15",
+  "model": "review_waive",
+  "subject": "review_waive",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "iff",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.listed"
+                },
+                {
+                  "const": true
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.verdict"
+                },
+                {
+                  "const": "not-run"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "out.recorded"
+                },
+                {
+                  "const": true
+                }
+              ]
+            },
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.verdict"
+                    },
+                    {
+                      "const": "not-run"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.reviewer"
+                    },
+                    {
+                      "const": "person"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "O app de revisão mostra as regressões not-run do último run",
+    "deixa um revisor dispensar cada uma com um motivo, registrando a dispensa como desse revisor"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

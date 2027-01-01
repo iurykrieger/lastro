@@ -1,0 +1,68 @@
+{
+  "id": "PRF739",
+  "slug": "sem-conferir-pede-permissao",
+  "name": "Sem conferir a frase, o plugin pede permissão",
+  "description": "Frase inventada, anterior à publicação, de uma versão antiga, ausente ou impossível de conferir, ou outro comando na mesma linha: o plugin pede a permissão, em qualquer shell.",
+  "intent": "review-from-the-chat.I5",
+  "model": "chat_answer_guard",
+  "subject": "chat_answer_guard",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "or",
+      "args": [
+        {
+          "op": "not",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "var": "in.phrase"
+                },
+                {
+                  "const": "in-chat"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "var": "in.chained"
+        }
+      ]
+    },
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.decision"
+            },
+            {
+              "const": "ask"
+            }
+          ]
+        },
+        {
+          "var": "out.hooked"
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "O plugin confere se a frase está numa mensagem recebida depois que a versão atual foi publicada",
+    "se não está, pede a permissão, em qualquer shell",
+    "em qualquer shell"
+  ],
+  "replaces": [
+    "claude-code-asks"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

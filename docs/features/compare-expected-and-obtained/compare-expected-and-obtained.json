@@ -1,0 +1,10 @@
+{
+  "id": "F90",
+  "slug": "compare-expected-and-obtained",
+  "name": "Comparar o esperado com o obtido em cada teste",
+  "description": "Para cada teste de uma prova, o Lastro diz se o `when` da regra valeu para aquela entrada e, para cada linha do `ensures`, o texto da linha em LSL, o valor esperado, o valor obtido e se os dois bateram. O motor calcula o esperado a partir da regra e da entrada injetada, nunca a IA: em `output.exit != 0` o esperado é `≠ 0`; em `output.verdict = \"weak\" exactly when input.clause = \"weak\"` é `\"weak\"` quando a entrada é `\"weak\"` e `≠ \"weak\"` nas outras. Numa linha que não compara uma saída com um valor, o esperado é `true` e o obtido é o resultado da linha. O teste passa quando todas as linhas batem, e uma prova violada tem pelo menos um teste que não passa.",
+  "history": [
+    "gravar-os-testes-de-cada-execucao"
+  ],
+  "language": "pt-BR"
+}

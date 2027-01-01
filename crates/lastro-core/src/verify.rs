@@ -304,10 +304,10 @@ struct Run {
     output: Result<Env, Failure>,
 }
 
-struct Failure {
-    problem: String,
-    output: serde_json::Value,
-    error: Option<String>,
+pub(crate) struct Failure {
+    pub problem: String,
+    pub output: serde_json::Value,
+    pub error: Option<String>,
 }
 
 impl Run {
@@ -320,7 +320,7 @@ impl Run {
 }
 
 /// An output as the engine reads it, or why the run counts as failed.
-fn read(model: &Model, input: &Env, a: &Answer) -> Result<Env, Failure> {
+pub(crate) fn read(model: &Model, input: &Env, a: &Answer) -> Result<Env, Failure> {
     let raw = match a {
         Answer::Threw(m) => return Err(Failure { problem: format!("subject threw for {}: {m}", json(input)), output: serde_json::Value::Null, error: Some(m.clone()) }),
         Answer::Output(o) => o,

@@ -29,7 +29,7 @@ function shorten(out, cwd) {
 }
 
 test("the quickstart runs as the docs show it", { skip: !existsSync(cli) && "build the TS SDK first: npm run build -w lastro" }, async () => {
-  const { OUT, SUMMARY, FEATURE, PROOF, STREAM, SHOW } = await import("../src/content/outputs.ts");
+  const { OUT, SUMMARY, FEATURE, PROOF, STREAM, SHOW, TESTS } = await import("../src/content/outputs.ts");
   const same = (real, key) => assert.deepEqual(real, JSON.parse(OUT[key]), `OUT.${key} matches the real output`);
   const dir = mkdtempSync(join(tmpdir(), "lastro-docs-"));
   for (const f of ["model.json", "prose.md", "shipping.mjs", "shipping-buggy.mjs"]) copyFileSync(join(example, f), join(dir, f));
@@ -90,6 +90,12 @@ test("the quickstart runs as the docs show it", { skip: !existsSync(cli) && "bui
   const shown = STREAM.split("\n").map((l) => JSON.parse(l));
   const real = shorten(streamed.stdout.trim(), dir).split("\n").map((l) => JSON.parse(l));
   assert.deepEqual(real, shown);
+
+  // tests: the one that failed, as the CLI page shows it, apart from its dates and times.
+  r = lastro(dir, "tests", "free-from-100", "--failed");
+  assert.equal(r.code, 0);
+  const timeless = (b) => ({ ...b, at: typeof b.at, tests: b.tests.map((t) => ({ ...t, ms: typeof t.ms })) });
+  assert.deepEqual(timeless(r.shown), timeless(JSON.parse(TESTS)));
 
   r = lastro(dir, "feedback", "shipping-fee");
   assert.equal(r.code, 1);

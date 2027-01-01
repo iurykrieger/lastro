@@ -1,0 +1,2247 @@
+{
+  "model": "tests_lines",
+  "subject": "tests_lines",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "line": "eq",
+        "n": 0,
+        "ok": false,
+        "when": false
+      },
+      "after": {
+        "expected": "2",
+        "obtained": "0",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "eq",
+        "n": 0,
+        "ok": false,
+        "when": true
+      },
+      "after": {
+        "expected": "2",
+        "obtained": "0",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "eq",
+        "n": 0,
+        "ok": true,
+        "when": false
+      },
+      "after": {
+        "expected": "2",
+        "obtained": "0",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "eq",
+        "n": 0,
+        "ok": true,
+        "when": true
+      },
+      "after": {
+        "expected": "2",
+        "obtained": "0",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "eq",
+        "n": 1,
+        "ok": false,
+        "when": false
+      },
+      "after": {
+        "expected": "2",
+        "obtained": "1",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "eq",
+        "n": 1,
+        "ok": false,
+        "when": true
+      },
+      "after": {
+        "expected": "2",
+        "obtained": "1",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "eq",
+        "n": 1,
+        "ok": true,
+        "when": false
+      },
+      "after": {
+        "expected": "2",
+        "obtained": "1",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "eq",
+        "n": 1,
+        "ok": true,
+        "when": true
+      },
+      "after": {
+        "expected": "2",
+        "obtained": "1",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "eq",
+        "n": 2,
+        "ok": false,
+        "when": false
+      },
+      "after": {
+        "expected": "2",
+        "obtained": "2",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "eq",
+        "n": 2,
+        "ok": false,
+        "when": true
+      },
+      "after": {
+        "expected": "2",
+        "obtained": "2",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "eq",
+        "n": 2,
+        "ok": true,
+        "when": false
+      },
+      "after": {
+        "expected": "2",
+        "obtained": "2",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "eq",
+        "n": 2,
+        "ok": true,
+        "when": true
+      },
+      "after": {
+        "expected": "2",
+        "obtained": "2",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "eq",
+        "n": 3,
+        "ok": false,
+        "when": false
+      },
+      "after": {
+        "expected": "2",
+        "obtained": "3",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "eq",
+        "n": 3,
+        "ok": false,
+        "when": true
+      },
+      "after": {
+        "expected": "2",
+        "obtained": "3",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "eq",
+        "n": 3,
+        "ok": true,
+        "when": false
+      },
+      "after": {
+        "expected": "2",
+        "obtained": "3",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "eq",
+        "n": 3,
+        "ok": true,
+        "when": true
+      },
+      "after": {
+        "expected": "2",
+        "obtained": "3",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "neq",
+        "n": 0,
+        "ok": false,
+        "when": false
+      },
+      "after": {
+        "expected": "≠ 2",
+        "obtained": "0",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "neq",
+        "n": 0,
+        "ok": false,
+        "when": true
+      },
+      "after": {
+        "expected": "≠ 2",
+        "obtained": "0",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "neq",
+        "n": 0,
+        "ok": true,
+        "when": false
+      },
+      "after": {
+        "expected": "≠ 2",
+        "obtained": "0",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "neq",
+        "n": 0,
+        "ok": true,
+        "when": true
+      },
+      "after": {
+        "expected": "≠ 2",
+        "obtained": "0",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "neq",
+        "n": 1,
+        "ok": false,
+        "when": false
+      },
+      "after": {
+        "expected": "≠ 2",
+        "obtained": "1",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "neq",
+        "n": 1,
+        "ok": false,
+        "when": true
+      },
+      "after": {
+        "expected": "≠ 2",
+        "obtained": "1",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "neq",
+        "n": 1,
+        "ok": true,
+        "when": false
+      },
+      "after": {
+        "expected": "≠ 2",
+        "obtained": "1",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "neq",
+        "n": 1,
+        "ok": true,
+        "when": true
+      },
+      "after": {
+        "expected": "≠ 2",
+        "obtained": "1",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "neq",
+        "n": 2,
+        "ok": false,
+        "when": false
+      },
+      "after": {
+        "expected": "≠ 2",
+        "obtained": "2",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "neq",
+        "n": 2,
+        "ok": false,
+        "when": true
+      },
+      "after": {
+        "expected": "≠ 2",
+        "obtained": "2",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "neq",
+        "n": 2,
+        "ok": true,
+        "when": false
+      },
+      "after": {
+        "expected": "≠ 2",
+        "obtained": "2",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "neq",
+        "n": 2,
+        "ok": true,
+        "when": true
+      },
+      "after": {
+        "expected": "≠ 2",
+        "obtained": "2",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "neq",
+        "n": 3,
+        "ok": false,
+        "when": false
+      },
+      "after": {
+        "expected": "≠ 2",
+        "obtained": "3",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "neq",
+        "n": 3,
+        "ok": false,
+        "when": true
+      },
+      "after": {
+        "expected": "≠ 2",
+        "obtained": "3",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "neq",
+        "n": 3,
+        "ok": true,
+        "when": false
+      },
+      "after": {
+        "expected": "≠ 2",
+        "obtained": "3",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "neq",
+        "n": 3,
+        "ok": true,
+        "when": true
+      },
+      "after": {
+        "expected": "≠ 2",
+        "obtained": "3",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "lt",
+        "n": 0,
+        "ok": false,
+        "when": false
+      },
+      "after": {
+        "expected": "< 2",
+        "obtained": "0",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "lt",
+        "n": 0,
+        "ok": false,
+        "when": true
+      },
+      "after": {
+        "expected": "< 2",
+        "obtained": "0",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "lt",
+        "n": 0,
+        "ok": true,
+        "when": false
+      },
+      "after": {
+        "expected": "< 2",
+        "obtained": "0",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "lt",
+        "n": 0,
+        "ok": true,
+        "when": true
+      },
+      "after": {
+        "expected": "< 2",
+        "obtained": "0",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "lt",
+        "n": 1,
+        "ok": false,
+        "when": false
+      },
+      "after": {
+        "expected": "< 2",
+        "obtained": "1",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "lt",
+        "n": 1,
+        "ok": false,
+        "when": true
+      },
+      "after": {
+        "expected": "< 2",
+        "obtained": "1",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "lt",
+        "n": 1,
+        "ok": true,
+        "when": false
+      },
+      "after": {
+        "expected": "< 2",
+        "obtained": "1",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "lt",
+        "n": 1,
+        "ok": true,
+        "when": true
+      },
+      "after": {
+        "expected": "< 2",
+        "obtained": "1",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "lt",
+        "n": 2,
+        "ok": false,
+        "when": false
+      },
+      "after": {
+        "expected": "< 2",
+        "obtained": "2",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "lt",
+        "n": 2,
+        "ok": false,
+        "when": true
+      },
+      "after": {
+        "expected": "< 2",
+        "obtained": "2",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "lt",
+        "n": 2,
+        "ok": true,
+        "when": false
+      },
+      "after": {
+        "expected": "< 2",
+        "obtained": "2",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "lt",
+        "n": 2,
+        "ok": true,
+        "when": true
+      },
+      "after": {
+        "expected": "< 2",
+        "obtained": "2",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "lt",
+        "n": 3,
+        "ok": false,
+        "when": false
+      },
+      "after": {
+        "expected": "< 2",
+        "obtained": "3",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "lt",
+        "n": 3,
+        "ok": false,
+        "when": true
+      },
+      "after": {
+        "expected": "< 2",
+        "obtained": "3",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "lt",
+        "n": 3,
+        "ok": true,
+        "when": false
+      },
+      "after": {
+        "expected": "< 2",
+        "obtained": "3",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "lt",
+        "n": 3,
+        "ok": true,
+        "when": true
+      },
+      "after": {
+        "expected": "< 2",
+        "obtained": "3",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "le",
+        "n": 0,
+        "ok": false,
+        "when": false
+      },
+      "after": {
+        "expected": "≤ 2",
+        "obtained": "0",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "le",
+        "n": 0,
+        "ok": false,
+        "when": true
+      },
+      "after": {
+        "expected": "≤ 2",
+        "obtained": "0",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "le",
+        "n": 0,
+        "ok": true,
+        "when": false
+      },
+      "after": {
+        "expected": "≤ 2",
+        "obtained": "0",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "le",
+        "n": 0,
+        "ok": true,
+        "when": true
+      },
+      "after": {
+        "expected": "≤ 2",
+        "obtained": "0",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "le",
+        "n": 1,
+        "ok": false,
+        "when": false
+      },
+      "after": {
+        "expected": "≤ 2",
+        "obtained": "1",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "le",
+        "n": 1,
+        "ok": false,
+        "when": true
+      },
+      "after": {
+        "expected": "≤ 2",
+        "obtained": "1",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "le",
+        "n": 1,
+        "ok": true,
+        "when": false
+      },
+      "after": {
+        "expected": "≤ 2",
+        "obtained": "1",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "le",
+        "n": 1,
+        "ok": true,
+        "when": true
+      },
+      "after": {
+        "expected": "≤ 2",
+        "obtained": "1",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "le",
+        "n": 2,
+        "ok": false,
+        "when": false
+      },
+      "after": {
+        "expected": "≤ 2",
+        "obtained": "2",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "le",
+        "n": 2,
+        "ok": false,
+        "when": true
+      },
+      "after": {
+        "expected": "≤ 2",
+        "obtained": "2",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "le",
+        "n": 2,
+        "ok": true,
+        "when": false
+      },
+      "after": {
+        "expected": "≤ 2",
+        "obtained": "2",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "le",
+        "n": 2,
+        "ok": true,
+        "when": true
+      },
+      "after": {
+        "expected": "≤ 2",
+        "obtained": "2",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "le",
+        "n": 3,
+        "ok": false,
+        "when": false
+      },
+      "after": {
+        "expected": "≤ 2",
+        "obtained": "3",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "le",
+        "n": 3,
+        "ok": false,
+        "when": true
+      },
+      "after": {
+        "expected": "≤ 2",
+        "obtained": "3",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "le",
+        "n": 3,
+        "ok": true,
+        "when": false
+      },
+      "after": {
+        "expected": "≤ 2",
+        "obtained": "3",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "le",
+        "n": 3,
+        "ok": true,
+        "when": true
+      },
+      "after": {
+        "expected": "≤ 2",
+        "obtained": "3",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "gt",
+        "n": 0,
+        "ok": false,
+        "when": false
+      },
+      "after": {
+        "expected": "> 2",
+        "obtained": "0",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "gt",
+        "n": 0,
+        "ok": false,
+        "when": true
+      },
+      "after": {
+        "expected": "> 2",
+        "obtained": "0",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "gt",
+        "n": 0,
+        "ok": true,
+        "when": false
+      },
+      "after": {
+        "expected": "> 2",
+        "obtained": "0",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "gt",
+        "n": 0,
+        "ok": true,
+        "when": true
+      },
+      "after": {
+        "expected": "> 2",
+        "obtained": "0",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "gt",
+        "n": 1,
+        "ok": false,
+        "when": false
+      },
+      "after": {
+        "expected": "> 2",
+        "obtained": "1",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "gt",
+        "n": 1,
+        "ok": false,
+        "when": true
+      },
+      "after": {
+        "expected": "> 2",
+        "obtained": "1",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "gt",
+        "n": 1,
+        "ok": true,
+        "when": false
+      },
+      "after": {
+        "expected": "> 2",
+        "obtained": "1",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "gt",
+        "n": 1,
+        "ok": true,
+        "when": true
+      },
+      "after": {
+        "expected": "> 2",
+        "obtained": "1",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "gt",
+        "n": 2,
+        "ok": false,
+        "when": false
+      },
+      "after": {
+        "expected": "> 2",
+        "obtained": "2",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "gt",
+        "n": 2,
+        "ok": false,
+        "when": true
+      },
+      "after": {
+        "expected": "> 2",
+        "obtained": "2",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "gt",
+        "n": 2,
+        "ok": true,
+        "when": false
+      },
+      "after": {
+        "expected": "> 2",
+        "obtained": "2",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "gt",
+        "n": 2,
+        "ok": true,
+        "when": true
+      },
+      "after": {
+        "expected": "> 2",
+        "obtained": "2",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "gt",
+        "n": 3,
+        "ok": false,
+        "when": false
+      },
+      "after": {
+        "expected": "> 2",
+        "obtained": "3",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "gt",
+        "n": 3,
+        "ok": false,
+        "when": true
+      },
+      "after": {
+        "expected": "> 2",
+        "obtained": "3",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "gt",
+        "n": 3,
+        "ok": true,
+        "when": false
+      },
+      "after": {
+        "expected": "> 2",
+        "obtained": "3",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "gt",
+        "n": 3,
+        "ok": true,
+        "when": true
+      },
+      "after": {
+        "expected": "> 2",
+        "obtained": "3",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "ge",
+        "n": 0,
+        "ok": false,
+        "when": false
+      },
+      "after": {
+        "expected": "≥ 2",
+        "obtained": "0",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "ge",
+        "n": 0,
+        "ok": false,
+        "when": true
+      },
+      "after": {
+        "expected": "≥ 2",
+        "obtained": "0",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "ge",
+        "n": 0,
+        "ok": true,
+        "when": false
+      },
+      "after": {
+        "expected": "≥ 2",
+        "obtained": "0",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "ge",
+        "n": 0,
+        "ok": true,
+        "when": true
+      },
+      "after": {
+        "expected": "≥ 2",
+        "obtained": "0",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "ge",
+        "n": 1,
+        "ok": false,
+        "when": false
+      },
+      "after": {
+        "expected": "≥ 2",
+        "obtained": "1",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "ge",
+        "n": 1,
+        "ok": false,
+        "when": true
+      },
+      "after": {
+        "expected": "≥ 2",
+        "obtained": "1",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "ge",
+        "n": 1,
+        "ok": true,
+        "when": false
+      },
+      "after": {
+        "expected": "≥ 2",
+        "obtained": "1",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "ge",
+        "n": 1,
+        "ok": true,
+        "when": true
+      },
+      "after": {
+        "expected": "≥ 2",
+        "obtained": "1",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "ge",
+        "n": 2,
+        "ok": false,
+        "when": false
+      },
+      "after": {
+        "expected": "≥ 2",
+        "obtained": "2",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "ge",
+        "n": 2,
+        "ok": false,
+        "when": true
+      },
+      "after": {
+        "expected": "≥ 2",
+        "obtained": "2",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "ge",
+        "n": 2,
+        "ok": true,
+        "when": false
+      },
+      "after": {
+        "expected": "≥ 2",
+        "obtained": "2",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "ge",
+        "n": 2,
+        "ok": true,
+        "when": true
+      },
+      "after": {
+        "expected": "≥ 2",
+        "obtained": "2",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "ge",
+        "n": 3,
+        "ok": false,
+        "when": false
+      },
+      "after": {
+        "expected": "≥ 2",
+        "obtained": "3",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "ge",
+        "n": 3,
+        "ok": false,
+        "when": true
+      },
+      "after": {
+        "expected": "≥ 2",
+        "obtained": "3",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "ge",
+        "n": 3,
+        "ok": true,
+        "when": false
+      },
+      "after": {
+        "expected": "≥ 2",
+        "obtained": "3",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "ge",
+        "n": 3,
+        "ok": true,
+        "when": true
+      },
+      "after": {
+        "expected": "≥ 2",
+        "obtained": "3",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "exactly-when",
+        "n": 0,
+        "ok": false,
+        "when": false
+      },
+      "after": {
+        "expected": "≠ 2",
+        "obtained": "0",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "exactly-when",
+        "n": 0,
+        "ok": false,
+        "when": true
+      },
+      "after": {
+        "expected": "2",
+        "obtained": "0",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "exactly-when",
+        "n": 0,
+        "ok": true,
+        "when": false
+      },
+      "after": {
+        "expected": "≠ 2",
+        "obtained": "0",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "exactly-when",
+        "n": 0,
+        "ok": true,
+        "when": true
+      },
+      "after": {
+        "expected": "2",
+        "obtained": "0",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "exactly-when",
+        "n": 1,
+        "ok": false,
+        "when": false
+      },
+      "after": {
+        "expected": "≠ 2",
+        "obtained": "1",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "exactly-when",
+        "n": 1,
+        "ok": false,
+        "when": true
+      },
+      "after": {
+        "expected": "2",
+        "obtained": "1",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "exactly-when",
+        "n": 1,
+        "ok": true,
+        "when": false
+      },
+      "after": {
+        "expected": "≠ 2",
+        "obtained": "1",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "exactly-when",
+        "n": 1,
+        "ok": true,
+        "when": true
+      },
+      "after": {
+        "expected": "2",
+        "obtained": "1",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "exactly-when",
+        "n": 2,
+        "ok": false,
+        "when": false
+      },
+      "after": {
+        "expected": "≠ 2",
+        "obtained": "2",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "exactly-when",
+        "n": 2,
+        "ok": false,
+        "when": true
+      },
+      "after": {
+        "expected": "2",
+        "obtained": "2",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "exactly-when",
+        "n": 2,
+        "ok": true,
+        "when": false
+      },
+      "after": {
+        "expected": "≠ 2",
+        "obtained": "2",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "exactly-when",
+        "n": 2,
+        "ok": true,
+        "when": true
+      },
+      "after": {
+        "expected": "2",
+        "obtained": "2",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "exactly-when",
+        "n": 3,
+        "ok": false,
+        "when": false
+      },
+      "after": {
+        "expected": "≠ 2",
+        "obtained": "3",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "exactly-when",
+        "n": 3,
+        "ok": false,
+        "when": true
+      },
+      "after": {
+        "expected": "2",
+        "obtained": "3",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "exactly-when",
+        "n": 3,
+        "ok": true,
+        "when": false
+      },
+      "after": {
+        "expected": "≠ 2",
+        "obtained": "3",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "exactly-when",
+        "n": 3,
+        "ok": true,
+        "when": true
+      },
+      "after": {
+        "expected": "2",
+        "obtained": "3",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "flag",
+        "n": 0,
+        "ok": false,
+        "when": false
+      },
+      "after": {
+        "expected": "true",
+        "obtained": "false",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "flag",
+        "n": 0,
+        "ok": false,
+        "when": true
+      },
+      "after": {
+        "expected": "true",
+        "obtained": "false",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "flag",
+        "n": 0,
+        "ok": true,
+        "when": false
+      },
+      "after": {
+        "expected": "true",
+        "obtained": "true",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "flag",
+        "n": 0,
+        "ok": true,
+        "when": true
+      },
+      "after": {
+        "expected": "true",
+        "obtained": "true",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "flag",
+        "n": 1,
+        "ok": false,
+        "when": false
+      },
+      "after": {
+        "expected": "true",
+        "obtained": "false",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "flag",
+        "n": 1,
+        "ok": false,
+        "when": true
+      },
+      "after": {
+        "expected": "true",
+        "obtained": "false",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "flag",
+        "n": 1,
+        "ok": true,
+        "when": false
+      },
+      "after": {
+        "expected": "true",
+        "obtained": "true",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "flag",
+        "n": 1,
+        "ok": true,
+        "when": true
+      },
+      "after": {
+        "expected": "true",
+        "obtained": "true",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "flag",
+        "n": 2,
+        "ok": false,
+        "when": false
+      },
+      "after": {
+        "expected": "true",
+        "obtained": "false",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "flag",
+        "n": 2,
+        "ok": false,
+        "when": true
+      },
+      "after": {
+        "expected": "true",
+        "obtained": "false",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "flag",
+        "n": 2,
+        "ok": true,
+        "when": false
+      },
+      "after": {
+        "expected": "true",
+        "obtained": "true",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "flag",
+        "n": 2,
+        "ok": true,
+        "when": true
+      },
+      "after": {
+        "expected": "true",
+        "obtained": "true",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "flag",
+        "n": 3,
+        "ok": false,
+        "when": false
+      },
+      "after": {
+        "expected": "true",
+        "obtained": "false",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "flag",
+        "n": 3,
+        "ok": false,
+        "when": true
+      },
+      "after": {
+        "expected": "true",
+        "obtained": "false",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "flag",
+        "n": 3,
+        "ok": true,
+        "when": false
+      },
+      "after": {
+        "expected": "true",
+        "obtained": "true",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "flag",
+        "n": 3,
+        "ok": true,
+        "when": true
+      },
+      "after": {
+        "expected": "true",
+        "obtained": "true",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "flag-exactly-when",
+        "n": 0,
+        "ok": false,
+        "when": false
+      },
+      "after": {
+        "expected": "false",
+        "obtained": "false",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "flag-exactly-when",
+        "n": 0,
+        "ok": false,
+        "when": true
+      },
+      "after": {
+        "expected": "true",
+        "obtained": "false",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "flag-exactly-when",
+        "n": 0,
+        "ok": true,
+        "when": false
+      },
+      "after": {
+        "expected": "false",
+        "obtained": "true",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "flag-exactly-when",
+        "n": 0,
+        "ok": true,
+        "when": true
+      },
+      "after": {
+        "expected": "true",
+        "obtained": "true",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "flag-exactly-when",
+        "n": 1,
+        "ok": false,
+        "when": false
+      },
+      "after": {
+        "expected": "false",
+        "obtained": "false",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "flag-exactly-when",
+        "n": 1,
+        "ok": false,
+        "when": true
+      },
+      "after": {
+        "expected": "true",
+        "obtained": "false",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "flag-exactly-when",
+        "n": 1,
+        "ok": true,
+        "when": false
+      },
+      "after": {
+        "expected": "false",
+        "obtained": "true",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "flag-exactly-when",
+        "n": 1,
+        "ok": true,
+        "when": true
+      },
+      "after": {
+        "expected": "true",
+        "obtained": "true",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "flag-exactly-when",
+        "n": 2,
+        "ok": false,
+        "when": false
+      },
+      "after": {
+        "expected": "false",
+        "obtained": "false",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "flag-exactly-when",
+        "n": 2,
+        "ok": false,
+        "when": true
+      },
+      "after": {
+        "expected": "true",
+        "obtained": "false",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "flag-exactly-when",
+        "n": 2,
+        "ok": true,
+        "when": false
+      },
+      "after": {
+        "expected": "false",
+        "obtained": "true",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "flag-exactly-when",
+        "n": 2,
+        "ok": true,
+        "when": true
+      },
+      "after": {
+        "expected": "true",
+        "obtained": "true",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "flag-exactly-when",
+        "n": 3,
+        "ok": false,
+        "when": false
+      },
+      "after": {
+        "expected": "false",
+        "obtained": "false",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "flag-exactly-when",
+        "n": 3,
+        "ok": false,
+        "when": true
+      },
+      "after": {
+        "expected": "true",
+        "obtained": "false",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "flag-exactly-when",
+        "n": 3,
+        "ok": true,
+        "when": false
+      },
+      "after": {
+        "expected": "false",
+        "obtained": "true",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "flag-exactly-when",
+        "n": 3,
+        "ok": true,
+        "when": true
+      },
+      "after": {
+        "expected": "true",
+        "obtained": "true",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "other",
+        "n": 0,
+        "ok": false,
+        "when": false
+      },
+      "after": {
+        "expected": "true",
+        "obtained": "false",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "other",
+        "n": 0,
+        "ok": false,
+        "when": true
+      },
+      "after": {
+        "expected": "true",
+        "obtained": "false",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "other",
+        "n": 0,
+        "ok": true,
+        "when": false
+      },
+      "after": {
+        "expected": "true",
+        "obtained": "true",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "other",
+        "n": 0,
+        "ok": true,
+        "when": true
+      },
+      "after": {
+        "expected": "true",
+        "obtained": "true",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "other",
+        "n": 1,
+        "ok": false,
+        "when": false
+      },
+      "after": {
+        "expected": "true",
+        "obtained": "false",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "other",
+        "n": 1,
+        "ok": false,
+        "when": true
+      },
+      "after": {
+        "expected": "true",
+        "obtained": "false",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "other",
+        "n": 1,
+        "ok": true,
+        "when": false
+      },
+      "after": {
+        "expected": "true",
+        "obtained": "true",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "other",
+        "n": 1,
+        "ok": true,
+        "when": true
+      },
+      "after": {
+        "expected": "true",
+        "obtained": "true",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "other",
+        "n": 2,
+        "ok": false,
+        "when": false
+      },
+      "after": {
+        "expected": "true",
+        "obtained": "true",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "other",
+        "n": 2,
+        "ok": false,
+        "when": true
+      },
+      "after": {
+        "expected": "true",
+        "obtained": "true",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "other",
+        "n": 2,
+        "ok": true,
+        "when": false
+      },
+      "after": {
+        "expected": "true",
+        "obtained": "true",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "other",
+        "n": 2,
+        "ok": true,
+        "when": true
+      },
+      "after": {
+        "expected": "true",
+        "obtained": "true",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "other",
+        "n": 3,
+        "ok": false,
+        "when": false
+      },
+      "after": {
+        "expected": "true",
+        "obtained": "false",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "other",
+        "n": 3,
+        "ok": false,
+        "when": true
+      },
+      "after": {
+        "expected": "true",
+        "obtained": "false",
+        "passed": false,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "other",
+        "n": 3,
+        "ok": true,
+        "when": false
+      },
+      "after": {
+        "expected": "true",
+        "obtained": "true",
+        "passed": true,
+        "text": true
+      }
+    },
+    {
+      "input": {
+        "line": "other",
+        "n": 3,
+        "ok": true,
+        "when": true
+      },
+      "after": {
+        "expected": "true",
+        "obtained": "true",
+        "passed": true,
+        "text": true
+      }
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 // The decision cores of P-006 (feature map, state machines, drivers, snapshots, sign-offs) as subjects Lastro can
 // prove: each export takes a model's inputs and runs the real SDK (dist/, so build it first with
 // `npm run build -w lastro`) to produce the model's outputs. The models are in .lastro/models/.
+import "./commands.mjs";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, copyFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

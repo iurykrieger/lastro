@@ -97,7 +97,7 @@ impl MachineModel {
     }
 
     /// The step output a step clause sees: every shared variable and the actor's own.
-    fn step_output(&self, n: &Env, actor: u32) -> Env {
+    pub(crate) fn step_output(&self, n: &Env, actor: u32) -> Env {
         let shared = self.state.keys().map(|k| (k.clone(), n[k].clone()));
         shared.chain(self.local.keys().map(|k| (k.clone(), n[&format!("{k}_{actor}")].clone()))).collect()
     }

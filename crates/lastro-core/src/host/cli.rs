@@ -6,7 +6,7 @@
 
 use super::ai::{ask, mode, Stop};
 use super::evidence::{self, Context};
-use super::pairs::{self, Answers, Setup};
+use super::pairs::{self, Answers, Ran, Setup};
 use super::runner::Code;
 use super::workspace::{is_open, Workspace};
 use super::{absolute, capture, config, drive, env, now, read_json, read_text, review, reviewer, scan, share, text, ui, worktree, write};
@@ -17,7 +17,7 @@ use crate::machine::{Exploration, MachineEvent, MachineRequest};
 use crate::oracle::{Oracle, Row};
 use crate::pipeline::ask::{self as asks, Ask};
 use crate::pipeline::proposal::{self as prop, affects_of, passed_proofs, pending, stage};
-use crate::pipeline::{bundle, catalog, chat, demonstrate, derive, ids, language, lifecycle, notation, prove, summary, survey, Fail};
+use crate::pipeline::{bundle, catalog, chat, demonstrate, derive, ids, language, lifecycle, notation, prove, recorded, summary, survey, Fail};
 use crate::tools;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -25,7 +25,7 @@ use std::path::{Path, PathBuf};
 const USAGE: &str = include_str!("../text/usage.txt");
 
 /// Flags that never take a value.
-const BOOLEAN: [&str; 11] = ["help", "stream", "fresh", "force", "submitter-cannot-approve", "quotes", "json", "surfaces", "serve", "hub", "strict"];
+const BOOLEAN: [&str; 12] = ["help", "failed", "stream", "fresh", "force", "submitter-cannot-approve", "quotes", "json", "surfaces", "serve", "hub", "strict"];
 
 /// The commands that write the workspace: they first settle the numbers another item has on main.
 const WRITES: [&str; 12] = ["draft", "propose", "link", "worktree", "snapshot", "bootstrap", "review", "demonstrate", "derive", "prove", "waive", "apply"];
@@ -289,9 +289,6 @@ fn section(markdown: &str, title: &str) -> Fail<String> {
     Ok(lines[start + 1..end].join("\n"))
 }
 
-/// What a proof run ran with: the outcomes, the diagrams, and the code with its answers, for the snapshots.
-type Ran = (Vec<J>, J, BTreeMap<String, Code>, Answers);
-
 struct Command<'a> {
     args: &'a Args,
     ws: &'a Workspace,
@@ -345,6 +342,7 @@ impl Command<'_> {
             "prove" if self.args.on("features") => self.prove_features(),
             "prove" => self.prove(),
             "show" => self.show(),
+            "tests" => self.tests(),
             "feedback" => {
                 let p = self.proposal(self.args.rest(0))?;
                 let ok = p.at("lastRun").filled("ok");
@@ -357,8 +355,8 @@ impl Command<'_> {
             "regress" => {
                 let cfg = ws.config()?;
                 let features = ws.features()?;
-                let (outcomes, ..) = self.prove_set(&cfg, self.args.rest(0), &prove::regressions(&features), false)?;
-                let run = prove::regress(&features, outcomes);
+                let (ran, _) = self.prove_set(&cfg, self.args.rest(0), &prove::regressions(&features), false)?;
+                let run = prove::regress(&features, ran.outcomes);
                 let (ok, level) = (run.filled("ok"), cfg.s("enforcement"));
                 Ok((exit_for(ok, level), joined(json!({ "status": if ok { "no-regressions" } else { "regressions" }, "enforcement": level }), &run_body(&run))))
             }
@@ -437,7 +435,7 @@ impl Command<'_> {
         Ok(all.iter().map(of).collect::<Fail<_>>()?)
     }
 
-    fn prove_set(&self, cfg: &J, module: Option<&str>, set: &[prove::Listed], draw: bool) -> Result<Ran, Stop> {
+    fn prove_set(&self, cfg: &J, module: Option<&str>, set: &[prove::Listed], draw: bool) -> Result<(Ran, BTreeMap<String, Code>), Stop> {
         let code = self.code(cfg, module)?;
         // Before anything runs: without its tools the engine proves nothing.
         if let Some(why) = tools::missing_message(&tools::missing()?) {
@@ -460,8 +458,7 @@ impl Command<'_> {
             progress: &progress,
             drive: &|x| if draw { drive::proof(x, drivers, self.ws) } else { prove::not_run("no driver runner: driven scenarios and properties run with their proposal, by `lastro prove <P>`") },
         };
-        let (outcomes, charts, answers) = pairs::run(set, &setup, draw)?;
-        Ok((outcomes, charts, setup.code, answers))
+        Ok((pairs::run(set, &setup, draw)?, setup.code))
     }
 
     /// The proposal with one side's snapshots, taken whenever the workspace has models or drivers. A failure to take them
@@ -1037,8 +1034,8 @@ impl Command<'_> {
         let cfg = ws.config()?;
         let features = ws.features()?;
         let named = self.args.flag("features").filter(|f| *f != "true" && !derive::is_feature_list(f));
-        let (outcomes, ..) = self.prove_set(&cfg, named.or(self.args.rest(0)), &prove::feature_set(&features), false)?;
-        let after = prove::features_after(&features, outcomes);
+        let (ran, _) = self.prove_set(&cfg, named.or(self.args.rest(0)), &prove::feature_set(&features), false)?;
+        let after = prove::features_after(&features, ran.outcomes);
         after.list("features").iter().try_for_each(|f| ws.write_feature(f))?;
         let run = &after["run"];
         let all = run.list("outcomes");
@@ -1063,7 +1060,7 @@ impl Command<'_> {
         if streaming {
             (self.emit)(json!({ "event": "start", "proposal": before["slug"], "proofs": own }));
         }
-        let (outcomes, charts, code, answers) = self.prove_set(&cfg, a.rest(usize::from(!module_first)), &set, true)?;
+        let (Ran { outcomes, charts, answers, tests }, code) = self.prove_set(&cfg, a.rest(usize::from(!module_first)), &set, true)?;
         for o in outcomes.iter().filter(|_| streaming) {
             let mut e = json!({ "event": "proof" });
             for k in ["proof", "role", "verdict", "passed", "counterexample", "reusedFrom"].into_iter().filter(|k| o.has(k)) {
@@ -1075,7 +1072,7 @@ impl Command<'_> {
         let p = self.take(&cfg, &proved, &features, "after", false, Some((code, answers)))?;
         let p = ws.write_proposal(&p)?;
         let run = &p["lastRun"];
-        ws.append_run(&p, run)?;
+        ws.append_run(&p, run, &tests)?;
         let written = ws.write_summary(&p, &features)?;
         let (due, level, ok) = (prop::due_of(&p), cfg.s("enforcement"), run.filled("ok"));
         let status = match (ok, p.s("status")) {
@@ -1100,6 +1097,43 @@ impl Command<'_> {
         let Some((proof, models)) = found else { return stop(1, json!({ "status": "not-found", "error": format!("no proof {id} in the open proposals or in docs/features") })) };
         let r = notation::render(&proof, models.at(proof.s("model")))?;
         Ok((0, json!({ "status": "show", "proof": proof["slug"], "text": r["text"] }).with_if(self.args.on("json"), "lines", or_null(&r, "lines"))))
+    }
+
+    /// The recorded tests of a proof, in the last run that had it or in `--run`.
+    fn tests(&self) -> Result<Done, Stop> {
+        let (a, ws) = (self.args, self.ws);
+        let Some(id) = a.rest(0) else { return stop(2, json!({ "error": "usage: lastro tests <proof> [--run <n>] [--failed]" })) };
+        let (features, proposals, asked) = (ws.features()?, ws.proposals()?, a.number::<u64>("run")?);
+        let all = proposals.iter().chain(&features).flat_map(|x| x.list("proofs"));
+        let proof = &ids::slug_in(all, "proof", id);
+        let has = |r: &J| r.list("outcomes").iter().any(|o| o.s("proof") == *proof);
+        // The proposal that ran it last: its runs are the ones `--run` counts.
+        let last = proposals.iter().map(|p| (p, ws.runs(p))).filter(|(_, runs)| runs.iter().any(has)).max_by_key(|(_, runs)| runs.last().map(|r| r.s("at").to_string()));
+        let Some((p, runs)) = last else { return stop(1, json!({ "status": "not-found", "error": format!("no run of a proposal has the proof {id}") })) };
+        let found = match asked {
+            Some(n) => runs.iter().find(|r| r["run"] == n),
+            None => runs.iter().rfind(|r| has(r)),
+        };
+        let slug = p.s("slug");
+        let Some(run) = found else { return stop(1, json!({ "status": "not-found", "error": format!("{slug} has no run {}: its runs go from 1 to {}", asked.unwrap_or(0), runs.len()) })) };
+        let n = run.at("run").as_u64().unwrap_or(0);
+        let about = json!({ "proposal": slug, "proof": proof, "run": n, "at": run["at"] });
+        let none = |why: String| stop(1, joined(json!({ "status": "no-tests", "error": why }), &about));
+        let Some(t) = ws.tests(p, n, proof) else {
+            return none(format!("run {n} of {slug} has no recorded tests: it ran before Lastro recorded them, or they went when the proposal was applied. Run `lastro prove {slug}` to record them"));
+        };
+        let rows = t.list("rows");
+        if rows.is_empty() {
+            let outcome = run.list("outcomes").iter().find(|o| o.s("proof") == *proof).unwrap_or(&J::Null);
+            let why = if outcome.filled("note") { format!(" ({})", outcome.s("note")) } else { String::new() };
+            return none(format!("the code of {proof} answered nothing in run {n}{why}"));
+        }
+        let check = t.list("proofs").iter().find(|x| x.s("slug") == *proof).unwrap_or(&J::Null);
+        let all = recorded::results(check, t.at("model"), rows)?;
+        let passed = all.iter().filter(|x| x.filled("passed")).count();
+        let shown: J = all.iter().filter(|x| !a.on("failed") || !x.filled("passed")).cloned().collect();
+        let body = joined(json!({ "status": "tests" }), &about).with_if(t.has("reusedFrom"), "reusedFrom", or_null(&t, "reusedFrom"));
+        Ok((0, body.with("total", all.len()).with("passed", passed).with("failed", all.len() - passed).with("tests", shown)))
     }
 
     fn waive(&self) -> Result<Done, Stop> {
@@ -1150,6 +1184,7 @@ impl Command<'_> {
             ws.write_config(&models, &subjects)?;
         }
         ws.write_proposal(&done.proposal)?;
+        ws.keep_last_tests(&done.proposal);
         let written = ws.write_summary(&done.proposal, &features)?;
         let body = json!({ "status": "applied", "proposal": p["slug"], "enforcement": level, "written": done.written, "removed": done.removed, "baseline": prop::baseline_of(&done.features), "unproved": p.at("lastRun").list("unproved") })
             .with_if(!done.unpassed.is_empty(), "unpassed", done.unpassed)

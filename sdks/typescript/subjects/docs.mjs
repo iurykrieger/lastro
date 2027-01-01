@@ -3,6 +3,7 @@
 // is the configuration, and .lastro/, each machine's work in progress, stays out of git. Each export takes a model's inputs (docs/models/M-docs_*.json and
 // M-repo_docs.json) and runs the real CLI or workspace (dist/, so build it first with `npm run build -w lastro`) on a
 // throwaway repository, or reads this repository's own docs/.
+import "./commands.mjs";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

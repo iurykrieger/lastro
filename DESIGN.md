@@ -36,6 +36,8 @@ Direct inspiration: [PDD Kit (GitHub Next and Microsoft Research)](https://githu
    `lastro-core`, in Rust. The proofs of one model on one subject run together: the code runs once per
    distinct input and that table serves every clause and every scenario. Those pairs run at the same time,
    each in its own process, and one in which nothing it declares to depend on changed can be reused, marked with its date.
+   Every run of a proposal records its tests: each input with what the code answered, printed and took, beside the value
+   each line of the rule expects.
 5. **Receipt**. Per intent: the level of assurance and what it rests on.
 
 Lastro's only agentic steps are 1 and 3. Writing the implementation is out of scope: any coding agent or a

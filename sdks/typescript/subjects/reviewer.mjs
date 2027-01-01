@@ -1,6 +1,7 @@
 // Who reviews (P-014, UC "identify-the-reviewer") as subjects Lastro can prove: the real findReviewer, the
 // review server (its snapshot and its review route over HTTP), and the three CLIs' `whoami`, each on a throwaway
 // machine: a fake GitHub CLI first on PATH and a git config of its own, written from the model's inputs.
+import "./commands.mjs";
 import { spawnSync } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

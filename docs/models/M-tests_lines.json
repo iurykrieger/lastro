@@ -1,0 +1,66 @@
+{
+  "name": "tests_lines",
+  "inputs": {
+    "line": {
+      "type": "enum",
+      "values": [
+        "eq",
+        "neq",
+        "lt",
+        "le",
+        "gt",
+        "ge",
+        "exactly-when",
+        "flag",
+        "flag-exactly-when",
+        "other"
+      ]
+    },
+    "n": {
+      "type": "int",
+      "min": 0,
+      "max": 3
+    },
+    "ok": {
+      "type": "bool"
+    },
+    "when": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "expected": {
+      "type": "enum",
+      "values": [
+        "2",
+        "≠ 2",
+        "< 2",
+        "≤ 2",
+        "> 2",
+        "≥ 2",
+        "true",
+        "false",
+        "something else"
+      ]
+    },
+    "obtained": {
+      "type": "enum",
+      "values": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "true",
+        "false",
+        "something else"
+      ]
+    },
+    "passed": {
+      "type": "bool"
+    },
+    "text": {
+      "type": "bool",
+      "label": "the line is the one the notation prints"
+    }
+  }
+}

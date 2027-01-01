@@ -1,0 +1,60 @@
+{
+  "name": "tests_command",
+  "inputs": {
+    "cli": {
+      "type": "enum",
+      "values": [
+        "typescript",
+        "go",
+        "dotnet"
+      ]
+    },
+    "proof": {
+      "type": "enum",
+      "values": [
+        "proposal",
+        "feature",
+        "missing"
+      ]
+    },
+    "run": {
+      "type": "enum",
+      "values": [
+        "last",
+        "first",
+        "absent",
+        "unrecorded"
+      ]
+    },
+    "failed": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "code": {
+      "type": "int",
+      "min": 0,
+      "max": 3,
+      "label": "exit code"
+    },
+    "rightRun": {
+      "type": "bool"
+    },
+    "onlyFailed": {
+      "type": "bool",
+      "label": "every test shown did not pass"
+    },
+    "all": {
+      "type": "bool",
+      "label": "every recorded test is shown"
+    },
+    "complete": {
+      "type": "bool",
+      "label": "each test has input, output, printed text, time and each line with expected and obtained"
+    },
+    "saysWhy": {
+      "type": "bool",
+      "label": "says the run has no recorded tests"
+    }
+  }
+}

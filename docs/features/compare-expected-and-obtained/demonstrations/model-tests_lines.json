@@ -1,0 +1,13 @@
+{
+  "model": "tests_lines",
+  "fields": {
+    "in.line": "enum[\"eq\",\"neq\",\"lt\",\"le\",\"gt\",\"ge\",\"exactly-when\",\"flag\",\"flag-exactly-when\",\"other\"]",
+    "in.n": "int[0..3]",
+    "in.ok": "bool",
+    "in.when": "bool",
+    "out.expected": "enum[\"2\",\"≠ 2\",\"< 2\",\"≤ 2\",\"> 2\",\"≥ 2\",\"true\",\"false\",\"something else\"]",
+    "out.obtained": "enum[\"0\",\"1\",\"2\",\"3\",\"true\",\"false\",\"something else\"]",
+    "out.passed": "bool",
+    "out.text": "bool"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "name": "tests_results",
+  "inputs": {
+    "kind": {
+      "type": "enum",
+      "values": [
+        "clause",
+        "guarded",
+        "scenario",
+        "step",
+        "invariant",
+        "reach"
+      ]
+    },
+    "code": {
+      "type": "enum",
+      "values": [
+        "right",
+        "wrong",
+        "throws",
+        "outside"
+      ]
+    }
+  },
+  "outputs": {
+    "violated": {
+      "type": "bool"
+    },
+    "anyFailed": {
+      "type": "bool",
+      "label": "at least one test did not pass"
+    },
+    "applies": {
+      "type": "bool",
+      "label": "a test says the rule does not apply exactly when its when is false"
+    },
+    "consistent": {
+      "type": "bool",
+      "label": "a test passes exactly when all its lines match and the code answered inside the model"
+    }
+  }
+}

@@ -1,6 +1,7 @@
 // The plugin's labels in the project's language (P-013 I4) as a subject Lastro can prove: the real renderLine,
 // renderBoard and renderReview from scripts/lib.mjs, on a throwaway workspace with one proposal waiting for review.
 // The model is in docs/models/M-language_labels.json.
+import "../../../sdks/typescript/subjects/commands.mjs";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

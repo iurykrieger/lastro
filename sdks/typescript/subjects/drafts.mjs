@@ -1,6 +1,7 @@
 // iterate-on-drafts-and-amend-until-merged as subjects Lastro can prove: drafts, linked pull requests, sealing,
 // amendments (taking back an apply) and revisions, each through the real CLI (dist/src/cli.js, in process) on a
 // throwaway workspace, answering the LLM steps by handoff. The models are in docs/models/M-dm_*.json.
+import "./commands.mjs";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

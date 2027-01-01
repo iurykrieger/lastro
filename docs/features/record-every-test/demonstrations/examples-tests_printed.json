@@ -1,0 +1,241 @@
+{
+  "model": "tests_printed",
+  "subject": "tests_printed",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "language": "typescript",
+        "length": "short",
+        "to": "stdout"
+      },
+      "after": {
+        "kept": 5,
+        "own": true,
+        "notice": false,
+        "verdictKept": true
+      }
+    },
+    {
+      "input": {
+        "language": "typescript",
+        "length": "short",
+        "to": "stderr"
+      },
+      "after": {
+        "kept": 5,
+        "own": true,
+        "notice": false,
+        "verdictKept": true
+      }
+    },
+    {
+      "input": {
+        "language": "typescript",
+        "length": "limit",
+        "to": "stdout"
+      },
+      "after": {
+        "kept": 20000,
+        "own": true,
+        "notice": false,
+        "verdictKept": true
+      }
+    },
+    {
+      "input": {
+        "language": "typescript",
+        "length": "limit",
+        "to": "stderr"
+      },
+      "after": {
+        "kept": 20000,
+        "own": true,
+        "notice": false,
+        "verdictKept": true
+      }
+    },
+    {
+      "input": {
+        "language": "typescript",
+        "length": "over",
+        "to": "stdout"
+      },
+      "after": {
+        "kept": 20000,
+        "own": true,
+        "notice": true,
+        "verdictKept": true
+      }
+    },
+    {
+      "input": {
+        "language": "typescript",
+        "length": "over",
+        "to": "stderr"
+      },
+      "after": {
+        "kept": 20000,
+        "own": true,
+        "notice": true,
+        "verdictKept": true
+      }
+    },
+    {
+      "input": {
+        "language": "go",
+        "length": "short",
+        "to": "stdout"
+      },
+      "after": {
+        "kept": 5,
+        "own": true,
+        "notice": false,
+        "verdictKept": true
+      }
+    },
+    {
+      "input": {
+        "language": "go",
+        "length": "short",
+        "to": "stderr"
+      },
+      "after": {
+        "kept": 5,
+        "own": true,
+        "notice": false,
+        "verdictKept": true
+      }
+    },
+    {
+      "input": {
+        "language": "go",
+        "length": "limit",
+        "to": "stdout"
+      },
+      "after": {
+        "kept": 20000,
+        "own": true,
+        "notice": false,
+        "verdictKept": true
+      }
+    },
+    {
+      "input": {
+        "language": "go",
+        "length": "limit",
+        "to": "stderr"
+      },
+      "after": {
+        "kept": 20000,
+        "own": true,
+        "notice": false,
+        "verdictKept": true
+      }
+    },
+    {
+      "input": {
+        "language": "go",
+        "length": "over",
+        "to": "stdout"
+      },
+      "after": {
+        "kept": 20000,
+        "own": true,
+        "notice": true,
+        "verdictKept": true
+      }
+    },
+    {
+      "input": {
+        "language": "go",
+        "length": "over",
+        "to": "stderr"
+      },
+      "after": {
+        "kept": 20000,
+        "own": true,
+        "notice": true,
+        "verdictKept": true
+      }
+    },
+    {
+      "input": {
+        "language": "dotnet",
+        "length": "short",
+        "to": "stdout"
+      },
+      "after": {
+        "kept": 5,
+        "own": true,
+        "notice": false,
+        "verdictKept": true
+      }
+    },
+    {
+      "input": {
+        "language": "dotnet",
+        "length": "short",
+        "to": "stderr"
+      },
+      "after": {
+        "kept": 5,
+        "own": true,
+        "notice": false,
+        "verdictKept": true
+      }
+    },
+    {
+      "input": {
+        "language": "dotnet",
+        "length": "limit",
+        "to": "stdout"
+      },
+      "after": {
+        "kept": 20000,
+        "own": true,
+        "notice": false,
+        "verdictKept": true
+      }
+    },
+    {
+      "input": {
+        "language": "dotnet",
+        "length": "limit",
+        "to": "stderr"
+      },
+      "after": {
+        "kept": 20000,
+        "own": true,
+        "notice": false,
+        "verdictKept": true
+      }
+    },
+    {
+      "input": {
+        "language": "dotnet",
+        "length": "over",
+        "to": "stdout"
+      },
+      "after": {
+        "kept": 20000,
+        "own": true,
+        "notice": true,
+        "verdictKept": true
+      }
+    },
+    {
+      "input": {
+        "language": "dotnet",
+        "length": "over",
+        "to": "stderr"
+      },
+      "after": {
+        "kept": 20000,
+        "own": true,
+        "notice": true,
+        "verdictKept": true
+      }
+    }
+  ]
+}

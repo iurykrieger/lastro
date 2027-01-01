@@ -1,0 +1,80 @@
+{
+  "id": "PRF978",
+  "slug": "violated-proof-has-a-failing-test",
+  "name": "Uma prova violada tem um teste que não passa",
+  "description": "Nos seis tipos de regra, algum teste não passa exatamente quando a prova é violada; cada teste diz se o when valeu, e passa quando todas as suas linhas batem.",
+  "intent": "gravar-os-testes-de-cada-execucao.I2",
+  "model": "tests_results",
+  "subject": "tests_results",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.anyFailed"
+            },
+            {
+              "var": "out.violated"
+            }
+          ]
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.violated"
+            },
+            {
+              "op": "neq",
+              "args": [
+                {
+                  "var": "in.code"
+                },
+                {
+                  "const": "right"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.applies"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.consistent"
+            },
+            {
+              "const": true
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "com o resultado",
+    "com o resultado",
+    "a partir da regra e da entrada injetada",
+    "Para cada teste, o motor calcula"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

@@ -1,6 +1,7 @@
 ﻿// `lastro ui` (F-076, P-012) as subjects Lastro can prove: the real review server (`lastro ui`, one program) and the
 // real CLI, on throwaway workspaces, with a stand-in for the
 // built review app. The models are in .lastro/models/.
+import "./commands.mjs";
 import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import http from "node:http";
 import { createServer } from "node:net";

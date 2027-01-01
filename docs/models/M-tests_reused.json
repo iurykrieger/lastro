@@ -1,0 +1,39 @@
+{
+  "name": "tests_reused",
+  "inputs": {
+    "first": {
+      "type": "enum",
+      "values": [
+        "prove",
+        "regress"
+      ]
+    },
+    "option": {
+      "type": "enum",
+      "values": [
+        "none",
+        "fresh"
+      ]
+    },
+    "changed": {
+      "type": "bool"
+    }
+  },
+  "outputs": {
+    "reused": {
+      "type": "bool"
+    },
+    "recorded": {
+      "type": "bool",
+      "label": "the run has its tests"
+    },
+    "same": {
+      "type": "bool",
+      "label": "the tests are the original run's, times included"
+    },
+    "dated": {
+      "type": "bool",
+      "label": "says the date of the original run"
+    }
+  }
+}

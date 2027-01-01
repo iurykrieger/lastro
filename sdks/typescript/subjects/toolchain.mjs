@@ -1,6 +1,7 @@
 // Running the Go and .NET toolchains from subjects (parity-proofs-say-why-they-did-not-run). A toolchain missing on
 // this machine throws the setup error (named LastroSetupError, aplicar-com-regressoes-de-ambiente), so the run reports
 // the proof as not run here; any other failure throws the command and its output, so no build error is swallowed.
+import "./commands.mjs";
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";

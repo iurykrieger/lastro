@@ -1,5 +1,6 @@
 // The single Rust engine (motor-unico-em-rust) as subjects Lastro can prove. Each export takes the inputs of its
 // model (docs/models/M-<name>.json) and runs the real engine, SDKs and CLIs.
+import "./commands.mjs";
 import { execFile, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";

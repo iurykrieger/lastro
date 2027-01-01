@@ -1,6 +1,7 @@
 // The single Rust engine as each package brings it (motor-unico-em-rust, I5 and I7 to I13), as subjects Lastro can
 // prove. Each export takes the inputs of its model (docs/models/M-<name>.json) and runs the real SDKs and CLIs; engine.mjs
 // has the verdicts and the technologies.
+import "./commands.mjs";
 import { execFile, spawnSync } from "node:child_process";
 import { chmodSync, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

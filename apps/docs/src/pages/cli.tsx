@@ -1,5 +1,5 @@
 import { A, C, Callout, Code, CodeTabs, DataTable, H1, H2, H3, Lead, P, Ul } from "@/components/doc";
-import { OUT, PROOF, SHOW, STREAM, FEATURE } from "@/content/outputs";
+import { OUT, PROOF, SHOW, TESTS, STREAM, FEATURE } from "@/content/outputs";
 import { KINDS } from "@/content/kinds";
 import kindsTs from "../../examples/shipping/kinds.ts?raw";
 
@@ -96,6 +96,10 @@ export function CliOverview() {
                                                 (only the quotes change; checks and verdicts stay)
   show <proof> [--json]                         print one proof in the readable notation (from a proposal or
                                                 from a feature's proofs/); --json adds each line's quote
+  tests <proof> [--run <n>] [--failed]          the recorded tests of a proof in its last prove run, or in --run: input,
+                                                output, what the code printed, its time, and each line of the rule with
+                                                the expected and the obtained value; --failed leaves only the ones that
+                                                did not pass
   waive <proof> --reason <text> [--as <name>] [--proposal <P>]
                                                 waive a regression that could not run on this machine (not-run in
                                                 the last run), so apply can go through; --as defaults to whoami
@@ -499,7 +503,7 @@ $ lastro prove shipping-fee --table rows.json           # a recorded table: [{ i
         <C>sources</C> are paths relative to the repository's root; <C>*</C> and <C>?</C> stay in one folder and <C>**</C> crosses them. Name everything the code reads:
         Lastro does not guess, and a file left out is a change it cannot see. A subject with no <C>sources</C>, or with a pattern that matches no file, always runs, and so
         does a pair whose last run failed or could not run. Every reused result says so, with the date of the run it came from: under <C>reused</C> in the output and in the receipt.
-        The results live in <C>.lastro/reuse.json</C>, on this machine only. <C>--fresh</C> runs everything, and <C>apply</C> refuses a proposal whose
+        The results live in <C>.lastro/reuse.json</C> and <C>.lastro/reuse/</C>, on this machine only. <C>--fresh</C> runs everything, and <C>apply</C> refuses a proposal whose
         last run reused anything.
       </P>
 
@@ -525,6 +529,29 @@ $ lastro prove shipping-fee --table rows.json           # a recorded table: [{ i
         <C>invalid-map</C> on a missing dependency or a cycle). <C>snapshot P-006 before|after</C> takes one side of the{" "}
         <A to="runtime/evidence">snapshots</A> again. <C>explore</C> reads <C>{`{machine, clauses, table, limit?, path?}`}</C> from a file or stdin and prints the
         report, the statechart and its Mermaid text for a <A to="runtime/state-machines">state machine</A>, exactly as every engine computes it.
+      </P>
+
+      <H2>tests</H2>
+      <P>
+        Every <C>prove</C> of a proposal records each test it ran: the exact input, the output or the error of the code, what the code printed and the
+        milliseconds it took, whether it passed or not. <C>lastro tests &lt;proof&gt;</C> prints the ones of a proof in its last run, and each line of its{" "}
+        <C>ensures</C> with the value the rule expects and the one obtained. <C>--run &lt;n&gt;</C> picks another run of the proposal, and <C>--failed</C> leaves
+        only the tests that did not pass.
+      </P>
+      <Code lang="json" title="lastro tests free-from-100 --failed" code={TESTS} />
+      <P>
+        The expected value comes from the rule and the input, never from an AI. A comparison of an output shows the value it is compared with, with its sign
+        (<C>≥ 2</C>); a line with <C>exactly when</C> shows that value or its opposite, as the input decides; any other line shows <C>true</C>. A test the rule's{" "}
+        <C>when</C> leaves out has <C>"applies": false</C> and no lines. An output outside the model's domains has a <C>problem</C>.
+      </P>
+      <P>
+        <C>printed</C> keeps up to 20,000 characters of what the code wrote to stdout and stderr for that input; when there was more, <C>cut</C> has how many there
+        were. A command given with <C>--cmd</C> answers on stdout and its stderr goes to the terminal, so its tests have no <C>printed</C>. A reused pair brings the
+        tests of its original run, with the date in <C>reusedFrom</C>. Recording changes no verdict.
+      </P>
+      <P>
+        The tests of all runs stay until the proposal is applied; then only the last run keeps them. It exits 1 when no run has the proof, when there is no such run, and when
+        that run recorded no tests. A property and a proof of steps drive an application instead of running over inputs, so they have none.
       </P>
 
       <H2>feedback</H2>
@@ -664,6 +691,8 @@ docs/                                   versioned
 │   ├── shipping-fee.runs.jsonl       every prove run, one JSON line each (prove)
 │   ├── shipping-fee.stages.jsonl     every change of stage, one JSON line each
 │   └── shipping-fee.demonstrations.json  its demonstrations and the steps tried (demonstrate)
+├── tests/
+│   └── shipping-fee/1.jsonl            the tests of each prove run, one JSON line per model and subject (prove)
 ├── demonstrations/                     not versioned: generated again on demand
 │   ├── setup.json                      the repository's demonstration tools and their status (demonstrate)
 │   └── shipping-fee/…                the files the agent built for shipping-fee's demonstrations
@@ -695,7 +724,8 @@ docs/                                   versioned
           [<C>.lastro/proposals/&lt;slug&gt;.json</C>, <><C>propose</C>, <C>review</C>, <C>derive</C>, <C>prove</C>, <C>apply</C></>, <>a <A to="concepts/proposals">proposal</A>: prose, intents, feature changes, decisions, threads, policy, proofs, last run</>],
           [<C>.lastro/proposals/&lt;slug&gt;.summary.md</C>, <><C>prove</C>, <C>apply</C></>, <>the proposal's <A to="concepts/receipts">summary</A>, in Markdown</>],
           [<C>.lastro/proposals/&lt;slug&gt;.runs.jsonl</C>, <C>prove</C>, <>one line per run: <C>{`{ run, at, commit?, dirty?, ok, outcomes, regressions, replacedStillPass, unproved }`}</C>. Nothing hashes it</>],
-          [<C>.lastro/reuse.json</C>, <><C>prove</C>, <C>regress</C></>, "the results of the pairs that passed, reused while nothing they depend on changes; never committed"],
+          [<C>.lastro/tests/&lt;slug&gt;/&lt;run&gt;.jsonl</C>, <C>prove</C>, <>the <A to="cli/overview">tests</A> of a run, one line per model and subject: <C>{`{ proofs, model, subject, reusedFrom?, rows: [{ input, output | error, printed?, cut?, ms }] }`}</C>. Once the proposal is applied, only the last run's</>],
+          [<><C>.lastro/reuse.json</C>, <C>.lastro/reuse/</C></>, <><C>prove</C>, <C>regress</C></>, "the results of the pairs that passed, with their tests, reused while nothing they depend on changes; never committed"],
           [<C>.lastro/proposals/&lt;slug&gt;.stages.jsonl</C>, <>any command that writes the proposal</>, <>one line each time its <A to="concepts/proposals">stage</A> changes: <C>{`{ stage, outcome?, closed, at, back? }`}</C>. Nothing hashes it</>],
           [<C>.lastro/docs/&lt;P&gt;/&lt;feature&gt;/&lt;intent&gt;/before|after/</C>, <><C>propose</C>, <C>prove</C>, <C>snapshot</C></>, <>screenshots, contracts, data structure and examples, hashed in the proposal; generated again on demand, never committed (see <A to="runtime/evidence">evidence</A>)</>],
           [<C>.lastro/proposals/&lt;slug&gt;.demonstrations.json</C>, <C>demonstrate</C>, <><C>{`{ proposal, demonstrations: [{ intent, feature, kind, title, status, before, after, rows, tools, steps, stale? }] }`}</C>; <C>intent</C> is empty for a feature's global demonstration. Nothing hashes it, and it is never committed</>],

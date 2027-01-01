@@ -1,0 +1,12 @@
+{
+  "model": "tests_reused",
+  "fields": {
+    "in.changed": "bool",
+    "in.first": "enum[\"prove\",\"regress\"]",
+    "in.option": "enum[\"none\",\"fresh\"]",
+    "out.dated": "bool",
+    "out.recorded": "bool",
+    "out.reused": "bool",
+    "out.same": "bool"
+  }
+}

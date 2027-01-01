@@ -1,0 +1,11 @@
+{
+  "model": "tests_results",
+  "fields": {
+    "in.code": "enum[\"right\",\"wrong\",\"throws\",\"outside\"]",
+    "in.kind": "enum[\"clause\",\"guarded\",\"scenario\",\"step\",\"invariant\",\"reach\"]",
+    "out.anyFailed": "bool",
+    "out.applies": "bool",
+    "out.consistent": "bool",
+    "out.violated": "bool"
+  }
+}

@@ -41,6 +41,8 @@ public static class Program
         using var input = new StreamReader(Console.OpenStandardInput(), utf8);
         await using var output = new StreamWriter(Console.OpenStandardOutput(), utf8) { AutoFlush = true };
         // What the code prints goes to stderr: stdout belongs to the answers.
+        // In UTF-8 whatever the console's own encoding is: the program keeps it with the input it was for.
+        Console.SetError(TextWriter.Synchronized(new StreamWriter(Console.OpenStandardError(), utf8) { AutoFlush = true }));
         Console.SetOut(Console.Error);
         Subject? code = null;
         while (await input.ReadLineAsync().ConfigureAwait(false) is { } line)

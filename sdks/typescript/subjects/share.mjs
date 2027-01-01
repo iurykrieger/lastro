@@ -1,6 +1,7 @@
 // The review in the chat (review-from-the-chat) as subjects Lastro can prove: the real document, links and summaries
 // and the real CLIs, on throwaway workspaces. A picture stands for what the browser draws, which is tested
 // in apps/review/e2e/share.spec.ts. The models are in docs/models/.
+import "./commands.mjs";
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";

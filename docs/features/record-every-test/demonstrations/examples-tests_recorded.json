@@ -1,0 +1,391 @@
+{
+  "model": "tests_recorded",
+  "subject": "tests_recorded",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "code": "right",
+        "kind": "clause",
+        "role": "proposal"
+      },
+      "after": {
+        "every": true,
+        "exact": true,
+        "error": false,
+        "printed": true,
+        "timed": true,
+        "sameVerdict": true,
+        "outOfGit": true
+      }
+    },
+    {
+      "input": {
+        "code": "right",
+        "kind": "clause",
+        "role": "regression"
+      },
+      "after": {
+        "every": true,
+        "exact": true,
+        "error": false,
+        "printed": true,
+        "timed": true,
+        "sameVerdict": true,
+        "outOfGit": true
+      }
+    },
+    {
+      "input": {
+        "code": "right",
+        "kind": "scenario",
+        "role": "proposal"
+      },
+      "after": {
+        "every": true,
+        "exact": true,
+        "error": false,
+        "printed": true,
+        "timed": true,
+        "sameVerdict": true,
+        "outOfGit": true
+      }
+    },
+    {
+      "input": {
+        "code": "right",
+        "kind": "scenario",
+        "role": "regression"
+      },
+      "after": {
+        "every": true,
+        "exact": true,
+        "error": false,
+        "printed": true,
+        "timed": true,
+        "sameVerdict": true,
+        "outOfGit": true
+      }
+    },
+    {
+      "input": {
+        "code": "right",
+        "kind": "machine",
+        "role": "proposal"
+      },
+      "after": {
+        "every": true,
+        "exact": true,
+        "error": false,
+        "printed": true,
+        "timed": true,
+        "sameVerdict": true,
+        "outOfGit": true
+      }
+    },
+    {
+      "input": {
+        "code": "right",
+        "kind": "machine",
+        "role": "regression"
+      },
+      "after": {
+        "every": true,
+        "exact": true,
+        "error": false,
+        "printed": true,
+        "timed": true,
+        "sameVerdict": true,
+        "outOfGit": true
+      }
+    },
+    {
+      "input": {
+        "code": "wrong",
+        "kind": "clause",
+        "role": "proposal"
+      },
+      "after": {
+        "every": true,
+        "exact": true,
+        "error": false,
+        "printed": true,
+        "timed": true,
+        "sameVerdict": true,
+        "outOfGit": true
+      }
+    },
+    {
+      "input": {
+        "code": "wrong",
+        "kind": "clause",
+        "role": "regression"
+      },
+      "after": {
+        "every": true,
+        "exact": true,
+        "error": false,
+        "printed": true,
+        "timed": true,
+        "sameVerdict": true,
+        "outOfGit": true
+      }
+    },
+    {
+      "input": {
+        "code": "wrong",
+        "kind": "scenario",
+        "role": "proposal"
+      },
+      "after": {
+        "every": true,
+        "exact": true,
+        "error": false,
+        "printed": true,
+        "timed": true,
+        "sameVerdict": true,
+        "outOfGit": true
+      }
+    },
+    {
+      "input": {
+        "code": "wrong",
+        "kind": "scenario",
+        "role": "regression"
+      },
+      "after": {
+        "every": true,
+        "exact": true,
+        "error": false,
+        "printed": true,
+        "timed": true,
+        "sameVerdict": true,
+        "outOfGit": true
+      }
+    },
+    {
+      "input": {
+        "code": "wrong",
+        "kind": "machine",
+        "role": "proposal"
+      },
+      "after": {
+        "every": true,
+        "exact": true,
+        "error": false,
+        "printed": true,
+        "timed": true,
+        "sameVerdict": true,
+        "outOfGit": true
+      }
+    },
+    {
+      "input": {
+        "code": "wrong",
+        "kind": "machine",
+        "role": "regression"
+      },
+      "after": {
+        "every": true,
+        "exact": true,
+        "error": false,
+        "printed": true,
+        "timed": true,
+        "sameVerdict": true,
+        "outOfGit": true
+      }
+    },
+    {
+      "input": {
+        "code": "throws",
+        "kind": "clause",
+        "role": "proposal"
+      },
+      "after": {
+        "every": true,
+        "exact": true,
+        "error": true,
+        "printed": true,
+        "timed": true,
+        "sameVerdict": true,
+        "outOfGit": true
+      }
+    },
+    {
+      "input": {
+        "code": "throws",
+        "kind": "clause",
+        "role": "regression"
+      },
+      "after": {
+        "every": true,
+        "exact": true,
+        "error": true,
+        "printed": true,
+        "timed": true,
+        "sameVerdict": true,
+        "outOfGit": true
+      }
+    },
+    {
+      "input": {
+        "code": "throws",
+        "kind": "scenario",
+        "role": "proposal"
+      },
+      "after": {
+        "every": true,
+        "exact": true,
+        "error": true,
+        "printed": true,
+        "timed": true,
+        "sameVerdict": true,
+        "outOfGit": true
+      }
+    },
+    {
+      "input": {
+        "code": "throws",
+        "kind": "scenario",
+        "role": "regression"
+      },
+      "after": {
+        "every": true,
+        "exact": true,
+        "error": true,
+        "printed": true,
+        "timed": true,
+        "sameVerdict": true,
+        "outOfGit": true
+      }
+    },
+    {
+      "input": {
+        "code": "throws",
+        "kind": "machine",
+        "role": "proposal"
+      },
+      "after": {
+        "every": true,
+        "exact": true,
+        "error": true,
+        "printed": true,
+        "timed": true,
+        "sameVerdict": true,
+        "outOfGit": true
+      }
+    },
+    {
+      "input": {
+        "code": "throws",
+        "kind": "machine",
+        "role": "regression"
+      },
+      "after": {
+        "every": true,
+        "exact": true,
+        "error": true,
+        "printed": true,
+        "timed": true,
+        "sameVerdict": true,
+        "outOfGit": true
+      }
+    },
+    {
+      "input": {
+        "code": "prints",
+        "kind": "clause",
+        "role": "proposal"
+      },
+      "after": {
+        "every": true,
+        "exact": true,
+        "error": false,
+        "printed": true,
+        "timed": true,
+        "sameVerdict": true,
+        "outOfGit": true
+      }
+    },
+    {
+      "input": {
+        "code": "prints",
+        "kind": "clause",
+        "role": "regression"
+      },
+      "after": {
+        "every": true,
+        "exact": true,
+        "error": false,
+        "printed": true,
+        "timed": true,
+        "sameVerdict": true,
+        "outOfGit": true
+      }
+    },
+    {
+      "input": {
+        "code": "prints",
+        "kind": "scenario",
+        "role": "proposal"
+      },
+      "after": {
+        "every": true,
+        "exact": true,
+        "error": false,
+        "printed": true,
+        "timed": true,
+        "sameVerdict": true,
+        "outOfGit": true
+      }
+    },
+    {
+      "input": {
+        "code": "prints",
+        "kind": "scenario",
+        "role": "regression"
+      },
+      "after": {
+        "every": true,
+        "exact": true,
+        "error": false,
+        "printed": true,
+        "timed": true,
+        "sameVerdict": true,
+        "outOfGit": true
+      }
+    },
+    {
+      "input": {
+        "code": "prints",
+        "kind": "machine",
+        "role": "proposal"
+      },
+      "after": {
+        "every": true,
+        "exact": true,
+        "error": false,
+        "printed": true,
+        "timed": true,
+        "sameVerdict": true,
+        "outOfGit": true
+      }
+    },
+    {
+      "input": {
+        "code": "prints",
+        "kind": "machine",
+        "role": "regression"
+      },
+      "after": {
+        "every": true,
+        "exact": true,
+        "error": false,
+        "printed": true,
+        "timed": true,
+        "sameVerdict": true,
+        "outOfGit": true
+      }
+    }
+  ]
+}

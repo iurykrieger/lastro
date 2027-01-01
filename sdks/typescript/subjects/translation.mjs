@@ -2,6 +2,7 @@
 // sent while reading a translation, run through the real review API (createReviewApi) on a throwaway workspace,
 // and the framework's surface (SDKs, CLIs and AI steps) checked for a translate step. Build first with
 // `npm run build -w lastro`. The models are in docs/models/M-translated_review.json and M-no_translate_step.json.
+import "./commands.mjs";
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

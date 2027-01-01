@@ -70,6 +70,10 @@ lastro <command> [options]
                                                 (only the quotes change; checks and verdicts stay)
   show <proof> [--json]                         print one proof in the readable notation (from a proposal or
                                                 from a feature's proofs/); --json adds each line's quote
+  tests <proof> [--run <n>] [--failed]          the recorded tests of a proof in its last prove run, or in --run: input,
+                                                output, what the code printed, its time, and each line of the rule with
+                                                the expected and the obtained value; --failed leaves only the ones that
+                                                did not pass
   waive <proof> --reason <text> [--as <name>] [--proposal <P>]
                                                 waive a regression that could not run on this machine (not-run in
                                                 the last run), so apply can go through; --as defaults to whoami

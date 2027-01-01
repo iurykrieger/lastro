@@ -1,6 +1,7 @@
 // The readable notation (P-010) as subjects Lastro can prove: each export takes a model's inputs and runs the real SDK
 // (dist/, so build it first with `npm run build -w lastro`) to produce the model's outputs. The models are in
 // .lastro/models/notation_*.json and friends; P-010's proofs name them and these subjects.
+import "./commands.mjs";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

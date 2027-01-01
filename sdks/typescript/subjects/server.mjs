@@ -1,4 +1,5 @@
 // The review server the program runs (`lastro ui --serve` and `lastro ui --hub`), for the subjects that talk to it.
+import "./commands.mjs";
 import { spawn } from "node:child_process";
 import { createServer, connect } from "node:net";
 import { networkInterfaces } from "node:os";

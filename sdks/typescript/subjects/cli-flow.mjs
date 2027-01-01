@@ -1,6 +1,7 @@
 // One proposal through the eight commands of the CLI's flow, from init to share, in a throwaway workspace. The subjects
 // of engine.mjs run it with each package's CLI and compare it with what the CLI answered before it was one Rust program
 // (test/cli-flow.fixture.json, recorded with the TypeScript CLI of that time).
+import "./commands.mjs";
 import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

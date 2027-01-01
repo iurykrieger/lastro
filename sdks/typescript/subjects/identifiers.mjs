@@ -1,5 +1,6 @@
 // Slugs and numbered ids (identificadores-curtos-e-slugs) as subjects Lastro can prove. Each export takes the inputs of
 // its model (docs/models/M-id_*.json) and runs the real CLIs, engine and plugin in throwaway repositories.
+import "./commands.mjs";
 import { execFile, execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { availableParallelism, tmpdir } from "node:os";

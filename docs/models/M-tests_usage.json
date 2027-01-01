@@ -1,0 +1,23 @@
+{
+  "name": "tests_usage",
+  "inputs": {
+    "cli": {
+      "type": "enum",
+      "values": [
+        "typescript",
+        "go",
+        "dotnet"
+      ]
+    }
+  },
+  "outputs": {
+    "usage": {
+      "type": "bool",
+      "label": "the usage lists tests <proof> [--run <n>] [--failed]"
+    },
+    "docs": {
+      "type": "bool",
+      "label": "the CLI docs describe it"
+    }
+  }
+}

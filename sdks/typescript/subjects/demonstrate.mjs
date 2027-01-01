@@ -1,6 +1,7 @@
 // P-024's SDK side as subjects Lastro can prove: which demonstrations `lastro demonstrate` asks for (D1), where it
 // keeps them, how Request changes blocks approval (D4), and the feature sentence extraction records (D5), through the
 // real SDK and CLI; plus the facts that keep the Go and .NET SDKs in step. The models are in docs/models/M-pr_*.json.
+import "./commands.mjs";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";

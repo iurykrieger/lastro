@@ -14,7 +14,9 @@ Without the plugin script, run `<cli> prove <P> <module> --export <name>` and `<
 
 When a proof fails:
 
-1. Read the counterexample: the input, what the code returned, and the proof it breaks. A failing feature proof is
+1. Read the counterexample: the input, what the code returned, and the proof it breaks. `<cli> tests <proof> --failed`
+   prints every input that did not pass, with the expected and the obtained value of each line of the rule and what the
+   code printed. A failing feature proof is
    a regression: behavior that must keep working, even if the change did not mean to touch it.
 2. Fix the code so the proof holds for every input, without breaking the others. Read the approved intent and the
    feature's new description in `.lastro/proposals/<P>.json` when the proof alone is not enough.

@@ -1,0 +1,8 @@
+{
+  "model": "tests_usage",
+  "fields": {
+    "in.cli": "enum[\"typescript\",\"go\",\"dotnet\"]",
+    "out.docs": "bool",
+    "out.usage": "bool"
+  }
+}

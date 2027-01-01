@@ -1,0 +1,96 @@
+{
+  "id": "PRF976",
+  "slug": "reused-proofs-bring-their-tests",
+  "name": "A prova reaproveitada traz os seus testes",
+  "description": "Quando nada mudou, a execução reaproveita o resultado e traz os testes da execução original, com a data dela, seja a original um prove ou um regress. Quando algo mudou, ou com --fresh, os testes são novos.",
+  "intent": "gravar-os-testes-de-cada-execucao.I1",
+  "model": "tests_reused",
+  "subject": "tests_reused",
+  "check": {
+    "kind": "clause",
+    "ensures": {
+      "op": "and",
+      "args": [
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.reused"
+            },
+            {
+              "op": "and",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.option"
+                    },
+                    {
+                      "const": "none"
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "var": "in.changed"
+                    },
+                    {
+                      "const": false
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "op": "eq",
+          "args": [
+            {
+              "var": "out.recorded"
+            },
+            {
+              "const": true
+            }
+          ]
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.same"
+            },
+            {
+              "var": "out.reused"
+            }
+          ]
+        },
+        {
+          "op": "iff",
+          "args": [
+            {
+              "var": "out.dated"
+            },
+            {
+              "var": "out.reused"
+            }
+          ]
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "Uma prova reaproveitada",
+    "guarda cada teste que rodou",
+    "traz os testes da execução original",
+    "da execução original"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

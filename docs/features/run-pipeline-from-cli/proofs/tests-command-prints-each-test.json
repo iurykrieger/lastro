@@ -1,0 +1,63 @@
+{
+  "id": "PRF980",
+  "slug": "tests-command-prints-each-test",
+  "name": "O comando imprime cada teste por inteiro",
+  "description": "Cada teste impresso tem a entrada, a saída, o que foi impresso, o tempo e cada linha da regra com o esperado e o obtido.",
+  "intent": "gravar-os-testes-de-cada-execucao.I3",
+  "model": "tests_command",
+  "subject": "tests_command",
+  "check": {
+    "kind": "clause",
+    "requires": {
+      "op": "and",
+      "args": [
+        {
+          "op": "neq",
+          "args": [
+            {
+              "var": "in.proof"
+            },
+            {
+              "const": "missing"
+            }
+          ]
+        },
+        {
+          "op": "in",
+          "args": [
+            {
+              "var": "in.run"
+            },
+            {
+              "const": "last"
+            },
+            {
+              "const": "first"
+            }
+          ]
+        }
+      ]
+    },
+    "ensures": {
+      "op": "eq",
+      "args": [
+        {
+          "var": "out.complete"
+        },
+        {
+          "const": true
+        }
+      ]
+    },
+    "assumptions": []
+  },
+  "because": [
+    "`lastro tests <prova>`",
+    "`--run <n>` escolhe a execução",
+    "com o esperado e o obtido de cada linha"
+  ],
+  "status": "passed",
+  "verdict": "proved",
+  "evidence": "formal",
+  "language": "pt-BR"
+}

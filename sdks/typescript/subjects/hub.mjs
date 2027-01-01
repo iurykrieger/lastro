@@ -1,6 +1,7 @@
 // The repository's persistent review server (`lastro ui --hub`, persistent-review-server) as subjects Lastro can
 // prove: the real server and the real CLI, on throwaway git repositories with worktrees, with a
 // stand-in for the built review app. The models are in docs/models/.
+import "./commands.mjs";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";

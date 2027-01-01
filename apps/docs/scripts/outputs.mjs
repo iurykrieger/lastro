@@ -49,6 +49,8 @@ OUT.showJson = run("show", "non-member-pays-15", "--json").text;
 OUT.notProved = run("prove", "shipping-fee", "./shipping-buggy.mjs").text;
 const streamed = spawnSync(process.execPath, [cli, "prove", "shipping-fee", "./shipping-buggy.mjs", "--stream"], { cwd: dir, env, encoding: "utf8" });
 const STREAM = short(streamed.stdout.trim());
+// The time is this machine's: one value stands for it.
+const TESTS = run("tests", "free-from-100", "--failed").text.replace(/"ms": [\d.]+/g, '"ms": 0.04').replace(/"at": "[^"]+"/, '"at": "2027-01-04T14:05:09.120Z"');
 OUT.feedback = run("feedback", "shipping-fee").text;
 OUT.proved = run("prove", "shipping-fee", "./shipping.mjs").text;
 const SUMMARY = short(readFileSync(join(dir, ".lastro", "proposals", "shipping-fee.summary.md"), "utf8").trim());
@@ -96,6 +98,9 @@ export const PROOF = ${JSON.stringify(PROOF)};
 export const SHOW = ${JSON.stringify(SHOW)};
 
 export const DERIVE_REQUEST_KEYS = ${JSON.stringify(DERIVE_REQUEST_KEYS)};
+
+// \`lastro tests free-from-100 --failed\` after the buggy code ran.
+export const TESTS = ${JSON.stringify(TESTS)};
 
 // The plugin progress board on the same example (plugins/lastro); plugins/lastro/test checks these against the real board.
 export const BOARDS = ${JSON.stringify(BOARDS)};

@@ -1,5 +1,6 @@
 // What the instructions agents read say (instrucoes-dizem-o-que-o-lastro-faz), as a subject Lastro can prove: each
 // fact reads the skills, CLAUDE.md, the demonstration guides, what each CLI's --help prints or the engine's prompts. Model: docs/models/.
+import "../../../sdks/typescript/subjects/commands.mjs";
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";

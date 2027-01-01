@@ -1,6 +1,7 @@
 // The TypeScript CLI's decision cores (F-030, F-031, F-032, F-037, F-043) as subjects Lastro can prove: each
 // export takes a model's inputs and runs the real CLI (dist/src/cli.js, in process) on a throwaway workspace, answering
 // the LLM steps by handoff. The models are in .lastro/models/.
+import "./commands.mjs";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

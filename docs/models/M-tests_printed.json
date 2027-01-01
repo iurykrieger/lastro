@@ -1,0 +1,47 @@
+{
+  "name": "tests_printed",
+  "inputs": {
+    "language": {
+      "type": "enum",
+      "values": [
+        "typescript",
+        "go",
+        "dotnet"
+      ]
+    },
+    "to": {
+      "type": "enum",
+      "values": [
+        "stdout",
+        "stderr"
+      ]
+    },
+    "length": {
+      "type": "enum",
+      "values": [
+        "short",
+        "limit",
+        "over"
+      ]
+    }
+  },
+  "outputs": {
+    "kept": {
+      "type": "int",
+      "min": 0,
+      "max": 20000,
+      "label": "characters kept"
+    },
+    "own": {
+      "type": "bool",
+      "label": "the text of this input, from its start"
+    },
+    "notice": {
+      "type": "bool",
+      "label": "says the text was cut"
+    },
+    "verdictKept": {
+      "type": "bool"
+    }
+  }
+}

@@ -1,6 +1,7 @@
 // Where proofs live and how they come from the established features (P-004, P-018), as subjects Lastro can prove: each
 // export takes a model's inputs and runs the real SDK and workspace (dist/, so build it first with
 // `npm run build -w lastro`) on a throwaway repository with its .lastro/ and docs/ folders (P-026). The models are in docs/models/.
+import "./commands.mjs";
 import { execFileSync } from "node:child_process";
 import { sdkTests } from "./toolchain.mjs";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";

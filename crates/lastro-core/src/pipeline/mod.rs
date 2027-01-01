@@ -17,6 +17,7 @@ pub mod lifecycle;
 pub mod notation;
 pub mod proposal;
 pub mod prove;
+pub mod recorded;
 pub mod snapshots;
 pub mod summary;
 pub mod survey;

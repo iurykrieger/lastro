@@ -1,0 +1,7 @@
+{
+  "model": "shared_dotnet_build",
+  "fields": {
+    "in.command": "enum[\"build\",\"test\",\"run\"]",
+    "out.alone": "int[0..9]"
+  }
+}

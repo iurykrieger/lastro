@@ -13,6 +13,7 @@ import { readProjectConfig, setYamlKey } from "../dist/src/workspace.js";
 import { resolveLanguage } from "../dist/src/language.js";
 import { createReviewApi } from "../dist/src/workspace.js";
 import * as Lastro from "../dist/src/index.js";
+import { otherCli } from "./toolchain.mjs";
 
 const REPO = fileURLToPath(new URL("../../../", import.meta.url));
 const CLI = join(REPO, "sdks", "typescript", "dist", "src", "cli.js");
@@ -359,7 +360,8 @@ export function sdkConfigParity({ case: which }) {
     const dir = join(root, ".lastro");
     const ts = runTool(process.execPath, [CLI, "config", "--dir", dir], { shell: false });
     const go = runTool(goCli(), ["config", "--dir", dir], { shell: false });
-    const dotnet = runTool("dotnet", ["run", "--project", join(REPO, "sdks", "dotnet", "src", "Lastro.Cli"), "--", "config", "--dir", dir]);
+    const [exe, pre] = otherCli("dotnet");
+    const dotnet = runTool(exe, [...pre, "config", "--dir", dir], { shell: false });
     const same = (o) => o.code === ts.code && o.out === ts.out;
     return { goSame: same(go), dotnetSame: same(dotnet) };
   } finally {

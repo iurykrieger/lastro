@@ -1,0 +1,31 @@
+{
+  "model": "shared_dotnet_build",
+  "subject": "shared_dotnet_build",
+  "wholeSpace": true,
+  "rows": [
+    {
+      "input": {
+        "command": "build"
+      },
+      "after": {
+        "alone": 0
+      }
+    },
+    {
+      "input": {
+        "command": "test"
+      },
+      "after": {
+        "alone": 0
+      }
+    },
+    {
+      "input": {
+        "command": "run"
+      },
+      "after": {
+        "alone": 0
+      }
+    }
+  ]
+}

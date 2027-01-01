@@ -13,12 +13,12 @@ path = "src/main.rs"
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+auto-launch = "0.6"
 lastro-core = { path = "../../crates/lastro-core" }
 open = "5"
 serde_json = "1"
 sys-locale = "0.3"
 tauri = { version = "2", features = ["tray-icon"] }
-tauri-plugin-autostart = "2"
 tauri-plugin-dialog = "2"
 tauri-plugin-single-instance = "2"
 tauri-plugin-updater = "2"

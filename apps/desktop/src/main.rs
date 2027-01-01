@@ -7,6 +7,7 @@ mod server;
 mod texts;
 mod updates;
 
+use auto_launch::{AutoLaunchBuilder, WindowsEnableMode};
 use lastro_core::host::desktop::{self, Window};
 use lastro_core::host::{env, text, ui};
 use lastro_core::js::sha256_hex;
@@ -21,7 +22,6 @@ use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::webview::NewWindowResponse;
 use tauri::{AppHandle, Emitter, Manager, RunEvent, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent};
-use tauri_plugin_autostart::ManagerExt;
 use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
 
 /// Quits the app that runs, as the tray's item does: for scripts and tests.
@@ -148,7 +148,12 @@ pub fn open_at(app: &AppHandle, url: &str) {
 
 /// An event of the window or the tray, carried out as the rule says.
 fn on(app: &AppHandle, event: &str) {
-    let (Ok(does), Some(w)) = (desktop::window(event), main_window(app)) else { return };
+    let Ok(does) = desktop::window(event) else { return };
+    if does == Window::Quit {
+        // Also while the app still starts, with no window yet.
+        return app.exit(0);
+    }
+    let Some(w) = main_window(app) else { return };
     match does {
         Window::Hide => drop(w.hide()),
         Window::Show => {
@@ -156,7 +161,7 @@ fn on(app: &AppHandle, event: &str) {
             let _ = w.unminimize();
             let _ = w.set_focus();
         }
-        Window::Quit => app.exit(0),
+        Window::Quit => {}
     }
 }
 
@@ -211,7 +216,11 @@ fn choose(app: AppHandle) {
 
 /// Registers the app to start with Windows the first time, and whenever the person changes it.
 fn start_with_windows(app: &AppHandle, on: bool) -> Result<(), String> {
-    let auto = app.autolaunch();
+    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    let mut auto = AutoLaunchBuilder::new();
+    // For this user alone: left to itself, an elevated app registers for everyone on the machine.
+    auto.set_app_name(&app.package_info().name).set_app_path(&text(&exe)).set_args(&[desktop::HIDDEN]).set_windows_enable_mode(WindowsEnableMode::CurrentUser);
+    let auto = auto.build().map_err(|e| e.to_string())?;
     if on { auto.enable() } else { auto.disable() }.map_err(|e| e.to_string())?;
     desktop::keep(&app.state::<App>().settings, "startWithWindows", on.into())
 }
@@ -277,6 +286,10 @@ fn window(app: &AppHandle, folder: Option<PathBuf>) -> tauri::Result<()> {
         });
     if let Some(folder) = folder {
         w = w.data_directory(folder.join("webview"));
+        // For the tests to drive the window. WebView2 reads no such arguments from the environment in an elevated app.
+        if let Some(port) = env("LASTRO_DESKTOP_DEBUG_PORT").and_then(|p| p.parse::<u16>().ok()) {
+            w = w.additional_browser_args(&format!("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --remote-debugging-port={port}"));
+        }
     }
     w.build()?;
     Ok(())
@@ -293,7 +306,6 @@ fn main() {
     let app = tauri::Builder::default()
         // First, so a second start ends here and only tells this one.
         .plugin(tauri_plugin_single_instance::init(|app, args, _| on(app, if args.iter().any(|a| a == QUIT) { "quit" } else { "open-again" })))
-        .plugin(tauri_plugin_autostart::Builder::new().args([desktop::HIDDEN]).build())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![page, retry, choose])

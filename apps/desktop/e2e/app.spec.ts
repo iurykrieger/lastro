@@ -1,4 +1,4 @@
-import { execFileSync, spawn, type ChildProcess } from "node:child_process";
+import { execFileSync, spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { createServer } from "node:http";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -18,6 +18,8 @@ let dir: string;
 let port: number;
 let debug: number;
 let started: ChildProcess[] = [];
+/** What each program wrote and how it ended: shown when a test fails. */
+let said = "";
 
 const freePort = () =>
   new Promise<number>((ok) => {
@@ -52,9 +54,12 @@ function run(...args: string[]) {
     LASTRO_DESKTOP_DIR: dir,
     LASTRO_HUB_PORT: String(port),
     LASTRO_DESKTOP_BROWSER: join(dir, "browser.cmd"),
-    WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${debug}`,
+    LASTRO_DESKTOP_DEBUG_PORT: String(debug),
   };
-  const app = spawn(APP, args, { env, stdio: "ignore" });
+  const app = spawn(APP, args, { env, stdio: ["ignore", "pipe", "pipe"] });
+  const named = `lastro-desktop ${args.join(" ")} (${app.pid})`;
+  for (const out of [app.stdout, app.stderr]) out.on("data", (d) => (said += `${named}: ${d}`));
+  app.on("exit", (code, signal) => (said += `${named} ended: ${code ?? signal}\n`));
   started.push(app);
   return app;
 }
@@ -82,13 +87,15 @@ test.beforeAll(() => {
 });
 
 test.beforeEach(async () => {
+  said = "";
   dir = mkdtempSync(join(tmpdir(), "lastro-desktop-e2e-"));
   [port, debug] = [await freePort(), await freePort()];
   writeFileSync(join(dir, "settings.json"), JSON.stringify({ repository: HUB_REPO, startWithWindows: false }));
   writeFileSync(join(dir, "browser.cmd"), `@echo %~1>>"${join(dir, "opened.txt")}"\r\n`);
 });
 
-test.afterEach(async () => {
+test.afterEach(async ({}, info) => {
+  if (info.status !== info.expectedStatus) console.log(`${said}still running: ${started.filter((p) => p.exitCode === null).map((p) => p.pid).join(", ") || "none"}`);
   for (const p of started) if (p.exitCode === null) p.kill();
   const left = await serves();
   if (left?.pid) process.kill(left.pid);
@@ -203,7 +210,7 @@ test("the first start registers the app to start with Windows, straight to the t
     await expect.poll(() => JSON.parse(readFileSync(join(dir, "settings.json"), "utf8")).startWithWindows, { timeout: 30_000 }).toBe(true);
     expect(execFileSync("reg", ["query", ...key], { encoding: "utf8" })).toMatch(/lastro-desktop\.exe"? --hidden/);
   } finally {
-    execFileSync("reg", ["delete", ...key, "/f"]);
+    spawnSync("reg", ["delete", ...key, "/f"]);
   }
   await quit(app);
 });
